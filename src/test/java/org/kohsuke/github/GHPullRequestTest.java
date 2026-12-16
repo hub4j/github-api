@@ -796,6 +796,9 @@ public class GHPullRequestTest extends AbstractGitHubWireMockTest {
         assertThat(prs, notNullValue());
         assertThat(prs.size(), equalTo(1));
         assertThat(prs.get(0).getHead().getRef(), equalTo("test/stable"));
+        int requestCount = mockGitHub.getRequestCount();
+        assertThat(prs.get(0).getMergeCommitSha(), notNullValue());
+        assertThat(mockGitHub.getRequestCount(), equalTo(requestCount));
     }
 
     /**

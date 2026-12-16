@@ -319,6 +319,8 @@ public class GHRepository extends GHObject {
 
     private GHRepository templateRepository;
 
+    private transient boolean templateRepositoryPopulated;
+
     private String visibility;
 
     /**
@@ -2122,12 +2124,24 @@ public class GHRepository extends GHObject {
     }
 
     /**
-     * Get Repository template was the repository created from.
+     * Gets the template repository this repository was created from.
+     * <p>
+     * If no template is present, this may fetch the repository details once, even if they were already loaded.
      *
-     * @return the repository template
+     * @return the repository template, or {@code null} if there is none
+     * @throws GHException
+     *             if the repository details cannot be loaded
      */
     @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected")
     public GHRepository getTemplateRepository() {
+        if (templateRepository == null && !templateRepositoryPopulated) {
+            try {
+                populate();
+                templateRepositoryPopulated = true;
+            } catch (IOException e) {
+                throw new GHException("Could not populate the template repository", e);
+            }
+        }
         return templateRepository;
     }
 

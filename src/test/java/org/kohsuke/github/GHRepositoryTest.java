@@ -20,6 +20,9 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.hamcrest.Matchers.*;
 import static org.hamcrest.core.IsInstanceOf.instanceOf;
 import static org.junit.Assert.assertThrows;
@@ -1400,6 +1403,62 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Verify that a listed repository loads its template.
+     *
+     * @throws Exception
+     *             if the test request fails unexpectedly
+     */
+    @Test
+    public void templateRepositoryLoadsFromListedRepository() throws Exception {
+        GHRepository repo = listedRepository();
+        stubRepositoryDetail(200,
+                "{\"full_name\":\"example/child\",\"template_repository\":{\"full_name\":\"example/template\"}}");
+        int requests = mockGitHub.getRequestCount();
+        assertThat(repo.getTemplateRepository().getFullName(), equalTo("example/template"));
+        assertThat(mockGitHub.getRequestCount(), equalTo(requests + 1));
+        assertThat(repo.getTemplateRepository().getFullName(), equalTo("example/template"));
+        assertThat(mockGitHub.getRequestCount(), equalTo(requests + 1));
+    }
+
+    /**
+     * Verify that an absent or null template is loaded only once.
+     *
+     * @throws Exception
+     *             if the test request fails unexpectedly
+     */
+    @Test
+    public void templateRepositoryNullIsLoadedOnce() throws Exception {
+        for (String detail : new String[]{ "{\"full_name\":\"example/child\"}",
+                "{\"full_name\":\"example/child\",\"template_repository\":null}" }) {
+            GHRepository repo = listedRepository();
+            stubRepositoryDetail(200, detail);
+            int requests = mockGitHub.getRequestCount();
+            assertThat(repo.getTemplateRepository(), nullValue());
+            assertThat(repo.getTemplateRepository(), nullValue());
+            assertThat(mockGitHub.getRequestCount(), equalTo(requests + 1));
+        }
+    }
+
+    /**
+     * Verify that a failed template lookup can be retried.
+     *
+     * @throws Exception
+     *             if the test request fails unexpectedly
+     */
+    @Test
+    public void templateRepositoryRetriesAfterFailure() throws Exception {
+        GHRepository repo = listedRepository();
+        stubRepositoryDetail(404, "{\"message\":\"Not Found\"}");
+        int requests = mockGitHub.getRequestCount();
+        GHException failure = assertThrows(GHException.class, repo::getTemplateRepository);
+        assertThat(failure.getCause(), instanceOf(IOException.class));
+        stubRepositoryDetail(200,
+                "{\"full_name\":\"example/child\",\"template_repository\":{\"full_name\":\"example/template\"}}");
+        assertThat(repo.getTemplateRepository().getFullName(), equalTo("example/template"));
+        assertThat(mockGitHub.getRequestCount(), equalTo(requests + 2));
+    }
+
+    /**
      * Test create repo action variable.
      *
      * @throws IOException
@@ -1935,6 +1994,18 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
         return gitHub.getOrganization("hub4j-test-org").getRepository("github-api");
     }
 
+    private GHRepository listedRepository() throws IOException {
+        mockGitHub.apiServer()
+                .stubFor(get(urlPathEqualTo("/orgs/example"))
+                        .willReturn(aResponse().withHeader("Content-Type", "application/json")
+                                .withBody("{\"login\":\"example\",\"id\":1}")));
+        mockGitHub.apiServer()
+                .stubFor(get(urlPathEqualTo("/orgs/example/repos"))
+                        .willReturn(aResponse().withHeader("Content-Type", "application/json")
+                                .withBody("[{\"id\":2,\"name\":\"child\",\"full_name\":\"example/child\"}]")));
+        return gitHub.getOrganization("example").listRepositories().toList().get(0);
+    }
+
     @SuppressFBWarnings(value = "DMI_COLLECTION_OF_URLS",
             justification = "It causes a performance degradation, but we have already exposed it to the API")
     private Set<URL> setupPostCommitHooks(final GHRepository repo) {
@@ -1989,6 +2060,12 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
                 }
             }
         };
+    }
+
+    private void stubRepositoryDetail(int status, String body) {
+        mockGitHub.apiServer()
+                .stubFor(get(urlPathEqualTo("/repos/example/child")).willReturn(
+                        aResponse().withStatus(status).withHeader("Content-Type", "application/json").withBody(body)));
     }
 
     private void verifyEmptyResult(PagedSearchIterable<GHPullRequest> searchResult) {

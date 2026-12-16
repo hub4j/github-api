@@ -65,7 +65,12 @@ public class GHContentTest {
         };
     }
 
-    /** Large files use the raw Contents endpoint, retaining the original ref. */
+    /**
+     * Large files use the raw Contents endpoint, retaining the original ref.
+     *
+     * @throws Exception
+     *             if the test request fails
+     */
     @Test
     public void readLargeFile() throws Exception {
         Fixture fixture = new Fixture(file("none", "", 1048577));
@@ -77,7 +82,12 @@ public class GHContentTest {
         assertThat(raw.header("Accept"), equalTo("application/vnd.github.raw"));
     }
 
-    /** A file listed without content is refreshed before deciding how to read it. */
+    /**
+     * A file listed without content is refreshed before deciding how to read it.
+     *
+     * @throws Exception
+     *             if the test request fails
+     */
     @Test
     public void readLargeFileFromDirectoryListing() throws Exception {
         Fixture fixture = new Fixture(file("none", "", 1048577));
@@ -87,7 +97,12 @@ public class GHContentTest {
         assertThat(fixture.requests.size(), equalTo(4));
     }
 
-    /** Raw Contents follows a symlink to a file, and HTTP failures propagate. */
+    /**
+     * Raw Contents follows a symlink to a file, and HTTP failures propagate.
+     *
+     * @throws Exception
+     *             if the test request fails
+     */
     @Test
     public void readLargeSymlinkTargetAndPropagateFailure() throws Exception {
         String linkUrl = API + "/contents/dir/link?ref=feature";
@@ -100,7 +115,12 @@ public class GHContentTest {
         assertThrows(IOException.class, content::read);
     }
 
-    /** Small files continue to use the inline base64 content. */
+    /**
+     * Small files continue to use the inline base64 content.
+     *
+     * @throws Exception
+     *             if the test request fails
+     */
     @Test
     public void readSmallFile() throws Exception {
         Fixture fixture = new Fixture(file("base64", "AP8K", 3));

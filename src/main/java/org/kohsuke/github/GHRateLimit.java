@@ -349,7 +349,7 @@ public class GHRateLimit {
          *
          * @see GHRateLimit#getMergedRateLimit(GHRateLimit)
          */
-        static long unknownLimitResetSeconds = defaultUnknownLimitResetSeconds;
+        static volatile long unknownLimitResetSeconds = defaultUnknownLimitResetSeconds;
 
         /** The Constant unknownRemaining. */
         static final int unknownRemaining = 999999;

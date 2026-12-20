@@ -6,6 +6,7 @@ on:
       - main
       - main-1.x
       - '!/refs/heads/dependabot/*'
+  merge_group:
   pull_request:
     branches:
       - '*'

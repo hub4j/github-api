@@ -3,6 +3,7 @@ package org.kohsuke.github;
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
 
@@ -465,6 +466,8 @@ public class GHRateLimit {
      * @param integrationManifest
      *            the integration manifest
      */
+    @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW",
+            justification = "JSON creator argument validation; class cannot be made final without breaking API")
     @JsonCreator
     GHRateLimit(@Nonnull @JsonProperty("core") Record core,
             @Nonnull @JsonProperty("search") Record search,

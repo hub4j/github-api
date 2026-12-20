@@ -51,6 +51,8 @@ public class GHBranch extends GitHubInteractiveObject {
      * @param name
      *            the name
      */
+    @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW",
+            justification = "JSON creator argument validation; class cannot be made final without breaking API")
     @JsonCreator
     GHBranch(@JsonProperty(value = "name", required = true) String name) {
         Objects.requireNonNull(name);

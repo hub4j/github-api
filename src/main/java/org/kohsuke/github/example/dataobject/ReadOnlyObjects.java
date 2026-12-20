@@ -224,32 +224,26 @@ public final class ReadOnlyObjects {
             this.importer = Collections.unmodifiableList(importer);
         }
 
-        @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable but spotbugs doesn't detect")
         public List<String> getApi() {
             return api;
         }
 
-        @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable but spotbugs doesn't detect")
         public List<String> getGit() {
             return git;
         }
 
-        @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable but spotbugs doesn't detect")
         public List<String> getHooks() {
             return hooks;
         }
 
-        @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable but spotbugs doesn't detect")
         public List<String> getImporter() {
             return importer;
         }
 
-        @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable but spotbugs doesn't detect")
         public List<String> getPages() {
             return pages;
         }
 
-        @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable but spotbugs doesn't detect")
         public List<String> getWeb() {
             return web;
         }

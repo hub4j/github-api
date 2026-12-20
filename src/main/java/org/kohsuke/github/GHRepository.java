@@ -66,8 +66,7 @@ import static java.util.Objects.requireNonNull;
  * @author Kohsuke Kawaguchi
  */
 @SuppressWarnings({ "UnusedDeclaration" })
-@SuppressFBWarnings(value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" },
-        justification = "JSON API")
+@SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "JSON API")
 public class GHRepository extends GHObject {
 
     /**
@@ -1770,7 +1769,6 @@ public class GHRepository extends GHObject {
      * @throws IOException
      *             the io exception
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected behavior")
     public GHUser getOwner() throws IOException {
         return isOffline() ? owner : root().getUser(getOwnerName()); // because 'owner' isn't fully populated
     }

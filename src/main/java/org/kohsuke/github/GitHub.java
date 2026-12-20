@@ -784,7 +784,6 @@ public class GitHub {
      * @throws IOException
      *             the io exception
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected")
     public GHMyself getMyself() throws IOException {
         client.requireCredential();
         return setMyself();

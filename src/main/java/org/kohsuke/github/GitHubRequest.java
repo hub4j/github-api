@@ -670,7 +670,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
      * @return the {@link Map} of headers
      */
     @Override
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable Map of unmodifiable lists")
     @Nonnull
     public Map<String, List<String>> allHeaders() {
         return headers;
@@ -692,7 +691,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
      *
      * @return the list of arguments
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Already unmodifiable")
     @Nonnull
     public List<Entry> args() {
         return args;
@@ -750,7 +748,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
      *
      * @return the {@link Map} of headers
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Already unmodifiable")
     @Nonnull
     public Map<String, Object> injectedMappingValues() {
         return injectedMappingValues;

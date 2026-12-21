@@ -236,8 +236,10 @@ public abstract class GitHubConnectorResponse implements Closeable {
 
         @Override
         public void close() throws IOException {
-            isClosed = true;
-            this.inputBytes = null;
+            synchronized (this) {
+                isClosed = true;
+                this.inputBytes = null;
+            }
         }
     }
 }

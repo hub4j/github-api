@@ -569,6 +569,8 @@ public final class ReadOnlyObjects {
          * @param verifiablePasswordAuthentication
          *            true or false
          */
+        @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW",
+                justification = "JSON creator argument validation; class cannot be made final without breaking API")
         @JsonCreator
         private GHMetaGettersFinalCreator(@Nonnull @JsonProperty(value = "hooks", required = true) List<String> hooks,
                 @Nonnull @JsonProperty(value = "git", required = true) List<String> git,

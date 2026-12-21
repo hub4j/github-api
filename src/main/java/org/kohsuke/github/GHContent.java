@@ -423,6 +423,8 @@ public class GHContent extends GitHubInteractiveObject implements Refreshable {
      * @throws IOException
      *             Signals that an I/O exception has occurred.
      */
+    @SuppressFBWarnings(value = "USO_UNSAFE_METHOD_SYNCHRONIZATION",
+            justification = "Existing public/protected synchronized contract; changing the lock could affect subclasses")
     @Override
     public synchronized void refresh() throws IOException {
         root().createRequest().setRawUrlPath(url).fetchInto(this);

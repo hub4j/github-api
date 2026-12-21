@@ -135,6 +135,8 @@ public class GHRateLimit {
      * @param integrationManifest
      *            the integration manifest
      */
+    @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW",
+            justification = "JSON creator argument validation; class cannot be made final without breaking API")
     @JsonCreator
     GHRateLimit(@Nonnull @JsonProperty("core") Record core,
             @Nonnull @JsonProperty("search") Record search,

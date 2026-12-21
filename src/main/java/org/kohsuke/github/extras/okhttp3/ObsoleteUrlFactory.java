@@ -367,6 +367,8 @@ public final class ObsoleteUrlFactory implements URLStreamHandlerFactory, Clonea
             this.client = client;
         }
 
+        @SuppressFBWarnings(value = "AT_STALE_THREAD_WRITE_OF_PRIMITIVE",
+                justification = "Deprecated external code; HttpURLConnection instances are confined to the application thread")
         @Override
         public void connect() throws IOException {
             if (executed)
@@ -634,6 +636,8 @@ public final class ObsoleteUrlFactory implements URLStreamHandlerFactory, Clonea
             return call = clientBuilder.build().newCall(request);
         }
 
+        @SuppressFBWarnings(value = "AT_STALE_THREAD_WRITE_OF_PRIMITIVE",
+                justification = "Deprecated external code; HttpURLConnection instances are confined to the application thread")
         private Response getResponse(boolean networkResponseOnError) throws IOException {
             synchronized (lock) {
                 if (response != null)
@@ -753,6 +757,8 @@ public final class ObsoleteUrlFactory implements URLStreamHandlerFactory, Clonea
             setFixedLengthStreamingMode((long) contentLength);
         }
 
+        @SuppressFBWarnings(value = "AT_NONATOMIC_64BIT_PRIMITIVE",
+                justification = "Deprecated external code; HttpURLConnection instances are confined to the application thread")
         @Override
         public void setFixedLengthStreamingMode(long contentLength) {
             if (super.connected)
@@ -773,6 +779,8 @@ public final class ObsoleteUrlFactory implements URLStreamHandlerFactory, Clonea
             }
         }
 
+        @SuppressFBWarnings(value = "USO_UNSAFE_ACCESSIBLE_OBJECT_SYNCHRONIZATION",
+                justification = "Deprecated external code; lock is a private final field, url is the inherited URLConnection field")
         @Override
         public void onResponse(Call call, Response response) {
             synchronized (lock) {

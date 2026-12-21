@@ -1530,6 +1530,8 @@ public class GHRepository extends GHObject {
      * @throws IOException
      *             In case of any networking error or error from the server.
      */
+    @SuppressFBWarnings(value = "AT_STALE_THREAD_WRITE_OF_PRIMITIVE",
+            justification = "GHRepository is a data object and is not designed for concurrent mutation")
     public void archive() throws IOException {
         set().archive();
         // Generally would not update this record,
@@ -1832,6 +1834,8 @@ public class GHRepository extends GHObject {
      * @param value
      *            true if you want commits returned in paginated form.
      */
+    @SuppressFBWarnings(value = "AT_STALE_THREAD_WRITE_OF_PRIMITIVE",
+            justification = "GHRepository is a data object and is not designed for concurrent mutation")
     public void setCompareUsePaginatedCommits(boolean value) {
         compareUsePaginatedCommits = value;
     }

@@ -41,36 +41,6 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Latest repository exist.
-     */
-    @Test
-    public void LatestRepositoryExist() {
-        try {
-            // add the repository that have latest release
-            GHRelease release = gitHub.getRepository("kamontat/CheckIDNumber").getLatestRelease();
-            assertThat(release.getTagName(), equalTo("v3.0"));
-        } catch (IOException e) {
-            e.printStackTrace();
-            fail();
-        }
-    }
-
-    /**
-     * Latest repository not exist.
-     */
-    @Test
-    public void LatestRepositoryNotExist() {
-        try {
-            // add the repository that `NOT` have latest release
-            GHRelease release = gitHub.getRepository("kamontat/Java8Example").getLatestRelease();
-            assertThat(release, nullValue());
-        } catch (IOException e) {
-            e.printStackTrace();
-            fail();
-        }
-    }
-
-    /**
      * Adds the collaborators.
      *
      * @throws Exception
@@ -269,6 +239,19 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Gets the branch URL encoded.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void getBranch_URLEncoded() throws Exception {
+        GHRepository repo = getRepository();
+        GHBranch branch = repo.getBranch("test/#UrlEncode");
+        assertThat(branch.getName(), is("test/#UrlEncode"));
+    }
+
+    /**
      * Gets the branch non existent but 200 status.
      *
      * @throws Exception
@@ -293,19 +276,6 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
                             + mockGitHub.apiServer().baseUrl()
                             + "/repos/hub4j-test-org/github-api/branches/test/NonExistent"));
         }
-    }
-
-    /**
-     * Gets the branch URL encoded.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void getBranch_URLEncoded() throws Exception {
-        GHRepository repo = getRepository();
-        GHBranch branch = repo.getBranch("test/#UrlEncode");
-        assertThat(branch.getName(), is("test/#UrlEncode"));
     }
 
     /**
@@ -811,6 +781,36 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
         GHRepository r = getRepository();
 
         assertThat(r.isDisabled(), is(true));
+    }
+
+    /**
+     * Latest repository exist.
+     */
+    @Test
+    public void LatestRepositoryExist() {
+        try {
+            // add the repository that have latest release
+            GHRelease release = gitHub.getRepository("kamontat/CheckIDNumber").getLatestRelease();
+            assertThat(release.getTagName(), equalTo("v3.0"));
+        } catch (IOException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+
+    /**
+     * Latest repository not exist.
+     */
+    @Test
+    public void LatestRepositoryNotExist() {
+        try {
+            // add the repository that `NOT` have latest release
+            GHRelease release = gitHub.getRepository("kamontat/Java8Example").getLatestRelease();
+            assertThat(release, nullValue());
+        } catch (IOException e) {
+            e.printStackTrace();
+            fail();
+        }
     }
 
     /**
@@ -1549,32 +1549,6 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Test getTopReferralPaths.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void testGetTopReferralPaths() throws Exception {
-        GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
-        List<GHRepositoryTrafficTopReferralPath> referralPaths = repository.getTopReferralPaths();
-        assertThat(referralPaths.size(), greaterThan(0));
-    }
-
-    /**
-     * Test getTopReferralSources.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void testGetTopReferralSources() throws Exception {
-        GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
-        List<GHRepositoryTrafficTopReferralSources> referralSources = repository.getTopReferralSources();
-        assertThat(referralSources.size(), greaterThan(0));
-    }
-
-    /**
      * Test getters.
      *
      * @throws IOException
@@ -1613,15 +1587,29 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Test getVulnerabilityAlerts.
+     * Test getTopReferralPaths.
      *
      * @throws Exception
      *             the exception
      */
     @Test
-    public void testIsVulnerabilityAlertsEnabled() throws Exception {
+    public void testGetTopReferralPaths() throws Exception {
         GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
-        assertThat(repository.isVulnerabilityAlertsEnabled(), is(true));
+        List<GHRepositoryTrafficTopReferralPath> referralPaths = repository.getTopReferralPaths();
+        assertThat(referralPaths.size(), greaterThan(0));
+    }
+
+    /**
+     * Test getTopReferralSources.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testGetTopReferralSources() throws Exception {
+        GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
+        List<GHRepositoryTrafficTopReferralSources> referralSources = repository.getTopReferralSources();
+        assertThat(referralSources.size(), greaterThan(0));
     }
 
     /**
@@ -1642,6 +1630,18 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
                 assertThat(content2, equalTo(content1));
             }
         }
+    }
+
+    /**
+     * Test getVulnerabilityAlerts.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testIsVulnerabilityAlertsEnabled() throws Exception {
+        GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
+        assertThat(repository.isVulnerabilityAlertsEnabled(), is(true));
     }
 
     /**

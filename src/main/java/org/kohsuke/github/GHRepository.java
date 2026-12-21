@@ -2244,6 +2244,19 @@ public class GHRepository extends GHObject {
     }
 
     /**
+     * Gets a workflow by id.
+     *
+     * @param id
+     *            the id of the workflow run
+     * @return the workflow run
+     * @throws IOException
+     *             the io exception
+     */
+    public GHWorkflow getWorkflow(long id) throws IOException {
+        return getWorkflow(String.valueOf(id));
+    }
+
+    /**
      * Gets a workflow by name of the file.
      *
      * @param nameOrId
@@ -2257,19 +2270,6 @@ public class GHRepository extends GHObject {
                 .withUrlPath(getApiTailUrl("actions/workflows"), nameOrId)
                 .fetch(GHWorkflow.class)
                 .wrapUp(this);
-    }
-
-    /**
-     * Gets a workflow by id.
-     *
-     * @param id
-     *            the id of the workflow run
-     * @return the workflow run
-     * @throws IOException
-     *             the io exception
-     */
-    public GHWorkflow getWorkflow(long id) throws IOException {
-        return getWorkflow(String.valueOf(id));
     }
 
     /**
@@ -2334,6 +2334,16 @@ public class GHRepository extends GHObject {
      */
     public boolean hasDownloads() {
         return hasDownloads;
+    }
+
+    /**
+     * Hash code.
+     *
+     * @return the int
+     */
+    @Override
+    public int hashCode() {
+        return ("Repository:" + getOwnerName() + ":" + name).hashCode();
     }
 
     /**
@@ -2418,16 +2428,6 @@ public class GHRepository extends GHObject {
      */
     public boolean hasWiki() {
         return hasWiki;
-    }
-
-    /**
-     * Hash code.
-     *
-     * @return the int
-     */
-    @Override
-    public int hashCode() {
-        return ("Repository:" + getOwnerName() + ":" + name).hashCode();
     }
 
     /**
@@ -2653,6 +2653,17 @@ public class GHRepository extends GHObject {
     }
 
     /**
+     * Lists all the commits.
+     *
+     * @return the paged iterable
+     */
+    public PagedIterable<GHCommit> listCommits() {
+        return root().createRequest()
+                .withUrlPath(String.format("/repos/%s/%s/commits", getOwnerName(), name))
+                .toIterable(GHCommit[].class, item -> item.wrapUp(this));
+    }
+
+    /**
      * /** Lists all the commit statuses attached to the given commit, newer ones first.
      *
      * @param sha1
@@ -2663,17 +2674,6 @@ public class GHRepository extends GHObject {
         return root().createRequest()
                 .withUrlPath(String.format("/repos/%s/%s/statuses/%s", getOwnerName(), name, sha1))
                 .toIterable(GHCommitStatus[].class, null);
-    }
-
-    /**
-     * Lists all the commits.
-     *
-     * @return the paged iterable
-     */
-    public PagedIterable<GHCommit> listCommits() {
-        return root().createRequest()
-                .withUrlPath(String.format("/repos/%s/%s/commits", getOwnerName(), name))
-                .toIterable(GHCommit[].class, item -> item.wrapUp(this));
     }
 
     /**

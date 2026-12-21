@@ -66,6 +66,59 @@ public class GHContentIntegrationTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Test creating content with custom author and committer via GHContentBuilder.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testCreateWithAuthorCommitter() throws Exception {
+        GHRepository ghRepository = getTempRepository();
+        GHContentUpdateResponse response = ghRepository.createContent()
+                .message("Creating with custom author and committer")
+                .path("author-committer-test.md")
+                .content("test content\n")
+                .author("John Doe", "john@example.com")
+                .committer("Service Account", "service@example.com")
+                .commit();
+
+        assertThat(response.getContent(), notNullValue());
+        assertThat(response.getCommit(), notNullValue());
+        assertThat(response.getCommit().getAuthor().getName(), equalTo("John Doe"));
+        assertThat(response.getCommit().getAuthor().getEmail(), equalTo("john@example.com"));
+        assertThat(response.getCommit().getCommitter().getName(), equalTo("Service Account"));
+        assertThat(response.getCommit().getCommitter().getEmail(), equalTo("service@example.com"));
+    }
+
+    /**
+     * Test creating content with custom author and committer with date via GHContentBuilder.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @SuppressWarnings("deprecation")
+    @Test
+    public void testCreateWithAuthorCommitterAndDate() throws Exception {
+        GHRepository ghRepository = getTempRepository();
+        GHContentUpdateResponse response = ghRepository.createContent()
+                .message("Creating with custom author and committer")
+                .path("author-committer-test.md")
+                .content("test content\n")
+                .author("John Doe", "john@example.com", new Date(1234567890000L))
+                .committer("Service Account", "service@example.com", new Date(1234567890000L))
+                .commit();
+
+        assertThat(response.getContent(), notNullValue());
+        assertThat(response.getCommit(), notNullValue());
+        assertThat(response.getCommit().getAuthor().getName(), equalTo("John Doe"));
+        assertThat(response.getCommit().getAuthor().getEmail(), equalTo("john@example.com"));
+        assertThat(response.getCommit().getAuthoredDate(), equalTo(GitHubClient.parseInstant("2009-02-13T23:31:30Z")));
+        assertThat(response.getCommit().getCommitter().getName(), equalTo("Service Account"));
+        assertThat(response.getCommit().getCommitter().getEmail(), equalTo("service@example.com"));
+        assertThat(response.getCommit().getCommitDate(), equalTo(GitHubClient.parseInstant("2009-02-13T23:31:30Z")));
+    }
+
+    /**
      * Test CRUD content.
      *
      * @throws Exception
@@ -144,59 +197,6 @@ public class GHContentIntegrationTest extends AbstractGitHubWireMockTest {
                     endsWith(
                             "/repos/hub4j-test-org/GHContentIntegrationTest/contents/test+directory%20%2350/test%20file-to+create-%231.txt {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/reference/repos#get-repository-content\"}"));
         }
-    }
-
-    /**
-     * Test creating content with custom author and committer via GHContentBuilder.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void testCreateWithAuthorCommitter() throws Exception {
-        GHRepository ghRepository = getTempRepository();
-        GHContentUpdateResponse response = ghRepository.createContent()
-                .message("Creating with custom author and committer")
-                .path("author-committer-test.md")
-                .content("test content\n")
-                .author("John Doe", "john@example.com")
-                .committer("Service Account", "service@example.com")
-                .commit();
-
-        assertThat(response.getContent(), notNullValue());
-        assertThat(response.getCommit(), notNullValue());
-        assertThat(response.getCommit().getAuthor().getName(), equalTo("John Doe"));
-        assertThat(response.getCommit().getAuthor().getEmail(), equalTo("john@example.com"));
-        assertThat(response.getCommit().getCommitter().getName(), equalTo("Service Account"));
-        assertThat(response.getCommit().getCommitter().getEmail(), equalTo("service@example.com"));
-    }
-
-    /**
-     * Test creating content with custom author and committer with date via GHContentBuilder.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @SuppressWarnings("deprecation")
-    @Test
-    public void testCreateWithAuthorCommitterAndDate() throws Exception {
-        GHRepository ghRepository = getTempRepository();
-        GHContentUpdateResponse response = ghRepository.createContent()
-                .message("Creating with custom author and committer")
-                .path("author-committer-test.md")
-                .content("test content\n")
-                .author("John Doe", "john@example.com", new Date(1234567890000L))
-                .committer("Service Account", "service@example.com", new Date(1234567890000L))
-                .commit();
-
-        assertThat(response.getContent(), notNullValue());
-        assertThat(response.getCommit(), notNullValue());
-        assertThat(response.getCommit().getAuthor().getName(), equalTo("John Doe"));
-        assertThat(response.getCommit().getAuthor().getEmail(), equalTo("john@example.com"));
-        assertThat(response.getCommit().getAuthoredDate(), equalTo(GitHubClient.parseInstant("2009-02-13T23:31:30Z")));
-        assertThat(response.getCommit().getCommitter().getName(), equalTo("Service Account"));
-        assertThat(response.getCommit().getCommitter().getEmail(), equalTo("service@example.com"));
-        assertThat(response.getCommit().getCommitDate(), equalTo(GitHubClient.parseInstant("2009-02-13T23:31:30Z")));
     }
 
     /**

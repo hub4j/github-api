@@ -189,20 +189,20 @@ public class GitCommit extends GitHubBridgeAdapterObject {
     }
 
     /**
-     * Gets SHA1.
-     *
-     * @return The SHA1 of this commit
-     */
-    public String getSHA1() {
-        return sha;
-    }
-
-    /**
      * Gets SHA.
      *
      * @return The SHA of this commit
      */
     public String getSha() {
+        return sha;
+    }
+
+    /**
+     * Gets SHA1.
+     *
+     * @return The SHA1 of this commit
+     */
+    public String getSHA1() {
         return sha;
     }
 

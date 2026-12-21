@@ -491,7 +491,6 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
      *      pull_request event</a>
      * @see <a href="https://docs.github.com/en/rest/reference/pulls">Pull Requests</a>
      */
-    @SuppressFBWarnings(value = { "NP_UNWRITTEN_FIELD" }, justification = "JSON API")
     public static class PullRequest extends GHEventPayload {
 
         /**
@@ -539,7 +538,6 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          *
          * @return changes
          */
-        @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected")
         public GHPullRequestChanges getChanges() {
             return changes;
         }
@@ -624,7 +622,6 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
      * @see GHEventPayload.IssueComment
      * @see GHEventPayload.PullRequestReviewComment
      */
-    @SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "JSON API")
     public static class CommentChanges {
 
         /**
@@ -794,7 +791,6 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          *
          * @return changes
          */
-        @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected")
         public GHIssueChanges getChanges() {
             return changes;
         }
@@ -1568,8 +1564,6 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
      *      release event</a>
      * @see <a href="https://docs.github.com/en/rest/reference/repos#releases">Releases</a>
      */
-    @SuppressFBWarnings(value = { "UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR", "NP_UNWRITTEN_FIELD" },
-            justification = "Constructed by JSON deserialization")
     public static class Release extends GHEventPayload {
 
         /**

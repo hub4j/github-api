@@ -17,10 +17,7 @@ import javax.annotation.CheckForNull;
  *
  * @author Yusuke Kokubo
  */
-@SuppressFBWarnings(
-        value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD",
-                "URF_UNREAD_FIELD" },
-        justification = "JSON API")
+@SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" }, justification = "JSON API")
 public class GHBranch extends GitHubInteractiveObject {
     private GHRepository owner;
 

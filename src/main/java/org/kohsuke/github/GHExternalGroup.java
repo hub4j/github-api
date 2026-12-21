@@ -153,13 +153,11 @@ public class GHExternalGroup extends GitHubInteractiveObject implements Refresha
     /**
      * The teams linked to this group
      */
-    @SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "Field comes from JSON deserialization")
     private List<GHLinkedTeam> teams;
 
     /**
      * The external members linked to this group
      */
-    @SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "Field comes from JSON deserialization")
     private List<GHLinkedExternalMember> members;
 
     GHExternalGroup() {

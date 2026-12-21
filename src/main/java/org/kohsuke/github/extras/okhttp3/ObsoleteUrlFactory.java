@@ -78,7 +78,7 @@ import static java.net.HttpURLConnection.HTTP_NO_CONTENT;
  * Rather than pasting this 1100 line gist into your source code, please upgrade to OkHttp's request/response API. Your
  * code will be shorter, easier to read, and you'll be able to use interceptors.
  */
-@SuppressFBWarnings(value = { "EI_EXPOSE_REP", "EI_EXPOSE_REP2" }, justification = "Deprecated external code")
+@SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "Deprecated external code")
 @Deprecated
 public final class ObsoleteUrlFactory implements URLStreamHandlerFactory, Cloneable {
     static final String SELECTED_PROTOCOL = "ObsoleteUrlFactory-Selected-Protocol";
@@ -563,7 +563,6 @@ public final class ObsoleteUrlFactory implements URLStreamHandlerFactory, Clonea
             return client.readTimeoutMillis();
         }
 
-        @SuppressFBWarnings("RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE")
         private Call buildCall() throws IOException {
             if (call != null) {
                 return call;

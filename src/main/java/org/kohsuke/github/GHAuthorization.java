@@ -192,8 +192,6 @@ public class GHAuthorization extends GHObject {
         return fingerprint;
     }
 
-    @SuppressFBWarnings(value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD" },
-            justification = "JSON API")
     private static class App {
         private String url;
         private String name;

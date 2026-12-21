@@ -247,9 +247,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder<GHCommit> {
         COMMITTER_DATE
     }
 
-    @SuppressFBWarnings(
-            value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" },
-            justification = "JSON API")
+    @SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" }, justification = "JSON API")
     private static class CommitSearchResult extends SearchResult<GHCommit> {
         private GHCommit[] items;
 

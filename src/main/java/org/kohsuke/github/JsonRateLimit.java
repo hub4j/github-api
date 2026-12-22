@@ -13,7 +13,7 @@ import javax.annotation.Nonnull;
  *
  * @author Kohsuke Kawaguchi
  */
-class JsonRateLimit {
+final class JsonRateLimit {
 
     /** The resources. */
     @Nonnull

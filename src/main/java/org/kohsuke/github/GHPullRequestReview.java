@@ -53,7 +53,6 @@ public class GHPullRequestReview extends GHObject {
      *
      * @see GHPullRequest#listReviewComments()
      */
-    @SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD" }, justification = "JSON API")
     public static class ReviewComment extends GHObject {
 
         private GHCommentAuthorAssociation authorAssociation;

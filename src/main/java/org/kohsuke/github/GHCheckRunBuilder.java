@@ -323,6 +323,19 @@ public final class GHCheckRunBuilder {
      *
      * @param repo
      *            the repo
+     * @param checkId
+     *            the check id
+     */
+    GHCheckRunBuilder(GHRepository repo, long checkId) {
+        this(repo,
+                repo.root().createRequest().method("PATCH").withUrlPath(repo.getApiTailUrl("check-runs/" + checkId)));
+    }
+
+    /**
+     * Instantiates a new GH check run builder.
+     *
+     * @param repo
+     *            the repo
      * @param name
      *            the name
      * @param headSHA
@@ -336,19 +349,6 @@ public final class GHCheckRunBuilder {
                         .with("name", name)
                         .with("head_sha", headSHA)
                         .withUrlPath(repo.getApiTailUrl("check-runs")));
-    }
-
-    /**
-     * Instantiates a new GH check run builder.
-     *
-     * @param repo
-     *            the repo
-     * @param checkId
-     *            the check id
-     */
-    GHCheckRunBuilder(GHRepository repo, long checkId) {
-        this(repo,
-                repo.root().createRequest().method("PATCH").withUrlPath(repo.getApiTailUrl("check-runs/" + checkId)));
     }
 
     /**

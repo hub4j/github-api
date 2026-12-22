@@ -21,8 +21,6 @@ import java.util.Locale;
  *
  * @see <a href="https://developer.github.com/v3/checks/runs/">documentation</a>
  */
-@SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD", "URF_UNREAD_FIELD" },
-        justification = "JSON API")
 public class GHCheckRun extends GHObject {
 
     /**
@@ -314,7 +312,6 @@ public class GHCheckRun extends GHObject {
      *
      * @return Output of a check run
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected")
     public Output getOutput() {
         return output;
     }

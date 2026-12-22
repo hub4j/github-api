@@ -1107,6 +1107,23 @@ public class AppTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Test organization.
+     *
+     * @throws IOException
+     *             Signals that an I/O exception has occurred.
+     */
+    @Test
+    public void testOrganization() throws IOException {
+        kohsuke();
+        GHOrganization j = gitHub.getOrganization(GITHUB_API_TEST_ORG);
+        GHTeam t = j.getTeams().get("Core Developers");
+
+        assertThat(j.getRepository("jenkins"), notNullValue());
+
+        // t.add(labs.getRepository("xyz"));
+    }
+
+    /**
      * Test org fork.
      *
      * @throws Exception
@@ -1175,23 +1192,6 @@ public class AppTest extends AbstractGitHubWireMockTest {
             sz++;
         }
         assertThat(sz, lessThan(100));
-    }
-
-    /**
-     * Test organization.
-     *
-     * @throws IOException
-     *             Signals that an I/O exception has occurred.
-     */
-    @Test
-    public void testOrganization() throws IOException {
-        kohsuke();
-        GHOrganization j = gitHub.getOrganization(GITHUB_API_TEST_ORG);
-        GHTeam t = j.getTeams().get("Core Developers");
-
-        assertThat(j.getRepository("jenkins"), notNullValue());
-
-        // t.add(labs.getRepository("xyz"));
     }
 
     /**

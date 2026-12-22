@@ -363,6 +363,16 @@ public class GHTeam extends GHObject implements Refreshable {
     }
 
     /**
+     * Hash code.
+     *
+     * @return the int
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, getUrl(), permission, slug, description, privacy);
+    }
+
+    /**
      * Checks if this team has the specified user as a member.
      *
      * @param user
@@ -376,16 +386,6 @@ public class GHTeam extends GHObject implements Refreshable {
         } catch (@SuppressWarnings("unused") IOException ignore) {
             return false;
         }
-    }
-
-    /**
-     * Hash code.
-     *
-     * @return the int
-     */
-    @Override
-    public int hashCode() {
-        return Objects.hash(name, getUrl(), permission, slug, description, privacy);
     }
 
     /**

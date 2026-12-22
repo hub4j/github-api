@@ -689,6 +689,12 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     public void getReleaseExists() throws IOException {
         GHRelease release = gitHub.getOrganization("github").getRepository("hub").getRelease(6839710);
         assertThat(release.getTagName(), equalTo("v2.3.0-pre10"));
+        assertThat(release.getAuthor().getLogin(), equalTo("mislav"));
+        assertThat(release.getMentionsCount(), equalTo(0));
+
+        GHAsset asset = release.getAssets().get(0);
+        assertThat(asset.getUploader().getLogin(), equalTo("mislav"));
+        assertThat(asset.getDigest(), nullValue());
     }
 
     /**

@@ -43,10 +43,12 @@ public class GHRelease extends GHObject {
     private List<GHAsset> assets;
 
     private String assetsUrl;
+    private GHUser author;
     private String body;
     private String discussionUrl;
     private boolean draft;
     private String htmlUrl;
+    private int mentionsCount;
     private String name;
     private boolean prerelease;
     private String publishedAt;
@@ -93,6 +95,16 @@ public class GHRelease extends GHObject {
     }
 
     /**
+     * Gets the author.
+     *
+     * @return the author
+     */
+    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected behavior")
+    public GHUser getAuthor() {
+        return author;
+    }
+
+    /**
      * Gets body.
      *
      * @return the body
@@ -117,6 +129,15 @@ public class GHRelease extends GHObject {
      */
     public URL getHtmlUrl() {
         return GitHubClient.parseURL(htmlUrl);
+    }
+
+    /**
+     * Gets the number of users mentioned in the release.
+     *
+     * @return the mentions count, or 0 if GitHub does not include it in the response
+     */
+    public int getMentionsCount() {
+        return mentionsCount;
     }
 
     /**

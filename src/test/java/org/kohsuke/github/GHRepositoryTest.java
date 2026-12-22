@@ -34,6 +34,12 @@ import static org.kohsuke.github.GHVerification.Reason.UNKNOWN_SIGNATURE_TYPE;
  */
 public class GHRepositoryTest extends AbstractGitHubWireMockTest {
 
+    private static GHRepository createOfflineRepository() throws IOException {
+        return GitHub.getMappingObjectReader()
+                .forType(GHRepository.class)
+                .readValue("{\"name\":\"repo\",\"owner\":{\"login\":\"octo\"}}");
+    }
+
     /**
      * Create default GHRepositoryTest instance
      */
@@ -1400,6 +1406,23 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Updating string content on a branch delegates to the byte[] variant.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testContentUpdateStringWithBranch() throws Exception {
+        GHRepository repo = createOfflineRepository();
+        GHContent raw = GitHub.getMappingObjectReader()
+                .forType(GHContent.class)
+                .readValue("{\"path\":\"f.txt\",\"sha\":\"abc\"}");
+        GHContent content = raw.wrap(repo);
+        assertThrows(IOException.class, () -> content.update("new text", "message", "branch"));
+        assertThat(Arrays.asList(content.getPath()), contains("f.txt"));
+    }
+
+    /**
      * Test create repo action variable.
      *
      * @throws IOException
@@ -1412,6 +1435,20 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
         GHRepositoryVariable variable = repository.getVariable("mynewvariable");
         assertThat(variable.getName(), is("MYNEWVARIABLE"));
         assertThat(variable.getValue(), is("mynewvalue"));
+    }
+
+    /**
+     * Adding binary content to a tree builder wraps the blob creation failure in a GHException.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testCreateTreeAddBinaryFailureIsWrapped() throws Exception {
+        GHTreeBuilder builder = createOfflineRepository().createTree();
+        GHException e = assertThrows(GHException.class, () -> builder.add("a/b.bin", new byte[]{ 1, 2, 3 }, false));
+        assertThat(e.getMessage(), equalTo("Cannot create binary content of 'a/b.bin'"));
+        assertThat(e.getCause(), instanceOf(IOException.class));
     }
 
     /**
@@ -1610,6 +1647,20 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
         GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
         List<GHRepositoryTrafficTopReferralSources> referralSources = repository.getTopReferralSources();
         assertThat(referralSources.size(), greaterThan(0));
+    }
+
+    /**
+     * Repository hash code is derived from owner and name.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testHashCodeIsDerivedFromOwnerAndName() throws Exception {
+        GHRepository a = createOfflineRepository();
+        GHRepository b = createOfflineRepository();
+        assertThat(a.hashCode(), equalTo("Repository:octo:repo".hashCode()));
+        assertThat(a.hashCode(), equalTo(b.hashCode()));
     }
 
     /**

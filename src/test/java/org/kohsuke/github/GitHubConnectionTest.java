@@ -208,6 +208,27 @@ public class GitHubConnectionTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Test github builder with app installation token.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testGithubBuilderWithAppInstallationToken() throws Exception {
+
+        GitHubBuilder builder = new GitHubBuilder().withAppInstallationToken("bogus app token");
+        // assertThat(builder.authorizationProvider, instanceOf(UserAuthorizationProvider.class));
+        assertThat(builder.authorizationProvider.getEncodedAuthorization(), equalTo("token bogus app token"));
+        assertThat(((UserAuthorizationProvider) builder.authorizationProvider).getLogin(), is(emptyString()));
+
+        // test authorization header is set as in the RFC6749
+        GitHub github = builder.build();
+        // change this to get a request
+        assertThat(github.getClient().getEncodedAuthorization(), equalTo("token bogus app token"));
+        assertThat(github.getClient().getLogin(), is(emptyString()));
+    }
+
+    /**
      * Test that GitHub.com GraphQL URL is correctly constructed.
      *
      * @throws Exception
@@ -327,27 +348,6 @@ public class GitHubConnectionTest extends AbstractGitHubWireMockTest {
         GitHub hub = GitHub.connect("kohsuke", "bogus");
         assertThat(GitHubRequest.getApiURL(hub.getClient().getApiUrl(), "/test").toString(),
                 equalTo("https://api.github.com/test"));
-    }
-
-    /**
-     * Test github builder with app installation token.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void testGithubBuilderWithAppInstallationToken() throws Exception {
-
-        GitHubBuilder builder = new GitHubBuilder().withAppInstallationToken("bogus app token");
-        // assertThat(builder.authorizationProvider, instanceOf(UserAuthorizationProvider.class));
-        assertThat(builder.authorizationProvider.getEncodedAuthorization(), equalTo("token bogus app token"));
-        assertThat(((UserAuthorizationProvider) builder.authorizationProvider).getLogin(), is(emptyString()));
-
-        // test authorization header is set as in the RFC6749
-        GitHub github = builder.build();
-        // change this to get a request
-        assertThat(github.getClient().getEncodedAuthorization(), equalTo("token bogus app token"));
-        assertThat(github.getClient().getLogin(), is(emptyString()));
     }
 
     /**

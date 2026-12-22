@@ -168,17 +168,6 @@ public final class GHContentUpdater {
     }
 
     /**
-     * Sets the new file content as a string.
-     *
-     * @param newContent
-     *            the new content
-     * @return this updater
-     */
-    public GHContentUpdater content(String newContent) {
-        return content(newContent.getBytes(StandardCharsets.UTF_8));
-    }
-
-    /**
      * Sets the new file content as raw bytes.
      *
      * @param newContent
@@ -189,6 +178,17 @@ public final class GHContentUpdater {
         this.encodedContent = Base64.getEncoder().encodeToString(newContent);
         req.with("content", encodedContent);
         return this;
+    }
+
+    /**
+     * Sets the new file content as a string.
+     *
+     * @param newContent
+     *            the new content
+     * @return this updater
+     */
+    public GHContentUpdater content(String newContent) {
+        return content(newContent.getBytes(StandardCharsets.UTF_8));
     }
 
     /**

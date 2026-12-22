@@ -34,16 +34,6 @@ public class GHPersonSet<T extends GHPerson> extends HashSet<T> {
     /**
      * Instantiates a new Gh person set.
      *
-     * @param c
-     *            the c
-     */
-    public GHPersonSet(T... c) {
-        super(Arrays.asList(c));
-    }
-
-    /**
-     * Instantiates a new Gh person set.
-     *
      * @param initialCapacity
      *            the initial capacity
      */
@@ -61,6 +51,16 @@ public class GHPersonSet<T extends GHPerson> extends HashSet<T> {
      */
     public GHPersonSet(int initialCapacity, float loadFactor) {
         super(initialCapacity, loadFactor);
+    }
+
+    /**
+     * Instantiates a new Gh person set.
+     *
+     * @param c
+     *            the c
+     */
+    public GHPersonSet(T... c) {
+        super(Arrays.asList(c));
     }
 
     /**

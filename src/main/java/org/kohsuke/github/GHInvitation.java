@@ -13,10 +13,6 @@ import java.net.URL;
  * @see GHRepository#listInvitations() GHRepository#listInvitations()
  * @see <a href="https://docs.github.com/en/rest/collaborators/invitations">Repository invitations API</a>
  */
-@SuppressFBWarnings(
-        value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD",
-                "UUF_UNUSED_FIELD" },
-        justification = "JSON API")
 public class GHInvitation extends GHObject {
 
     private boolean expired;

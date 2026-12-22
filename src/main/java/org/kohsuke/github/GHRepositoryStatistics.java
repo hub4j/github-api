@@ -78,9 +78,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
     /**
      * The type CommitActivity.
      */
-    @SuppressFBWarnings(
-            value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" },
-            justification = "JSON API")
+    @SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "JSON API")
     public static class CommitActivity extends GHObject {
 
         private List<Integer> days;
@@ -123,19 +121,12 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
     /**
      * The type ContributorStats.
      */
-    @SuppressFBWarnings(
-            value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD",
-                    "URF_UNREAD_FIELD" },
-            justification = "JSON API")
+    @SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" }, justification = "JSON API")
     public static class ContributorStats extends GHObject {
 
         /**
          * The type Week.
          */
-        @SuppressFBWarnings(
-                value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD",
-                        "URF_UNREAD_FIELD" },
-                justification = "JSON API")
         public static class Week {
 
             private int a;

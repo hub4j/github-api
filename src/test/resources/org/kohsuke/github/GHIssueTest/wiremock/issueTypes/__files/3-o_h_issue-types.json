@@ -1,0 +1,32 @@
+[
+  {
+    "id": 802584,
+    "node_id": "IT_kwDOAHMfo84ADD8Y",
+    "name": "Task",
+    "description": "A specific piece of work",
+    "color": "yellow",
+    "created_at": "2024-01-25T10:45:48Z",
+    "updated_at": "2024-07-26T10:15:37Z",
+    "is_enabled": true
+  },
+  {
+    "id": 802587,
+    "node_id": "IT_kwDOAHMfo84ADD8b",
+    "name": "Bug",
+    "description": "An unexpected problem or behavior",
+    "color": "red",
+    "created_at": "2024-01-25T10:45:48Z",
+    "updated_at": "2024-07-26T10:15:37Z",
+    "is_enabled": true
+  },
+  {
+    "id": 802590,
+    "node_id": "IT_kwDOAHMfo84ADD8e",
+    "name": "Feature",
+    "description": "A request, idea, or new functionality",
+    "color": "blue",
+    "created_at": "2024-01-25T10:45:48Z",
+    "updated_at": "2024-10-08T08:58:14Z",
+    "is_enabled": true
+  }
+]

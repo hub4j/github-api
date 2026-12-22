@@ -27,12 +27,17 @@ jobs:
       fail-fast: true
     steps:
     - uses: actions/checkout@v7
+    - name: Cache Maven repository
+      uses: actions/cache@v6
+      with:
+        path: ~/.m2/repository
+        key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+        restore-keys: maven-${{ runner.os }}-
     - name: Set up JDK
       uses: actions/setup-java@v6
       with:
         java-version: 17
         distribution: 'temurin'
-        cache: 'maven'
     - name: Maven Install (skipTests)
       env:
         MAVEN_OPTS: ${{ env.JAVA_11_PLUS_MAVEN_OPTS }}
@@ -49,12 +54,17 @@ jobs:
       fail-fast: false
     steps:
     - uses: actions/checkout@v7
+    - name: Cache Maven repository
+      uses: actions/cache@v6
+      with:
+        path: ~/.m2/repository
+        key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+        restore-keys: maven-${{ runner.os }}-
     - name: Set up JDK
       uses: actions/setup-java@v6
       with:
         java-version: 17
         distribution: 'temurin'
-        cache: 'maven'
     - name: Maven Site
       env:
         MAVEN_OPTS: ${{ env.JAVA_11_PLUS_MAVEN_OPTS }}
@@ -73,12 +83,17 @@ jobs:
         java: [ 17, 21 ]
     steps:
     - uses: actions/checkout@v7
+    - name: Cache Maven repository
+      uses: actions/cache@v6
+      with:
+        path: ~/.m2/repository
+        key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+        restore-keys: maven-${{ runner.os }}-
     - name: Set up JDK
       uses: actions/setup-java@v6
       with:
         java-version: ${{ matrix.java }}
         distribution: 'temurin'
-        cache: 'maven'
     # JDK 11+
     - name: Maven Install without Code Coverage
       if: matrix.os == 'windows'
@@ -125,12 +140,17 @@ jobs:
       with:
         name: maven-target-directory
         path: target
+    - name: Cache Maven repository
+      uses: actions/cache@v6
+      with:
+        path: ~/.m2/repository
+        key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+        restore-keys: maven-${{ runner.os }}-
     - name: Set up JDK
       uses: actions/setup-java@v6
       with:
         java-version: 8
         distribution: 'temurin'
-        cache: 'maven'
     - name: Maven Test (no build) Java 8
       run: mvn -B surefire:test -DfailIfNoTests -Dsurefire.excludesFile=src/test/resources/slow-or-flaky-tests.txt
 
@@ -144,11 +164,16 @@ jobs:
       with:
         name: maven-target-directory
         path: target
+    - name: Cache Maven repository
+      uses: actions/cache@v6
+      with:
+        path: ~/.m2/repository
+        key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+        restore-keys: maven-${{ runner.os }}-
     - name: Set up JDK
       uses: actions/setup-java@v6
       with:
         java-version: 11
         distribution: 'temurin'
-        cache: 'maven'
     - name: Maven Test (no build) Java 11
       run: mvn -B surefire:test -DfailIfNoTests -Dsurefire.excludesFile=src/test/resources/slow-or-flaky-tests.txt

@@ -14,12 +14,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Cache Maven repository
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-${{ runner.os }}-
       - name: Set up Maven Central Repository
         uses: actions/setup-java@v6
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: 'maven'
 
       - name: Reset staging
         id: staging

@@ -45,8 +45,6 @@ public class GHRelease extends GHObject {
     private String assetsUrl;
     private GHUser author;
     private String body;
-    private String bodyHtml;
-    private String bodyText;
     private String discussionUrl;
     private boolean draft;
     private String htmlUrl;
@@ -116,24 +114,6 @@ public class GHRelease extends GHObject {
     }
 
     /**
-     * Gets body html.
-     *
-     * @return the body html
-     */
-    public String getBodyHtml() {
-        return bodyHtml;
-    }
-
-    /**
-     * Gets body text.
-     *
-     * @return the body text
-     */
-    public String getBodyText() {
-        return bodyText;
-    }
-
-    /**
      * Gets discussion url. Only present if a discussion relating to the release exists
      *
      * @return the discussion url
@@ -151,8 +131,13 @@ public class GHRelease extends GHObject {
         return GitHubClient.parseURL(htmlUrl);
     }
 
+    /**
+     * Gets the number of users mentioned in the release.
+     *
+     * @return the mentions count, or 0 if GitHub does not include it in the response
+     */
     public int getMentionsCount() {
-        return this.mentionsCount;
+        return mentionsCount;
     }
 
     /**

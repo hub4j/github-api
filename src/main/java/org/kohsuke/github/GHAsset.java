@@ -75,9 +75,9 @@ public class GHAsset extends GHObject {
     }
 
     /**
-     * Gets the digest.
+     * Gets the digest of the asset content, such as {@code sha256:...}.
      *
-     * @return the digest
+     * @return the digest, or null if GitHub has none for this asset
      */
     public String getDigest() {
         return digest;
@@ -144,7 +144,7 @@ public class GHAsset extends GHObject {
      * @return the uploader
      */
     @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected behavior")
-    public GHPerson getUploader() {
+    public GHUser getUploader() {
         return uploader;
     }
 

@@ -76,7 +76,6 @@ public class GHMemberChanges {
             return to;
         }
 
-        @SuppressFBWarnings(value = "UPM_UNCALLED_PRIVATE_METHOD", justification = "Bridge method of getFrom and getTo")
         private Object stringToOrgPermission(String permissionType, Class type) {
             switch (permissionType) {
                 case "admin" :

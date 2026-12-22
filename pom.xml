@@ -35,7 +35,7 @@
     <spring.boot.version>3.3.5</spring.boot.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <spotbugs-maven-plugin.version>4.10.4.1</spotbugs-maven-plugin.version>
-    <spotbugs.version>4.8.6</spotbugs.version>
+    <spotbugs.version>4.10.5</spotbugs.version>
     <spotbugs-maven-plugin.failOnError>true</spotbugs-maven-plugin.failOnError>
     <hamcrest.version>3.0</hamcrest.version>
     <okhttp3.version>4.12.0</okhttp3.version>
@@ -434,6 +434,12 @@
             <groupId>com.github.spotbugs</groupId>
             <artifactId>spotbugs</artifactId>
             <version>${spotbugs.version}</version>
+          </dependency>
+          <!-- spotbugs-maven-plugin pins an older BCEL; newer spotbugs requires the BCEL version it was built against -->
+          <dependency>
+            <groupId>org.apache.bcel</groupId>
+            <artifactId>bcel</artifactId>
+            <version>6.13.0</version>
           </dependency>
         </dependencies>
       </plugin>

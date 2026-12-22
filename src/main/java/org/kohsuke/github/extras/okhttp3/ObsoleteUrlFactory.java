@@ -78,7 +78,7 @@ import static java.net.HttpURLConnection.HTTP_NO_CONTENT;
  * Rather than pasting this 1100 line gist into your source code, please upgrade to OkHttp's request/response API. Your
  * code will be shorter, easier to read, and you'll be able to use interceptors.
  */
-@SuppressFBWarnings(value = { "EI_EXPOSE_REP", "EI_EXPOSE_REP2" }, justification = "Deprecated external code")
+@SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "Deprecated external code")
 @Deprecated
 public final class ObsoleteUrlFactory implements URLStreamHandlerFactory, Cloneable {
     static final String SELECTED_PROTOCOL = "ObsoleteUrlFactory-Selected-Protocol";
@@ -367,6 +367,8 @@ public final class ObsoleteUrlFactory implements URLStreamHandlerFactory, Clonea
             this.client = client;
         }
 
+        @SuppressFBWarnings(value = "AT_STALE_THREAD_WRITE_OF_PRIMITIVE",
+                justification = "Deprecated external code; HttpURLConnection instances are confined to the application thread")
         @Override
         public void connect() throws IOException {
             if (executed)
@@ -563,7 +565,6 @@ public final class ObsoleteUrlFactory implements URLStreamHandlerFactory, Clonea
             return client.readTimeoutMillis();
         }
 
-        @SuppressFBWarnings("RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE")
         private Call buildCall() throws IOException {
             if (call != null) {
                 return call;
@@ -635,6 +636,8 @@ public final class ObsoleteUrlFactory implements URLStreamHandlerFactory, Clonea
             return call = clientBuilder.build().newCall(request);
         }
 
+        @SuppressFBWarnings(value = "AT_STALE_THREAD_WRITE_OF_PRIMITIVE",
+                justification = "Deprecated external code; HttpURLConnection instances are confined to the application thread")
         private Response getResponse(boolean networkResponseOnError) throws IOException {
             synchronized (lock) {
                 if (response != null)
@@ -754,6 +757,8 @@ public final class ObsoleteUrlFactory implements URLStreamHandlerFactory, Clonea
             setFixedLengthStreamingMode((long) contentLength);
         }
 
+        @SuppressFBWarnings(value = "AT_NONATOMIC_64BIT_PRIMITIVE",
+                justification = "Deprecated external code; HttpURLConnection instances are confined to the application thread")
         @Override
         public void setFixedLengthStreamingMode(long contentLength) {
             if (super.connected)
@@ -774,6 +779,8 @@ public final class ObsoleteUrlFactory implements URLStreamHandlerFactory, Clonea
             }
         }
 
+        @SuppressFBWarnings(value = "USO_UNSAFE_ACCESSIBLE_OBJECT_SYNCHRONIZATION",
+                justification = "Deprecated external code; lock is a private final field, url is the inherited URLConnection field")
         @Override
         public void onResponse(Call call, Response response) {
             synchronized (lock) {

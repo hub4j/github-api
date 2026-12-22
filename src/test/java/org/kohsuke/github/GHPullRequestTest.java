@@ -226,6 +226,48 @@ public class GHPullRequestTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Test converting a pull request that is ready for review to draft.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void convertToDraft() throws Exception {
+        // Create a non-draft PR first
+        GHPullRequest p = getRepository()
+                .createPullRequest("convertToDraft", "test/stable", "main", "## test", false, false);
+        assertThat(p.isDraft(), is(false));
+
+        // Convert it to draft
+        p.convertToDraft();
+
+        // Verify it's now a draft
+        assertThat(p.isDraft(), is(true));
+    }
+
+    /**
+     * Converting a draft pull request to draft throws an exception.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void convertToDraftFromDraft() throws Exception {
+        // Create a draft PR
+        GHPullRequest p = getRepository()
+                .createPullRequest("convertToDraftFromDraft", "test/stable", "main", "## test", false, true);
+        assertThat(p.isDraft(), is(true));
+
+        // Attempting to convert a draft PR should throw
+        try {
+            p.convertToDraft();
+            fail("Expected IllegalStateException");
+        } catch (IllegalStateException e) {
+            assertThat(e.getMessage(), equalTo("Pull request is already a draft"));
+        }
+    }
+
+    /**
      * Creates the draft pull request.
      *
      * @throws Exception

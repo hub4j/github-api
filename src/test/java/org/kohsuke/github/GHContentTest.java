@@ -116,6 +116,20 @@ public class GHContentTest {
     }
 
     /**
+     * Only files are requested as raw content.
+     *
+     * @throws Exception
+     *             if the test request fails
+     */
+    @Test
+    public void readNonFileDoesNotRequestRawContent() throws Exception {
+        Fixture fixture = new Fixture(file("none", "", 0).replace("\"type\":\"file\"", "\"type\":\"submodule\""));
+        GHContent content = fixture.repository().getFileContent("dir/file", "feature");
+        assertThrows(UnsupportedOperationException.class, content::read);
+        assertThat(fixture.requests.size(), equalTo(2));
+    }
+
+    /**
      * Small files continue to use the inline base64 content.
      *
      * @throws Exception

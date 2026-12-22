@@ -13,12 +13,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Cache Maven repository
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-${{ runner.os }}-
       - name: Set up Maven Central Repository
         uses: actions/setup-java@v6
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: 'maven'
 
       - name: Maven Install and Site with Code Coverage
         env:
@@ -36,12 +41,17 @@ jobs:
     needs: build
     steps:
       - uses: actions/checkout@v7
+      - name: Cache Maven repository
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-${{ runner.os }}-
       - name: Set up Maven Central Repository
         uses: actions/setup-java@v6
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: 'maven'
           server-id: sonatype-nexus-staging
           server-username: MAVEN_USERNAME
           server-password: MAVEN_PASSWORD

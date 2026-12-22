@@ -14,10 +14,7 @@ import javax.annotation.Nonnull;
  * @param <T>
  *            the type parameter
  */
-@SuppressFBWarnings(
-        value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD",
-                "UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR" },
-        justification = "Constructed by JSON API")
+@SuppressFBWarnings(value = "UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR", justification = "Constructed by JSON API")
 public class PagedSearchIterable<T> extends PagedIterable<T> {
     private final Class<? extends SearchResult<T>> receiverType;
 

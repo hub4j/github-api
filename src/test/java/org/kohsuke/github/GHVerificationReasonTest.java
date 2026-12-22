@@ -149,21 +149,6 @@ public class GHVerificationReasonTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Test no user.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void testNoUser() throws Exception {
-        GHRepository r = gitHub.getRepository("hub4j/github-api");
-        GHCommit commit = r.getCommit("86a2e245aa6d71d54923655066049d9e21a15f07");
-        assertThat(commit.getCommitShortInfo().getAuthor().getName(), equalTo("Sourabh Parkala"));
-        assertThat(commit.getCommitShortInfo().getVerification().isVerified(), is(false));
-        assertThat(commit.getCommitShortInfo().getVerification().getReason(), equalTo(GHVerification.Reason.NO_USER));
-    }
-
-    /**
      * Test not signing key.
      *
      * @throws Exception
@@ -177,6 +162,21 @@ public class GHVerificationReasonTest extends AbstractGitHubWireMockTest {
         assertThat(commit.getCommitShortInfo().getVerification().isVerified(), is(false));
         assertThat(commit.getCommitShortInfo().getVerification().getReason(),
                 equalTo(GHVerification.Reason.NOT_SIGNING_KEY));
+    }
+
+    /**
+     * Test no user.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testNoUser() throws Exception {
+        GHRepository r = gitHub.getRepository("hub4j/github-api");
+        GHCommit commit = r.getCommit("86a2e245aa6d71d54923655066049d9e21a15f07");
+        assertThat(commit.getCommitShortInfo().getAuthor().getName(), equalTo("Sourabh Parkala"));
+        assertThat(commit.getCommitShortInfo().getVerification().isVerified(), is(false));
+        assertThat(commit.getCommitShortInfo().getVerification().getReason(), equalTo(GHVerification.Reason.NO_USER));
     }
 
     /**

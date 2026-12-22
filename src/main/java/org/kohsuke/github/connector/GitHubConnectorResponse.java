@@ -1,6 +1,5 @@
 package org.kohsuke.github.connector;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.io.IOUtils;
 
 import java.io.ByteArrayInputStream;
@@ -107,7 +106,6 @@ public abstract class GitHubConnectorResponse implements Closeable {
      * @return the headers for this response.
      */
     @Nonnull
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable map of unmodifiable lists")
     public Map<String, List<String>> allHeaders() {
         return headers;
     }

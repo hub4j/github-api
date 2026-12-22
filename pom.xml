@@ -78,8 +78,8 @@
     <okio.version>3.17.0</okio.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <spotbugs-maven-plugin.failOnError>true</spotbugs-maven-plugin.failOnError>
-    <spotbugs-maven-plugin.version>4.10.3.0</spotbugs-maven-plugin.version>
-    <spotbugs.version>4.8.6</spotbugs.version>
+    <spotbugs-maven-plugin.version>4.10.4.1</spotbugs-maven-plugin.version>
+    <spotbugs.version>4.10.5</spotbugs.version>
     <spring.boot.version>3.4.5</spring.boot.version>
     <surefire.argLine></surefire.argLine>
   </properties>
@@ -103,7 +103,7 @@
       <dependency>
         <groupId>org.slf4j</groupId>
         <artifactId>slf4j-bom</artifactId>
-        <version>2.0.18</version>
+        <version>2.0.20</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -217,7 +217,7 @@
     <dependency>
       <groupId>com.google.guava</groupId>
       <artifactId>guava</artifactId>
-      <version>33.6.0-jre</version>
+      <version>33.7.2-jre</version>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -268,7 +268,7 @@
     <dependency>
       <groupId>org.mockito</groupId>
       <artifactId>mockito-core</artifactId>
-      <version>5.23.0</version>
+      <version>5.25.0</version>
       <scope>test</scope>
     </dependency>
     <!--
@@ -325,7 +325,7 @@
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-help-plugin</artifactId>
-          <version>3.5.1</version>
+          <version>3.5.2</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
@@ -348,7 +348,7 @@
         </plugin>
         <plugin>
           <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.5.6</version>
+          <version>3.7.0</version>
           <configuration>
             <!-- SUREFIRE-1226 workaround -->
             <trimStackTrace>false</trimStackTrace>
@@ -473,7 +473,7 @@
       <plugin>
         <groupId>com.diffplug.spotless</groupId>
         <artifactId>spotless-maven-plugin</artifactId>
-        <version>2.46.1</version>
+        <version>3.12.0</version>
         <configuration>
           <java>
             <includes>
@@ -486,7 +486,7 @@
               <file>${basedir}/src/build/eclipse/formatter.xml</file>
               <sortMembersEnabled>true</sortMembersEnabled>
               <sortMembersVisibilityOrderEnabled>true</sortMembersVisibilityOrderEnabled>
-              <sortMembersDoNotSortFields>false</sortMembersDoNotSortFields>
+              <sortMembersDoNotSortFields>true</sortMembersDoNotSortFields>
             </eclipse>
 
             <importOrder>
@@ -571,6 +571,12 @@
             <groupId>com.github.spotbugs</groupId>
             <artifactId>spotbugs</artifactId>
             <version>${spotbugs.version}</version>
+          </dependency>
+          <!-- spotbugs-maven-plugin pins an older BCEL; newer spotbugs requires the BCEL version it was built against -->
+          <dependency>
+            <groupId>org.apache.bcel</groupId>
+            <artifactId>bcel</artifactId>
+            <version>6.13.0</version>
           </dependency>
         </dependencies>
         <executions>
@@ -688,7 +694,7 @@
       <extension>
         <groupId>org.apache.maven.scm</groupId>
         <artifactId>maven-scm-manager-plexus</artifactId>
-        <version>2.1.0</version>
+        <version>2.2.1</version>
       </extension>
     </extensions>
   </build>

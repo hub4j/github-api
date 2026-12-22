@@ -296,7 +296,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the base
      */
     public GHCommitPointer getBase() {
-        return base;
+        return base == null ? null : base.wrapUp(this);
     }
 
     //
@@ -364,7 +364,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the head
      */
     public GHCommitPointer getHead() {
-        return head;
+        return head == null ? null : head.wrapUp(this);
     }
 
     /**
@@ -374,18 +374,6 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      */
     public URL getIssueUrl() {
         return GitHubClient.parseURL(issueUrl);
-    }
-
-    /**
-     * See <a href="https://developer.github.com/changes/2013-04-25-deprecating-merge-commit-sha">GitHub blog post</a>
-     *
-     * @return the merge commit sha
-     * @throws IOException
-     *             the io exception
-     */
-    public String getMergeCommitSha() throws IOException {
-        populate();
-        return mergeCommitSha;
     }
 
     /**
@@ -412,6 +400,18 @@ public class GHPullRequest extends GHIssue implements Refreshable {
     public String getMergeableState() throws IOException {
         populate();
         return mergeableState;
+    }
+
+    /**
+     * See <a href="https://developer.github.com/changes/2013-04-25-deprecating-merge-commit-sha">GitHub blog post</a>
+     *
+     * @return the merge commit sha
+     * @throws IOException
+     *             the io exception
+     */
+    public String getMergeCommitSha() throws IOException {
+        populate();
+        return mergeCommitSha;
     }
 
     /**

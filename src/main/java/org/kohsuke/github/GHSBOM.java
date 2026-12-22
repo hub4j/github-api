@@ -14,8 +14,7 @@ import javax.annotation.CheckForNull;
  * @see GHRepository#getSBOM()
  * @see <a href="https://docs.github.com/en/rest/dependency-graph/sboms">GitHub SBOM API</a>
  */
-@SuppressFBWarnings(value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD" },
-        justification = "JSON API")
+@SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "JSON API")
 public class GHSBOM {
 
     /**
@@ -296,7 +295,6 @@ public class GHSBOM {
      *
      * @return the creation info
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected behavior")
     public CreationInfo getCreationInfo() {
         return creationInfo;
     }

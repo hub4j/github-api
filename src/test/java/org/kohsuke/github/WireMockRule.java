@@ -57,6 +57,28 @@ public class WireMockRule implements MethodRule, TestRule, Container, Stubbing, 
     /**
      * Instantiates a new wire mock rule.
      *
+     * @param port
+     *            the port
+     */
+    public WireMockRule(int port) {
+        this(WireMockConfiguration.wireMockConfig().port(port));
+    }
+
+    /**
+     * Instantiates a new wire mock rule.
+     *
+     * @param port
+     *            the port
+     * @param httpsPort
+     *            the https port
+     */
+    public WireMockRule(int port, Integer httpsPort) {
+        this(WireMockConfiguration.wireMockConfig().port(port).httpsPort(httpsPort));
+    }
+
+    /**
+     * Instantiates a new wire mock rule.
+     *
      * @param options
      *            the options
      */
@@ -75,28 +97,6 @@ public class WireMockRule implements MethodRule, TestRule, Container, Stubbing, 
     public WireMockRule(Options options, boolean failOnUnmatchedRequests) {
         this.options = options;
         this.failOnUnmatchedRequests = failOnUnmatchedRequests;
-    }
-
-    /**
-     * Instantiates a new wire mock rule.
-     *
-     * @param port
-     *            the port
-     */
-    public WireMockRule(int port) {
-        this(WireMockConfiguration.wireMockConfig().port(port));
-    }
-
-    /**
-     * Instantiates a new wire mock rule.
-     *
-     * @param port
-     *            the port
-     * @param httpsPort
-     *            the https port
-     */
-    public WireMockRule(int port, Integer httpsPort) {
-        this(WireMockConfiguration.wireMockConfig().port(port).httpsPort(httpsPort));
     }
 
     /**
@@ -387,6 +387,17 @@ public class WireMockRule implements MethodRule, TestRule, Container, Stubbing, 
     }
 
     /**
+     * Gets the served stub.
+     *
+     * @param id
+     *            the id
+     * @return the served stub
+     */
+    public SingleServedStubResult getServedStub(UUID id) {
+        return wireMockServer.getServedStub(id);
+    }
+
+    /**
      * Gets the serve events.
      *
      * @return the serve events
@@ -404,17 +415,6 @@ public class WireMockRule implements MethodRule, TestRule, Container, Stubbing, 
      */
     public GetServeEventsResult getServeEvents(ServeEventQuery serveEventQuery) {
         return wireMockServer.getServeEvents(serveEventQuery);
-    }
-
-    /**
-     * Gets the served stub.
-     *
-     * @param id
-     *            the id
-     * @return the served stub
-     */
-    public SingleServedStubResult getServedStub(UUID id) {
-        return wireMockServer.getServedStub(id);
     }
 
     /**
@@ -826,16 +826,6 @@ public class WireMockRule implements MethodRule, TestRule, Container, Stubbing, 
     /**
      * Verify.
      *
-     * @param requestPatternBuilder
-     *            the request pattern builder
-     */
-    public void verify(RequestPatternBuilder requestPatternBuilder) {
-        wireMockServer.verify(requestPatternBuilder);
-    }
-
-    /**
-     * Verify.
-     *
      * @param count
      *            the count
      * @param requestPatternBuilder
@@ -843,6 +833,16 @@ public class WireMockRule implements MethodRule, TestRule, Container, Stubbing, 
      */
     public void verify(int count, RequestPatternBuilder requestPatternBuilder) {
         wireMockServer.verify(count, requestPatternBuilder);
+    }
+
+    /**
+     * Verify.
+     *
+     * @param requestPatternBuilder
+     *            the request pattern builder
+     */
+    public void verify(RequestPatternBuilder requestPatternBuilder) {
+        wireMockServer.verify(requestPatternBuilder);
     }
 
     private Statement apply(final Statement base, final String methodName) {

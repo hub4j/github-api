@@ -59,20 +59,20 @@ public class GHDeployKey {
      * Gets added_by
      *
      * @return the added_by
+     * @deprecated Use {@link #getAddedBy()}
      */
-    public String getAddedBy() {
-        return addedBy;
+    @Deprecated
+    public String getAdded_by() {
+        return getAddedBy();
     }
 
     /**
      * Gets added_by
      *
      * @return the added_by
-     * @deprecated Use {@link #getAddedBy()}
      */
-    @Deprecated
-    public String getAdded_by() {
-        return getAddedBy();
+    public String getAddedBy() {
+        return addedBy;
     }
 
     /**
@@ -135,20 +135,20 @@ public class GHDeployKey {
      * Is read_only
      *
      * @return true if the key can only read. False if the key has write permission as well.
+     * @deprecated {@link #isReadOnly()}
      */
-    public boolean isReadOnly() {
-        return readOnly;
+    @Deprecated
+    public boolean isRead_only() {
+        return isReadOnly();
     }
 
     /**
      * Is read_only
      *
      * @return true if the key can only read. False if the key has write permission as well.
-     * @deprecated {@link #isReadOnly()}
      */
-    @Deprecated
-    public boolean isRead_only() {
-        return isReadOnly();
+    public boolean isReadOnly() {
+        return readOnly;
     }
 
     /**

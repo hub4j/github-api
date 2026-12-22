@@ -79,6 +79,18 @@ public abstract class AbstractGitHubWireMockTest {
     /**
      * Assert that.
      *
+     * @param reason
+     *            the reason
+     * @param assertion
+     *            the assertion
+     */
+    public static void assertThat(String reason, boolean assertion) {
+        MatcherAssert.assertThat(reason, assertion);
+    }
+
+    /**
+     * Assert that.
+     *
      * @param <T>
      *            the generic type
      * @param reason
@@ -90,18 +102,6 @@ public abstract class AbstractGitHubWireMockTest {
      */
     public static <T> void assertThat(String reason, T actual, Matcher<? super T> matcher) {
         MatcherAssert.assertThat(reason, actual, matcher);
-    }
-
-    /**
-     * Assert that.
-     *
-     * @param reason
-     *            the reason
-     * @param assertion
-     *            the assertion
-     */
-    public static void assertThat(String reason, boolean assertion) {
-        MatcherAssert.assertThat(reason, assertion);
     }
 
     /**

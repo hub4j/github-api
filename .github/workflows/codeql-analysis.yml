@@ -14,6 +14,7 @@ name: "CodeQL"
 on:
   push:
     branches: [ main, gh-pages ]
+  merge_group:
   pull_request:
     # The branches below must be a subset of the branches above
     branches: [ main ]
@@ -22,6 +23,10 @@ on:
 
 permissions:
   contents: read
+
+env:
+  # Try Google's mirror of Maven Central first, to avoid HTTP 429s from Maven Central
+  MAVEN_ARGS: "-gs .github/maven-settings.xml"
 
 jobs:
   analyze:
@@ -42,13 +47,22 @@ jobs:
 
     steps:
     - name: Set up JDK
-      uses: actions/setup-java@v5
+      uses: actions/setup-java@v6
       with:
         distribution: 'temurin'
         java-version: 17
 
     - name: Checkout repository
       uses: actions/checkout@v7
+
+    - name: Cache Maven repository
+      uses: actions/cache@v6
+      with:
+        path: ~/.m2/repository
+        key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+        restore-keys: |
+          maven-${{ runner.os }}-${{ github.job }}-
+          maven-${{ runner.os }}-
 
     # Initializes the CodeQL tools for scanning.
     - name: Initialize CodeQL

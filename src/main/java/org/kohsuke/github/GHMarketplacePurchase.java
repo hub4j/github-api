@@ -1,7 +1,6 @@
 package org.kohsuke.github;
 
 import com.infradna.tool.bridge_method_injector.WithBridgeMethods;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 import java.time.Instant;
 import java.util.Date;
@@ -20,7 +19,6 @@ public class GHMarketplacePurchase extends GitHubInteractiveObject {
     private String freeTrialEndsOn;
     private String nextBillingDate;
     private boolean onFreeTrial;
-    @SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "Field comes from JSON deserialization")
     private GHMarketplacePlan plan;
     private Long unitCount;
     private String updatedAt;

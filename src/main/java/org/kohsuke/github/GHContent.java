@@ -57,6 +57,34 @@ public class GHContent extends GitHubInteractiveObject implements Refreshable {
     }
 
     /**
+     * Creates a builder that can be used to delete this file.
+     *
+     * <p>
+     * Unlike the {@link #delete(String)} convenience methods, this builder supports setting the author and committer of
+     * the resulting commit.
+     *
+     * @return a content deleter
+     * @see GHContentDeleter
+     */
+    public GHContentDeleter createDelete() {
+        return new GHContentDeleter(this);
+    }
+
+    /**
+     * Creates a builder that can be used to update this file's content.
+     *
+     * <p>
+     * Unlike the {@link #update(String, String)} convenience methods, this builder supports setting the author and
+     * committer of the resulting commit.
+     *
+     * @return a content updater
+     * @see GHContentUpdater
+     */
+    public GHContentUpdater createUpdate() {
+        return new GHContentUpdater(this);
+    }
+
+    /**
      * Delete gh content update response.
      *
      * @param message
@@ -295,43 +323,11 @@ public class GHContent extends GitHubInteractiveObject implements Refreshable {
      * @throws IOException
      *             Signals that an I/O exception has occurred.
      */
+    @SuppressFBWarnings(value = "USO_UNSAFE_METHOD_SYNCHRONIZATION",
+            justification = "Existing public/protected synchronized contract; changing the lock could affect subclasses")
     @Override
     public synchronized void refresh() throws IOException {
         root().createRequest().setRawUrlPath(url).fetchInto(this);
-    }
-
-    /**
-     * Update gh content update response.
-     *
-     * @param newContent
-     *            the new content
-     * @param commitMessage
-     *            the commit message
-     * @return the gh content update response
-     * @throws IOException
-     *             the io exception
-     */
-    @SuppressFBWarnings("DM_DEFAULT_ENCODING")
-    public GHContentUpdateResponse update(String newContent, String commitMessage) throws IOException {
-        return update(newContent.getBytes(), commitMessage, null);
-    }
-
-    /**
-     * Update gh content update response.
-     *
-     * @param newContent
-     *            the new content
-     * @param commitMessage
-     *            the commit message
-     * @param branch
-     *            the branch
-     * @return the gh content update response
-     * @throws IOException
-     *             the io exception
-     */
-    @SuppressFBWarnings("DM_DEFAULT_ENCODING")
-    public GHContentUpdateResponse update(String newContent, String commitMessage, String branch) throws IOException {
-        return update(newContent.getBytes(), commitMessage, branch);
     }
 
     /**
@@ -385,6 +381,40 @@ public class GHContent extends GitHubInteractiveObject implements Refreshable {
 
         this.content = encodedContent;
         return response;
+    }
+
+    /**
+     * Update gh content update response.
+     *
+     * @param newContent
+     *            the new content
+     * @param commitMessage
+     *            the commit message
+     * @return the gh content update response
+     * @throws IOException
+     *             the io exception
+     */
+    @SuppressFBWarnings("DM_DEFAULT_ENCODING")
+    public GHContentUpdateResponse update(String newContent, String commitMessage) throws IOException {
+        return update(newContent.getBytes(), commitMessage, null);
+    }
+
+    /**
+     * Update gh content update response.
+     *
+     * @param newContent
+     *            the new content
+     * @param commitMessage
+     *            the commit message
+     * @param branch
+     *            the branch
+     * @return the gh content update response
+     * @throws IOException
+     *             the io exception
+     */
+    @SuppressFBWarnings("DM_DEFAULT_ENCODING")
+    public GHContentUpdateResponse update(String newContent, String commitMessage, String branch) throws IOException {
+        return update(newContent.getBytes(), commitMessage, branch);
     }
 
     /**

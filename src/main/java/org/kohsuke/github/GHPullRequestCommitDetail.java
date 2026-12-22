@@ -34,10 +34,7 @@ import java.net.URL;
  * @author Luca Milanesio
  * @see GHPullRequest#listCommits() GHPullRequest#listCommits()
  */
-@SuppressFBWarnings(
-        value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD",
-                "URF_UNREAD_FIELD" },
-        justification = "JSON API")
+@SuppressFBWarnings(value = "URF_UNREAD_FIELD", justification = "JSON API")
 public class GHPullRequestCommitDetail {
 
     /**
@@ -82,20 +79,20 @@ public class GHPullRequestCommitDetail {
          * Gets comment count.
          *
          * @return the comment count
+         * @deprecated Use {@link #getCommentCount()}
          */
-        public Integer getCommentCount() {
-            return commentCount;
+        @Deprecated
+        public int getComment_count() {
+            return getCommentCount();
         }
 
         /**
          * Gets comment count.
          *
          * @return the comment count
-         * @deprecated Use {@link #getCommentCount()}
          */
-        @Deprecated
-        public int getComment_count() {
-            return getCommentCount();
+        public Integer getCommentCount() {
+            return commentCount;
         }
 
         /**
@@ -159,20 +156,20 @@ public class GHPullRequestCommitDetail {
          * Gets html url.
          *
          * @return the html url
+         * @deprecated Use {@link #getHtmlUrl()}
          */
-        public URL getHtmlUrl() {
-            return GitHubClient.parseURL(htmlUrl);
+        @Deprecated
+        public URL getHtml_url() {
+            return getHtmlUrl();
         }
 
         /**
          * Gets html url.
          *
          * @return the html url
-         * @deprecated Use {@link #getHtmlUrl()}
          */
-        @Deprecated
-        public URL getHtml_url() {
-            return getHtmlUrl();
+        public URL getHtmlUrl() {
+            return GitHubClient.parseURL(htmlUrl);
         }
 
         /**

@@ -44,86 +44,6 @@ public class GHEventPayloadTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Installation event.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    @Payload("installation_created")
-    public void InstallationCreatedEvent() throws Exception {
-        final GHEventPayload.Installation event = getGitHubBuilder().withEndpoint(mockGitHub.apiServer().baseUrl())
-                .build()
-                .parseEventPayload(payload.asReader(), GHEventPayload.Installation.class);
-
-        assertThat(event.getAction(), is("created"));
-        assertThat(event.getInstallation().getId(), is(43898337L));
-        assertThat(event.getInstallation().getAccount().getLogin(), is("CronFire"));
-
-        assertThat(event.getRepositories().isEmpty(), is(false));
-        assertThat(event.getRepositories().get(0).getId(), is(1296269L));
-        assertThat(event.getRawRepositories().isEmpty(), is(false));
-        assertThat(event.getRawRepositories().get(0).getId(), is(1296269L));
-
-        assertThat(event.getSender().getLogin(), is("Haarolean"));
-    }
-
-    /**
-     * Installation event.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    @Payload("installation_deleted")
-    public void InstallationDeletedEvent() throws Exception {
-        final GHEventPayload.Installation event = getGitHubBuilder().withEndpoint(mockGitHub.apiServer().baseUrl())
-                .build()
-                .parseEventPayload(payload.asReader(), GHEventPayload.Installation.class);
-
-        assertThat(event.getAction(), is("deleted"));
-        assertThat(event.getInstallation().getId(), is(2L));
-        assertThat(event.getInstallation().getAccount().getLogin(), is("octocat"));
-
-        assertThrows(IllegalStateException.class, () -> event.getRepositories().isEmpty());
-        assertThat(event.getRawRepositories().isEmpty(), is(false));
-        assertThat(event.getRawRepositories().get(0).getId(), is(1296269L));
-        assertThat(event.getRawRepositories().get(0).getNodeId(), is("MDEwOlJlcG9zaXRvcnkxMjk2MjY5"));
-        assertThat(event.getRawRepositories().get(0).getName(), is("Hello-World"));
-        assertThat(event.getRawRepositories().get(0).getFullName(), is("octocat/Hello-World"));
-        assertThat(event.getRawRepositories().get(0).isPrivate(), is(false));
-
-        assertThat(event.getSender().getLogin(), is("octocat"));
-    }
-
-    /**
-     * Installation repositories event.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    @Payload("installation_repositories")
-    public void InstallationRepositoriesEvent() throws Exception {
-        final GHEventPayload.InstallationRepositories event = GitHub.offline()
-                .parseEventPayload(payload.asReader(), GHEventPayload.InstallationRepositories.class);
-
-        assertThat(event.getAction(), is("added"));
-        assertThat(event.getInstallation().getId(), is(957387L));
-        assertThat(event.getInstallation().getAccount().getLogin(), is("Codertocat"));
-        assertThat(event.getRepositorySelection(), is("selected"));
-
-        assertThat(event.getRepositoriesAdded().get(0).getId(), is(186853007L));
-        assertThat(event.getRepositoriesAdded().get(0).getNodeId(), is("MDEwOlJlcG9zaXRvcnkxODY4NTMwMDc="));
-        assertThat(event.getRepositoriesAdded().get(0).getName(), is("Space"));
-        assertThat(event.getRepositoriesAdded().get(0).getFullName(), is("Codertocat/Space"));
-        assertThat(event.getRepositoriesAdded().get(0).isPrivate(), is(false));
-
-        assertThat(event.getRepositoriesRemoved(), is(Collections.emptyList()));
-        assertThat(event.getSender().getLogin(), is("Codertocat"));
-    }
-
-    /**
      * Check run event.
      *
      * @throws Exception
@@ -203,24 +123,6 @@ public class GHEventPayloadTest extends AbstractGitHubWireMockTest {
         assertThat(event.getComment().getOwner(), sameInstance(event.getRepository()));
     }
 
-    // TODO uncomment when we have GHPage implemented
-    // @Test
-    // public void gollum() throws Exception {
-    // GHEventPayload.Gollum event =
-    // GitHub.offline().parseEventPayload(payload.asReader(), GHEventPayload.Gollum.class);
-    // assertThat(event.getPages().size(), is(1));
-    // GHPage page = event.getPages().get(0);
-    // assertThat(page.getName(), is("Home"));
-    // assertThat(page.getTitle(), is("Home"));
-    // assertThat(page.getSummary(), nullValue());
-    // assertThat(page.getAction(), is("created"));
-    // assertThat(page.getSha(), is("91ea1bd42aa2ba166b86e8aefe049e9837214e67"));
-    // assertThat(page.getHtmlUrl(), is("https://github.com/baxterthehacker/public-repo/wiki/Home"));
-    // assertThat(event.getRepository().getName(), is("public-repo"));
-    // assertThat(event.getRepository().getOwner().getLogin(), is("baxterthehacker"));
-    // assertThat(event.getSender().getLogin(), is("baxterthehacker"));
-    // }
-
     /**
      * Creates the.
      *
@@ -276,6 +178,24 @@ public class GHEventPayloadTest extends AbstractGitHubWireMockTest {
 
         assertThat(event.getDeployment().getOwner(), sameInstance(event.getRepository()));
     }
+
+    // TODO uncomment when we have GHPage implemented
+    // @Test
+    // public void gollum() throws Exception {
+    // GHEventPayload.Gollum event =
+    // GitHub.offline().parseEventPayload(payload.asReader(), GHEventPayload.Gollum.class);
+    // assertThat(event.getPages().size(), is(1));
+    // GHPage page = event.getPages().get(0);
+    // assertThat(page.getName(), is("Home"));
+    // assertThat(page.getTitle(), is("Home"));
+    // assertThat(page.getSummary(), nullValue());
+    // assertThat(page.getAction(), is("created"));
+    // assertThat(page.getSha(), is("91ea1bd42aa2ba166b86e8aefe049e9837214e67"));
+    // assertThat(page.getHtmlUrl(), is("https://github.com/baxterthehacker/public-repo/wiki/Home"));
+    // assertThat(event.getRepository().getName(), is("public-repo"));
+    // assertThat(event.getRepository().getOwner().getLogin(), is("baxterthehacker"));
+    // assertThat(event.getSender().getLogin(), is("baxterthehacker"));
+    // }
 
     /**
      * Deployment status.
@@ -479,26 +399,6 @@ public class GHEventPayloadTest extends AbstractGitHubWireMockTest {
         assertThat(discussion.getBody(), is("Body of discussion."));
     }
 
-    // TODO implement support classes and write test
-    // @Test
-    // public void label() throws Exception {}
-
-    // TODO implement support classes and write test
-    // @Test
-    // public void member() throws Exception {}
-
-    // TODO implement support classes and write test
-    // @Test
-    // public void membership() throws Exception {}
-
-    // TODO implement support classes and write test
-    // @Test
-    // public void milestone() throws Exception {}
-
-    // TODO implement support classes and write test
-    // @Test
-    // public void page_build() throws Exception {}
-
     /**
      * Discussion labeled.
      *
@@ -578,6 +478,102 @@ public class GHEventPayloadTest extends AbstractGitHubWireMockTest {
         assertThat(event.getRepository().getName(), is("public-repo"));
         assertThat(event.getRepository().getOwner().getLogin(), is("baxterthehacker"));
         assertThat(event.getSender().getLogin(), is("baxterandthehackers"));
+    }
+
+    /**
+     * Installation event.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    @Payload("installation_created")
+    public void InstallationCreatedEvent() throws Exception {
+        final GHEventPayload.Installation event = getGitHubBuilder().withEndpoint(mockGitHub.apiServer().baseUrl())
+                .build()
+                .parseEventPayload(payload.asReader(), GHEventPayload.Installation.class);
+
+        assertThat(event.getAction(), is("created"));
+        assertThat(event.getInstallation().getId(), is(43898337L));
+        assertThat(event.getInstallation().getAccount().getLogin(), is("CronFire"));
+
+        assertThat(event.getRepositories().isEmpty(), is(false));
+        assertThat(event.getRepositories().get(0).getId(), is(1296269L));
+        assertThat(event.getRawRepositories().isEmpty(), is(false));
+        assertThat(event.getRawRepositories().get(0).getId(), is(1296269L));
+
+        assertThat(event.getSender().getLogin(), is("Haarolean"));
+    }
+
+    // TODO implement support classes and write test
+    // @Test
+    // public void label() throws Exception {}
+
+    // TODO implement support classes and write test
+    // @Test
+    // public void member() throws Exception {}
+
+    // TODO implement support classes and write test
+    // @Test
+    // public void membership() throws Exception {}
+
+    // TODO implement support classes and write test
+    // @Test
+    // public void page_build() throws Exception {}
+
+    /**
+     * Installation event.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    @Payload("installation_deleted")
+    public void InstallationDeletedEvent() throws Exception {
+        final GHEventPayload.Installation event = getGitHubBuilder().withEndpoint(mockGitHub.apiServer().baseUrl())
+                .build()
+                .parseEventPayload(payload.asReader(), GHEventPayload.Installation.class);
+
+        assertThat(event.getAction(), is("deleted"));
+        assertThat(event.getInstallation().getId(), is(2L));
+        assertThat(event.getInstallation().getAccount().getLogin(), is("octocat"));
+
+        assertThrows(IllegalStateException.class, () -> event.getRepositories().isEmpty());
+        assertThat(event.getRawRepositories().isEmpty(), is(false));
+        assertThat(event.getRawRepositories().get(0).getId(), is(1296269L));
+        assertThat(event.getRawRepositories().get(0).getNodeId(), is("MDEwOlJlcG9zaXRvcnkxMjk2MjY5"));
+        assertThat(event.getRawRepositories().get(0).getName(), is("Hello-World"));
+        assertThat(event.getRawRepositories().get(0).getFullName(), is("octocat/Hello-World"));
+        assertThat(event.getRawRepositories().get(0).isPrivate(), is(false));
+
+        assertThat(event.getSender().getLogin(), is("octocat"));
+    }
+
+    /**
+     * Installation repositories event.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    @Payload("installation_repositories")
+    public void InstallationRepositoriesEvent() throws Exception {
+        final GHEventPayload.InstallationRepositories event = GitHub.offline()
+                .parseEventPayload(payload.asReader(), GHEventPayload.InstallationRepositories.class);
+
+        assertThat(event.getAction(), is("added"));
+        assertThat(event.getInstallation().getId(), is(957387L));
+        assertThat(event.getInstallation().getAccount().getLogin(), is("Codertocat"));
+        assertThat(event.getRepositorySelection(), is("selected"));
+
+        assertThat(event.getRepositoriesAdded().get(0).getId(), is(186853007L));
+        assertThat(event.getRepositoriesAdded().get(0).getNodeId(), is("MDEwOlJlcG9zaXRvcnkxODY4NTMwMDc="));
+        assertThat(event.getRepositoriesAdded().get(0).getName(), is("Space"));
+        assertThat(event.getRepositoriesAdded().get(0).getFullName(), is("Codertocat/Space"));
+        assertThat(event.getRepositoriesAdded().get(0).isPrivate(), is(false));
+
+        assertThat(event.getRepositoriesRemoved(), is(Collections.emptyList()));
+        assertThat(event.getSender().getLogin(), is("Codertocat"));
     }
 
     /**
@@ -688,6 +684,21 @@ public class GHEventPayloadTest extends AbstractGitHubWireMockTest {
         assertThat(event.getIssue().getTitle(), is("Test GHEventPayload.Issue label/unlabel"));
         assertThat(event.getIssue().getLabels().size(), is(0));
         assertThat(event.getLabel().getName(), is("enhancement"));
+    }
+
+    /**
+     * Issue unlabeled when label was deleted from repository.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void issue_unlabeled_deleted_label() throws Exception {
+        final GHEventPayload.Issue event = GitHub.offline()
+                .parseEventPayload(payload.asReader(), GHEventPayload.Issue.class);
+        assertThat(event.getAction(), is("unlabeled"));
+        assertThat(event.getIssue().getNumber(), is(42));
+        assertThat(event.getLabel(), is(nullValue()));
     }
 
     /**
@@ -887,6 +898,38 @@ public class GHEventPayloadTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Milestone closed.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    @Payload("milestone")
+    public void milestone() throws Exception {
+        final GHEventPayload.Milestone event = GitHub.offline()
+                .parseEventPayload(payload.asReader(), GHEventPayload.Milestone.class);
+        assertThat(event.getAction(), is("closed"));
+
+        final GHMilestone milestone = event.getMilestone();
+        assertThat(milestone.getId(), is(16523020L));
+        assertThat(milestone.getNumber(), is(2));
+        assertThat(milestone.getTitle(), is("Test milestone"));
+        assertThat(milestone.getDescription(), is(""));
+        assertThat(milestone.getState(), is(GHMilestoneState.CLOSED));
+        assertThat(milestone.getOpenIssues(), is(0));
+        assertThat(milestone.getClosedIssues(), is(0));
+        assertThat(milestone.getCreatedAt().toEpochMilli(), is(1782373293000L));
+        assertThat(milestone.getUpdatedAt().toEpochMilli(), is(1782373452000L));
+        assertThat(milestone.getClosedAt().toEpochMilli(), is(1782373452000L));
+        assertThat(milestone.getDueOn().toEpochMilli(), is(1782432000000L));
+        assertThat(milestone.getCreator().getLogin(), is("gsmet"));
+
+        assertThat(event.getSender().getLogin(), is("gsmet"));
+        assertThat(event.getRepository().getFullName(), is("gsmet/quarkus-bot-java-playground"));
+        assertThat(event.getInstallation().getId(), is(90470530L));
+    }
+
+    /**
      * Ping.
      *
      * @throws Exception
@@ -1081,6 +1124,7 @@ public class GHEventPayloadTest extends AbstractGitHubWireMockTest {
         assertThat(event.getPullRequest().getBase().getLabel(), is("baxterthehacker:main"));
         assertThat(event.getPullRequest().getBase().getSha(), is("9049f1265b7d61be4a8904a9a27120d2064dab3b"));
         assertThat(event.getPullRequest().isMerged(), is(false));
+        assertThat(event.getPullRequest().isPullRequest(), is(true));
         assertThat(event.getPullRequest().getMergeable(), nullValue());
         assertThat(event.getPullRequest().getMergeableState(), is("unknown"));
         assertThat(event.getPullRequest().getMergedBy(), nullValue());

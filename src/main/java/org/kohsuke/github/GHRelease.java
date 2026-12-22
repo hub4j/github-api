@@ -178,20 +178,20 @@ public class GHRelease extends GHObject {
      * Gets published at.
      *
      * @return the published at
+     * @deprecated Use #getPublishedAt()
      */
-    public Instant getPublishedAt() {
-        return GitHubClient.parseInstant(publishedAt);
+    @Deprecated
+    public Date getPublished_at() {
+        return Date.from(getPublishedAt());
     }
 
     /**
      * Gets published at.
      *
      * @return the published at
-     * @deprecated Use #getPublishedAt()
      */
-    @Deprecated
-    public Date getPublished_at() {
-        return Date.from(getPublishedAt());
+    public Instant getPublishedAt() {
+        return GitHubClient.parseInstant(publishedAt);
     }
 
     /**

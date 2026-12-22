@@ -1,7 +1,6 @@
 package org.kohsuke.github;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 import java.io.IOException;
 import java.net.URL;
@@ -17,9 +16,6 @@ public class GHRef extends GitHubInteractiveObject {
     /**
      * The type GHObject.
      */
-    @SuppressFBWarnings(
-            value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" },
-            justification = "JSON API")
     public static class GHObject {
 
         private String type, sha, url;
@@ -123,6 +119,24 @@ public class GHRef extends GitHubInteractiveObject {
         if (refType.equals("")) {
             url = url.substring(0, url.length() - 1);
         }
+        return repository.root().createRequest().withUrlPath(url).toIterable(GHRef[].class, item -> repository.root());
+    }
+
+    /**
+     * Retrieves all refs that match the given prefix using the matching-refs endpoint.
+     *
+     * @param repository
+     *            the repository to read from
+     * @param refPrefix
+     *            the ref prefix to search for e.g. <code>heads/main</code> or <code>tags/v1</code>
+     * @return paged iterable of all refs matching the specified prefix
+     */
+    static PagedIterable<GHRef> readMatchingRefs(GHRepository repository, String refPrefix) {
+        if (refPrefix.startsWith("refs/")) {
+            refPrefix = refPrefix.replaceFirst("refs/", "");
+        }
+
+        String url = repository.getApiTailUrl(String.format("git/matching-refs/%s", refPrefix));
         return repository.root().createRequest().withUrlPath(url).toIterable(GHRef[].class, item -> repository.root());
     }
 

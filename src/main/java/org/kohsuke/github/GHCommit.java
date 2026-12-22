@@ -26,7 +26,6 @@ public class GHCommit {
     /**
      * A file that was modified.
      */
-    @SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "It's being initialized by JSON deserialization")
     public static class File {
 
         /** The deletions. */
@@ -166,10 +165,6 @@ public class GHCommit {
     /**
      * Short summary of this commit.
      */
-    @SuppressFBWarnings(
-            value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD",
-                    "UWF_UNWRITTEN_FIELD" },
-            justification = "JSON API")
     public static class ShortInfo extends GitCommit {
 
         private int commentCount = -1;
@@ -288,7 +283,6 @@ public class GHCommit {
      * @param shortInfo
      *            the short info
      */
-    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "acceptable")
     GHCommit(ShortInfo shortInfo) {
         // Constructs a (relatively sparse) GHCommit from a GitCommit. Used for
         // bridge method from {@link GitCommit}, which is used in
@@ -487,6 +481,21 @@ public class GHCommit {
     }
 
     /**
+     * Resolves the parent commit objects and return them.
+     *
+     * @return parent commit objects
+     * @throws IOException
+     *             on error
+     */
+    public List<GHCommit> getParents() throws IOException {
+        populate();
+        List<GHCommit> r = new ArrayList<GHCommit>();
+        for (String sha1 : getParentSHA1s())
+            r.add(owner.getCommit(sha1));
+        return r;
+    }
+
+    /**
      * Gets parent sha 1 s.
      *
      * @return SHA1 of parent commit objects.
@@ -505,21 +514,6 @@ public class GHCommit {
                 return parents.size();
             }
         };
-    }
-
-    /**
-     * Resolves the parent commit objects and return them.
-     *
-     * @return parent commit objects
-     * @throws IOException
-     *             on error
-     */
-    public List<GHCommit> getParents() throws IOException {
-        populate();
-        List<GHCommit> r = new ArrayList<GHCommit>();
-        for (String sha1 : getParentSHA1s())
-            r.add(owner.getCommit(sha1));
-        return r;
     }
 
     /**

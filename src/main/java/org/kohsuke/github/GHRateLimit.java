@@ -28,7 +28,6 @@ import static java.util.logging.Level.FINEST;
  *
  * @author Liam Newman
  */
-@SuppressFBWarnings(value = "URF_UNREAD_PUBLIC_OR_PROTECTED_FIELD", justification = "JSON API")
 public class GHRateLimit {
 
     /**
@@ -349,7 +348,7 @@ public class GHRateLimit {
          *
          * @see GHRateLimit#getMergedRateLimit(GHRateLimit)
          */
-        static long unknownLimitResetSeconds = defaultUnknownLimitResetSeconds;
+        static volatile long unknownLimitResetSeconds = defaultUnknownLimitResetSeconds;
 
         /** The Constant unknownRemaining. */
         static final int unknownRemaining = 999999;
@@ -467,6 +466,8 @@ public class GHRateLimit {
      * @param integrationManifest
      *            the integration manifest
      */
+    @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW",
+            justification = "JSON creator argument validation; class cannot be made final without breaking API")
     @JsonCreator
     GHRateLimit(@Nonnull @JsonProperty("core") Record core,
             @Nonnull @JsonProperty("search") Record search,

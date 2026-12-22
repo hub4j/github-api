@@ -34,40 +34,16 @@ import static org.kohsuke.github.GHVerification.Reason.UNKNOWN_SIGNATURE_TYPE;
  */
 public class GHRepositoryTest extends AbstractGitHubWireMockTest {
 
+    private static GHRepository createOfflineRepository() throws IOException {
+        return GitHub.getMappingObjectReader()
+                .forType(GHRepository.class)
+                .readValue("{\"name\":\"repo\",\"owner\":{\"login\":\"octo\"}}");
+    }
+
     /**
      * Create default GHRepositoryTest instance
      */
     public GHRepositoryTest() {
-    }
-
-    /**
-     * Latest repository exist.
-     */
-    @Test
-    public void LatestRepositoryExist() {
-        try {
-            // add the repository that have latest release
-            GHRelease release = gitHub.getRepository("kamontat/CheckIDNumber").getLatestRelease();
-            assertThat(release.getTagName(), equalTo("v3.0"));
-        } catch (IOException e) {
-            e.printStackTrace();
-            fail();
-        }
-    }
-
-    /**
-     * Latest repository not exist.
-     */
-    @Test
-    public void LatestRepositoryNotExist() {
-        try {
-            // add the repository that `NOT` have latest release
-            GHRelease release = gitHub.getRepository("kamontat/Java8Example").getLatestRelease();
-            assertThat(release, nullValue());
-        } catch (IOException e) {
-            e.printStackTrace();
-            fail();
-        }
     }
 
     /**
@@ -269,6 +245,19 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Gets the branch URL encoded.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void getBranch_URLEncoded() throws Exception {
+        GHRepository repo = getRepository();
+        GHBranch branch = repo.getBranch("test/#UrlEncode");
+        assertThat(branch.getName(), is("test/#UrlEncode"));
+    }
+
+    /**
      * Gets the branch non existent but 200 status.
      *
      * @throws Exception
@@ -293,19 +282,6 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
                             + mockGitHub.apiServer().baseUrl()
                             + "/repos/hub4j-test-org/github-api/branches/test/NonExistent"));
         }
-    }
-
-    /**
-     * Gets the branch URL encoded.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void getBranch_URLEncoded() throws Exception {
-        GHRepository repo = getRepository();
-        GHBranch branch = repo.getBranch("test/#UrlEncode");
-        assertThat(branch.getName(), is("test/#UrlEncode"));
     }
 
     /**
@@ -814,6 +790,36 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Latest repository exist.
+     */
+    @Test
+    public void LatestRepositoryExist() {
+        try {
+            // add the repository that have latest release
+            GHRelease release = gitHub.getRepository("kamontat/CheckIDNumber").getLatestRelease();
+            assertThat(release.getTagName(), equalTo("v3.0"));
+        } catch (IOException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+
+    /**
+     * Latest repository not exist.
+     */
+    @Test
+    public void LatestRepositoryNotExist() {
+        try {
+            // add the repository that `NOT` have latest release
+            GHRelease release = gitHub.getRepository("kamontat/Java8Example").getLatestRelease();
+            assertThat(release, nullValue());
+        } catch (IOException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+
+    /**
      * List collaborators.
      *
      * @throws Exception
@@ -1007,6 +1013,35 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
         Map<String, Long> languages = r.listLanguages();
         assertThat(languages.containsKey(mainLanguage), is(true));
         assertThat(languages.get("Java"), greaterThan(100000L));
+    }
+
+    /**
+     * List matching refs.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void listMatchingRefs() throws Exception {
+        GHRepository repo = getRepository();
+        List<GHRef> refs;
+
+        // Test listing refs matching a prefix
+        refs = repo.listMatchingRefs("heads").toList();
+        assertThat(refs, notNullValue());
+        assertThat(refs.size(), greaterThan(3));
+        assertThat(refs.get(0).getRef(), equalTo("refs/heads/changes"));
+
+        // Test with refs/ prefix
+        List<GHRef> refsWithPrefix = repo.listMatchingRefs("refs/heads").toList();
+        assertThat(refsWithPrefix.size(), equalTo(refs.size()));
+        assertThat(refsWithPrefix.get(0).getRef(), equalTo(refs.get(0).getRef()));
+
+        // Test with a more specific prefix
+        refs = repo.listMatchingRefs("heads/gh").toList();
+        assertThat(refs, notNullValue());
+        assertThat(refs.size(), equalTo(1));
+        assertThat(refs.get(0).getRef(), equalTo("refs/heads/gh-pages"));
     }
 
     /**
@@ -1371,6 +1406,23 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Updating string content on a branch delegates to the byte[] variant.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testContentUpdateStringWithBranch() throws Exception {
+        GHRepository repo = createOfflineRepository();
+        GHContent raw = GitHub.getMappingObjectReader()
+                .forType(GHContent.class)
+                .readValue("{\"path\":\"f.txt\",\"sha\":\"abc\"}");
+        GHContent content = raw.wrap(repo);
+        assertThrows(IOException.class, () -> content.update("new text", "message", "branch"));
+        assertThat(Arrays.asList(content.getPath()), contains("f.txt"));
+    }
+
+    /**
      * Test create repo action variable.
      *
      * @throws IOException
@@ -1383,6 +1435,20 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
         GHRepositoryVariable variable = repository.getVariable("mynewvariable");
         assertThat(variable.getName(), is("MYNEWVARIABLE"));
         assertThat(variable.getValue(), is("mynewvalue"));
+    }
+
+    /**
+     * Adding binary content to a tree builder wraps the blob creation failure in a GHException.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testCreateTreeAddBinaryFailureIsWrapped() throws Exception {
+        GHTreeBuilder builder = createOfflineRepository().createTree();
+        GHException e = assertThrows(GHException.class, () -> builder.add("a/b.bin", new byte[]{ 1, 2, 3 }, false));
+        assertThat(e.getMessage(), equalTo("Cannot create binary content of 'a/b.bin'"));
+        assertThat(e.getCause(), instanceOf(IOException.class));
     }
 
     /**
@@ -1520,32 +1586,6 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Test getTopReferralPaths.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void testGetTopReferralPaths() throws Exception {
-        GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
-        List<GHRepositoryTrafficTopReferralPath> referralPaths = repository.getTopReferralPaths();
-        assertThat(referralPaths.size(), greaterThan(0));
-    }
-
-    /**
-     * Test getTopReferralSources.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void testGetTopReferralSources() throws Exception {
-        GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
-        List<GHRepositoryTrafficTopReferralSources> referralSources = repository.getTopReferralSources();
-        assertThat(referralSources.size(), greaterThan(0));
-    }
-
-    /**
      * Test getters.
      *
      * @throws IOException
@@ -1584,15 +1624,43 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Test getVulnerabilityAlerts.
+     * Test getTopReferralPaths.
      *
      * @throws Exception
      *             the exception
      */
     @Test
-    public void testIsVulnerabilityAlertsEnabled() throws Exception {
+    public void testGetTopReferralPaths() throws Exception {
         GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
-        assertThat(repository.isVulnerabilityAlertsEnabled(), is(true));
+        List<GHRepositoryTrafficTopReferralPath> referralPaths = repository.getTopReferralPaths();
+        assertThat(referralPaths.size(), greaterThan(0));
+    }
+
+    /**
+     * Test getTopReferralSources.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testGetTopReferralSources() throws Exception {
+        GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
+        List<GHRepositoryTrafficTopReferralSources> referralSources = repository.getTopReferralSources();
+        assertThat(referralSources.size(), greaterThan(0));
+    }
+
+    /**
+     * Repository hash code is derived from owner and name.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testHashCodeIsDerivedFromOwnerAndName() throws Exception {
+        GHRepository a = createOfflineRepository();
+        GHRepository b = createOfflineRepository();
+        assertThat(a.hashCode(), equalTo("Repository:octo:repo".hashCode()));
+        assertThat(a.hashCode(), equalTo(b.hashCode()));
     }
 
     /**
@@ -1613,6 +1681,18 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
                 assertThat(content2, equalTo(content1));
             }
         }
+    }
+
+    /**
+     * Test getVulnerabilityAlerts.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testIsVulnerabilityAlertsEnabled() throws Exception {
+        GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
+        assertThat(repository.isVulnerabilityAlertsEnabled(), is(true));
     }
 
     /**

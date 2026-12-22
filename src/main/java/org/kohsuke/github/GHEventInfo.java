@@ -1,6 +1,5 @@
 package org.kohsuke.github;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.infradna.tool.bridge_method_injector.WithBridgeMethods;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
@@ -14,16 +13,11 @@ import java.util.*;
  *
  * @author Kohsuke Kawaguchi
  */
-@SuppressFBWarnings(value = "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", justification = "JSON API")
 public class GHEventInfo extends GitHubInteractiveObject {
 
     /**
      * Inside the event JSON model, GitHub uses a slightly different format.
      */
-    @SuppressFBWarnings(
-            value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD",
-                    "UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR" },
-            justification = "JSON API")
     public static class GHEventRepository {
 
         @SuppressFBWarnings(value = "UUF_UNUSED_FIELD", justification = "We don't provide it in API now")
@@ -84,8 +78,7 @@ public class GHEventInfo extends GitHubInteractiveObject {
     private long id;
     private GHOrganization org;
 
-    // we don't want to expose Jackson dependency to the user. This needs databinding
-    private ObjectNode payload;
+    private Object payload;
 
     // these are all shallow objects
     private GHEventRepository repo;
@@ -114,8 +107,6 @@ public class GHEventInfo extends GitHubInteractiveObject {
      * @throws IOException
      *             on error
      */
-    @SuppressFBWarnings(value = { "UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR" },
-            justification = "The field comes from JSON deserialization")
     public GHUser getActor() throws IOException {
         return root().getUser(actor.getLogin());
     }
@@ -155,8 +146,6 @@ public class GHEventInfo extends GitHubInteractiveObject {
      * @throws IOException
      *             the io exception
      */
-    @SuppressFBWarnings(value = { "UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR" },
-            justification = "The field comes from JSON deserialization")
     public GHOrganization getOrganization() throws IOException {
         return (org == null || org.getLogin() == null) ? null : root().getOrganization(org.getLogin());
     }
@@ -174,7 +163,9 @@ public class GHEventInfo extends GitHubInteractiveObject {
      *             if payload cannot be parsed
      */
     public <T extends GHEventPayload> T getPayload(Class<T> type) throws IOException {
-        T v = GitHubClient.getMappingObjectReader(root()).readValue(payload.traverse(), type);
+        T v = GitHubClient.getMappingObjectReader(root())
+                .forType(type)
+                .readValue(GitHubClient.getMappingObjectWriter().writeValueAsString(payload));
         v.lateBind();
         return v;
     }
@@ -186,8 +177,6 @@ public class GHEventInfo extends GitHubInteractiveObject {
      * @throws IOException
      *             on error
      */
-    @SuppressFBWarnings(value = { "UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR" },
-            justification = "The field comes from JSON deserialization")
     public GHRepository getRepository() throws IOException {
         return root().getRepository(repo.name);
     }

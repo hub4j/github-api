@@ -265,6 +265,37 @@ public class GHOrganizationTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Test create a repository from a template with all branches included
+     *
+     * @throws IOException
+     *             Signals that an I/O exception has occurred.
+     * @throws InterruptedException
+     *             Signals that Thread.sleep() was interrupted
+     */
+
+    @Test
+    public void testCreateRepositoryWithTemplateAndIncludeAllBranches() throws IOException, InterruptedException {
+        cleanupRepository(GITHUB_API_TEST_ORG + '/' + GITHUB_API_TEST);
+
+        GHOrganization org = gitHub.getOrganization(GITHUB_API_TEST_ORG);
+        GHRepository templateRepository = org.getRepository(GITHUB_API_TEMPLATE_TEST);
+
+        GHRepository repository = gitHub.createRepository(GITHUB_API_TEST)
+                .fromTemplateRepository(templateRepository)
+                .includeAllBranches(true)
+                .owner(GITHUB_API_TEST_ORG)
+                .create();
+
+        assertThat(repository, notNullValue());
+
+        // give it a moment for branches to be created
+        Thread.sleep(1500);
+
+        assertThat(repository.getBranches().keySet(), equalTo(templateRepository.getBranches().keySet()));
+
+    }
+
+    /**
      * Test create team.
      *
      * @throws IOException
@@ -562,33 +593,6 @@ public class GHOrganizationTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Test list external groups with pagination.
-     *
-     * @throws IOException
-     *             Signals that an I/O exception has occurred.
-     */
-    @Test
-    public void testListExternalGroupsWithPagination() throws IOException {
-        GHOrganization org = gitHub.getOrganization(GITHUB_API_TEST_ORG);
-
-        List<GHExternalGroup> groups = org.listExternalGroups().withPageSize(2).toList();
-
-        assertThat(groups, notNullValue());
-        // In case more are added in the future
-        assertThat(groups.size(), greaterThanOrEqualTo(4));
-        assertThat(groupSummary(groups),
-                hasItems("467430:acme-asset-owners",
-                        "467431:acme-developers",
-                        "467432:acme-product-owners",
-                        "467433:acme-technical-leads"));
-
-        groups.forEach(group -> assertThat(group, isExternalGroupSummary()));
-
-        // We are doing one request to get the organization and two to traverse the two pages
-        assertThat(mockGitHub.getRequestCount(), greaterThanOrEqualTo(3));
-    }
-
-    /**
      * Test list external groups without pagination.
      *
      * @throws IOException
@@ -613,6 +617,33 @@ public class GHOrganizationTest extends AbstractGitHubWireMockTest {
 
         // We are doing one request to get the organization and one to get the external groups
         assertThat(mockGitHub.getRequestCount(), greaterThanOrEqualTo(2));
+    }
+
+    /**
+     * Test list external groups with pagination.
+     *
+     * @throws IOException
+     *             Signals that an I/O exception has occurred.
+     */
+    @Test
+    public void testListExternalGroupsWithPagination() throws IOException {
+        GHOrganization org = gitHub.getOrganization(GITHUB_API_TEST_ORG);
+
+        List<GHExternalGroup> groups = org.listExternalGroups().withPageSize(2).toList();
+
+        assertThat(groups, notNullValue());
+        // In case more are added in the future
+        assertThat(groups.size(), greaterThanOrEqualTo(4));
+        assertThat(groupSummary(groups),
+                hasItems("467430:acme-asset-owners",
+                        "467431:acme-developers",
+                        "467432:acme-product-owners",
+                        "467433:acme-technical-leads"));
+
+        groups.forEach(group -> assertThat(group, isExternalGroupSummary()));
+
+        // We are doing one request to get the organization and two to traverse the two pages
+        assertThat(mockGitHub.getRequestCount(), greaterThanOrEqualTo(3));
     }
 
     /**

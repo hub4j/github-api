@@ -403,14 +403,18 @@ public class GHPullRequest extends GHIssue implements Refreshable {
     }
 
     /**
-     * See <a href="https://developer.github.com/changes/2013-04-25-deprecating-merge-commit-sha">GitHub blog post</a>
+     * Gets the merge commit SHA. For an open pull request, this may be the SHA of GitHub's test merge commit. Uses the
+     * SHA from the current payload when available. Call {@link #refresh()} to retrieve the latest value.
      *
-     * @return the merge commit sha
+     * @return the merge commit SHA, or {@code null} if unavailable
      * @throws IOException
-     *             the io exception
+     *             if refreshing missing pull request details fails
+     * @see <a href="https://docs.github.com/en/rest/pulls/pulls#get-a-pull-request">Get a pull request</a>
      */
     public String getMergeCommitSha() throws IOException {
-        populate();
+        if (mergeCommitSha == null) {
+            populate();
+        }
         return mergeCommitSha;
     }
 

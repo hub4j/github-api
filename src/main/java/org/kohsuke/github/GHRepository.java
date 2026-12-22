@@ -306,6 +306,9 @@ public class GHRepository extends GHObject {
 
     private Map<Integer, GHMilestone> milestones = Collections.synchronizedMap(new WeakHashMap<>());
 
+    // Returned with a repository's full details, but not in lists. Null until the details have been loaded.
+    private Integer networkCount;
+
     private String nodeId, description, homepage, name, fullName;
 
     private GHUser owner; // not fully populated. beware.
@@ -2126,7 +2129,8 @@ public class GHRepository extends GHObject {
     /**
      * Gets the template repository this repository was created from.
      * <p>
-     * If no template is present, this may fetch the repository details once, even if they were already loaded.
+     * Repository lists don't include the template. If there is no template and the full repository details have not
+     * been loaded yet, this fetches them, at most once.
      *
      * @return the repository template, or {@code null} if there is none
      * @throws GHException
@@ -2134,7 +2138,7 @@ public class GHRepository extends GHObject {
      */
     @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected")
     public GHRepository getTemplateRepository() {
-        if (templateRepository == null && !templateRepositoryPopulated) {
+        if (templateRepository == null && networkCount == null && !templateRepositoryPopulated) {
             try {
                 populate();
                 templateRepositoryPopulated = true;
@@ -3436,6 +3440,22 @@ public class GHRepository extends GHObject {
         for (GHUser user : new LinkedHashSet<>(users)) {
             requester.withUrlPath(getApiTailUrl("collaborators/" + user.getLogin())).send();
         }
+    }
+
+    // A nested template repository doesn't include its own template, so don't treat it as fully loaded.
+    @JsonProperty("template_repository")
+    private void setNestedTemplateRepository(GHRepository repository) {
+        if (repository != null) {
+            repository.detailsIncomplete();
+        }
+        templateRepository = repository;
+    }
+
+    /**
+     * Marks this repository as possibly missing details, for responses that look complete but leave some out.
+     */
+    void detailsIncomplete() {
+        networkCount = null;
     }
 
     /**

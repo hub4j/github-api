@@ -22,6 +22,7 @@ import java.util.stream.Collectors;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.hamcrest.Matchers.*;
 import static org.hamcrest.core.IsInstanceOf.instanceOf;
@@ -1403,6 +1404,47 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Verify that a repository generated from a template loads the template, which that response leaves out.
+     *
+     * @throws Exception
+     *             if the test request fails unexpectedly
+     */
+    @Test
+    public void templateRepositoryLoadsForGeneratedRepository() throws Exception {
+        mockGitHub.apiServer()
+                .stubFor(post(urlPathEqualTo("/repos/example/template/generate")).willReturn(aResponse().withStatus(201)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"full_name\":\"example/child\",\"network_count\":0}")));
+        stubRepositoryDetail(200,
+                "{\"full_name\":\"example/child\",\"template_repository\":{\"full_name\":\"example/template\"}}");
+        GHRepository repo = gitHub.createRepository("child").fromTemplateRepository("example", "template").create();
+        int requests = mockGitHub.getRequestCount();
+        assertThat(repo.getTemplateRepository().getFullName(), equalTo("example/template"));
+        assertThat(mockGitHub.getRequestCount(), equalTo(requests + 1));
+    }
+
+    /**
+     * Verify that a nested template repository still loads its own template.
+     *
+     * @throws Exception
+     *             if the test request fails unexpectedly
+     */
+    @Test
+    public void templateRepositoryLoadsForNestedTemplate() throws Exception {
+        stubRepositoryDetail(200,
+                "{\"full_name\":\"example/child\",\"network_count\":0,"
+                        + "\"template_repository\":{\"full_name\":\"example/template\",\"network_count\":0}}");
+        mockGitHub.apiServer()
+                .stubFor(get(urlPathEqualTo("/repos/example/template"))
+                        .willReturn(aResponse().withHeader("Content-Type", "application/json")
+                                .withBody("{\"full_name\":\"example/template\",\"network_count\":0}")));
+        GHRepository template = gitHub.getRepository("example/child").getTemplateRepository();
+        int requests = mockGitHub.getRequestCount();
+        assertThat(template.getTemplateRepository(), nullValue());
+        assertThat(mockGitHub.getRequestCount(), equalTo(requests + 1));
+    }
+
+    /**
      * Verify that a listed repository loads its template.
      *
      * @throws Exception
@@ -1418,6 +1460,21 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
         assertThat(mockGitHub.getRequestCount(), equalTo(requests + 1));
         assertThat(repo.getTemplateRepository().getFullName(), equalTo("example/template"));
         assertThat(mockGitHub.getRequestCount(), equalTo(requests + 1));
+    }
+
+    /**
+     * Verify that a repository loaded with its full details is not fetched again when it has no template.
+     *
+     * @throws Exception
+     *             if the test request fails unexpectedly
+     */
+    @Test
+    public void templateRepositoryNotFetchedAgainForLoadedRepository() throws Exception {
+        stubRepositoryDetail(200, "{\"full_name\":\"example/child\",\"network_count\":0}");
+        GHRepository repo = gitHub.getRepository("example/child");
+        int requests = mockGitHub.getRequestCount();
+        assertThat(repo.getTemplateRepository(), nullValue());
+        assertThat(mockGitHub.getRequestCount(), equalTo(requests));
     }
 
     /**

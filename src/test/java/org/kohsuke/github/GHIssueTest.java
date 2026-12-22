@@ -325,7 +325,8 @@ public class GHIssueTest extends AbstractGitHubWireMockTest {
         assertThat(bug.getCreatedAt(), notNullValue());
 
         GHRepository repository = organization.getRepository("GHIssueTest");
-        GHIssue issue = repository.createIssue("issueTypes").body("## test").type("Bug").create();
+        // A null type is ignored by the builder, so it does not replace the type set before it
+        GHIssue issue = repository.createIssue("issueTypes").body("## test").type("Bug").type(null).create();
         assertThat(issue.getType().getName(), equalTo("Bug"));
 
         issue = repository.getIssue(issue.getNumber());

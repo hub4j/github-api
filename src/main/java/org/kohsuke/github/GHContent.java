@@ -312,6 +312,15 @@ public class GHContent extends GitHubInteractiveObject implements Refreshable {
      *             the io exception
      */
     public InputStream read() throws IOException {
+        if (content == null) {
+            refresh();
+        }
+        if (isFile() && "none".equals(encoding)) {
+            return root().createRequest()
+                    .setRawUrlPath(url)
+                    .withHeader("Accept", "application/vnd.github.raw")
+                    .fetchStream(Requester::copyInputStream);
+        }
         return new ByteArrayInputStream(readDecodedContent());
     }
 

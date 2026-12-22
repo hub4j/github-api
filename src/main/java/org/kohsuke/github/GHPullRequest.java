@@ -161,12 +161,12 @@ public class GHPullRequest extends GHIssue implements Refreshable {
     }
 
     /**
-     * Converts a pull request from ready for review to draft
+     * Converts a pull request from ready for review to draft.
      *
      * @throws IOException
      *             the io exception
      * @throws IllegalStateException
-     *             if the pull request is not a draft
+     *             if the pull request is already a draft
      */
     public void convertToDraft() throws IOException {
         if (draft) {
@@ -299,10 +299,6 @@ public class GHPullRequest extends GHIssue implements Refreshable {
         return base == null ? null : base.wrapUp(this);
     }
 
-    //
-    // details that are only available via get with ID
-    //
-
     /**
      * Gets changed files.
      *
@@ -314,6 +310,10 @@ public class GHPullRequest extends GHIssue implements Refreshable {
         populate();
         return changedFiles;
     }
+
+    //
+    // details that are only available via get with ID
+    //
 
     /**
      * Gets the closed by.

@@ -752,6 +752,18 @@ public class GitHub {
     }
 
     /**
+     * Gets the {@link GHUser} that represents yourself.
+     *
+     * @return the myself
+     * @throws IOException
+     *             the io exception
+     */
+    public GHMyself getMyself() throws IOException {
+        client.requireCredential();
+        return setMyself();
+    }
+
+    /**
      * Gets complete map of organizations/teams that current user belongs to.
      * <p>
      * Leverages the new GitHub API /user/teams made available recently to get in a single call the complete set of
@@ -775,18 +787,6 @@ public class GitHub {
             allMyTeams.put(orgLogin, teamsPerOrg);
         }
         return allMyTeams;
-    }
-
-    /**
-     * Gets the {@link GHUser} that represents yourself.
-     *
-     * @return the myself
-     * @throws IOException
-     *             the io exception
-     */
-    public GHMyself getMyself() throws IOException {
-        client.requireCredential();
-        return setMyself();
     }
 
     /**

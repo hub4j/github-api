@@ -79,20 +79,20 @@ public class GHPullRequestCommitDetail {
          * Gets comment count.
          *
          * @return the comment count
+         * @deprecated Use {@link #getCommentCount()}
          */
-        public Integer getCommentCount() {
-            return commentCount;
+        @Deprecated
+        public int getComment_count() {
+            return getCommentCount();
         }
 
         /**
          * Gets comment count.
          *
          * @return the comment count
-         * @deprecated Use {@link #getCommentCount()}
          */
-        @Deprecated
-        public int getComment_count() {
-            return getCommentCount();
+        public Integer getCommentCount() {
+            return commentCount;
         }
 
         /**
@@ -156,20 +156,20 @@ public class GHPullRequestCommitDetail {
          * Gets html url.
          *
          * @return the html url
+         * @deprecated Use {@link #getHtmlUrl()}
          */
-        public URL getHtmlUrl() {
-            return GitHubClient.parseURL(htmlUrl);
+        @Deprecated
+        public URL getHtml_url() {
+            return getHtmlUrl();
         }
 
         /**
          * Gets html url.
          *
          * @return the html url
-         * @deprecated Use {@link #getHtmlUrl()}
          */
-        @Deprecated
-        public URL getHtml_url() {
-            return getHtmlUrl();
+        public URL getHtmlUrl() {
+            return GitHubClient.parseURL(htmlUrl);
         }
 
         /**

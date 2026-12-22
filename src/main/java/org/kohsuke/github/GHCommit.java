@@ -481,6 +481,21 @@ public class GHCommit {
     }
 
     /**
+     * Resolves the parent commit objects and return them.
+     *
+     * @return parent commit objects
+     * @throws IOException
+     *             on error
+     */
+    public List<GHCommit> getParents() throws IOException {
+        populate();
+        List<GHCommit> r = new ArrayList<GHCommit>();
+        for (String sha1 : getParentSHA1s())
+            r.add(owner.getCommit(sha1));
+        return r;
+    }
+
+    /**
      * Gets parent sha 1 s.
      *
      * @return SHA1 of parent commit objects.
@@ -499,21 +514,6 @@ public class GHCommit {
                 return parents.size();
             }
         };
-    }
-
-    /**
-     * Resolves the parent commit objects and return them.
-     *
-     * @return parent commit objects
-     * @throws IOException
-     *             on error
-     */
-    public List<GHCommit> getParents() throws IOException {
-        populate();
-        List<GHCommit> r = new ArrayList<GHCommit>();
-        for (String sha1 : getParentSHA1s())
-            r.add(owner.getCommit(sha1));
-        return r;
     }
 
     /**

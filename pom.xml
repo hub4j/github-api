@@ -473,7 +473,7 @@
       <plugin>
         <groupId>com.diffplug.spotless</groupId>
         <artifactId>spotless-maven-plugin</artifactId>
-        <version>2.46.1</version>
+        <version>3.12.0</version>
         <configuration>
           <java>
             <includes>
@@ -486,7 +486,7 @@
               <file>${basedir}/src/build/eclipse/formatter.xml</file>
               <sortMembersEnabled>true</sortMembersEnabled>
               <sortMembersVisibilityOrderEnabled>true</sortMembersVisibilityOrderEnabled>
-              <sortMembersDoNotSortFields>false</sortMembersDoNotSortFields>
+              <sortMembersDoNotSortFields>true</sortMembersDoNotSortFields>
             </eclipse>
 
             <importOrder>

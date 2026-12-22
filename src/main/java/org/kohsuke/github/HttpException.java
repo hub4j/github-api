@@ -44,6 +44,48 @@ public class HttpException extends GHIOException {
     /**
      * Instantiates a new Http exception.
      *
+     * @param responseCode
+     *            Http response code. {@code -1} if no code can be discerned.
+     * @param responseMessage
+     *            Http response message
+     * @param url
+     *            The url that was invoked
+     * @param cause
+     *            The cause (which is saved for later retrieval by the {@link #getCause()} method). (A null value is
+     *            permitted, and indicates that the cause is nonexistent or unknown.)
+     * @see HttpURLConnection#getResponseCode() HttpURLConnection#getResponseCode()
+     * @see HttpURLConnection#getResponseMessage() HttpURLConnection#getResponseMessage()
+     */
+    public HttpException(int responseCode, String responseMessage, String url, Throwable cause) {
+        super("Server returned HTTP response code: " + responseCode + ", message: '" + responseMessage + "'"
+                + " for URL: " + url, cause);
+        this.responseCode = responseCode;
+        this.responseMessage = responseMessage;
+        this.url = url;
+    }
+
+    /**
+     * Instantiates a new Http exception.
+     *
+     * @param responseCode
+     *            Http response code. {@code -1} if no code can be discerned.
+     * @param responseMessage
+     *            Http response message
+     * @param url
+     *            The url that was invoked
+     * @param cause
+     *            The cause (which is saved for later retrieval by the {@link #getCause()} method). (A null value is
+     *            permitted, and indicates that the cause is nonexistent or unknown.)
+     * @see HttpURLConnection#getResponseCode() HttpURLConnection#getResponseCode()
+     * @see HttpURLConnection#getResponseMessage() HttpURLConnection#getResponseMessage()
+     */
+    public HttpException(int responseCode, String responseMessage, @CheckForNull URL url, Throwable cause) {
+        this(responseCode, responseMessage, url == null ? null : url.toString(), cause);
+    }
+
+    /**
+     * Instantiates a new Http exception.
+     *
      * @param message
      *            The detail message (which is saved for later retrieval by the {@link #getMessage()} method)
      * @param responseCode
@@ -84,48 +126,6 @@ public class HttpException extends GHIOException {
         this.responseCode = responseCode;
         this.responseMessage = responseMessage;
         this.url = url;
-    }
-
-    /**
-     * Instantiates a new Http exception.
-     *
-     * @param responseCode
-     *            Http response code. {@code -1} if no code can be discerned.
-     * @param responseMessage
-     *            Http response message
-     * @param url
-     *            The url that was invoked
-     * @param cause
-     *            The cause (which is saved for later retrieval by the {@link #getCause()} method). (A null value is
-     *            permitted, and indicates that the cause is nonexistent or unknown.)
-     * @see HttpURLConnection#getResponseCode() HttpURLConnection#getResponseCode()
-     * @see HttpURLConnection#getResponseMessage() HttpURLConnection#getResponseMessage()
-     */
-    public HttpException(int responseCode, String responseMessage, String url, Throwable cause) {
-        super("Server returned HTTP response code: " + responseCode + ", message: '" + responseMessage + "'"
-                + " for URL: " + url, cause);
-        this.responseCode = responseCode;
-        this.responseMessage = responseMessage;
-        this.url = url;
-    }
-
-    /**
-     * Instantiates a new Http exception.
-     *
-     * @param responseCode
-     *            Http response code. {@code -1} if no code can be discerned.
-     * @param responseMessage
-     *            Http response message
-     * @param url
-     *            The url that was invoked
-     * @param cause
-     *            The cause (which is saved for later retrieval by the {@link #getCause()} method). (A null value is
-     *            permitted, and indicates that the cause is nonexistent or unknown.)
-     * @see HttpURLConnection#getResponseCode() HttpURLConnection#getResponseCode()
-     * @see HttpURLConnection#getResponseMessage() HttpURLConnection#getResponseMessage()
-     */
-    public HttpException(int responseCode, String responseMessage, @CheckForNull URL url, Throwable cause) {
-        this(responseCode, responseMessage, url == null ? null : url.toString(), cause);
     }
 
     /**

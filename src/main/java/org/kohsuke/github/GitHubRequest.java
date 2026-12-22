@@ -339,6 +339,19 @@ public class GitHubRequest implements GitHubConnectorRequest {
          *            the value
          * @return the request builder
          */
+        public B with(String key, boolean value) {
+            return with(key, (Object) value);
+        }
+
+        /**
+         * With requester.
+         *
+         * @param key
+         *            the key
+         * @param value
+         *            the value
+         * @return the request builder
+         */
         public B with(String key, Collection<?> value) {
             return with(key, (Object) value);
         }
@@ -356,6 +369,32 @@ public class GitHubRequest implements GitHubConnectorRequest {
             if (e == null)
                 return with(key, (Object) null);
             return with(key, transformEnum(e));
+        }
+
+        /**
+         * With requester.
+         *
+         * @param key
+         *            the key
+         * @param value
+         *            the value
+         * @return the request builder
+         */
+        public B with(String key, int value) {
+            return with(key, (Object) value);
+        }
+
+        /**
+         * With requester.
+         *
+         * @param key
+         *            the key
+         * @param value
+         *            the value
+         * @return the request builder
+         */
+        public B with(String key, long value) {
+            return with(key, (Object) value);
         }
 
         /**
@@ -397,45 +436,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B with(String key, String value) {
-            return with(key, (Object) value);
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, boolean value) {
-            return with(key, (Object) value);
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, int value) {
-            return with(key, (Object) value);
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, long value) {
             return with(key, (Object) value);
         }
 

@@ -333,40 +333,6 @@ public class GHContent extends GitHubInteractiveObject implements Refreshable {
     /**
      * Update gh content update response.
      *
-     * @param newContent
-     *            the new content
-     * @param commitMessage
-     *            the commit message
-     * @return the gh content update response
-     * @throws IOException
-     *             the io exception
-     */
-    @SuppressFBWarnings("DM_DEFAULT_ENCODING")
-    public GHContentUpdateResponse update(String newContent, String commitMessage) throws IOException {
-        return update(newContent.getBytes(), commitMessage, null);
-    }
-
-    /**
-     * Update gh content update response.
-     *
-     * @param newContent
-     *            the new content
-     * @param commitMessage
-     *            the commit message
-     * @param branch
-     *            the branch
-     * @return the gh content update response
-     * @throws IOException
-     *             the io exception
-     */
-    @SuppressFBWarnings("DM_DEFAULT_ENCODING")
-    public GHContentUpdateResponse update(String newContent, String commitMessage, String branch) throws IOException {
-        return update(newContent.getBytes(), commitMessage, branch);
-    }
-
-    /**
-     * Update gh content update response.
-     *
      * @param newContentBytes
      *            the new content bytes
      * @param commitMessage
@@ -415,6 +381,40 @@ public class GHContent extends GitHubInteractiveObject implements Refreshable {
 
         this.content = encodedContent;
         return response;
+    }
+
+    /**
+     * Update gh content update response.
+     *
+     * @param newContent
+     *            the new content
+     * @param commitMessage
+     *            the commit message
+     * @return the gh content update response
+     * @throws IOException
+     *             the io exception
+     */
+    @SuppressFBWarnings("DM_DEFAULT_ENCODING")
+    public GHContentUpdateResponse update(String newContent, String commitMessage) throws IOException {
+        return update(newContent.getBytes(), commitMessage, null);
+    }
+
+    /**
+     * Update gh content update response.
+     *
+     * @param newContent
+     *            the new content
+     * @param commitMessage
+     *            the commit message
+     * @param branch
+     *            the branch
+     * @return the gh content update response
+     * @throws IOException
+     *             the io exception
+     */
+    @SuppressFBWarnings("DM_DEFAULT_ENCODING")
+    public GHContentUpdateResponse update(String newContent, String commitMessage, String branch) throws IOException {
+        return update(newContent.getBytes(), commitMessage, branch);
     }
 
     /**

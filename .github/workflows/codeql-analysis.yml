@@ -24,6 +24,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Try Google's mirror of Maven Central first, to avoid HTTP 429s from Maven Central
+  MAVEN_ARGS: "-gs .github/maven-settings.xml"
+
 jobs:
   analyze:
     permissions:

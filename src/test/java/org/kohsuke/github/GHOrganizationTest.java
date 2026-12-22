@@ -593,33 +593,6 @@ public class GHOrganizationTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Test list external groups with pagination.
-     *
-     * @throws IOException
-     *             Signals that an I/O exception has occurred.
-     */
-    @Test
-    public void testListExternalGroupsWithPagination() throws IOException {
-        GHOrganization org = gitHub.getOrganization(GITHUB_API_TEST_ORG);
-
-        List<GHExternalGroup> groups = org.listExternalGroups().withPageSize(2).toList();
-
-        assertThat(groups, notNullValue());
-        // In case more are added in the future
-        assertThat(groups.size(), greaterThanOrEqualTo(4));
-        assertThat(groupSummary(groups),
-                hasItems("467430:acme-asset-owners",
-                        "467431:acme-developers",
-                        "467432:acme-product-owners",
-                        "467433:acme-technical-leads"));
-
-        groups.forEach(group -> assertThat(group, isExternalGroupSummary()));
-
-        // We are doing one request to get the organization and two to traverse the two pages
-        assertThat(mockGitHub.getRequestCount(), greaterThanOrEqualTo(3));
-    }
-
-    /**
      * Test list external groups without pagination.
      *
      * @throws IOException
@@ -644,6 +617,33 @@ public class GHOrganizationTest extends AbstractGitHubWireMockTest {
 
         // We are doing one request to get the organization and one to get the external groups
         assertThat(mockGitHub.getRequestCount(), greaterThanOrEqualTo(2));
+    }
+
+    /**
+     * Test list external groups with pagination.
+     *
+     * @throws IOException
+     *             Signals that an I/O exception has occurred.
+     */
+    @Test
+    public void testListExternalGroupsWithPagination() throws IOException {
+        GHOrganization org = gitHub.getOrganization(GITHUB_API_TEST_ORG);
+
+        List<GHExternalGroup> groups = org.listExternalGroups().withPageSize(2).toList();
+
+        assertThat(groups, notNullValue());
+        // In case more are added in the future
+        assertThat(groups.size(), greaterThanOrEqualTo(4));
+        assertThat(groupSummary(groups),
+                hasItems("467430:acme-asset-owners",
+                        "467431:acme-developers",
+                        "467432:acme-product-owners",
+                        "467433:acme-technical-leads"));
+
+        groups.forEach(group -> assertThat(group, isExternalGroupSummary()));
+
+        // We are doing one request to get the organization and two to traverse the two pages
+        assertThat(mockGitHub.getRequestCount(), greaterThanOrEqualTo(3));
     }
 
     /**

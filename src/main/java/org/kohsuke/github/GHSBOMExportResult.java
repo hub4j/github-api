@@ -8,8 +8,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  * @see GHRepository#getSBOM()
  * @see <a href="https://docs.github.com/en/rest/dependency-graph/sboms">GitHub SBOM API</a>
  */
-@SuppressFBWarnings(value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD" },
-        justification = "JSON API")
+@SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "JSON API")
 public class GHSBOMExportResult {
 
     private GHSBOM sbom;
@@ -25,7 +24,6 @@ public class GHSBOMExportResult {
      *
      * @return the SBOM
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected behavior")
     public GHSBOM getSbom() {
         return sbom;
     }

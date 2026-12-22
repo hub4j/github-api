@@ -176,8 +176,9 @@ public final class GHContentBuilder {
      *            the content
      * @return the gh content builder
      */
-    public GHContentBuilder content(String content) {
-        return content(content.getBytes(StandardCharsets.UTF_8));
+    public GHContentBuilder content(byte[] content) {
+        req.with("content", Base64.getEncoder().encodeToString(content));
+        return this;
     }
 
     /**
@@ -187,9 +188,8 @@ public final class GHContentBuilder {
      *            the content
      * @return the gh content builder
      */
-    public GHContentBuilder content(byte[] content) {
-        req.with("content", Base64.getEncoder().encodeToString(content));
-        return this;
+    public GHContentBuilder content(String content) {
+        return content(content.getBytes(StandardCharsets.UTF_8));
     }
 
     /**

@@ -6,10 +6,13 @@ import org.junit.Test;
 import org.kohsuke.github.authorization.AuthorizationProvider;
 import org.kohsuke.github.authorization.ImmutableAuthorizationProvider;
 import org.kohsuke.github.authorization.UserAuthorizationProvider;
+import org.kohsuke.github.connector.GitHubConnectorResponse;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.HashMap;
@@ -208,6 +211,27 @@ public class GitHubConnectionTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Test github builder with app installation token.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testGithubBuilderWithAppInstallationToken() throws Exception {
+
+        GitHubBuilder builder = new GitHubBuilder().withAppInstallationToken("bogus app token");
+        // assertThat(builder.authorizationProvider, instanceOf(UserAuthorizationProvider.class));
+        assertThat(builder.authorizationProvider.getEncodedAuthorization(), equalTo("token bogus app token"));
+        assertThat(((UserAuthorizationProvider) builder.authorizationProvider).getLogin(), is(emptyString()));
+
+        // test authorization header is set as in the RFC6749
+        GitHub github = builder.build();
+        // change this to get a request
+        assertThat(github.getClient().getEncodedAuthorization(), equalTo("token bogus app token"));
+        assertThat(github.getClient().getLogin(), is(emptyString()));
+    }
+
+    /**
      * Test that GitHub.com GraphQL URL is correctly constructed.
      *
      * @throws Exception
@@ -330,27 +354,6 @@ public class GitHubConnectionTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Test github builder with app installation token.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void testGithubBuilderWithAppInstallationToken() throws Exception {
-
-        GitHubBuilder builder = new GitHubBuilder().withAppInstallationToken("bogus app token");
-        // assertThat(builder.authorizationProvider, instanceOf(UserAuthorizationProvider.class));
-        assertThat(builder.authorizationProvider.getEncodedAuthorization(), equalTo("token bogus app token"));
-        assertThat(((UserAuthorizationProvider) builder.authorizationProvider).getLogin(), is(emptyString()));
-
-        // test authorization header is set as in the RFC6749
-        GitHub github = builder.build();
-        // change this to get a request
-        assertThat(github.getClient().getEncodedAuthorization(), equalTo("token bogus app token"));
-        assertThat(github.getClient().getLogin(), is(emptyString()));
-    }
-
-    /**
      * Test offline.
      */
     @Test
@@ -364,6 +367,31 @@ public class GitHubConnectionTest extends AbstractGitHubWireMockTest {
             fail("Offline instance should always fail");
         } catch (IOException e) {
             assertThat(e.getMessage(), equalTo("Offline"));
+        }
+    }
+
+    /**
+     * Test redirect without location header.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testRedirectWithoutLocationHeader() throws Exception {
+        GitHub hub = new GitHubBuilder().withEndpoint("https://api.github.com")
+                .withConnector(request -> new GitHubConnectorResponse(request, 302, new HashMap<>()) {
+                    @Override
+                    protected InputStream rawBodyStream() {
+                        return new ByteArrayInputStream(new byte[0]);
+                    }
+                })
+                .build();
+        try {
+            hub.getRepository("octo/repo");
+            fail("Redirect without a Location header should fail");
+        } catch (HttpException e) {
+            assertThat(e.getResponseCode(), equalTo(302));
+            assertThat(e.getCause().getMessage(), equalTo("Invalid redirection"));
         }
     }
 

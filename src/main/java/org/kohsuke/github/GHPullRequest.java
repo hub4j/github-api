@@ -272,7 +272,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the base
      */
     public GHCommitPointer getBase() {
-        return base;
+        return base == null ? null : base.wrapUp(this);
     }
 
     /**
@@ -340,7 +340,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the head
      */
     public GHCommitPointer getHead() {
-        return head;
+        return head == null ? null : head.wrapUp(this);
     }
 
     /**
@@ -350,22 +350,6 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      */
     public URL getIssueUrl() {
         return GitHubClient.parseURL(issueUrl);
-    }
-
-    /**
-     * Gets the merge commit SHA. For an open pull request, this may be the SHA of GitHub's test merge commit. Uses the
-     * SHA from the current payload when available. Call {@link #refresh()} to retrieve the latest value.
-     *
-     * @return the merge commit SHA, or {@code null} if unavailable
-     * @throws IOException
-     *             if refreshing missing pull request details fails
-     * @see <a href="https://docs.github.com/en/rest/pulls/pulls#get-a-pull-request">Get a pull request</a>
-     */
-    public String getMergeCommitSha() throws IOException {
-        if (mergeCommitSha == null) {
-            populate();
-        }
-        return mergeCommitSha;
     }
 
     /**
@@ -392,6 +376,22 @@ public class GHPullRequest extends GHIssue implements Refreshable {
     public String getMergeableState() throws IOException {
         populate();
         return mergeableState;
+    }
+
+    /**
+     * Gets the merge commit SHA. For an open pull request, this may be the SHA of GitHub's test merge commit. Uses the
+     * SHA from the current payload when available. Call {@link #refresh()} to retrieve the latest value.
+     *
+     * @return the merge commit SHA, or {@code null} if unavailable
+     * @throws IOException
+     *             if refreshing missing pull request details fails
+     * @see <a href="https://docs.github.com/en/rest/pulls/pulls#get-a-pull-request">Get a pull request</a>
+     */
+    public String getMergeCommitSha() throws IOException {
+        if (mergeCommitSha == null) {
+            populate();
+        }
+        return mergeCommitSha;
     }
 
     /**

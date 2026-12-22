@@ -65,21 +65,6 @@ public class GHTreeBuilder {
     }
 
     /**
-     * Adds a new entry with the given text content to the tree.
-     *
-     * @param path
-     *            the file path in the tree
-     * @param content
-     *            the file content as UTF-8 encoded string
-     * @param executable
-     *            true, if the file should be executable
-     * @return this GHTreeBuilder
-     */
-    public GHTreeBuilder add(String path, String content, boolean executable) {
-        return add(path, content.getBytes(StandardCharsets.UTF_8), executable);
-    }
-
-    /**
      * Adds a new entry with the given binary content to the tree.
      *
      * @param path
@@ -97,6 +82,21 @@ public class GHTreeBuilder {
         } catch (IOException e) {
             throw new GHException("Cannot create binary content of '" + path + "'", e);
         }
+    }
+
+    /**
+     * Adds a new entry with the given text content to the tree.
+     *
+     * @param path
+     *            the file path in the tree
+     * @param content
+     *            the file content as UTF-8 encoded string
+     * @param executable
+     *            true, if the file should be executable
+     * @return this GHTreeBuilder
+     */
+    public GHTreeBuilder add(String path, String content, boolean executable) {
+        return add(path, content.getBytes(StandardCharsets.UTF_8), executable);
     }
 
     /**

@@ -18,10 +18,7 @@ import java.util.Set;
  *
  * @see GHBranch#enableProtection() GHBranch#enableProtection()
  */
-@SuppressFBWarnings(
-        value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD",
-                "URF_UNREAD_FIELD" },
-        justification = "JSON API")
+@SuppressFBWarnings(value = "URF_UNREAD_FIELD", justification = "JSON API")
 public class GHBranchProtectionBuilder {
     private static class Restrictions {
         private Set<String> teams = new HashSet<String>();
@@ -288,37 +285,6 @@ public class GHBranchProtectionBuilder {
     }
 
     /**
-     * Enable the most recent push must be approved by someone other than the person who pushed it.
-     *
-     * @return the gh branch protection builder
-     */
-    public GHBranchProtectionBuilder requireLastPushApproval() {
-        return requireLastPushApproval(true);
-    }
-
-    /**
-     * Whether the most recent push must be approved by someone other than the person who pushed it. Default: false.
-     *
-     * @param v
-     *            the v
-     * @return the gh branch protection builder
-     */
-    public GHBranchProtectionBuilder requireLastPushApproval(boolean v) {
-        getPrReviews().put("require_last_push_approval", v);
-        return this;
-    }
-
-    /**
-     * Require reviews gh branch protection builder.
-     *
-     * @return the gh branch protection builder
-     */
-    public GHBranchProtectionBuilder requireReviews() {
-        getPrReviews();
-        return this;
-    }
-
-    /**
      * Require all conversations on code to be resolved before a pull request can be merged into a branch that matches
      * this rule.
      *
@@ -373,6 +339,37 @@ public class GHBranchProtectionBuilder {
      */
     public GHBranchProtectionBuilder requiredReviewers(int v) {
         getPrReviews().put("required_approving_review_count", v);
+        return this;
+    }
+
+    /**
+     * Enable the most recent push must be approved by someone other than the person who pushed it.
+     *
+     * @return the gh branch protection builder
+     */
+    public GHBranchProtectionBuilder requireLastPushApproval() {
+        return requireLastPushApproval(true);
+    }
+
+    /**
+     * Whether the most recent push must be approved by someone other than the person who pushed it. Default: false.
+     *
+     * @param v
+     *            the v
+     * @return the gh branch protection builder
+     */
+    public GHBranchProtectionBuilder requireLastPushApproval(boolean v) {
+        getPrReviews().put("require_last_push_approval", v);
+        return this;
+    }
+
+    /**
+     * Require reviews gh branch protection builder.
+     *
+     * @return the gh branch protection builder
+     */
+    public GHBranchProtectionBuilder requireReviews() {
+        getPrReviews();
         return this;
     }
 

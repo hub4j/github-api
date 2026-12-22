@@ -55,8 +55,10 @@ jobs:
       uses: actions/cache@v6
       with:
         path: ~/.m2/repository
-        key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
-        restore-keys: maven-${{ runner.os }}-
+        key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+        restore-keys: |
+          maven-${{ runner.os }}-${{ github.job }}-
+          maven-${{ runner.os }}-
 
     # Initializes the CodeQL tools for scanning.
     - name: Initialize CodeQL

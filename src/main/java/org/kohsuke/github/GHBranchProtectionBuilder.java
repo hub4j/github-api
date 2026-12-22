@@ -18,10 +18,7 @@ import java.util.Set;
  *
  * @see GHBranch#enableProtection() GHBranch#enableProtection()
  */
-@SuppressFBWarnings(
-        value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD",
-                "URF_UNREAD_FIELD" },
-        justification = "JSON API")
+@SuppressFBWarnings(value = "URF_UNREAD_FIELD", justification = "JSON API")
 public class GHBranchProtectionBuilder {
     private static class Restrictions {
         private Set<String> teams = new HashSet<String>();

@@ -15,6 +15,8 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -300,6 +302,47 @@ public class GHIssueTest extends AbstractGitHubWireMockTest {
         comments = issue.queryComments().since(secondCommentCreatedAt.toEpochMilli()).list().toList();
         assertThat(comments, hasSize(1));
         assertThat(comments, contains(hasProperty("body", equalTo("Second comment"))));
+    }
+
+    /**
+     * Lists the organization issue types, then sets, changes and clears the type of an issue.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    // Requires push access to the test repo and issue types enabled in the test organization to pass
+    public void issueTypes() throws Exception {
+        GHOrganization organization = gitHub.getOrganization(GITHUB_API_TEST_ORG);
+        List<GHIssueType> issueTypes = organization.listIssueTypes().toList();
+        assertThat(issueTypes, hasItems(hasProperty("name", equalTo("Bug")), hasProperty("name", equalTo("Feature"))));
+        GHIssueType bug = issueTypes.stream().filter(type -> "Bug".equals(type.getName())).findFirst().get();
+        assertThat(bug.getId(), greaterThan(0L));
+        assertThat(bug.getNodeId(), notNullValue());
+        assertThat(bug.getDescription(), notNullValue());
+        assertThat(bug.getColor(), notNullValue());
+        assertThat(bug.isEnabled(), is(true));
+        assertThat(bug.getCreatedAt(), notNullValue());
+
+        GHRepository repository = organization.getRepository("GHIssueTest");
+        // A null type is ignored by the builder, so it does not replace the type set before it
+        GHIssue issue = repository.createIssue("issueTypes").body("## test").type("Bug").type(null).create();
+        assertThat(issue.getType().getName(), equalTo("Bug"));
+
+        issue = repository.getIssue(issue.getNumber());
+        assertThat(issue.getType().getId(), equalTo(bug.getId()));
+        assertThat(issue.getType().getName(), equalTo("Bug"));
+
+        issue.setType("Feature");
+        issue = repository.getIssue(issue.getNumber());
+        assertThat(issue.getType().getName(), equalTo("Feature"));
+
+        issue.setType(null);
+        issue = repository.getIssue(issue.getNumber());
+        assertThat(issue.getType(), nullValue());
+
+        issue.close();
+        assertThat(repository.getIssue(issue.getNumber()).getState(), equalTo(GHIssueState.CLOSED));
     }
 
     /**

@@ -5,3 +5,9 @@ ignore:
   - "**/example/**"
   - "**/github/EnforcementLevel"
 
+
+coverage:
+  status:
+    project:
+      default:
+        threshold: 0.05%

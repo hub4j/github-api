@@ -514,6 +514,7 @@ public class GHPullRequestTest extends AbstractGitHubWireMockTest {
         GHPullRequest p = repo.createPullRequest(name, "test/mergeable_branch", "main", "## test");
         int baseRequestCount = mockGitHub.getRequestCount();
         assertThat(p.getMergeableNoRefresh(), nullValue());
+        assertThat(p.getMergeCommitSha(), nullValue());
         assertThat("Used existing value", mockGitHub.getRequestCount() - baseRequestCount, equalTo(0));
 
         // mergeability computation takes time, this should still be null immediately after creation
@@ -751,6 +752,9 @@ public class GHPullRequestTest extends AbstractGitHubWireMockTest {
         assertThat(prs, notNullValue());
         assertThat(prs.size(), equalTo(1));
         assertThat(prs.get(0).getHead().getRef(), equalTo("test/stable"));
+        int requestCount = mockGitHub.getRequestCount();
+        assertThat(prs.get(0).getMergeCommitSha(), notNullValue());
+        assertThat(mockGitHub.getRequestCount(), equalTo(requestCount));
     }
 
     /**

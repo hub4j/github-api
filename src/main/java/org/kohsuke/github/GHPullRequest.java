@@ -367,7 +367,9 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public String getMergeCommitSha() throws IOException {
-        populate();
+        if (merge_commit_sha == null) {
+            populate();
+        }
         return merge_commit_sha;
     }
 

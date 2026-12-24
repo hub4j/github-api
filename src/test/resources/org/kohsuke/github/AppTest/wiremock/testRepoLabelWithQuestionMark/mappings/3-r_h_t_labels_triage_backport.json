@@ -1,0 +1,24 @@
+{
+  "id": "e2c54ae4-1651-4d76-820d-f8349f229972",
+  "name": "repos_hub4j-test-org_test-labels_labels_triage_backport",
+  "request": {
+    "url": "/repos/hub4j-test-org/test-labels/labels/triage/backport%3F",
+    "method": "GET",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/vnd.github+json"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": "{\"id\":1937402919,\"node_id\":\"MDU6TGFiZWwxOTM3NDAyOTE5\",\"url\":\"https://api.github.com/repos/hub4j-test-org/test-labels/labels/triage/backport?\",\"name\":\"triage/backport?\",\"color\":\"123456\",\"default\":false,\"description\":\"\"}",
+    "headers": {
+      "Server": "GitHub.com",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  "uuid": "e2c54ae4-1651-4d76-820d-f8349f229972",
+  "persistent": true,
+  "insertionIndex": 3
+}

@@ -6,6 +6,7 @@ import org.junit.Test;
 
 import java.io.IOException;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -14,11 +15,14 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
+import static org.junit.Assert.assertThrows;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -169,6 +173,34 @@ public class GHIssueTest extends AbstractGitHubWireMockTest {
         GHRepository repo = getRepository();
         GHIssue issue = repo.createIssue(name).body("## test").create();
         assertThat(issue.getTitle(), equalTo(name));
+        assertThat(issue.getAuthorAssociation(), equalTo(GHCommentAuthorAssociation.NONE));
+    }
+
+    /**
+     * Get repository when the repository name contains issues or pulls.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void getRepositoryWhenRepositoryNameContainsIssuesOrPulls() throws Exception {
+        List<String> requested = new ArrayList<>();
+        GitHub offlineGitHub = new GitHubBuilder().withEndpoint("https://api.github.com").withConnector(request -> {
+            requested.add(request.url().getPath());
+            throw new IOException("offline");
+        }).build();
+
+        GHIssue issue = GitHubClient.getMappingObjectReader(offlineGitHub)
+                .forType(GHIssue.class)
+                .readValue("{\"number\":1,\"url\":\"https://api.github.com/repos/octo/issues-tracker/issues/1\"}");
+        GHPullRequest pullRequest = GitHubClient.getMappingObjectReader(offlineGitHub)
+                .forType(GHPullRequest.class)
+                .readValue("{\"number\":2,\"url\":\"https://api.github.com/repos/octo/issues/pulls/2\"}");
+
+        assertThrows(GHException.class, issue::getRepository);
+        assertThrows(GHException.class, pullRequest::getRepository);
+
+        assertThat(requested, contains("/repos/octo/issues-tracker", "/repos/octo/issues"));
     }
 
     /**
@@ -270,6 +302,47 @@ public class GHIssueTest extends AbstractGitHubWireMockTest {
         comments = issue.queryComments().since(secondCommentCreatedAt.toEpochMilli()).list().toList();
         assertThat(comments, hasSize(1));
         assertThat(comments, contains(hasProperty("body", equalTo("Second comment"))));
+    }
+
+    /**
+     * Lists the organization issue types, then sets, changes and clears the type of an issue.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    // Requires push access to the test repo and issue types enabled in the test organization to pass
+    public void issueTypes() throws Exception {
+        GHOrganization organization = gitHub.getOrganization(GITHUB_API_TEST_ORG);
+        List<GHIssueType> issueTypes = organization.listIssueTypes().toList();
+        assertThat(issueTypes, hasItems(hasProperty("name", equalTo("Bug")), hasProperty("name", equalTo("Feature"))));
+        GHIssueType bug = issueTypes.stream().filter(type -> "Bug".equals(type.getName())).findFirst().get();
+        assertThat(bug.getId(), greaterThan(0L));
+        assertThat(bug.getNodeId(), notNullValue());
+        assertThat(bug.getDescription(), notNullValue());
+        assertThat(bug.getColor(), notNullValue());
+        assertThat(bug.isEnabled(), is(true));
+        assertThat(bug.getCreatedAt(), notNullValue());
+
+        GHRepository repository = organization.getRepository("GHIssueTest");
+        // A null type is ignored by the builder, so it does not replace the type set before it
+        GHIssue issue = repository.createIssue("issueTypes").body("## test").type("Bug").type(null).create();
+        assertThat(issue.getType().getName(), equalTo("Bug"));
+
+        issue = repository.getIssue(issue.getNumber());
+        assertThat(issue.getType().getId(), equalTo(bug.getId()));
+        assertThat(issue.getType().getName(), equalTo("Bug"));
+
+        issue.setType("Feature");
+        issue = repository.getIssue(issue.getNumber());
+        assertThat(issue.getType().getName(), equalTo("Feature"));
+
+        issue.setType(null);
+        issue = repository.getIssue(issue.getNumber());
+        assertThat(issue.getType(), nullValue());
+
+        issue.close();
+        assertThat(repository.getIssue(issue.getNumber()).getState(), equalTo(GHIssueState.CLOSED));
     }
 
     /**

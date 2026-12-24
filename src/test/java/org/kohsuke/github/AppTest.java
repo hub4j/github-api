@@ -868,6 +868,52 @@ public class AppTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Test issue search with isIssue filter to exclude pull requests.
+     */
+    @Test
+    public void testIssueSearchIssuesOnly() {
+        PagedSearchIterable<GHIssue> r = gitHub.searchIssues()
+                .repo("hub4j", "github-api")
+                .isPullRequest()
+                .isIssue()
+                .isClosed()
+                .sort(GHIssueSearchBuilder.Sort.CREATED)
+                .list();
+        assertThat(r.getTotalCount(), greaterThan(0));
+        int count = 0;
+        for (GHIssue issue : r) {
+            assertThat(issue.getTitle(), notNullValue());
+            assertThat(issue.getPullRequest(), nullValue());
+            if (++count >= 3) {
+                break;
+            }
+        }
+    }
+
+    /**
+     * Test issue search with isPullRequest filter to only return pull requests.
+     */
+    @Test
+    public void testIssueSearchPullRequestsOnly() {
+        PagedSearchIterable<GHIssue> r = gitHub.searchIssues()
+                .repo("hub4j", "github-api")
+                .isIssue()
+                .isPullRequest()
+                .isClosed()
+                .sort(GHIssueSearchBuilder.Sort.CREATED)
+                .list();
+        assertThat(r.getTotalCount(), greaterThan(0));
+        int count = 0;
+        for (GHIssue issue : r) {
+            assertThat(issue.getTitle(), notNullValue());
+            assertThat(issue.getPullRequest(), notNullValue());
+            if (++count >= 3) {
+                break;
+            }
+        }
+    }
+
+    /**
      * Test issue with comment.
      *
      * @throws IOException
@@ -1073,6 +1119,23 @@ public class AppTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Test organization.
+     *
+     * @throws IOException
+     *             Signals that an I/O exception has occurred.
+     */
+    @Test
+    public void testOrganization() throws IOException {
+        kohsuke();
+        GHOrganization j = gitHub.getOrganization(GITHUB_API_TEST_ORG);
+        GHTeam t = j.getTeams().get("Core Developers");
+
+        assertThat(j.getRepository("jenkins"), notNullValue());
+
+        // t.add(labs.getRepository("xyz"));
+    }
+
+    /**
      * Test org fork.
      *
      * @throws Exception
@@ -1141,23 +1204,6 @@ public class AppTest extends AbstractGitHubWireMockTest {
             sz++;
         }
         assertThat(sz, lessThan(100));
-    }
-
-    /**
-     * Test organization.
-     *
-     * @throws IOException
-     *             Signals that an I/O exception has occurred.
-     */
-    @Test
-    public void testOrganization() throws IOException {
-        kohsuke();
-        GHOrganization j = gitHub.getOrganization(GITHUB_API_TEST_ORG);
-        GHTeam t = j.getTeams().get("Core Developers");
-
-        assertThat(j.getRepository("jenkins"), notNullValue());
-
-        // t.add(labs.getRepository("xyz"));
     }
 
     /**
@@ -1507,6 +1553,33 @@ public class AppTest extends AbstractGitHubWireMockTest {
             cleanupLabel("test");
             cleanupLabel("test2");
         }
+    }
+
+    /**
+     * Test that a label with a question mark in its name can be read, updated and deleted.
+     *
+     * @throws IOException
+     *             Signals that an I/O exception has occurred.
+     */
+    @Test
+    public void testRepoLabelWithQuestionMark() throws IOException {
+        GHRepository r = gitHub.getRepository("hub4j-test-org/test-labels");
+
+        GHLabel label = r.createLabel("triage/backport?", "123456");
+        // GitHub does not encode the question mark in the url
+        assertThat(label.getUrl(), endsWith("/labels/triage/backport?"));
+        assertThat(r.getLabel("triage/backport?"), equalTo(label));
+
+        label = label.set().color("000000");
+        assertThat(label.getName(), equalTo("triage/backport?"));
+        assertThat(label.getColor(), equalTo("000000"));
+
+        label = label.update().name("triage/backport-3.6?").description("Backport to 3.6").done();
+        assertThat(label.getName(), equalTo("triage/backport-3.6?"));
+        assertThat(label.getDescription(), equalTo("Backport to 3.6"));
+
+        label.delete();
+        Assert.assertThrows(FileNotFoundException.class, () -> r.getLabel("triage/backport-3.6?"));
     }
 
     /**

@@ -121,6 +121,9 @@ public class GHIssue extends GHObject implements Reactable {
     /** The assignees. */
     protected GHUser[] assignees;
 
+    /** The author's association with the repository. */
+    protected String authorAssociation;
+
     /** The body. */
     @SkipFromToString
     protected String body;
@@ -157,6 +160,9 @@ public class GHIssue extends GHObject implements Reactable {
 
     /** The html url. */
     protected String title, htmlUrl;
+
+    /** The issue type. */
+    protected GHIssueType type;
 
     /** The user. */
     protected GHUser user;
@@ -350,6 +356,17 @@ public class GHIssue extends GHObject implements Reactable {
     }
 
     /**
+     * Gets the author's association with the repository.
+     *
+     * @return the author association
+     */
+    public GHCommentAuthorAssociation getAuthorAssociation() {
+        return EnumUtils.getEnumOrDefault(GHCommentAuthorAssociation.class,
+                authorAssociation,
+                GHCommentAuthorAssociation.UNKNOWN);
+    }
+
+    /**
      * The description of this pull request.
      *
      * @return the body
@@ -506,6 +523,16 @@ public class GHIssue extends GHObject implements Reactable {
     }
 
     /**
+     * Gets the issue type.
+     *
+     * @return the issue type, or {@code null} if no type is assigned
+     */
+    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected behavior")
+    public GHIssueType getType() {
+        return type;
+    }
+
+    /**
      * User who submitted the issue.
      *
      * @return the user
@@ -574,7 +601,7 @@ public class GHIssue extends GHObject implements Reactable {
      *             the io exception
      */
     public void lock() throws IOException {
-        root().createRequest().method("PUT").withUrlPath(getApiRoute() + "/lock").send();
+        root().createRequest().method("PUT").withUrlPath(getIssuesApiRoute() + "/lock").send();
     }
 
     /**
@@ -771,13 +798,25 @@ public class GHIssue extends GHObject implements Reactable {
     }
 
     /**
+     * Sets the issue type.
+     *
+     * @param type
+     *            the issue type name, or {@code null} to remove the current type
+     * @throws IOException
+     *             the io exception
+     */
+    public void setType(String type) throws IOException {
+        editIssue("type", type);
+    }
+
+    /**
      * Unlock.
      *
      * @throws IOException
      *             the io exception
      */
     public void unlock() throws IOException {
-        root().createRequest().method("DELETE").withUrlPath(getApiRoute() + "/lock").send();
+        root().createRequest().method("DELETE").withUrlPath(getIssuesApiRoute() + "/lock").send();
     }
 
     private List<GHLabel> _addLabels(Collection<String> names) throws IOException {
@@ -821,10 +860,7 @@ public class GHIssue extends GHObject implements Reactable {
 
     private String getRepositoryUrlPath() {
         String url = getUrl().toString();
-        int index = url.indexOf("/issues");
-        if (index == -1) {
-            index = url.indexOf("/pulls");
-        }
+        int index = Math.max(url.lastIndexOf("/issues/"), url.lastIndexOf("/pulls/"));
         return url.substring(0, index);
     }
 

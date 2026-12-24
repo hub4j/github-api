@@ -1,7 +1,7 @@
 package org.kohsuke.github;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import org.junit.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -41,67 +41,51 @@ public class AotIntegrationTest {
     public void testIfAllRequiredClassesAreRegisteredForAot() throws IOException {
         String artifactId = System.getProperty("test.projectArtifactId", "default");
 
-        String reflectConfigPath = "./target/classes/META-INF/native-image/org.kohsuke/" + artifactId
-                + "/reflect-config.json";
-        String noReflectPath = "./target/test-classes/no-reflect-and-serialization-list";
-        String serializationConfigPath = "./target/classes/META-INF/native-image/org.kohsuke/" + artifactId
-                + "/serialization-config.json";
-        String generatedReflectConfigPath = "./target/spring-aot/test/resources/META-INF/native-image/org.kohsuke/"
-                + artifactId + "/reflect-config.json";
-        String generatedSerializationConfigPath = "./target/spring-aot/test/resources/META-INF/native-image/org.kohsuke/"
-                + artifactId + "/serialization-config.json";
-
-        Stream<String> reflectConfigNames = readAotConfigToStreamOfClassNames(reflectConfigPath);
-        Stream<String> noReflectNames = Files.lines(Path.of(noReflectPath));
-        Stream<String> serializationNames = readAotConfigToStreamOfClassNames(serializationConfigPath);
-        List<String> allConfigClassNames = Stream
-                .concat(serializationNames, Stream.concat(reflectConfigNames, noReflectNames))
-                .distinct()
-                .sorted()
+        Stream<String> providedReflectionConfigStreamOfNames = readAotConfigToStreamOfClassNames(
+                "./target/classes/META-INF/native-image/org.kohsuke/" + artifactId + "/reflect-config.json");
+        Stream<String> providedNoReflectStreamOfNames = Files
+                .lines(Path.of("./target/test-classes/no-reflect-and-serialization-list"));
+        Stream<String> providedSerializationStreamOfNames = readAotConfigToStreamOfClassNames(
+                "./target/classes/META-INF/native-image/org.kohsuke/" + artifactId + "/serialization-config.json");
+        Stream<String> providedAotConfigClassNamesPart = Stream
+                .concat(providedSerializationStreamOfNames,
+                        Stream.concat(providedReflectionConfigStreamOfNames, providedNoReflectStreamOfNames))
+                .distinct();
+        List<String> providedReflectionAndNoReflectionConfigNames = providedAotConfigClassNamesPart
                 .collect(Collectors.toList());
 
-        Stream<String> generatedReflectConfigNames = readAotConfigToStreamOfClassNames(generatedReflectConfigPath);
-        Stream<String> generatedSerializationNames = readAotConfigToStreamOfClassNames(
-                generatedSerializationConfigPath);
-        List<String> allGeneratedConfigClassNames = Stream
-                .concat(generatedReflectConfigNames, generatedSerializationNames)
-                .distinct()
-                .sorted()
+        Stream<String> generatedReflectConfigStreamOfClassNames = readAotConfigToStreamOfClassNames(
+                "./target/spring-aot/test/resources/META-INF/native-image/org.kohsuke/" + artifactId
+                        + "/reflect-config.json");
+        Stream<String> generatedSerializationStreamOfNames = readAotConfigToStreamOfClassNames(
+                "./target/spring-aot/test/resources/META-INF/native-image/org.kohsuke/" + artifactId
+                        + "/serialization-config.json");
+        Stream<String> generatedAotConfigClassNames = Stream.concat(generatedReflectConfigStreamOfClassNames,
+                generatedSerializationStreamOfNames);
+
+        List<String> missingClasses = generatedAotConfigClassNames
+                .filter(name -> !providedReflectionAndNoReflectionConfigNames.contains(name))
                 .collect(Collectors.toList());
 
-        StringBuilder failures = new StringBuilder();
-
-        allGeneratedConfigClassNames.forEach(generatedReflectionConfigClassName -> {
+        if (!missingClasses.isEmpty()) {
             try {
-                if (!allConfigClassNames.contains(generatedReflectionConfigClassName)) {
-                    failures.append(String.format(
-                            Files.readString(
-                                    Path.of("./target/test-classes/reflection-and-serialization-test-error-message")),
-                            generatedReflectionConfigClassName)).append('\n');
-                }
+                String errorTemplate = Files
+                        .readString(Path.of("./target/test-classes/reflection-and-serialization-test-error-message"));
+                String classList = missingClasses.stream().map(name -> "  - " + name).collect(Collectors.joining("\n"));
+                fail(String.format(errorTemplate, classList));
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-        });
-
-        // Future cleanup
-        // allConfigClassNames.forEach(reflectionConfigClassName -> {
-        // if (!allGeneratedConfigClassNames.contains(reflectionConfigClassName)) {
-        // failures.append(
-        // String.format("Extra class name found in config files: %1$s\n", reflectionConfigClassName));
-        // }
-        // });
-
-        // Report all failures at once rather than one at a time
-        String failureString = failures.toString();
-        if (!failureString.isEmpty()) {
-            fail("\n" + failureString);
         }
+
     }
 
     private Stream<String> readAotConfigToStreamOfClassNames(String reflectionConfig) throws IOException {
         byte[] reflectionConfigFileAsBytes = Files.readAllBytes(Path.of(reflectionConfig));
-        ArrayNode reflectConfigJsonArray = (ArrayNode) new ObjectMapper().readTree(reflectionConfigFileAsBytes);
+        // Test methods are allowed to directly use whatever jackson is available.
+        ArrayNode reflectConfigJsonArray = (ArrayNode) JsonMapper.builder()
+                .build()
+                .readTree(reflectionConfigFileAsBytes);
         return StreamSupport
                 .stream(Spliterators.spliteratorUnknownSize(reflectConfigJsonArray.iterator(), Spliterator.ORDERED),
                         false)

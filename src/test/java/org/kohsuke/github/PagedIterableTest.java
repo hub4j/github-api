@@ -9,8 +9,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.hamcrest.Matchers.*;
 import static org.junit.Assert.assertThrows;
@@ -48,6 +50,10 @@ public class PagedIterableTest extends AbstractGitHubWireMockTest {
                 throw e;
             }
         }, String.class);
+    }
+
+    private static List<String> logins(GHOrganization[] organizations) {
+        return Arrays.stream(organizations).map(GHOrganization::getLogin).collect(Collectors.toList());
     }
 
     /**
@@ -110,6 +116,42 @@ public class PagedIterableTest extends AbstractGitHubWireMockTest {
         assertThrows(UnsupportedOperationException.class, iterable::items);
         assertThrows(UnsupportedOperationException.class, iterable::pages);
         assertThrows(UnsupportedOperationException.class, iterable::toResponse);
+    }
+
+    /**
+     * A subclass that wraps one of the library's iterables returns the items of every page.
+     *
+     * @throws IOException
+     *             Signals that an I/O exception has occurred.
+     */
+    @Test
+    public void testExternalSubclassReadsAllPages() throws IOException {
+        GitHubConnector connector = request -> {
+            boolean lastPage = String.valueOf(request.url().getQuery()).contains("since=1");
+            String body = lastPage
+                    ? "[{\"login\":\"c\",\"id\":3}]"
+                    : "[{\"login\":\"a\",\"id\":1},{\"login\":\"b\",\"id\":2}]";
+            Map<String, List<String>> headers = lastPage
+                    ? Map.of()
+                    : Map.of("Link", List.of("<https://api.github.com/organizations?since=1>; rel=\"next\""));
+            return new GitHubConnectorResponse.ByteArrayResponse(request, 200, headers) {
+                @Override
+                protected InputStream rawBodyStream() {
+                    return new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8));
+                }
+            };
+        };
+        GitHub paged = new GitHubBuilder().withConnector(connector).build();
+        var iterable = new PagedIterable<GHOrganization>() {
+            @Override
+            public PagedIterator<GHOrganization> _iterator(int pageSize) {
+                return paged.listOrganizations().iterator();
+            }
+        };
+
+        assertThat(logins(iterable.toArray()), contains("a", "b", "c"));
+        assertThat(logins(iterable.toArray()), equalTo(logins(paged.listOrganizations().toArray())));
+        assertThat(iterable.toList(), hasSize(3));
     }
 
     /**

@@ -120,6 +120,11 @@ public class GHRepository extends GHObject {
 
     private GHRepository template_repository;
 
+    private transient boolean templateRepositoryPopulated;
+
+    // Returned with a repository's full details, but not in lists. Null until the details have been loaded.
+    private Integer network_count;
+
     private Map<String, GHCommit> commits = Collections.synchronizedMap(new WeakHashMap<>());
 
     @SkipFromToString
@@ -942,13 +947,42 @@ public class GHRepository extends GHObject {
     }
 
     /**
-     * Get Repository template was the repository created from.
+     * Gets the template repository this repository was created from.
+     * <p>
+     * Repository lists don't include the template. If there is no template and the full repository details have not
+     * been loaded yet, this fetches them, at most once.
      *
-     * @return the repository template
+     * @return the repository template, or {@code null} if there is none
+     * @throws GHException
+     *             if the repository details cannot be loaded
      */
     @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected")
     public GHRepository getTemplateRepository() {
-        return (GHRepository) template_repository;
+        if (template_repository == null && network_count == null && !templateRepositoryPopulated) {
+            try {
+                populate();
+                templateRepositoryPopulated = true;
+            } catch (IOException e) {
+                throw new GHException("Could not populate the template repository", e);
+            }
+        }
+        return template_repository;
+    }
+
+    // A nested template repository doesn't include its own template, so don't treat it as fully loaded.
+    @JsonProperty("template_repository")
+    private void setNestedTemplateRepository(GHRepository repository) {
+        if (repository != null) {
+            repository.detailsIncomplete();
+        }
+        template_repository = repository;
+    }
+
+    /**
+     * Marks this repository as possibly missing details, for responses that look complete but leave some out.
+     */
+    void detailsIncomplete() {
+        network_count = null;
     }
 
     /**

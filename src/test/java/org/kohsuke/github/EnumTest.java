@@ -116,7 +116,7 @@ public class EnumTest extends AbstractGitHubWireMockTest {
 
         assertThat(GHRepositorySelection.values().length, equalTo(2));
 
-        assertThat(GHTargetType.values().length, equalTo(2));
+        assertThat(GHTargetType.values().length, equalTo(3));
 
         assertThat(GHTeam.Role.values().length, equalTo(2));
         assertThat(GHTeam.Privacy.values().length, equalTo(3));
@@ -131,5 +131,19 @@ public class EnumTest extends AbstractGitHubWireMockTest {
         assertThat(MarkdownMode.values().length, equalTo(2));
 
         assertThat(ReactionContent.values().length, equalTo(8));
+    }
+
+    /**
+     * Read the target type of an enterprise installation.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void readEnterpriseTargetType() throws Exception {
+        GHAppInstallation value = GitHub.getMappingObjectReader()
+                .forType(GHAppInstallation.class)
+                .readValue("{\"target_type\":\"Enterprise\"}");
+        assertThat(value.getTargetType().name(), equalTo("ENTERPRISE"));
     }
 }

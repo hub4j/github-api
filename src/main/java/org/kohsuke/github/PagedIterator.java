@@ -47,6 +47,14 @@ public class PagedIterator<T> implements Iterator<T> {
         return endpointIterator.nextPage();
     }
 
+    /**
+     * Gets the current page.
+     *
+     * @return the current page
+     * @deprecated Used only to support subclasses of {@link PagedIterable} outside this library. Remove it together
+     *             with {@link PagedIterable#PagedIterable()}.
+     */
+    @Deprecated
     GitHubPage<T> getCurrentPage() {
         return endpointIterator.getCurrentPage();
     }

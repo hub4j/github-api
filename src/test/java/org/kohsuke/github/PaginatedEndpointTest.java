@@ -36,6 +36,12 @@ public class PaginatedEndpointTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Create default PaginatedEndpointTest instance
+     */
+    public PaginatedEndpointTest() {
+    }
+
+    /**
      * Test
      *
      * @throws IOException

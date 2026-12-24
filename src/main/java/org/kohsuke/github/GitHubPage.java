@@ -17,6 +17,11 @@ interface GitHubPage<I> {
      */
     I[] getItems();
 
+    /**
+     * Gets the items on this page as a list.
+     *
+     * @return a fixed-size list backed by the array from {@link #getItems()}
+     */
     default List<I> getItemsList() {
         return Arrays.asList(this.getItems());
     }

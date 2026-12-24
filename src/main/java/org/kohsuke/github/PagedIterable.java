@@ -30,16 +30,37 @@ public class PagedIterable<T> implements Iterable<T> {
         return new PagedIterator<>(items());
     }
 
+    /**
+     * Eagerly walks all pages and returns the items as an array.
+     *
+     * @return an array of all items
+     * @throws IOException
+     *             if an I/O exception occurs.
+     */
     @Nonnull
     public T[] toArray() throws IOException {
         return paginatedEndpoint.toArray();
     }
 
+    /**
+     * Eagerly walks all pages and returns the items as a list.
+     *
+     * @return a list of all items
+     * @throws IOException
+     *             if an I/O exception occurs.
+     */
     @Nonnull
     public List<T> toList() throws IOException {
         return paginatedEndpoint.toList();
     }
 
+    /**
+     * Eagerly walks all pages and returns the items as a set.
+     *
+     * @return a set of all items
+     * @throws IOException
+     *             if an I/O exception occurs.
+     */
     @Nonnull
     public Set<T> toSet() throws IOException {
         return paginatedEndpoint.toSet();

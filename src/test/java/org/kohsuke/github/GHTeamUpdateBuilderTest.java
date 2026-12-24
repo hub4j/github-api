@@ -11,11 +11,13 @@ import static org.hamcrest.Matchers.equalTo;
 /**
  * The Class GHTeamUpdateBuilderTest.
  *
+ * GHTeam does not expose the parent team or the notification setting. The recorded requests verify those: WireMock only
+ * matches an update whose JSON body is exactly the expected one.
+ *
  * @author Rory Kelly
  */
 public class GHTeamUpdateBuilderTest extends AbstractGitHubWireMockTest {
 
-    // private static final String CURRENT_PARENT_TEAM_SLUG = "dummy-current-parent-team";
     private static final String NEW_PARENT_TEAM_SLUG = "dummy-new-parent-team";
 
     private static final String TEAM_TO_UPDATE_NEW_DESCRIPTION = "Updated by GHTeamUpdateBuilderTest";
@@ -51,7 +53,6 @@ public class GHTeamUpdateBuilderTest extends AbstractGitHubWireMockTest {
         GHTeam updatedTeam = getCommonBuilder(teamToUpdate).parentTeamId(newParentTeam.getId()).update();
 
         validateUpdatedTeam(updatedTeam);
-        // assertThat(updatedTeam.getParentTeam().getId(), equalTo(newParentTeam.getId()));
     }
 
     /**
@@ -66,13 +67,11 @@ public class GHTeamUpdateBuilderTest extends AbstractGitHubWireMockTest {
         // Get the org and team
         GHOrganization org = gitHub.getOrganization(GITHUB_API_TEST_ORG);
         GHTeam teamToUpdate = org.getTeamBySlug(TEAM_TO_UPDATE_SLUG);
-        // GHTeam existingParentTeam = org.getTeamBySlug(CURRENT_PARENT_TEAM_SLUG);
 
         // update team with no change to parent team
         GHTeam updatedTeam = getCommonBuilder(teamToUpdate).update();
 
         validateUpdatedTeam(updatedTeam);
-        // assertThat(teamToUpdate.getParentTeam().getId(), equalTo(existingParentTeam.getId()));
     }
 
     /**
@@ -91,7 +90,25 @@ public class GHTeamUpdateBuilderTest extends AbstractGitHubWireMockTest {
         GHTeam updatedTeam = getCommonBuilder(teamToUpdate).parentTeamId(null).update();
 
         validateUpdatedTeam(updatedTeam);
-        // assertThat(teamToUpdate.getParentTeam(), equalTo(null));
+    }
+
+    /**
+     * Teams returned from pull requests have no organization, and a team's name can differ from its slug. Updating such
+     * a team uses the team's URL.
+     *
+     * @throws IOException
+     *             exception thrown if there is an issue with Wiremock
+     */
+    @Test
+    public void testUpdateTeamWithoutOrganization() throws IOException {
+        String json = "{\"id\":20138402,\"name\":\"My Team\",\"slug\":\"my-team\",\"url\":\"" + gitHub.getApiUrl()
+                + "/organizations/7544739/team/20138402\"}";
+        GHTeam team = GitHubClient.getMappingObjectReader(gitHub).forType(GHTeam.class).readValue(json);
+
+        GHTeam updatedTeam = team.updateTeam().notifications(GHTeam.NotificationSetting.NOTIFICATIONS_ENABLED).update();
+
+        assertThat(updatedTeam.getId(), equalTo(20138402L));
+        assertThat(updatedTeam.getSlug(), equalTo("my-team"));
     }
 
     /**
@@ -121,7 +138,6 @@ public class GHTeamUpdateBuilderTest extends AbstractGitHubWireMockTest {
         assertThat(updatedTeam.getName(), equalTo(TEAM_TO_UPDATE_NEW_NAME));
         assertThat(updatedTeam.getDescription(), equalTo(TEAM_TO_UPDATE_NEW_DESCRIPTION));
         assertThat(updatedTeam.getPrivacy(), equalTo(TEAM_TO_UPDATE_NEW_PRIVACY));
-        // assertThat(updatedTeam.getNotificationSetting(), equalTo(TEAM_TO_UPDATE_NEW_NOTIFICATIONS));
         assertThat(updatedTeam.getPermission(), equalTo(TEAM_TO_UPDATE_NEW_PERMISSIONS.name().toLowerCase()));
     }
 }

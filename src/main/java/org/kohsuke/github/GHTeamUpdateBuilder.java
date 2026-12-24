@@ -1,8 +1,8 @@
 package org.kohsuke.github;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-
 import java.io.IOException;
+import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Updates a team.
@@ -12,26 +12,20 @@ import java.io.IOException;
  */
 public class GHTeamUpdateBuilder extends GitHubInteractiveObject {
 
-    private final String existingName;
-    private final String orgName;
-    /** The builder. */
-    protected final Requester builder;
+    private final Requester builder;
+    private final String urlPath;
 
     /**
      * Instantiates a new GH team update builder.
      *
      * @param root
      *            the root
-     * @param orgName
-     *            the org name
-     * @param existingName
-     *            the current name of the existing team
+     * @param urlPath
+     *            the API path of the team to update
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected")
-    public GHTeamUpdateBuilder(GitHub root, String orgName, String existingName) {
+    GHTeamUpdateBuilder(GitHub root, String urlPath) {
         super(root);
-        this.orgName = orgName;
-        this.existingName = existingName;
+        this.urlPath = urlPath;
         this.builder = root.createRequest();
     }
 
@@ -67,7 +61,11 @@ public class GHTeamUpdateBuilder extends GitHubInteractiveObject {
      * @return a builder to continue with building
      */
     public GHTeamUpdateBuilder notifications(GHTeam.NotificationSetting notificationSetting) {
-        this.builder.with("notification_setting", notificationSetting);
+        // GitHub uses underscores in these values. Passing the enum itself would send hyphens.
+        this.builder.with("notification_setting",
+                Optional.ofNullable(notificationSetting)
+                        .map(setting -> setting.name().toLowerCase(Locale.ENGLISH))
+                        .orElse(null));
         return this;
     }
 
@@ -79,7 +77,8 @@ public class GHTeamUpdateBuilder extends GitHubInteractiveObject {
      * @return a builder to continue with building
      */
     public GHTeamUpdateBuilder parentTeamId(Long parentTeamId) {
-        this.builder.with("parent_team_id", parentTeamId);
+        // GitHub removes the parent only when the request contains an explicit null.
+        this.builder.withNullable("parent_team_id", parentTeamId);
         return this;
     }
 
@@ -117,9 +116,6 @@ public class GHTeamUpdateBuilder extends GitHubInteractiveObject {
      *             if team cannot be updated
      */
     public GHTeam update() throws IOException {
-        return builder.method("PATCH")
-                .withUrlPath("/orgs/" + orgName + "/teams/" + existingName)
-                .fetch(GHTeam.class)
-                .wrapUp(root());
+        return builder.method("PATCH").withUrlPath(urlPath).fetch(GHTeam.class).wrapUp(root());
     }
 }

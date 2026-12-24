@@ -1,8 +1,8 @@
 {
   "id": "8bdb3628-8aae-4b2e-a87a-bfddb73c3b3f",
-  "name": "orgs_hub4j-test-org_teams_dummy-team-to-update",
+  "name": "organizations_7544739_team_20138402",
   "request": {
-    "url": "/orgs/hub4j-test-org/teams/dummy-team-to-update",
+    "url": "/organizations/7544739/team/20138402",
     "method": "PATCH",
     "headers": {
       "Accept": {
@@ -11,7 +11,7 @@
     },
     "bodyPatterns": [
       {
-        "equalToJson": "{\"name\":\"dummy-team-updated\",\"description\":\"Updated by GHTeamUpdateBuilderTest\",\"privacy\":\"closed\",\"permission\":\"push\",\"notification_setting\":\"notifications-disabled\"}",
+        "equalToJson": "{\"parent_team_id\":null,\"name\":\"dummy-team-updated\",\"description\":\"Updated by GHTeamUpdateBuilderTest\",\"privacy\":\"closed\",\"permission\":\"push\",\"notification_setting\":\"notifications_disabled\"}",
         "ignoreArrayOrder": true,
         "ignoreExtraElements": false
       }
@@ -19,7 +19,7 @@
   },
   "response": {
     "status": 200,
-    "bodyFileName": "4-o_h_t_dummy-team-to-update.json",
+    "bodyFileName": "4-organizations_7544739_team_20138402.json",
     "headers": {
       "Date": "Fri, 16 Oct 2026 10:59:37 GMT",
       "Content-Type": "application/json; charset=utf-8",

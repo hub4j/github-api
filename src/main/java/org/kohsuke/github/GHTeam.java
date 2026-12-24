@@ -537,7 +537,7 @@ public class GHTeam extends GHObject implements Refreshable {
      * @return a builder to update this team
      */
     public GHTeamUpdateBuilder updateTeam() {
-        return new GHTeamUpdateBuilder(root(), organization.getLogin(), name);
+        return new GHTeamUpdateBuilder(root(), api(""));
     }
 
     private String api(String tail) {

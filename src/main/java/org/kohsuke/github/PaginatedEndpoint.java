@@ -84,6 +84,8 @@ class PaginatedEndpoint<Page extends GitHubPage<Item>, Item> {
     protected final Consumer<Item> itemInitializer;
 
     protected final Class<Item> itemType;
+
+    private Consumer<? super Page> pageListener;
     /**
      * Page size. 0 is default.
      */
@@ -128,7 +130,8 @@ class PaginatedEndpoint<Page extends GitHubPage<Item>, Item> {
      */
     @Nonnull
     public PaginatedEndpointPages<Page, Item> pages() {
-        return new PaginatedEndpointPages<>(client, pageType, request, pageSize, itemInitializer);
+        return new PaginatedEndpointPages<>(client, pageType, request, pageSize, itemInitializer)
+                .withPageListener(pageListener);
     }
 
     /**
@@ -180,6 +183,16 @@ class PaginatedEndpoint<Page extends GitHubPage<Item>, Item> {
     public final PaginatedEndpoint<Page, Item> withPageSize(int size) {
         this.pageSize = size;
         return this;
+    }
+
+    /**
+     * Sets a listener to call with each page fetched by any iterator from {@link #pages()} or {@link #items()}.
+     *
+     * @param listener
+     *            the listener
+     */
+    final void setPageListener(Consumer<? super Page> listener) {
+        this.pageListener = listener;
     }
 
     /**

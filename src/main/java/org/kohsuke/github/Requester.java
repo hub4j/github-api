@@ -221,15 +221,22 @@ class Requester extends GitHubRequest.Builder<Requester> {
      * @return the {@link PagedIterable} for this builder.
      */
     public <R> PagedIterable<R> toIterable(Class<R[]> receiverType, Consumer<R> itemInitializer) {
-        GitHubRequest request = build();
+        GitHubRequest request = buildPagedRequest();
         return new PagedIterable<>(PaginatedEndpoint.ofArrayEndpoint(client, request, receiverType, itemInitializer));
+    }
+
+    private GitHubRequest buildPagedRequest() {
+        GitHubRequest request = build();
+        if (!"GET".equals(request.method())) {
+            throw new IllegalArgumentException("Request method \"GET\" is required for page iterator.");
+        }
+        return request;
     }
 
     <P extends GitHubPage<R>, R> PaginatedEndpoint<P, R> toPaginatedEndpoint(Class<P> pageType,
             Class<R> itemType,
             Consumer<R> itemInitializer) {
-        GitHubRequest request = build();
+        GitHubRequest request = buildPagedRequest();
         return new PaginatedEndpoint<>(client, request, pageType, itemType, itemInitializer);
     }
-
 }

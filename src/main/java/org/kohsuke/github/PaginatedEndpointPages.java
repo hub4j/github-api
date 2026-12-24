@@ -8,6 +8,7 @@ import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckForNull;
 import javax.annotation.Nonnull;
 
 /**
@@ -46,6 +47,7 @@ class PaginatedEndpointPages<Page extends GitHubPage<Item>, Item> implements Ite
      * </p>
      */
     private Page next;
+    private Consumer<? super Page> pageListener;
 
     protected final GitHubClient client;
 
@@ -123,6 +125,9 @@ class PaginatedEndpointPages<Page extends GitHubPage<Item>, Item> implements Ite
             if (result != null) {
                 next = result;
                 initializeItems();
+                if (pageListener != null) {
+                    pageListener.accept(result);
+                }
             }
         }
         return next;
@@ -201,5 +206,17 @@ class PaginatedEndpointPages<Page extends GitHubPage<Item>, Item> implements Ite
     @NotNull protected GitHubResponse<Page> sendNextRequest() throws IOException {
         return client.sendRequest(nextRequest,
                 (connectorResponse) -> GitHubResponse.parseBody(connectorResponse, pageType));
+    }
+
+    /**
+     * Sets a listener to call with each page fetched.
+     *
+     * @param listener
+     *            the listener, or null for none
+     * @return this
+     */
+    PaginatedEndpointPages<Page, Item> withPageListener(@CheckForNull Consumer<? super Page> listener) {
+        this.pageListener = listener;
+        return this;
     }
 }

@@ -39,7 +39,7 @@ public class GHMyself extends GHUser {
     }
 
     /** The Constant APP_INSTALLATIONS_URL. */
-    public static final String APP_INSTALLATIONS_URL = "/user/installations";
+    private static final String APP_INSTALLATIONS_URL = "/user/installations";
 
     /**
      * Create default GHMyself instance

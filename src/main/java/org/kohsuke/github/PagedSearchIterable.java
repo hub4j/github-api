@@ -1,7 +1,5 @@
 package org.kohsuke.github;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-
 // TODO: Auto-generated Javadoc
 /**
  * {@link PagedIterable} enhanced to report search result specific information.
@@ -10,16 +8,26 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  * @param <T>
  *            the type parameter
  */
-@SuppressFBWarnings(value = "UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR", justification = "Constructed by JSON API")
 public class PagedSearchIterable<T> extends PagedIterable<T> {
 
+    /**
+     * The first page fetched by any iterator. Holds the totals, so reading them does not need another request.
+     */
+    private SearchResult<T> firstPage;
+
     private final PaginatedEndpoint<? extends SearchResult<T>, T> searchPaginatedEndpoint;
+
     /**
      * Instantiates a new paged search iterable.
      */
     <Result extends SearchResult<T>> PagedSearchIterable(PaginatedEndpoint<Result, T> paginatedEndpoint) {
         super(paginatedEndpoint);
         this.searchPaginatedEndpoint = paginatedEndpoint;
+        paginatedEndpoint.setPageListener(page -> {
+            if (firstPage == null) {
+                firstPage = page;
+            }
+        });
     }
 
     /**
@@ -27,10 +35,8 @@ public class PagedSearchIterable<T> extends PagedIterable<T> {
      *
      * @return the total count
      */
-    @Deprecated
     public int getTotalCount() {
-        // populate();
-        return searchPaginatedEndpoint.pages().peek().totalCount;
+        return firstPage().totalCount;
     }
 
     /**
@@ -38,10 +44,8 @@ public class PagedSearchIterable<T> extends PagedIterable<T> {
      *
      * @return the boolean
      */
-    @Deprecated
     public boolean isIncomplete() {
-        // populate();
-        return searchPaginatedEndpoint.pages().peek().incompleteResults;
+        return firstPage().incompleteResults;
     }
 
     /**
@@ -54,6 +58,13 @@ public class PagedSearchIterable<T> extends PagedIterable<T> {
     @Override
     public PagedSearchIterable<T> withPageSize(int size) {
         return (PagedSearchIterable<T>) super.withPageSize(size);
+    }
+
+    private SearchResult<T> firstPage() {
+        if (firstPage == null) {
+            pages().peek();
+        }
+        return firstPage;
     }
 
     @Override

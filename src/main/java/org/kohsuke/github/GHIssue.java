@@ -128,10 +128,7 @@ public class GHIssue extends GHObject implements Reactable {
 
     private String getRepositoryUrlPath() {
         String url = getUrl().toString();
-        int index = url.indexOf("/issues");
-        if (index == -1) {
-            index = url.indexOf("/pulls");
-        }
+        int index = Math.max(url.lastIndexOf("/issues/"), url.lastIndexOf("/pulls/"));
         return url.substring(0, index);
     }
 

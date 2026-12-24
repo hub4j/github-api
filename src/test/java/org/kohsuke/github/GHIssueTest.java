@@ -3,9 +3,11 @@ package org.kohsuke.github;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.kohsuke.github.connector.GitHubConnectorRequest;
 
 import java.io.IOException;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -19,6 +21,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
+import static org.junit.Assert.assertThrows;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -349,6 +352,35 @@ public class GHIssueTest extends AbstractGitHubWireMockTest {
         for (GHIssue otherIssue : ghIssues) {
             assertThat(otherIssue.getUser().root(), notNullValue());
         }
+    }
+
+    /**
+     * Get repository when the repository name contains issues or pulls.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void getRepositoryWhenRepositoryNameContainsIssuesOrPulls() throws Exception {
+        List<String> requested = new ArrayList<>();
+        GitHub offlineGitHub = new GitHubBuilder().withEndpoint("https://api.github.com")
+                .withConnector((GitHubConnectorRequest request) -> {
+                    requested.add(request.url().getPath());
+                    throw new IOException("offline");
+                })
+                .build();
+
+        GHIssue issue = GitHubClient.getMappingObjectReader(offlineGitHub)
+                .forType(GHIssue.class)
+                .readValue("{\"number\":1,\"url\":\"https://api.github.com/repos/octo/issues-tracker/issues/1\"}");
+        GHPullRequest pullRequest = GitHubClient.getMappingObjectReader(offlineGitHub)
+                .forType(GHPullRequest.class)
+                .readValue("{\"number\":2,\"url\":\"https://api.github.com/repos/octo/issues/pulls/2\"}");
+
+        assertThrows(GHException.class, issue::getRepository);
+        assertThrows(GHException.class, pullRequest::getRepository);
+
+        assertThat(requested, contains("/repos/octo/issues-tracker", "/repos/octo/issues"));
     }
 
     /**

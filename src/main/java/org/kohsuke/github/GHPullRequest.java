@@ -374,6 +374,16 @@ public class GHPullRequest extends GHIssue implements Refreshable {
     }
 
     /**
+     * Since a GHPullRequest is always a pull request, this method always returns true.
+     *
+     * @return true
+     */
+    @Override
+    public boolean isPullRequest() {
+        return true;
+    }
+
+    /**
      * Gets requested reviewers.
      *
      * @return the requested reviewers

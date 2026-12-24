@@ -47,7 +47,7 @@ public class PagedIterator<T> implements Iterator<T> {
         return endpointIterator.nextPage();
     }
 
-    T[] nextPageArray() {
-        return endpointIterator.nextPageArray();
+    GitHubPage<T> getCurrentPage() {
+        return endpointIterator.getCurrentPage();
     }
 }

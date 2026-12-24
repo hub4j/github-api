@@ -139,13 +139,11 @@ public class PagedIterable<T> implements Iterable<T> {
         try {
             PagedIterator<T> iterator = iterator();
             List<T> items = new ArrayList<>();
-            T[] page;
             do {
-                page = iterator.nextPageArray();
-                items.addAll(Arrays.asList(page));
+                items.addAll(iterator.nextPage());
             } while (iterator.hasNext());
             // The page provides the runtime type of the array
-            return items.toArray(Arrays.copyOf(page, 0));
+            return items.toArray(Arrays.copyOf(iterator.getCurrentPage().getItems(), 0));
         } catch (GHException e) {
             // Iterators wrap an IOException in a GHException. Throw the original.
             if (e.getCause() instanceof IOException) {

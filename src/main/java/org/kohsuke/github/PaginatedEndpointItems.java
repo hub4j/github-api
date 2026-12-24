@@ -66,7 +66,22 @@ class PaginatedEndpointItems<Page extends GitHubPage<Item>, Item> implements Ite
      */
     @Deprecated
     public List<Item> nextPage() {
-        return Arrays.asList(nextPageArray());
+        // if we have not fetched any pages yet, always fetch.
+        // If we have fetched at least one page, check hasNext()
+        if (currentPage == null) {
+            fetch();
+        } else if (!hasNext()) {
+            throw new NoSuchElementException();
+        }
+
+        // Current should never be null after fetch
+        Objects.requireNonNull(currentPage);
+        Item[] r = currentPage.getItems();
+        if (nextItemIndex != 0) {
+            r = Arrays.copyOfRange(r, nextItemIndex, r.length);
+        }
+        nextItemIndex = currentPage.getItems().length;
+        return Arrays.asList(r);
     }
 
     private boolean currentPageHasNext() {
@@ -90,29 +105,5 @@ class PaginatedEndpointItems<Page extends GitHubPage<Item>, Item> implements Ite
             currentPage = Objects.requireNonNull(pageIterator.next());
             nextItemIndex = 0;
         }
-    }
-
-    /**
-     * Gets the unread items of the current page, or the next page if there are none, as an array.
-     *
-     * @return the items
-     */
-    Item[] nextPageArray() {
-        // if we have not fetched any pages yet, always fetch.
-        // If we have fetched at least one page, check hasNext()
-        if (currentPage == null) {
-            fetch();
-        } else if (!hasNext()) {
-            throw new NoSuchElementException();
-        }
-
-        // Current should never be null after fetch
-        Objects.requireNonNull(currentPage);
-        Item[] r = currentPage.getItems();
-        if (nextItemIndex != 0) {
-            r = Arrays.copyOfRange(r, nextItemIndex, r.length);
-        }
-        nextItemIndex = currentPage.getItems().length;
-        return r;
     }
 }

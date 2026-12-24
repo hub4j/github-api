@@ -279,7 +279,7 @@ public class GHProject extends GHObject {
      *             the io exception
      */
     public void setOrganizationPermission(GHPermissionType permission) throws IOException {
-        edit("organization_permission", permission.toString().toLowerCase());
+        edit("organization_permission", permission.toString().toLowerCase(Locale.ENGLISH));
     }
 
     /**

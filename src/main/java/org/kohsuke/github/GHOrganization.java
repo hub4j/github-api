@@ -275,7 +275,7 @@ public class GHOrganization extends GHPerson {
     public void add(GHUser user, Role role) throws IOException {
         root().createRequest()
                 .method("PUT")
-                .with("role", role.name().toLowerCase())
+                .with("role", role.name().toLowerCase(Locale.ENGLISH))
                 .withUrlPath("/orgs/" + login + "/memberships/" + user.getLogin())
                 .send();
     }
@@ -608,7 +608,7 @@ public class GHOrganization extends GHPerson {
          * @return the repository role
          */
         public static RepositoryRole from(Permission permission) {
-            return custom(permission.toString().toLowerCase());
+            return custom(permission.toString().toLowerCase(Locale.ENGLISH));
         }
 
         /**

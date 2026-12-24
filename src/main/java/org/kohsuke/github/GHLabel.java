@@ -244,7 +244,20 @@ public class GHLabel extends GitHubInteractiveObject {
      *             the io exception
      */
     public void delete() throws IOException {
-        root().createRequest().method("DELETE").setRawUrlPath(getUrl()).send();
+        root().createRequest().method("DELETE").setRawUrlPath(getRequestUrl()).send();
+    }
+
+    /**
+     * Gets the url to use when sending a request for this label.
+     *
+     * GitHub does not encode question marks in the label urls it returns. The url of a label named "bug?" ends with
+     * "/labels/bug?", which would address the label named "bug" when used as is.
+     *
+     * @return the url with question marks encoded
+     */
+    @Nonnull
+    private String getRequestUrl() {
+        return url.replace("?", "%3F");
     }
 
     /**
@@ -284,7 +297,7 @@ public class GHLabel extends GitHubInteractiveObject {
     public static class Setter extends GHLabelBuilder<GHLabel> {
         private Setter(@Nonnull GHLabel base) {
             super(GHLabel.class, base.getApiRoot(), base);
-            requester.method("PATCH").setRawUrlPath(base.getUrl());
+            requester.method("PATCH").setRawUrlPath(base.getRequestUrl());
         }
     }
 
@@ -297,7 +310,7 @@ public class GHLabel extends GitHubInteractiveObject {
     public static class Updater extends GHLabelBuilder<Updater> {
         private Updater(@Nonnull GHLabel base) {
             super(Updater.class, base.getApiRoot(), base);
-            requester.method("PATCH").setRawUrlPath(base.getUrl());
+            requester.method("PATCH").setRawUrlPath(base.getRequestUrl());
         }
     }
 

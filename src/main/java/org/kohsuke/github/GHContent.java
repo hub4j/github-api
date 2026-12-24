@@ -193,6 +193,12 @@ public class GHContent extends GitHubInteractiveObject implements Refreshable {
      */
     public InputStream read() throws IOException {
         refresh(content);
+        if (isFile() && "none".equals(encoding)) {
+            return root().createRequest()
+                    .setRawUrlPath(url)
+                    .withHeader("Accept", "application/vnd.github.raw")
+                    .fetchStream(Requester::copyInputStream);
+        }
         if (encoding.equals("base64")) {
             try {
                 Base64.Decoder decoder = Base64.getMimeDecoder();

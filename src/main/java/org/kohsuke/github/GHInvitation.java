@@ -21,7 +21,6 @@ public class GHInvitation extends GHObject {
     public GHInvitation() {
     }
 
-    private int id;
     private GHRepository repository;
     private GHUser invitee, inviter;
     private String permissions;
@@ -34,7 +33,7 @@ public class GHInvitation extends GHObject {
      *             the io exception
      */
     public void accept() throws IOException {
-        root().createRequest().method("PATCH").withUrlPath("/user/repository_invitations/" + id).send();
+        root().createRequest().method("PATCH").withUrlPath("/user/repository_invitations/" + getId()).send();
     }
 
     /**
@@ -44,7 +43,7 @@ public class GHInvitation extends GHObject {
      *             the io exception
      */
     public void decline() throws IOException {
-        root().createRequest().method("DELETE").withUrlPath("/user/repository_invitations/" + id).send();
+        root().createRequest().method("DELETE").withUrlPath("/user/repository_invitations/" + getId()).send();
     }
 
     /**

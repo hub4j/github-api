@@ -526,7 +526,9 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Gets the added or removed label for labeled/unlabeled events.
          *
-         * @return label the added or removed label
+         * May be {@code null} when the unlabeled event was triggered by deleting the label from the repository.
+         *
+         * @return label the added or removed label, or {@code null} if the label was deleted
          */
         @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected")
         public GHLabel getLabel() {
@@ -779,7 +781,9 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Gets the added or removed label for labeled/unlabeled events.
          *
-         * @return label the added or removed label
+         * May be {@code null} when the unlabeled event was triggered by deleting the label from the repository.
+         *
+         * @return label the added or removed label, or {@code null} if the label was deleted
          */
         @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected")
         public GHLabel getLabel() {
@@ -1961,7 +1965,9 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Gets the added or removed label for labeled/unlabeled events.
          *
-         * @return label the added or removed label
+         * May be {@code null} when the unlabeled event was triggered by deleting the label from the repository.
+         *
+         * @return label the added or removed label, or {@code null} if the label was deleted
          */
         @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected")
         public GHLabel getLabel() {

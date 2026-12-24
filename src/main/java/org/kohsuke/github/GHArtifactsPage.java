@@ -6,7 +6,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 /**
  * Represents the one page of artifacts result when listing artifacts.
  */
-@SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" }, justification = "JSON API")
+@SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "JSON API")
 class GHArtifactsPage implements GitHubPage<GHArtifact> {
     private GHArtifact[] artifacts;
     private int totalCount;

@@ -6,7 +6,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 /**
  * Represents the one page of check-runs result when listing check-runs.
  */
-@SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" }, justification = "JSON API")
+@SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "JSON API")
 class GHCheckRunsPage implements GitHubPage<GHCheckRun> {
     private GHCheckRun[] checkRuns;
     private int totalCount;

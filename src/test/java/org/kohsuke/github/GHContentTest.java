@@ -1,5 +1,6 @@
 package org.kohsuke.github;
 
+import org.apache.commons.io.IOUtils;
 import org.junit.Test;
 import org.kohsuke.github.connector.GitHubConnectorRequest;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
@@ -81,7 +82,7 @@ public class GHContentTest {
     public void readLargeFile() throws Exception {
         Fixture fixture = new Fixture(file("none", "", 1048577));
         GHContent content = fixture.repository().getFileContent("dir/file", "feature");
-        assertThat(content.read().readAllBytes(), equalTo(RAW));
+        assertThat(IOUtils.toByteArray(content.read()), equalTo(RAW));
         assertThat(fixture.requests.size(), equalTo(3));
         GitHubConnectorRequest raw = fixture.requests.get(2);
         assertThat(raw.url().toString(), equalTo(CONTENT_URL));
@@ -99,7 +100,7 @@ public class GHContentTest {
         Fixture fixture = new Fixture(file("none", "", 1048577));
         GHRepository repository = fixture.repository();
         GHContent content = repository.getDirectoryContent("dir", "feature").get(0);
-        assertThat(content.read().readAllBytes(), equalTo(RAW));
+        assertThat(IOUtils.toByteArray(content.read()), equalTo(RAW));
         assertThat(fixture.requests.size(), equalTo(4));
     }
 
@@ -115,7 +116,7 @@ public class GHContentTest {
         String metadata = file("none", "", 1048577).replace(CONTENT_URL, linkUrl).replace("dir/file", "dir/link");
         Fixture fixture = new Fixture(metadata);
         GHContent content = fixture.repository().getFileContent("dir/link", "feature");
-        assertThat(content.read().readAllBytes(), equalTo(RAW));
+        assertThat(IOUtils.toByteArray(content.read()), equalTo(RAW));
         assertThat(fixture.requests.get(2).url().toString(), equalTo(linkUrl));
         fixture.rawStatus = 404;
         assertThrows(IOException.class, content::read);
@@ -145,7 +146,7 @@ public class GHContentTest {
     public void readSmallFile() throws Exception {
         Fixture fixture = new Fixture(file("base64", "AP8K", 3));
         GHContent content = fixture.repository().getFileContent("dir/file", "feature");
-        assertThat(content.read().readAllBytes(), equalTo(RAW));
+        assertThat(IOUtils.toByteArray(content.read()), equalTo(RAW));
         assertThat(fixture.requests.size(), equalTo(2));
     }
 }

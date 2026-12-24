@@ -575,7 +575,7 @@ class GitHubClient {
 
     private static URI getRedirectedUri(URI requestUri, GitHubConnectorResponse connectorResponse) throws IOException {
         URI redirectedURI;
-        redirectedURI = Optional.of(connectorResponse.header("Location"))
+        redirectedURI = Optional.ofNullable(connectorResponse.header("Location"))
                 .map(URI::create)
                 .orElseThrow(() -> new IOException("Invalid redirection"));
 

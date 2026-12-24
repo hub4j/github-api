@@ -46,4 +46,8 @@ public class PagedIterator<T> implements Iterator<T> {
     public List<T> nextPage() {
         return endpointIterator.nextPage();
     }
+
+    T[] nextPageArray() {
+        return endpointIterator.nextPageArray();
+    }
 }

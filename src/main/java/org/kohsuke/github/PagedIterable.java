@@ -1,9 +1,14 @@
 package org.kohsuke.github;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import javax.annotation.CheckForNull;
 import javax.annotation.Nonnull;
 
 /**
@@ -16,7 +21,23 @@ import javax.annotation.Nonnull;
  */
 public class PagedIterable<T> implements Iterable<T> {
 
+    /** Used only by subclasses outside this library, which have no endpoint. */
+    private int pageSize = 0;
+
+    /** Null for subclasses outside this library. They supply items by overriding {@link #_iterator(int)}. */
+    @CheckForNull
     private final PaginatedEndpoint<? extends GitHubPage<T>, T> paginatedEndpoint;
+
+    /**
+     * Instantiates a new iterable that reads from {@link #_iterator(int)}, which the subclass must override.
+     *
+     * @deprecated This class is not intended to be extended outside this library. This constructor exists for
+     *             compatibility with subclasses written for earlier versions.
+     */
+    @Deprecated
+    public PagedIterable() {
+        this.paginatedEndpoint = null;
+    }
 
     /**
      * Instantiates a new git hub page contents iterable.
@@ -25,9 +46,25 @@ public class PagedIterable<T> implements Iterable<T> {
         this.paginatedEndpoint = paginatedEndpoint;
     }
 
+    /**
+     * Iterates over the items, retrieving the given number of items per page.
+     *
+     * @param pageSize
+     *            the page size. Later calls to this instance also use it.
+     * @return the paged iterator
+     * @deprecated Use {@link #withPageSize(int)} and {@link #iterator()}.
+     */
+    @Deprecated
+    @Nonnull
+    public PagedIterator<T> _iterator(int pageSize) {
+        // Without this check, a subclass that does not override this method would call itself forever
+        endpoint();
+        return withPageSize(pageSize).iterator();
+    }
+
     @Nonnull
     public final PagedIterator<T> iterator() {
-        return new PagedIterator<>(items());
+        return paginatedEndpoint == null ? _iterator(pageSize) : new PagedIterator<>(items());
     }
 
     /**
@@ -39,7 +76,7 @@ public class PagedIterable<T> implements Iterable<T> {
      */
     @Nonnull
     public T[] toArray() throws IOException {
-        return paginatedEndpoint.toArray();
+        return paginatedEndpoint == null ? readAll() : paginatedEndpoint.toArray();
     }
 
     /**
@@ -51,7 +88,9 @@ public class PagedIterable<T> implements Iterable<T> {
      */
     @Nonnull
     public List<T> toList() throws IOException {
-        return paginatedEndpoint.toList();
+        return paginatedEndpoint == null
+                ? Collections.unmodifiableList(Arrays.asList(toArray()))
+                : paginatedEndpoint.toList();
     }
 
     /**
@@ -63,7 +102,9 @@ public class PagedIterable<T> implements Iterable<T> {
      */
     @Nonnull
     public Set<T> toSet() throws IOException {
-        return paginatedEndpoint.toSet();
+        return paginatedEndpoint == null
+                ? Collections.unmodifiableSet(new LinkedHashSet<>(toList()))
+                : paginatedEndpoint.toSet();
     }
 
     /**
@@ -77,19 +118,52 @@ public class PagedIterable<T> implements Iterable<T> {
      * @return the paged iterable
      */
     public PagedIterable<T> withPageSize(int size) {
-        paginatedEndpoint.withPageSize(size);
+        pageSize = size;
+        if (paginatedEndpoint != null) {
+            paginatedEndpoint.withPageSize(size);
+        }
         return this;
     }
 
+    private PaginatedEndpoint<? extends GitHubPage<T>, T> endpoint() {
+        if (paginatedEndpoint == null) {
+            throw new UnsupportedOperationException("Subclasses of PagedIterable must override _iterator(int)");
+        }
+        return paginatedEndpoint;
+    }
+
+    /**
+     * Reads all items from a subclass's iterator.
+     */
+    private T[] readAll() throws IOException {
+        try {
+            PagedIterator<T> iterator = iterator();
+            List<T> items = new ArrayList<>();
+            T[] page;
+            do {
+                page = iterator.nextPageArray();
+                items.addAll(Arrays.asList(page));
+            } while (iterator.hasNext());
+            // The page provides the runtime type of the array
+            return items.toArray(Arrays.copyOf(page, 0));
+        } catch (GHException e) {
+            // Iterators wrap an IOException in a GHException. Throw the original.
+            if (e.getCause() instanceof IOException) {
+                throw (IOException) e.getCause();
+            }
+            throw e;
+        }
+    }
+
     PaginatedEndpointItems<? extends GitHubPage<T>, T> items() {
-        return paginatedEndpoint.items();
+        return endpoint().items();
     }
 
     PaginatedEndpointPages<? extends GitHubPage<T>, T> pages() {
-        return paginatedEndpoint.pages();
+        return endpoint().pages();
     }
 
     GitHubResponse<T[]> toResponse() throws IOException {
-        return paginatedEndpoint.toResponse();
+        return endpoint().toResponse();
     }
 }

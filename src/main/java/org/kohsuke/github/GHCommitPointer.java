@@ -41,6 +41,7 @@ public class GHCommitPointer {
     public GHCommitPointer() {
     }
 
+    private transient GHPullRequest pullRequest;
     private String ref, sha, label;
     private GHUser user;
     private GHRepository repo;
@@ -62,7 +63,10 @@ public class GHCommitPointer {
     /**
      * The repository that contains the commit.
      *
-     * @return the repository
+     * This value is {@code null} when GitHub does not report a repository, for example when the head repository of a
+     * pull request has been deleted. {@link #getCommit()} still works in that case.
+     *
+     * @return the repository, or {@code null} when it is unavailable
      */
     @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected behavior")
     public GHRepository getRepository() {
@@ -99,12 +103,35 @@ public class GHCommitPointer {
     /**
      * Obtains the commit that this pointer is referring to.
      *
+     * If the repository is unavailable (for example, the head repository of a pull request opened from a fork that has
+     * since been deleted), the commit is looked up in the repository of the pull request instead. GitHub keeps pull
+     * request commits in the base repository, so they remain reachable there.
+     *
      * @return the commit
      * @throws IOException
      *             the io exception
      */
     public GHCommit getCommit() throws IOException {
-        return getRepository().getCommit(getSha());
+        GHRepository repository = getRepository();
+        if (repository == null && pullRequest != null) {
+            repository = pullRequest.getRepository();
+        }
+        if (repository == null) {
+            throw new IOException("Repository information is unavailable for commit " + getSha());
+        }
+        return repository.getCommit(getSha());
+    }
+
+    /**
+     * Binds this pointer to the pull request it belongs to.
+     *
+     * @param pullRequest
+     *            the pull request
+     * @return this pointer
+     */
+    GHCommitPointer wrapUp(GHPullRequest pullRequest) {
+        this.pullRequest = pullRequest;
+        return this;
     }
 
 }

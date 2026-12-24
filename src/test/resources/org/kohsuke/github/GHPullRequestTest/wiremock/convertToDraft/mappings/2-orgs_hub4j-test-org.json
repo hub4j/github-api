@@ -1,0 +1,49 @@
+{
+  "id": "692b734f-08df-47d9-ab20-e28212b755d2",
+  "name": "orgs_hub4j-test-org",
+  "request": {
+    "url": "/orgs/hub4j-test-org",
+    "method": "GET",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/vnd.github+json"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "bodyFileName": "2-orgs_hub4j-test-org.json",
+    "headers": {
+      "Date": "Tue, 22 Dec 2026 10:19:32 GMT",
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "private, max-age=60, s-maxage=60",
+      "Vary": "Accept, Authorization, Cookie, X-GitHub-OTP,Accept-Encoding, Accept, X-Requested-With",
+      "ETag": "W/\"84eacfaafbad28605f0b3ee6dee4a9018291da80b206016002b639b2f5e27837\"",
+      "Last-Modified": "Tue, 05 Aug 2025 00:53:03 GMT",
+      "X-OAuth-Scopes": "gist, read:audit_log, read:discussion, read:network_configurations, read:org, read:project, read:repo_hook, read:user, repo, user:email, workflow",
+      "X-Accepted-OAuth-Scopes": "admin:org, read:org, repo, user, write:org",
+      "x-oauth-client-id": "178c6fc778ccc68e1d6a",
+      "X-GitHub-Media-Type": "github.v3; format=json",
+      "x-github-api-version-selected": "2022-11-28",
+      "Access-Control-Expose-Headers": "ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning",
+      "Access-Control-Allow-Origin": "*",
+      "Strict-Transport-Security": "max-age=31536000; includeSubdomains; preload",
+      "X-Frame-Options": "deny",
+      "X-Content-Type-Options": "nosniff",
+      "X-XSS-Protection": "0",
+      "Referrer-Policy": "origin-when-cross-origin, strict-origin-when-cross-origin",
+      "Content-Security-Policy": "default-src 'none'",
+      "Server": "github.com",
+      "X-RateLimit-Limit": "5000",
+      "X-RateLimit-Remaining": "4984",
+      "X-RateLimit-Reset": "1797938294",
+      "X-RateLimit-Used": "16",
+      "X-RateLimit-Resource": "core",
+      "X-GitHub-Request-Id": "7304:2CBF25:2EC5EE:4AB843:6B2A4EB4",
+      "x-github-edge-region": "westus2"
+    }
+  },
+  "uuid": "692b734f-08df-47d9-ab20-e28212b755d2",
+  "persistent": true,
+  "insertionIndex": 2
+}

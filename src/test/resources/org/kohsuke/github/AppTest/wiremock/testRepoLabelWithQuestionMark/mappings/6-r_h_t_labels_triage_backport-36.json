@@ -1,0 +1,22 @@
+{
+  "id": "92f5cd69-c4e6-4595-9927-929c3ba49970",
+  "name": "repos_hub4j-test-org_test-labels_labels_triage_backport-36",
+  "request": {
+    "url": "/repos/hub4j-test-org/test-labels/labels/triage/backport-3.6%3F",
+    "method": "DELETE",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/vnd.github+json"
+      }
+    }
+  },
+  "response": {
+    "status": 204,
+    "headers": {
+      "Server": "GitHub.com"
+    }
+  },
+  "uuid": "92f5cd69-c4e6-4595-9927-929c3ba49970",
+  "persistent": true,
+  "insertionIndex": 6
+}

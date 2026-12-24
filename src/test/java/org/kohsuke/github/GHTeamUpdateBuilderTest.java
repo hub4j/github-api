@@ -75,24 +75,6 @@ public class GHTeamUpdateBuilderTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Given a team, when updating the team with a removed parent team, then the team is updated and has no parent team.
-     *
-     * @throws IOException
-     *             exception thrown if there is an issue with Wiremock
-     */
-    @Test
-    public void testUpdateTeamWithRemovedParentTeam() throws IOException {
-        // Get the org and team
-        GHOrganization org = gitHub.getOrganization(GITHUB_API_TEST_ORG);
-        GHTeam teamToUpdate = org.getTeamBySlug(TEAM_TO_UPDATE_SLUG);
-
-        // Update team with removed parent team
-        GHTeam updatedTeam = getCommonBuilder(teamToUpdate).parentTeamId(null).update();
-
-        validateUpdatedTeam(updatedTeam);
-    }
-
-    /**
      * Teams returned from pull requests have no organization, and a team's name can differ from its slug. Updating such
      * a team uses the team's URL.
      *
@@ -109,6 +91,24 @@ public class GHTeamUpdateBuilderTest extends AbstractGitHubWireMockTest {
 
         assertThat(updatedTeam.getId(), equalTo(20138402L));
         assertThat(updatedTeam.getSlug(), equalTo("my-team"));
+    }
+
+    /**
+     * Given a team, when updating the team with a removed parent team, then the team is updated and has no parent team.
+     *
+     * @throws IOException
+     *             exception thrown if there is an issue with Wiremock
+     */
+    @Test
+    public void testUpdateTeamWithRemovedParentTeam() throws IOException {
+        // Get the org and team
+        GHOrganization org = gitHub.getOrganization(GITHUB_API_TEST_ORG);
+        GHTeam teamToUpdate = org.getTeamBySlug(TEAM_TO_UPDATE_SLUG);
+
+        // Update team with removed parent team
+        GHTeam updatedTeam = getCommonBuilder(teamToUpdate).parentTeamId(null).update();
+
+        validateUpdatedTeam(updatedTeam);
     }
 
     /**

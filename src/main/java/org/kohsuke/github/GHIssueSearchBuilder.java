@@ -24,16 +24,12 @@ public class GHIssueSearchBuilder extends GHSearchBuilder<GHIssue> {
         UPDATED
     }
 
-    @SuppressFBWarnings(
-            value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" },
-            justification = "JSON API")
+    @SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "JSON API")
     private static class IssueSearchResult extends SearchResult<GHIssue> {
         private GHIssue[] items;
 
         @Override
         GHIssue[] getItems(GitHub root) {
-            for (GHIssue i : items) {
-            }
             return items;
         }
     }
@@ -45,7 +41,7 @@ public class GHIssueSearchBuilder extends GHSearchBuilder<GHIssue> {
      *            the root
      */
     GHIssueSearchBuilder(GitHub root) {
-        super(root, IssueSearchResult.class);
+        super(root, IssueSearchResult.class, GHIssue.class);
     }
 
     /**

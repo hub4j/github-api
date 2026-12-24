@@ -1,0 +1,51 @@
+{
+  "id": "d9ca7455-db5c-492b-b848-68fbca6f16dd",
+  "name": "repos_hub4j-test-org_ghissuetest_issues_19",
+  "request": {
+    "url": "/repos/hub4j-test-org/GHIssueTest/issues/19",
+    "method": "GET",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/vnd.github+json"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "bodyFileName": "12-r_h_g_issues_19.json",
+    "headers": {
+      "Date": "Tue, 22 Dec 2026 10:23:55 GMT",
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "private, max-age=60, s-maxage=60",
+      "Vary": "Accept, Authorization, Cookie, X-GitHub-OTP,Accept-Encoding, Accept, X-Requested-With",
+      "ETag": "W/\"9d962017522469b578400406cd37188997f406b68d1391abff454f225491d90a\"",
+      "Last-Modified": "Tue, 22 Dec 2026 10:23:54 GMT",
+      "X-OAuth-Scopes": "gist, read:audit_log, read:discussion, read:network_configurations, read:org, read:project, read:repo_hook, read:user, repo, user:email, workflow",
+      "X-Accepted-OAuth-Scopes": "repo",
+      "x-oauth-client-id": "178c6fc778ccc68e1d6a",
+      "X-GitHub-Media-Type": "github.v3; format=json",
+      "x-github-api-version-selected": "2022-11-28",
+      "Access-Control-Expose-Headers": "ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning",
+      "Access-Control-Allow-Origin": "*",
+      "Strict-Transport-Security": "max-age=31536000; includeSubdomains; preload",
+      "X-Frame-Options": "deny",
+      "X-Content-Type-Options": "nosniff",
+      "X-XSS-Protection": "0",
+      "Referrer-Policy": "origin-when-cross-origin, strict-origin-when-cross-origin",
+      "Content-Security-Policy": "default-src 'none'",
+      "Server": "github.com",
+      "X-RateLimit-Limit": "5000",
+      "X-RateLimit-Remaining": "4955",
+      "X-RateLimit-Reset": "1797938294",
+      "X-RateLimit-Used": "45",
+      "X-RateLimit-Resource": "core",
+      "X-GitHub-Request-Id": "CE24:1337D5:2FF48D:4C4B11:6B2A4FBA",
+      "x-github-edge-region": "westus2"
+    }
+  },
+  "uuid": "d9ca7455-db5c-492b-b848-68fbca6f16dd",
+  "persistent": true,
+  "scenarioName": "scenario-1-repos-hub4j-test-org-GHIssueTest-issues-19",
+  "requiredScenarioState": "scenario-1-repos-hub4j-test-org-GHIssueTest-issues-19-4",
+  "insertionIndex": 12
+}

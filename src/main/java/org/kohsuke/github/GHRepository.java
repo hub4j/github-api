@@ -66,8 +66,7 @@ import static java.util.Objects.requireNonNull;
  * @author Kohsuke Kawaguchi
  */
 @SuppressWarnings({ "UnusedDeclaration" })
-@SuppressFBWarnings(value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" },
-        justification = "JSON API")
+@SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "JSON API")
 public class GHRepository extends GHObject {
 
     /**
@@ -306,6 +305,9 @@ public class GHRepository extends GHObject {
 
     private Map<Integer, GHMilestone> milestones = Collections.synchronizedMap(new WeakHashMap<>());
 
+    // Returned with a repository's full details, but not in lists. Null until the details have been loaded.
+    private Integer networkCount;
+
     private String nodeId, description, homepage, name, fullName;
 
     private GHUser owner; // not fully populated. beware.
@@ -318,6 +320,8 @@ public class GHRepository extends GHObject {
     private GHRepository source, parent;
 
     private GHRepository templateRepository;
+
+    private transient boolean templateRepositoryPopulated;
 
     private String visibility;
 
@@ -485,6 +489,8 @@ public class GHRepository extends GHObject {
      * @throws IOException
      *             In case of any networking error or error from the server.
      */
+    @SuppressFBWarnings(value = "AT_STALE_THREAD_WRITE_OF_PRIMITIVE",
+            justification = "GHRepository is a data object and is not designed for concurrent mutation")
     public void archive() throws IOException {
         set().archive();
         // Generally would not update this record,
@@ -1189,10 +1195,7 @@ public class GHRepository extends GHObject {
      *      for a specific ref</a>
      */
     public PagedIterable<GHCheckRun> getCheckRuns(String ref) {
-        GitHubRequest request = root().createRequest()
-                .withUrlPath(String.format("/repos/%s/%s/commits/%s/check-runs", getOwnerName(), name, ref))
-                .build();
-        return new GHCheckRunsIterable(this, request);
+        return getCheckRuns(ref, null);
     }
 
     /**
@@ -1207,11 +1210,10 @@ public class GHRepository extends GHObject {
      *      for a specific ref</a>
      */
     public PagedIterable<GHCheckRun> getCheckRuns(String ref, Map<String, Object> params) {
-        GitHubRequest request = root().createRequest()
+        Requester requester = root().createRequest()
                 .withUrlPath(String.format("/repos/%s/%s/commits/%s/check-runs", getOwnerName(), name, ref))
-                .with(params)
-                .build();
-        return new GHCheckRunsIterable(this, request);
+                .with(params);
+        return requester.toIterable(GHCheckRunsPage.class, GHCheckRun.class, item -> item.wrap(this));
     }
 
     /**
@@ -1770,7 +1772,6 @@ public class GHRepository extends GHObject {
      * @throws IOException
      *             the io exception
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected behavior")
     public GHUser getOwner() throws IOException {
         return isOffline() ? owner : root().getUser(getOwnerName()); // because 'owner' isn't fully populated
     }
@@ -2122,12 +2123,25 @@ public class GHRepository extends GHObject {
     }
 
     /**
-     * Get Repository template was the repository created from.
+     * Gets the template repository this repository was created from.
+     * <p>
+     * Repository lists don't include the template. If there is no template and the full repository details have not
+     * been loaded yet, this fetches them, at most once.
      *
-     * @return the repository template
+     * @return the repository template, or {@code null} if there is none
+     * @throws GHException
+     *             if the repository details cannot be loaded
      */
     @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected")
     public GHRepository getTemplateRepository() {
+        if (templateRepository == null && networkCount == null && !templateRepositoryPopulated) {
+            try {
+                populate();
+                templateRepositoryPopulated = true;
+            } catch (IOException e) {
+                throw new GHException("Could not populate the template repository", e);
+            }
+        }
         return templateRepository;
     }
 
@@ -2244,6 +2258,19 @@ public class GHRepository extends GHObject {
     }
 
     /**
+     * Gets a workflow by id.
+     *
+     * @param id
+     *            the id of the workflow run
+     * @return the workflow run
+     * @throws IOException
+     *             the io exception
+     */
+    public GHWorkflow getWorkflow(long id) throws IOException {
+        return getWorkflow(String.valueOf(id));
+    }
+
+    /**
      * Gets a workflow by name of the file.
      *
      * @param nameOrId
@@ -2257,19 +2284,6 @@ public class GHRepository extends GHObject {
                 .withUrlPath(getApiTailUrl("actions/workflows"), nameOrId)
                 .fetch(GHWorkflow.class)
                 .wrapUp(this);
-    }
-
-    /**
-     * Gets a workflow by id.
-     *
-     * @param id
-     *            the id of the workflow run
-     * @return the workflow run
-     * @throws IOException
-     *             the io exception
-     */
-    public GHWorkflow getWorkflow(long id) throws IOException {
-        return getWorkflow(String.valueOf(id));
     }
 
     /**
@@ -2334,6 +2348,16 @@ public class GHRepository extends GHObject {
      */
     public boolean hasDownloads() {
         return hasDownloads;
+    }
+
+    /**
+     * Hash code.
+     *
+     * @return the int
+     */
+    @Override
+    public int hashCode() {
+        return ("Repository:" + getOwnerName() + ":" + name).hashCode();
     }
 
     /**
@@ -2418,16 +2442,6 @@ public class GHRepository extends GHObject {
      */
     public boolean hasWiki() {
         return hasWiki;
-    }
-
-    /**
-     * Hash code.
-     *
-     * @return the int
-     */
-    @Override
-    public int hashCode() {
-        return ("Repository:" + getOwnerName() + ":" + name).hashCode();
     }
 
     /**
@@ -2566,7 +2580,9 @@ public class GHRepository extends GHObject {
      * @return the paged iterable
      */
     public PagedIterable<GHArtifact> listArtifacts() {
-        return new GHArtifactsIterable(this, root().createRequest().withUrlPath(getApiTailUrl("actions/artifacts")));
+        return root().createRequest()
+                .withUrlPath(getApiTailUrl("actions/artifacts"))
+                .toIterable(GHArtifactsPage.class, GHArtifact.class, item -> item.wrapUp(this));
     }
 
     /**
@@ -2653,6 +2669,17 @@ public class GHRepository extends GHObject {
     }
 
     /**
+     * Lists all the commits.
+     *
+     * @return the paged iterable
+     */
+    public PagedIterable<GHCommit> listCommits() {
+        return root().createRequest()
+                .withUrlPath(String.format("/repos/%s/%s/commits", getOwnerName(), name))
+                .toIterable(GHCommit[].class, item -> item.wrapUp(this));
+    }
+
+    /**
      * /** Lists all the commit statuses attached to the given commit, newer ones first.
      *
      * @param sha1
@@ -2663,17 +2690,6 @@ public class GHRepository extends GHObject {
         return root().createRequest()
                 .withUrlPath(String.format("/repos/%s/%s/statuses/%s", getOwnerName(), name, sha1))
                 .toIterable(GHCommitStatus[].class, null);
-    }
-
-    /**
-     * Lists all the commits.
-     *
-     * @return the paged iterable
-     */
-    public PagedIterable<GHCommit> listCommits() {
-        return root().createRequest()
-                .withUrlPath(String.format("/repos/%s/%s/commits", getOwnerName(), name))
-                .toIterable(GHCommit[].class, item -> item.wrapUp(this));
     }
 
     /**
@@ -2986,7 +3002,9 @@ public class GHRepository extends GHObject {
      * @return the paged iterable
      */
     public PagedIterable<GHWorkflow> listWorkflows() {
-        return new GHWorkflowsIterable(this);
+        return root().createRequest()
+                .withUrlPath(getApiTailUrl("actions/workflows"))
+                .toIterable(GHWorkflowsPage.class, GHWorkflow.class, item -> item.wrapUp(this));
     }
 
     /**
@@ -3198,6 +3216,8 @@ public class GHRepository extends GHObject {
      * @param value
      *            true if you want commits returned in paginated form.
      */
+    @SuppressFBWarnings(value = "AT_STALE_THREAD_WRITE_OF_PRIMITIVE",
+            justification = "GHRepository is a data object and is not designed for concurrent mutation")
     public void setCompareUsePaginatedCommits(boolean value) {
         compareUsePaginatedCommits = value;
     }
@@ -3422,6 +3442,22 @@ public class GHRepository extends GHObject {
         for (GHUser user : new LinkedHashSet<>(users)) {
             requester.withUrlPath(getApiTailUrl("collaborators/" + user.getLogin())).send();
         }
+    }
+
+    // A nested template repository doesn't include its own template, so don't treat it as fully loaded.
+    @JsonProperty("template_repository")
+    private void setNestedTemplateRepository(GHRepository repository) {
+        if (repository != null) {
+            repository.detailsIncomplete();
+        }
+        templateRepository = repository;
+    }
+
+    /**
+     * Marks this repository as possibly missing details, for responses that look complete but leave some out.
+     */
+    void detailsIncomplete() {
+        networkCount = null;
     }
 
     /**

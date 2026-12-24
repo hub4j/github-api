@@ -6,10 +6,15 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 /**
  * Represents the one page of workflow result when listing workflows.
  */
-@SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" }, justification = "JSON API")
-class GHWorkflowsPage {
+@SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "JSON API")
+class GHWorkflowsPage implements GitHubPage<GHWorkflow> {
     private int totalCount;
     private GHWorkflow[] workflows;
+
+    @Override
+    public GHWorkflow[] getItems() {
+        return workflows;
+    }
 
     /**
      * Gets the total count.
@@ -18,19 +23,5 @@ class GHWorkflowsPage {
      */
     public int getTotalCount() {
         return totalCount;
-    }
-
-    /**
-     * Gets the workflows.
-     *
-     * @param owner
-     *            the owner
-     * @return the workflows
-     */
-    GHWorkflow[] getWorkflows(GHRepository owner) {
-        for (GHWorkflow workflow : workflows) {
-            workflow.wrapUp(owner);
-        }
-        return workflows;
     }
 }

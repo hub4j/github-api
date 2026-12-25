@@ -993,7 +993,19 @@
     "name": "org.kohsuke.github.GHRepository$GHRepoPermission"
   },
   {
+    "name": "org.kohsuke.github.GHRepository$MergeCommitMessage"
+  },
+  {
+    "name": "org.kohsuke.github.GHRepository$MergeCommitTitle"
+  },
+  {
     "name": "org.kohsuke.github.GHRepository$Setter"
+  },
+  {
+    "name": "org.kohsuke.github.GHRepository$SquashMergeCommitMessage"
+  },
+  {
+    "name": "org.kohsuke.github.GHRepository$SquashMergeCommitTitle"
   },
   {
     "name": "org.kohsuke.github.GHRepository$Topics"

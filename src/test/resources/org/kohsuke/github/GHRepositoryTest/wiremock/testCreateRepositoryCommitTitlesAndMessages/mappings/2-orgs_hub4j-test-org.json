@@ -1,0 +1,23 @@
+{
+  "id": "2195a21b-2458-4c2d-b08d-b9be6f9884ed",
+  "name": "orgs_hub4j-test-org",
+  "request": {
+    "url": "/orgs/hub4j-test-org",
+    "method": "GET",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/vnd.github+json"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "bodyFileName": "2-orgs_hub4j-test-org.json",
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  "uuid": "2195a21b-2458-4c2d-b08d-b9be6f9884ed",
+  "persistent": true,
+  "insertionIndex": 2
+}

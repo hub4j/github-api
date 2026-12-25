@@ -143,6 +143,33 @@ public class GHRepository extends GHObject {
     }
 
     /**
+     * The default message for merge commits.
+     */
+    public enum MergeCommitMessage {
+
+        /** Leave the message blank. */
+        BLANK,
+
+        /** Use the pull request's body. */
+        PR_BODY,
+
+        /** Use the pull request's title. */
+        PR_TITLE
+    }
+
+    /**
+     * The default title for merge commits.
+     */
+    public enum MergeCommitTitle {
+
+        /** Use the classic merge title, for example "Merge pull request #123 from branch-name". */
+        MERGE_MESSAGE,
+
+        /** Use the pull request's title. */
+        PR_TITLE
+    }
+
+    /**
      * A {@link GHRepositoryBuilder} that allows multiple properties to be updated per request.
      *
      * Consumer must call {@link #done()} to commit changes.
@@ -164,6 +191,33 @@ public class GHRepository extends GHObject {
 
             requester.method("PATCH").withUrlPath(repository.getApiTailUrl(""));
         }
+    }
+
+    /**
+     * The default message for squash merge commits.
+     */
+    public enum SquashMergeCommitMessage {
+
+        /** Leave the message blank. */
+        BLANK,
+
+        /** Use the messages of the branch's commits. */
+        COMMIT_MESSAGES,
+
+        /** Use the pull request's body. */
+        PR_BODY
+    }
+
+    /**
+     * The default title for squash merge commits.
+     */
+    public enum SquashMergeCommitTitle {
+
+        /** Use the commit's title if there is only one commit, otherwise the pull request's title. */
+        COMMIT_OR_PR_TITLE,
+
+        /** Use the pull request's title. */
+        PR_TITLE
     }
 
     /**

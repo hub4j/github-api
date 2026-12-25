@@ -1,5 +1,7 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.internal.SearchResult;
+
 // TODO: Auto-generated Javadoc
 /**
  * Search users.
@@ -26,7 +28,7 @@ public class GHUserSearchBuilder extends GHSearchBuilder<GHUser> {
         private GHUser[] items;
 
         @Override
-        GHUser[] getItems(GitHub root) {
+        public GHUser[] getItems(GitHub root) {
             return items;
         }
     }

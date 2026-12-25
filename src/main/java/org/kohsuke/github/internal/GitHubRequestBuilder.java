@@ -1,9 +1,14 @@
-package org.kohsuke.github;
+package org.kohsuke.github.internal;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.kohsuke.github.internal.EnumUtils;
+import org.kohsuke.github.GHContent;
+import org.kohsuke.github.GHException;
+import org.kohsuke.github.GHRelease;
+import org.kohsuke.github.GitHubRequest;
+import org.kohsuke.github.RateLimitTarget;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -22,7 +27,7 @@ import javax.annotation.WillClose;
  * @param <B>
  *            The type of {@link GitHubRequestBuilder} to return from the various "with*" methods.
  */
-class GitHubRequestBuilder<B extends GitHubRequestBuilder<B>> {
+public class GitHubRequestBuilder<B extends GitHubRequestBuilder<B>> {
 
     private static final Comparator<String> nullableCaseInsensitiveComparator = Comparator
             .nullsFirst(String.CASE_INSENSITIVE_ORDER);
@@ -116,25 +121,31 @@ class GitHubRequestBuilder<B extends GitHubRequestBuilder<B>> {
     private String urlPath;
 
     /**
-     * Create a new {@link GitHubRequestBuilder}.
+     * Creates a builder with initial values.
      *
      * @param access
      *            creates the request
+     * @param args
+     *            the arguments, in order
+     * @param headers
+     *            the headers
+     * @param injectedMappingValues
+     *            the values to inject when reading the response
+     * @param apiUrl
+     *            the base API URL
+     * @param urlPath
+     *            the encoded path, or a full URL
+     * @param method
+     *            the HTTP method
+     * @param rateLimitTarget
+     *            the rate limit the request counts against
+     * @param body
+     *            the body, if any
+     * @param forceBody
+     *            whether to send arguments in the body for every method
      */
-    protected GitHubRequestBuilder(@Nonnull GitHubPackageAccess access) {
-        this(access,
-                new ArrayList<>(),
-                new TreeMap<>(nullableCaseInsensitiveComparator),
-                new LinkedHashMap<>(),
-                GitHubClient.GITHUB_URL,
-                "/",
-                "GET",
-                RateLimitTarget.CORE,
-                null,
-                false);
-    }
-
-    GitHubRequestBuilder(@Nonnull GitHubPackageAccess access,
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Internal class, bodies can be large")
+    public GitHubRequestBuilder(@Nonnull GitHubPackageAccess access,
             @Nonnull List<Map.Entry<String, Object>> args,
             @Nonnull Map<String, List<String>> headers,
             @Nonnull Map<String, Object> injectedMappingValues,
@@ -161,11 +172,30 @@ class GitHubRequestBuilder<B extends GitHubRequestBuilder<B>> {
     }
 
     /**
+     * Create a new {@link GitHubRequestBuilder}.
+     *
+     * @param access
+     *            creates the request
+     */
+    protected GitHubRequestBuilder(@Nonnull GitHubPackageAccess access) {
+        this(access,
+                new ArrayList<>(),
+                new TreeMap<>(nullableCaseInsensitiveComparator),
+                new LinkedHashMap<>(),
+                GitHubClient.GITHUB_URL,
+                "/",
+                "GET",
+                RateLimitTarget.CORE,
+                null,
+                false);
+    }
+
+    /**
      * Builds a {@link GitHubRequest} from this builder.
      *
      * @return a {@link GitHubRequest}
      * @throws GHException
-     *             wrapping a {@link MalformedURLException} if the GitHub API URL cannot be constructed
+     *             wrapping a {@link java.net.MalformedURLException} if the GitHub API URL cannot be constructed
      */
     public GitHubRequest build() {
         return access.createRequest(args,
@@ -312,6 +342,29 @@ class GitHubRequestBuilder<B extends GitHubRequestBuilder<B>> {
         List<String> field = new ArrayList<>();
         field.add(value);
         headers.put(name, field);
+        return (B) this;
+    }
+
+    /**
+     * NOT FOR PUBLIC USE. Do not make this method public.
+     * <p>
+     * Sets the path component of api URL without URI encoding.
+     * <p>
+     * Should only be used when passing a literal URL field from a GHObject, such as {@link GHContent#refresh()} or when
+     * needing to set query parameters on requests methods that don't usually have them, such as
+     * {@link GHRelease#uploadAsset(String, InputStream, String)}.
+     *
+     * @param rawUrlPath
+     *            the content type
+     * @return the request builder
+     */
+    public B setRawUrlPath(@Nonnull String rawUrlPath) {
+        Objects.requireNonNull(rawUrlPath);
+        // This method should only work for full urls, which must start with "http"
+        if (!rawUrlPath.startsWith("http")) {
+            throw new GHException("Raw URL must start with 'http'");
+        }
+        this.urlPath = encodeBracketsInPath(rawUrlPath);
         return (B) this;
     }
 
@@ -542,29 +595,6 @@ class GitHubRequestBuilder<B extends GitHubRequestBuilder<B>> {
         tailUrlPath = StringUtils.prependIfMissing(tailUrlPath, "/");
 
         this.urlPath = urlPathEncode(tailUrlPath);
-        return (B) this;
-    }
-
-    /**
-     * NOT FOR PUBLIC USE. Do not make this method public.
-     * <p>
-     * Sets the path component of api URL without URI encoding.
-     * <p>
-     * Should only be used when passing a literal URL field from a GHObject, such as {@link GHContent#refresh()} or when
-     * needing to set query parameters on requests methods that don't usually have them, such as
-     * {@link GHRelease#uploadAsset(String, InputStream, String)}.
-     *
-     * @param rawUrlPath
-     *            the content type
-     * @return the request builder
-     */
-    B setRawUrlPath(@Nonnull String rawUrlPath) {
-        Objects.requireNonNull(rawUrlPath);
-        // This method should only work for full urls, which must start with "http"
-        if (!rawUrlPath.startsWith("http")) {
-            throw new GHException("Raw URL must start with 'http'");
-        }
-        this.urlPath = encodeBracketsInPath(rawUrlPath);
         return (B) this;
     }
 }

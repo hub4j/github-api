@@ -117,7 +117,7 @@
     "name": "org.kohsuke.github.GHAppInstallationsIterable"
   },
   {
-    "name": "org.kohsuke.github.GHAppInstallationsPage"
+    "name": "org.kohsuke.github.internal.GHAppInstallationsPage"
   },
   {
     "name": "org.kohsuke.github.GHAppInstallationRequest"
@@ -135,7 +135,7 @@
     "name": "org.kohsuke.github.GHArtifactsIterable"
   },
   {
-    "name": "org.kohsuke.github.GHArtifactsPage"
+    "name": "org.kohsuke.github.internal.GHArtifactsPage"
   },
   {
     "name": "org.kohsuke.github.GHAsset"
@@ -258,7 +258,7 @@
     "name": "org.kohsuke.github.GHCheckRunsIterable"
   },
   {
-    "name": "org.kohsuke.github.GHCheckRunsPage"
+    "name": "org.kohsuke.github.internal.GHCheckRunsPage"
   },
   {
     "name": "org.kohsuke.github.GHCheckSuite"
@@ -315,7 +315,7 @@
     "name": "org.kohsuke.github.GHCommitFileIterable"
   },
   {
-    "name": "org.kohsuke.github.GHCommitFilesPage"
+    "name": "org.kohsuke.github.internal.GHCommitFilesPage"
   },
   {
     "name": "org.kohsuke.github.GHCommitPointer"
@@ -585,7 +585,7 @@
     "name": "org.kohsuke.github.GHExternalGroupIterable"
   },
   {
-    "name": "org.kohsuke.github.GHExternalGroupPage"
+    "name": "org.kohsuke.github.internal.GHExternalGroupPage"
   },
   {
     "name": "org.kohsuke.github.GHFork"
@@ -795,7 +795,7 @@
     "name": "org.kohsuke.github.GHOTPRequiredException"
   },
   {
-    "name": "org.kohsuke.github.GHPermission"
+    "name": "org.kohsuke.github.internal.GHPermission"
   },
   {
     "name": "org.kohsuke.github.GHPermissionType"
@@ -1248,7 +1248,7 @@
     "name": "org.kohsuke.github.GHWorkflowJobsIterable"
   },
   {
-    "name": "org.kohsuke.github.GHWorkflowJobsPage"
+    "name": "org.kohsuke.github.internal.GHWorkflowJobsPage"
   },
   {
     "name": "org.kohsuke.github.GHWorkflowRun"
@@ -1272,7 +1272,7 @@
     "name": "org.kohsuke.github.GHWorkflowRunsIterable"
   },
   {
-    "name": "org.kohsuke.github.GHWorkflowRunsPage"
+    "name": "org.kohsuke.github.internal.GHWorkflowRunsPage"
   },
   {
     "name": "org.kohsuke.github.GHWorkflowsIterable$1"
@@ -1281,7 +1281,7 @@
     "name": "org.kohsuke.github.GHWorkflowsIterable"
   },
   {
-    "name": "org.kohsuke.github.GHWorkflowsPage"
+    "name": "org.kohsuke.github.internal.GHWorkflowsPage"
   },
   {
     "name": "org.kohsuke.github.GitCommit$1"
@@ -1320,7 +1320,7 @@
     "name": "org.kohsuke.github.GitHubRequest$1"
   },
   {
-    "name": "org.kohsuke.github.GitHubRequestBuilder"
+    "name": "org.kohsuke.github.internal.GitHubRequestBuilder"
   },
   {
     "name": "org.kohsuke.github.GitHubRequest"
@@ -1329,16 +1329,16 @@
     "name": "org.kohsuke.github.GitHubRequest$Entry"
   },
   {
-    "name": "org.kohsuke.github.GitHubResponse"
+    "name": "org.kohsuke.github.internal.GitHubResponse"
   },
   {
-    "name": "org.kohsuke.github.GitHubSanityCachedValue"
+    "name": "org.kohsuke.github.internal.GitHubSanityCachedValue"
   },
   {
     "name": "org.kohsuke.github.GitUser"
   },
   {
-    "name": "org.kohsuke.github.JsonRateLimit"
+    "name": "org.kohsuke.github.internal.JsonRateLimit"
   },
   {
     "name": "org.kohsuke.github.MarkdownMode"
@@ -1374,13 +1374,13 @@
     "name": "org.kohsuke.github.ReactionContent"
   },
   {
-    "name": "org.kohsuke.github.SearchResult"
+    "name": "org.kohsuke.github.internal.SearchResult"
   },
   {
     "name": "org.kohsuke.github.ServiceDownException"
   },
   {
-    "name": "org.kohsuke.github.SkipFromToString"
+    "name": "org.kohsuke.github.internal.SkipFromToString"
   },
   {
     "name": "org.kohsuke.github.GHPullRequest$EnablePullRequestAutoMergeResponse"
@@ -1410,27 +1410,27 @@
     "name": "org.kohsuke.github.GHExternalGroupIterable$1$1"
   },
   {
-    "name": "org.kohsuke.github.GitHubPage"
+    "name": "org.kohsuke.github.internal.GitHubPage"
   },
   {
-    "name": "org.kohsuke.github.PaginatedEndpoint"
+    "name": "org.kohsuke.github.internal.PaginatedEndpoint"
   },
   {
-    "name": "org.kohsuke.github.GitHubPageArrayAdapter"
+    "name": "org.kohsuke.github.internal.GitHubPageArrayAdapter"
   },
   {
-    "name": "org.kohsuke.github.PaginatedEndpointItems"
+    "name": "org.kohsuke.github.internal.PaginatedEndpointItems"
   },
   {
-    "name": "org.kohsuke.github.PaginatedEndpointPages"
+    "name": "org.kohsuke.github.internal.PaginatedEndpointPages"
   },
   {
-    "name": "org.kohsuke.github.PaginatedEndpoint$SinglePageEndpoint"
+    "name": "org.kohsuke.github.internal.PaginatedEndpoint$SinglePageEndpoint"
   },
   {
-    "name": "org.kohsuke.github.PaginatedArrayEndpoint"
+    "name": "org.kohsuke.github.internal.PaginatedArrayEndpoint"
   },
   {
-    "name": "org.kohsuke.github.PaginatedArrayEndpoint$ArrayPagest"
+    "name": "org.kohsuke.github.internal.PaginatedArrayEndpoint$ArrayPagest"
   }
 ]

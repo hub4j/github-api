@@ -1,10 +1,22 @@
-package org.kohsuke.github;
+package org.kohsuke.github.internal;
 
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.introspect.VisibilityChecker;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.apache.commons.io.IOUtils;
+import org.kohsuke.github.GHFileNotFoundException;
+import org.kohsuke.github.GHIOException;
+import org.kohsuke.github.GHOTPRequiredException;
+import org.kohsuke.github.GHRateLimit;
+import org.kohsuke.github.GitHub;
+import org.kohsuke.github.GitHubAbuseLimitHandler;
+import org.kohsuke.github.GitHubBuilder;
+import org.kohsuke.github.GitHubRateLimitHandler;
+import org.kohsuke.github.GitHubRequest;
+import org.kohsuke.github.HttpException;
+import org.kohsuke.github.RateLimitChecker;
+import org.kohsuke.github.RateLimitTarget;
 import org.kohsuke.github.authorization.AuthorizationProvider;
 import org.kohsuke.github.authorization.UserAuthorizationProvider;
 import org.kohsuke.github.connector.GitHubConnector;
@@ -49,19 +61,7 @@ import static org.apache.commons.lang3.StringUtils.defaultString;
  *
  * @author Liam Newman
  */
-class GitHubClient {
-
-    private static class GHApiInfo {
-        private String rateLimitUrl;
-
-        void check(String apiUrl) throws IOException {
-            if (rateLimitUrl == null)
-                throw new IOException(apiUrl + " doesn't look like GitHub API URL");
-
-            // make sure that the URL is legitimate
-            new URL(rateLimitUrl);
-        }
-    }
+public class GitHubClient {
 
     /**
      * Represents a supplier of results that can throw.
@@ -70,13 +70,13 @@ class GitHubClient {
      *            the type of results supplied by this supplier
      */
     @FunctionalInterface
-    interface BodyHandler<T> extends FunctionThrows<GitHubConnectorResponse, T, IOException> {
+    public interface BodyHandler<T> extends FunctionThrows<GitHubConnectorResponse, T, IOException> {
     }
 
     /**
      * The Class RetryRequestException.
      */
-    static class RetryRequestException extends IOException {
+    public static class RetryRequestException extends IOException {
 
         /** The connector request. */
         final GitHubConnectorRequest connectorRequest;
@@ -96,6 +96,18 @@ class GitHubClient {
          */
         RetryRequestException(GitHubConnectorRequest connectorRequest) {
             this.connectorRequest = connectorRequest;
+        }
+    }
+
+    private static class GHApiInfo {
+        private String rateLimitUrl;
+
+        void check(String apiUrl) throws IOException {
+            if (rateLimitUrl == null)
+                throw new IOException(apiUrl + " doesn't look like GitHub API URL");
+
+            // make sure that the URL is legitimate
+            new URL(rateLimitUrl);
         }
     }
 
@@ -126,7 +138,151 @@ class GitHubClient {
     private static final ThreadLocal<String> sendRequestTraceId = new ThreadLocal<>();
 
     /** The Constant GITHUB_URL. */
-    static final String GITHUB_URL = "https://api.github.com";
+    public static final String GITHUB_URL = "https://api.github.com";
+
+    /**
+     * Helper for {@link #getMappingObjectReader(GitHubConnectorResponse)}.
+     *
+     * @param root
+     *            the root GitHub object for this reader
+     * @return an {@link ObjectReader} instance that can be further configured.
+     */
+    @Nonnull
+    public static ObjectReader getMappingObjectReader(@Nonnull GitHub root) {
+        ObjectReader reader = getMappingObjectReader((GitHubConnectorResponse) null);
+        ((InjectableValues.Std) reader.getInjectableValues()).addValue(GitHub.class, root);
+        return reader;
+    }
+
+    /**
+     * Gets an {@link ObjectReader}.
+     *
+     * Members of {@link InjectableValues} must be present even if {@code null}, otherwise classes expecting those
+     * values will fail to read. This differs from regular JSONProperties which provide defaults instead of failing.
+     *
+     * Having one spot to create readers and having it take all injectable values is not a great long term solution but
+     * it is sufficient for this first cut.
+     *
+     * @param connectorResponse
+     *            the {@link GitHubConnectorResponse} to inject for this reader.
+     *
+     * @return an {@link ObjectReader} instance that can be further configured.
+     */
+    @Nonnull
+    public static ObjectReader getMappingObjectReader(@CheckForNull GitHubConnectorResponse connectorResponse) {
+        Map<String, Object> injected = new HashMap<>();
+
+        // Required or many things break
+        injected.put(GitHubConnectorResponse.class.getName(), null);
+        injected.put(GitHub.class.getName(), null);
+
+        if (connectorResponse != null) {
+            injected.put(GitHubConnectorResponse.class.getName(), connectorResponse);
+            GitHubConnectorRequest request = connectorResponse.request();
+            // This is cheating, but it is an acceptable cheat for now.
+            if (request instanceof GitHubRequest) {
+                injected.putAll(((GitHubRequest) connectorResponse.request()).injectedMappingValues());
+            }
+        }
+        return MAPPER.reader(new InjectableValues.Std(injected));
+    }
+
+    /**
+     * Gets an {@link ObjectWriter}.
+     *
+     * @return an {@link ObjectWriter} instance that can be further configured.
+     */
+    @Nonnull
+    public static ObjectWriter getMappingObjectWriter() {
+        return MAPPER.writer();
+    }
+
+    /**
+     * Parses the instant.
+     *
+     * @param timestamp
+     *            the timestamp
+     * @return the instant
+     */
+    public static Instant parseInstant(String timestamp) {
+        if (timestamp == null)
+            return null;
+
+        if (timestamp.charAt(4) == '/') {
+            // Unsure where this is used, but retained for compatibility.
+            return Instant.from(DATE_TIME_PARSER_SLASHES.parse(timestamp));
+        } else {
+            return Instant.from(DateTimeFormatter.ISO_OFFSET_DATE_TIME.parse(timestamp));
+        }
+    }
+
+    /**
+     * Parses the URL.
+     *
+     * @param s
+     *            the s
+     * @return the url
+     */
+    public static URL parseURL(String s) {
+        try {
+            return s == null ? null : new URL(s);
+        } catch (MalformedURLException e) {
+            throw new IllegalStateException("Invalid URL: " + s);
+        }
+    }
+
+    /**
+     * Prints the instant.
+     *
+     * @param instant
+     *            the instant
+     * @return the string
+     */
+    public static String printInstant(Instant instant) {
+        return DateTimeFormatter.ISO_INSTANT.format(instant.truncatedTo(ChronoUnit.SECONDS));
+    }
+
+    /**
+     * Convert Date to Instant or null.
+     *
+     * @param date
+     *            the date
+     * @return the date
+     */
+    public static Instant toInstantOrNull(Date date) {
+        if (date == null)
+            return null;
+
+        return date.toInstant();
+    }
+
+    /**
+     * Unmodifiable list or null.
+     *
+     * @param <T>
+     *            the generic type
+     * @param list
+     *            the list
+     * @return the list
+     */
+    public static <T> List<T> unmodifiableListOrNull(List<? extends T> list) {
+        return list == null ? null : Collections.unmodifiableList(list);
+    }
+
+    /**
+     * Unmodifiable map or null.
+     *
+     * @param <K>
+     *            the key type
+     * @param <V>
+     *            the value type
+     * @param map
+     *            the map
+     * @return the map
+     */
+    public static <K, V> Map<K, V> unmodifiableMapOrNull(Map<? extends K, ? extends V> map) {
+        return map == null ? null : Collections.unmodifiableMap(map);
+    }
 
     @Nonnull
     private static <T> GitHubResponse<T> createResponse(@Nonnull GitHubConnectorResponse connectorResponse,
@@ -226,150 +382,6 @@ class GitHubClient {
         }
     }
 
-    /**
-     * Helper for {@link #getMappingObjectReader(GitHubConnectorResponse)}.
-     *
-     * @param root
-     *            the root GitHub object for this reader
-     * @return an {@link ObjectReader} instance that can be further configured.
-     */
-    @Nonnull
-    static ObjectReader getMappingObjectReader(@Nonnull GitHub root) {
-        ObjectReader reader = getMappingObjectReader((GitHubConnectorResponse) null);
-        ((InjectableValues.Std) reader.getInjectableValues()).addValue(GitHub.class, root);
-        return reader;
-    }
-
-    /**
-     * Gets an {@link ObjectReader}.
-     *
-     * Members of {@link InjectableValues} must be present even if {@code null}, otherwise classes expecting those
-     * values will fail to read. This differs from regular JSONProperties which provide defaults instead of failing.
-     *
-     * Having one spot to create readers and having it take all injectable values is not a great long term solution but
-     * it is sufficient for this first cut.
-     *
-     * @param connectorResponse
-     *            the {@link GitHubConnectorResponse} to inject for this reader.
-     *
-     * @return an {@link ObjectReader} instance that can be further configured.
-     */
-    @Nonnull
-    static ObjectReader getMappingObjectReader(@CheckForNull GitHubConnectorResponse connectorResponse) {
-        Map<String, Object> injected = new HashMap<>();
-
-        // Required or many things break
-        injected.put(GitHubConnectorResponse.class.getName(), null);
-        injected.put(GitHub.class.getName(), null);
-
-        if (connectorResponse != null) {
-            injected.put(GitHubConnectorResponse.class.getName(), connectorResponse);
-            GitHubConnectorRequest request = connectorResponse.request();
-            // This is cheating, but it is an acceptable cheat for now.
-            if (request instanceof GitHubRequest) {
-                injected.putAll(((GitHubRequest) connectorResponse.request()).injectedMappingValues());
-            }
-        }
-        return MAPPER.reader(new InjectableValues.Std(injected));
-    }
-
-    /**
-     * Gets an {@link ObjectWriter}.
-     *
-     * @return an {@link ObjectWriter} instance that can be further configured.
-     */
-    @Nonnull
-    static ObjectWriter getMappingObjectWriter() {
-        return MAPPER.writer();
-    }
-
-    /**
-     * Parses the instant.
-     *
-     * @param timestamp
-     *            the timestamp
-     * @return the instant
-     */
-    static Instant parseInstant(String timestamp) {
-        if (timestamp == null)
-            return null;
-
-        if (timestamp.charAt(4) == '/') {
-            // Unsure where this is used, but retained for compatibility.
-            return Instant.from(DATE_TIME_PARSER_SLASHES.parse(timestamp));
-        } else {
-            return Instant.from(DateTimeFormatter.ISO_OFFSET_DATE_TIME.parse(timestamp));
-        }
-    }
-
-    /**
-     * Parses the URL.
-     *
-     * @param s
-     *            the s
-     * @return the url
-     */
-    static URL parseURL(String s) {
-        try {
-            return s == null ? null : new URL(s);
-        } catch (MalformedURLException e) {
-            throw new IllegalStateException("Invalid URL: " + s);
-        }
-    }
-
-    /**
-     * Prints the instant.
-     *
-     * @param instant
-     *            the instant
-     * @return the string
-     */
-    static String printInstant(Instant instant) {
-        return DateTimeFormatter.ISO_INSTANT.format(instant.truncatedTo(ChronoUnit.SECONDS));
-    }
-
-    /**
-     * Convert Date to Instant or null.
-     *
-     * @param date
-     *            the date
-     * @return the date
-     */
-    static Instant toInstantOrNull(Date date) {
-        if (date == null)
-            return null;
-
-        return date.toInstant();
-    }
-
-    /**
-     * Unmodifiable list or null.
-     *
-     * @param <T>
-     *            the generic type
-     * @param list
-     *            the list
-     * @return the list
-     */
-    static <T> List<T> unmodifiableListOrNull(List<? extends T> list) {
-        return list == null ? null : Collections.unmodifiableList(list);
-    }
-
-    /**
-     * Unmodifiable map or null.
-     *
-     * @param <K>
-     *            the key type
-     * @param <V>
-     *            the value type
-     * @param map
-     *            the map
-     * @return the map
-     */
-    static <K, V> Map<K, V> unmodifiableMapOrNull(Map<? extends K, ? extends V> map) {
-        return map == null ? null : Collections.unmodifiableMap(map);
-    }
-
     private final GitHubAbuseLimitHandler abuseLimitHandler;
 
     private final GitHubPackageAccess access;
@@ -411,7 +423,7 @@ class GitHubClient {
      * @param authorizationProvider
      *            the authorization provider
      */
-    GitHubClient(GitHubPackageAccess access,
+    public GitHubClient(GitHubPackageAccess access,
             String apiUrl,
             GitHubConnector connector,
             GitHubRateLimitHandler rateLimitHandler,
@@ -437,6 +449,16 @@ class GitHubClient {
         this.rateLimitHandler = rateLimitHandler;
         this.abuseLimitHandler = abuseLimitHandler;
         this.rateLimitChecker = rateLimitChecker;
+    }
+
+    /**
+     * Gets the access to members that are not public API.
+     *
+     * @return the access
+     */
+    @Nonnull
+    public GitHubPackageAccess access() {
+        return access;
     }
 
     /**
@@ -474,6 +496,37 @@ class GitHubClient {
     }
 
     /**
+     * Gets the encoded authorization.
+     *
+     * @return the encoded authorization
+     * @throws IOException
+     *             Signals that an I/O exception has occurred.
+     */
+    @CheckForNull
+    public String getEncodedAuthorization() throws IOException {
+        return authorizationProvider.getEncodedAuthorization();
+    }
+
+    /**
+     * Gets the login.
+     *
+     * @return the login
+     */
+    public String getLogin() {
+        try {
+            if (this.authorizationProvider instanceof UserAuthorizationProvider
+                    && this.authorizationProvider.getEncodedAuthorization() != null) {
+
+                UserAuthorizationProvider userAuthorizationProvider = (UserAuthorizationProvider) this.authorizationProvider;
+
+                return userAuthorizationProvider.getLogin();
+            }
+        } catch (IOException e) {
+        }
+        return null;
+    }
+
+    /**
      * Gets the current full rate limit information from the server.
      *
      * For some versions of GitHub Enterprise, the {@code /rate_limit} endpoint returns a {@code 404 Not Found}. In that
@@ -490,6 +543,45 @@ class GitHubClient {
     @Nonnull
     public GHRateLimit getRateLimit() throws IOException {
         return getRateLimit(RateLimitTarget.NONE);
+    }
+
+    /**
+     * Gets the rate limit.
+     *
+     * @param rateLimitTarget
+     *            the rate limit target
+     * @return the rate limit
+     * @throws IOException
+     *             Signals that an I/O exception has occurred.
+     */
+    @Nonnull
+    public GHRateLimit getRateLimit(@Nonnull RateLimitTarget rateLimitTarget) throws IOException {
+        // Even when explicitly asking for rate limit, restrict to sane query frequency
+        // return cached value if available
+        GHRateLimit output = sanityCachedRateLimit.get(() -> {
+            GHRateLimit result;
+            try {
+                final GitHubRequest request = newRequestBuilder().rateLimit(RateLimitTarget.NONE)
+                        .withApiUrl(getApiUrl())
+                        .withUrlPath("/rate_limit")
+                        .build();
+                result = this
+                        .sendRequest(request,
+                                (connectorResponse) -> GitHubResponse.parseBody(connectorResponse, JsonRateLimit.class))
+                        .body()
+                        .getResources();
+            } catch (FileNotFoundException e) {
+                // For some versions of GitHub Enterprise, the rate_limit endpoint returns a 404.
+                LOGGER.log(FINE, "(%s) /rate_limit returned 404 Not Found.", sendRequestTraceId.get());
+
+                // However some newer versions of GHE include rate limit header information
+                // If the header info is missing and the endpoint returns 404, fill the rate limit
+                // with unknown
+                result = access.getUnknownRateLimit(rateLimitTarget);
+            }
+            return result;
+        });
+        return updateRateLimit(output);
     }
 
     /**
@@ -538,6 +630,63 @@ class GitHubClient {
      */
     public boolean isOffline() {
         return connector == GitHubConnector.OFFLINE;
+    }
+
+    /**
+     * Returns the most recently observed rate limit data.
+     *
+     * Generally, instead of calling this you should implement a {@link RateLimitChecker} or call
+     *
+     * @return the most recently observed rate limit data. This may include expired or
+     *         {@link GHRateLimit.UnknownLimitRecord} entries.
+     * @deprecated implement a {@link RateLimitChecker} and add it via
+     *             {@link GitHubBuilder#withRateLimitChecker(RateLimitChecker)}.
+     */
+    @Nonnull
+    @Deprecated
+    public GHRateLimit lastRateLimit() {
+        return rateLimit.get();
+    }
+
+    /**
+     * Gets the current rate limit for an endpoint while trying not to actually make any remote requests unless
+     * absolutely necessary.
+     *
+     * If the {@link GHRateLimit.Record} for {@code urlPath} is not expired, it is returned. If the
+     * {@link GHRateLimit.Record} for {@code urlPath} is expired, {@link #getRateLimit()} will be called to get the
+     * current rate limit.
+     *
+     * @param rateLimitTarget
+     *            the endpoint to get the rate limit for.
+     *
+     * @return the current rate limit data. {@link GHRateLimit.Record}s in this instance may be expired when returned.
+     * @throws IOException
+     *             if there was an error getting current rate limit data.
+     */
+    @Nonnull
+    public GHRateLimit rateLimit(@Nonnull RateLimitTarget rateLimitTarget) throws IOException {
+        GHRateLimit result = rateLimit.get();
+        // Most of the time rate limit is not expired, so try to avoid locking.
+        if (access.getRecord(result, rateLimitTarget).isExpired()) {
+            // if the rate limit is expired, synchronize to ensure
+            // only one call to getRateLimit() is made to refresh it.
+            synchronized (this) {
+                if (access.getRecord(rateLimit.get(), rateLimitTarget).isExpired()) {
+                    getRateLimit(rateLimitTarget);
+                }
+            }
+            result = rateLimit.get();
+        }
+        return result;
+    }
+
+    /**
+     * Require credential.
+     */
+    public void requireCredential() {
+        if (isAnonymous())
+            throw new IllegalStateException(
+                    "This operation requires a credential but none is given to the GitHub constructor");
     }
 
     /**
@@ -921,141 +1070,5 @@ class GitHubClient {
         GHRateLimit result = rateLimit.accumulateAndGet(observed, (current, x) -> access.mergeRateLimit(current, x));
         LOGGER.log(FINEST, "Rate limit now: {0}", rateLimit.get());
         return result;
-    }
-
-    /**
-     * Gets the access to members that are not public API.
-     *
-     * @return the access
-     */
-    @Nonnull
-    GitHubPackageAccess access() {
-        return access;
-    }
-
-    /**
-     * Gets the encoded authorization.
-     *
-     * @return the encoded authorization
-     * @throws IOException
-     *             Signals that an I/O exception has occurred.
-     */
-    @CheckForNull
-    String getEncodedAuthorization() throws IOException {
-        return authorizationProvider.getEncodedAuthorization();
-    }
-
-    /**
-     * Gets the login.
-     *
-     * @return the login
-     */
-    String getLogin() {
-        try {
-            if (this.authorizationProvider instanceof UserAuthorizationProvider
-                    && this.authorizationProvider.getEncodedAuthorization() != null) {
-
-                UserAuthorizationProvider userAuthorizationProvider = (UserAuthorizationProvider) this.authorizationProvider;
-
-                return userAuthorizationProvider.getLogin();
-            }
-        } catch (IOException e) {
-        }
-        return null;
-    }
-
-    /**
-     * Gets the rate limit.
-     *
-     * @param rateLimitTarget
-     *            the rate limit target
-     * @return the rate limit
-     * @throws IOException
-     *             Signals that an I/O exception has occurred.
-     */
-    @Nonnull
-    GHRateLimit getRateLimit(@Nonnull RateLimitTarget rateLimitTarget) throws IOException {
-        // Even when explicitly asking for rate limit, restrict to sane query frequency
-        // return cached value if available
-        GHRateLimit output = sanityCachedRateLimit.get(() -> {
-            GHRateLimit result;
-            try {
-                final GitHubRequest request = newRequestBuilder().rateLimit(RateLimitTarget.NONE)
-                        .withApiUrl(getApiUrl())
-                        .withUrlPath("/rate_limit")
-                        .build();
-                result = this
-                        .sendRequest(request,
-                                (connectorResponse) -> GitHubResponse.parseBody(connectorResponse, JsonRateLimit.class))
-                        .body().resources;
-            } catch (FileNotFoundException e) {
-                // For some versions of GitHub Enterprise, the rate_limit endpoint returns a 404.
-                LOGGER.log(FINE, "(%s) /rate_limit returned 404 Not Found.", sendRequestTraceId.get());
-
-                // However some newer versions of GHE include rate limit header information
-                // If the header info is missing and the endpoint returns 404, fill the rate limit
-                // with unknown
-                result = access.getUnknownRateLimit(rateLimitTarget);
-            }
-            return result;
-        });
-        return updateRateLimit(output);
-    }
-
-    /**
-     * Returns the most recently observed rate limit data.
-     *
-     * Generally, instead of calling this you should implement a {@link RateLimitChecker} or call
-     *
-     * @return the most recently observed rate limit data. This may include expired or
-     *         {@link GHRateLimit.UnknownLimitRecord} entries.
-     * @deprecated implement a {@link RateLimitChecker} and add it via
-     *             {@link GitHubBuilder#withRateLimitChecker(RateLimitChecker)}.
-     */
-    @Nonnull
-    @Deprecated
-    GHRateLimit lastRateLimit() {
-        return rateLimit.get();
-    }
-
-    /**
-     * Gets the current rate limit for an endpoint while trying not to actually make any remote requests unless
-     * absolutely necessary.
-     *
-     * If the {@link GHRateLimit.Record} for {@code urlPath} is not expired, it is returned. If the
-     * {@link GHRateLimit.Record} for {@code urlPath} is expired, {@link #getRateLimit()} will be called to get the
-     * current rate limit.
-     *
-     * @param rateLimitTarget
-     *            the endpoint to get the rate limit for.
-     *
-     * @return the current rate limit data. {@link GHRateLimit.Record}s in this instance may be expired when returned.
-     * @throws IOException
-     *             if there was an error getting current rate limit data.
-     */
-    @Nonnull
-    GHRateLimit rateLimit(@Nonnull RateLimitTarget rateLimitTarget) throws IOException {
-        GHRateLimit result = rateLimit.get();
-        // Most of the time rate limit is not expired, so try to avoid locking.
-        if (access.getRecord(result, rateLimitTarget).isExpired()) {
-            // if the rate limit is expired, synchronize to ensure
-            // only one call to getRateLimit() is made to refresh it.
-            synchronized (this) {
-                if (access.getRecord(rateLimit.get(), rateLimitTarget).isExpired()) {
-                    getRateLimit(rateLimitTarget);
-                }
-            }
-            result = rateLimit.get();
-        }
-        return result;
-    }
-
-    /**
-     * Require credential.
-     */
-    void requireCredential() {
-        if (isAnonymous())
-            throw new IllegalStateException(
-                    "This operation requires a credential but none is given to the GitHub constructor");
     }
 }

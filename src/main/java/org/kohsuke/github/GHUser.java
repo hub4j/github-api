@@ -24,6 +24,7 @@
 package org.kohsuke.github;
 
 import com.infradna.tool.bridge_method_injector.WithBridgeMethods;
+import org.kohsuke.github.internal.GitHubClient;
 
 import java.io.IOException;
 import java.time.Instant;

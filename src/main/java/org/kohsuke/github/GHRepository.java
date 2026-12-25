@@ -31,6 +31,13 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
 import org.kohsuke.github.function.InputStreamFunction;
 import org.kohsuke.github.internal.EnumUtils;
+import org.kohsuke.github.internal.GHArtifactsPage;
+import org.kohsuke.github.internal.GHCheckRunsPage;
+import org.kohsuke.github.internal.GHPermission;
+import org.kohsuke.github.internal.GHWorkflowsPage;
+import org.kohsuke.github.internal.GitHubClient;
+import org.kohsuke.github.internal.Requester;
+import org.kohsuke.github.internal.SkipFromToString;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;

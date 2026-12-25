@@ -1,5 +1,15 @@
-package org.kohsuke.github;
+package org.kohsuke.github.internal;
 
+import org.kohsuke.github.GHFileNotFoundException;
+import org.kohsuke.github.GHIOException;
+import org.kohsuke.github.GHRateLimit;
+import org.kohsuke.github.GitHub;
+import org.kohsuke.github.GitHubAbuseLimitHandler;
+import org.kohsuke.github.GitHubRateLimitHandler;
+import org.kohsuke.github.GitHubRequest;
+import org.kohsuke.github.PagedIterable;
+import org.kohsuke.github.RateLimitChecker;
+import org.kohsuke.github.RateLimitTarget;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
 
 import java.io.IOException;

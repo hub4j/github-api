@@ -1,4 +1,4 @@
-package org.kohsuke.github;
+package org.kohsuke.github.internal;
 
 import java.util.Arrays;
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
  * @param <I>
  *            the type of items on the page.
  */
-interface GitHubPage<I> {
+public interface GitHubPage<I> {
     /**
      * Wraps up the retrieved object and return them. Only called once.
      *

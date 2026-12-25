@@ -10,6 +10,7 @@ import org.junit.Ignore;
 import org.junit.Test;
 import org.kohsuke.github.GHCommit.File;
 import org.kohsuke.github.GHOrganization.Permission;
+import org.kohsuke.github.internal.GitHubClient;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;

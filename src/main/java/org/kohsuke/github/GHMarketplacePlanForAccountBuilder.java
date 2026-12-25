@@ -1,5 +1,7 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.internal.Requester;
+
 import java.io.IOException;
 
 // TODO: Auto-generated Javadoc

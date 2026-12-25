@@ -1,5 +1,7 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.internal.SearchResult;
+
 // TODO: Auto-generated Javadoc
 /**
  * Search code for {@link GHContent}.
@@ -24,7 +26,7 @@ public class GHContentSearchBuilder extends GHSearchBuilder<GHContent> {
         private GHContent[] items;
 
         @Override
-        GHContent[] getItems(GitHub root) {
+        public GHContent[] getItems(GitHub root) {
             return items;
         }
     }

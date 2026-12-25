@@ -21,10 +21,12 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-package org.kohsuke.github;
+package org.kohsuke.github.internal;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import org.apache.commons.io.IOUtils;
+import org.kohsuke.github.GitHubRequest;
+import org.kohsuke.github.PagedIterable;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
 import org.kohsuke.github.function.InputStreamFunction;
 import org.kohsuke.github.internal.graphql.response.GHGraphQLResponse;
@@ -43,7 +45,7 @@ import javax.annotation.Nonnull;
  *
  * @author Kohsuke Kawaguchi
  */
-class Requester extends GitHubRequestBuilder<Requester> {
+public class Requester extends GitHubRequestBuilder<Requester> {
 
     /**
      * Helper function to make it easy to pull streams.
@@ -73,7 +75,7 @@ class Requester extends GitHubRequestBuilder<Requester> {
      * @param client
      *            the client
      */
-    Requester(GitHubClient client) {
+    public Requester(GitHubClient client) {
         super(client.access());
         this.client = client;
         this.withApiUrl(client.getApiUrl());
@@ -100,6 +102,8 @@ class Requester extends GitHubRequestBuilder<Requester> {
      *
      * @param <T>
      *            the type parameter
+     * @param <S>
+     *            the type of the data in the response
      * @param type
      *            the type
      * @return an instance of {@code GHGraphQLResponse<T>}
@@ -184,10 +188,10 @@ class Requester extends GitHubRequestBuilder<Requester> {
     }
 
     /**
-     * Creates {@link PagedIterable <R>} from this builder using the provided {@link Consumer}{@code <R>}.
+     * Creates {@link PagedIterable}{@code <R>} from this builder using the provided {@link Consumer}{@code <R>}.
      * <p>
-     * This method and the {@link PagedIterable <R>} do not actually begin fetching data until {@link Iterator#next()}
-     * or {@link Iterator#hasNext()} are called.
+     * This method and the {@link PagedIterable}{@code <R>} do not actually begin fetching data until
+     * {@link Iterator#next()} or {@link Iterator#hasNext()} are called.
      * </p>
      *
      * @param <P>
@@ -196,6 +200,8 @@ class Requester extends GitHubRequestBuilder<Requester> {
      *            the element type for the pages returned from
      * @param pageType
      *            the type of the pages to retrieve.
+     * @param itemType
+     *            the type of each item
      * @param itemInitializer
      *            the consumer to execute on each paged item retrieved.
      * @return the {@link PagedIterable} for this builder.
@@ -207,10 +213,10 @@ class Requester extends GitHubRequestBuilder<Requester> {
     }
 
     /**
-     * Creates {@link PagedIterable <R>} from this builder using the provided {@link Consumer}{@code <R>}.
+     * Creates {@link PagedIterable}{@code <R>} from this builder using the provided {@link Consumer}{@code <R>}.
      * <p>
-     * This method and the {@link PagedIterable <R>} do not actually begin fetching data until {@link Iterator#next()}
-     * or {@link Iterator#hasNext()} are called.
+     * This method and the {@link PagedIterable}{@code <R>} do not actually begin fetching data until
+     * {@link Iterator#next()} or {@link Iterator#hasNext()} are called.
      * </p>
      *
      * @param <R>
@@ -227,18 +233,33 @@ class Requester extends GitHubRequestBuilder<Requester> {
                 .toIterable(PaginatedEndpoint.ofArrayEndpoint(client, request, receiverType, itemInitializer));
     }
 
+    /**
+     * Creates an endpoint for the pages this request returns.
+     *
+     * @param <P>
+     *            the type of each page
+     * @param <R>
+     *            the type of each item
+     * @param pageType
+     *            the type of each page
+     * @param itemType
+     *            the type of each item
+     * @param itemInitializer
+     *            called with each item before it is returned, or null
+     * @return the endpoint
+     */
+    public <P extends GitHubPage<R>, R> PaginatedEndpoint<P, R> toPaginatedEndpoint(Class<P> pageType,
+            Class<R> itemType,
+            Consumer<R> itemInitializer) {
+        GitHubRequest request = buildPagedRequest();
+        return new PaginatedEndpoint<>(client, request, pageType, itemType, itemInitializer);
+    }
+
     private GitHubRequest buildPagedRequest() {
         GitHubRequest request = build();
         if (!"GET".equals(request.method())) {
             throw new IllegalArgumentException("Request method \"GET\" is required for page iterator.");
         }
         return request;
-    }
-
-    <P extends GitHubPage<R>, R> PaginatedEndpoint<P, R> toPaginatedEndpoint(Class<P> pageType,
-            Class<R> itemType,
-            Consumer<R> itemInitializer) {
-        GitHubRequest request = buildPagedRequest();
-        return new PaginatedEndpoint<>(client, request, pageType, itemType, itemInitializer);
     }
 }

@@ -2,6 +2,8 @@ package org.kohsuke.github;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.kohsuke.github.connector.GitHubConnectorRequest;
+import org.kohsuke.github.internal.GitHubClient;
+import org.kohsuke.github.internal.GitHubRequestBuilder;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;

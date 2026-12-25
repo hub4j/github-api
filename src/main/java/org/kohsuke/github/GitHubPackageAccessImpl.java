@@ -1,6 +1,10 @@
 package org.kohsuke.github;
 
 import org.kohsuke.github.connector.GitHubConnectorResponse;
+import org.kohsuke.github.internal.GitHubPackageAccess;
+import org.kohsuke.github.internal.GitHubPage;
+import org.kohsuke.github.internal.GitHubRequestBuilder;
+import org.kohsuke.github.internal.PaginatedEndpoint;
 
 import java.io.IOException;
 import java.util.List;

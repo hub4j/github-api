@@ -1,9 +1,10 @@
-package org.kohsuke.github;
+package org.kohsuke.github.internal;
 
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.databind.InjectableValues;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import org.apache.commons.io.IOUtils;
+import org.kohsuke.github.GitHubRequest;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
 
 import java.io.IOException;
@@ -31,7 +32,7 @@ import static java.net.HttpURLConnection.HTTP_NO_CONTENT;
  * @param <T>
  *            the type of the data parsed from the body of a {@link GitHubConnectorResponse}.
  */
-class GitHubResponse<T> {
+public class GitHubResponse<T> {
 
     private static final Logger LOGGER = Logger.getLogger("org.kohsuke.github.GitHubResponse");
 
@@ -45,7 +46,7 @@ class GitHubResponse<T> {
      *             if an I/O Exception occurs.
      */
     @Nonnull
-    static String getBodyAsString(GitHubConnectorResponse connectorResponse) throws IOException {
+    public static String getBodyAsString(GitHubConnectorResponse connectorResponse) throws IOException {
         InputStream inputStream = connectorResponse.bodyStream();
         try (InputStreamReader r = new InputStreamReader(inputStream, StandardCharsets.UTF_8)) {
             return IOUtils.toString(r);
@@ -59,7 +60,7 @@ class GitHubResponse<T> {
      *            the response to read
      * @return the body of the response as a {@link String}.
      */
-    static String getBodyAsStringOrNull(GitHubConnectorResponse connectorResponse) {
+    public static String getBodyAsStringOrNull(GitHubConnectorResponse connectorResponse) {
         try {
             return getBodyAsString(connectorResponse);
         } catch (IOException e) {
@@ -81,7 +82,7 @@ class GitHubResponse<T> {
      *             if there is an I/O Exception.
      */
     @CheckForNull
-    static <T> T parseBody(GitHubConnectorResponse connectorResponse, Class<T> type) throws IOException {
+    public static <T> T parseBody(GitHubConnectorResponse connectorResponse, Class<T> type) throws IOException {
 
         if (connectorResponse.statusCode() == HTTP_NO_CONTENT) {
             if (type != null && type.isArray()) {
@@ -120,7 +121,7 @@ class GitHubResponse<T> {
      *             if there is an I/O Exception.
      */
     @CheckForNull
-    static <T> T parseBody(GitHubConnectorResponse connectorResponse, T instance) throws IOException {
+    public static <T> T parseBody(GitHubConnectorResponse connectorResponse, T instance) throws IOException {
 
         String data = getBodyAsString(connectorResponse);
         try {
@@ -148,7 +149,7 @@ class GitHubResponse<T> {
      * @param body
      *            the body
      */
-    GitHubResponse(GitHubConnectorResponse connectorResponse, @CheckForNull T body) {
+    public GitHubResponse(GitHubConnectorResponse connectorResponse, @CheckForNull T body) {
         this.statusCode = connectorResponse.statusCode();
         this.headers = connectorResponse.allHeaders();
         this.body = body;
@@ -162,7 +163,7 @@ class GitHubResponse<T> {
      * @param body
      *            the body
      */
-    GitHubResponse(GitHubResponse<?> response, @CheckForNull T body) {
+    public GitHubResponse(GitHubResponse<?> response, @CheckForNull T body) {
         this.statusCode = response.statusCode();
         this.headers = response.headers;
         this.body = body;

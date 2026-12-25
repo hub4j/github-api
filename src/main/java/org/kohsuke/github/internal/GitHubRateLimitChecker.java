@@ -1,4 +1,9 @@
-package org.kohsuke.github;
+package org.kohsuke.github.internal;
+
+import org.kohsuke.github.GHRateLimit;
+import org.kohsuke.github.GitHub;
+import org.kohsuke.github.RateLimitChecker;
+import org.kohsuke.github.RateLimitTarget;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -30,7 +35,7 @@ import javax.annotation.Nonnull;
  *
  * @author Liam Newman
  */
-final class GitHubRateLimitChecker {
+public final class GitHubRateLimitChecker {
 
     private static final Logger LOGGER = Logger.getLogger("org.kohsuke.github.GitHubRateLimitChecker");
 
@@ -49,7 +54,7 @@ final class GitHubRateLimitChecker {
     /**
      * Instantiates a new git hub rate limit checker.
      */
-    GitHubRateLimitChecker() {
+    public GitHubRateLimitChecker() {
         this(RateLimitChecker.NONE, RateLimitChecker.NONE, RateLimitChecker.NONE, RateLimitChecker.NONE);
     }
 
@@ -65,7 +70,7 @@ final class GitHubRateLimitChecker {
      * @param integrationManifest
      *            the integration manifest
      */
-    GitHubRateLimitChecker(@Nonnull RateLimitChecker core,
+    public GitHubRateLimitChecker(@Nonnull RateLimitChecker core,
             @Nonnull RateLimitChecker search,
             @Nonnull RateLimitChecker graphql,
             @Nonnull RateLimitChecker integrationManifest) {
@@ -73,32 +78,6 @@ final class GitHubRateLimitChecker {
         this.search = Objects.requireNonNull(search);
         this.graphql = Objects.requireNonNull(graphql);
         this.integrationManifest = Objects.requireNonNull(integrationManifest);
-    }
-
-    /**
-     * Gets the appropriate {@link RateLimitChecker} for a particular target.
-     *
-     * Analogous with {@link GHRateLimit#getRecord(RateLimitTarget)}.
-     *
-     * @param rateLimitTarget
-     *            the rate limit to check
-     * @return the {@link RateLimitChecker} for a particular target
-     */
-    @Nonnull
-    private RateLimitChecker selectChecker(@Nonnull RateLimitTarget rateLimitTarget) {
-        if (rateLimitTarget == RateLimitTarget.NONE) {
-            return RateLimitChecker.NONE;
-        } else if (rateLimitTarget == RateLimitTarget.CORE) {
-            return core;
-        } else if (rateLimitTarget == RateLimitTarget.SEARCH) {
-            return search;
-        } else if (rateLimitTarget == RateLimitTarget.GRAPHQL) {
-            return graphql;
-        } else if (rateLimitTarget == RateLimitTarget.INTEGRATION_MANIFEST) {
-            return integrationManifest;
-        } else {
-            throw new IllegalArgumentException("Unknown rate limit target: " + rateLimitTarget.toString());
-        }
     }
 
     /**
@@ -137,7 +116,7 @@ final class GitHubRateLimitChecker {
      * @throws IOException
      *             if there is an I/O error
      */
-    void checkRateLimit(GitHubClient client, @Nonnull RateLimitTarget rateLimitTarget) throws IOException {
+    public void checkRateLimit(GitHubClient client, @Nonnull RateLimitTarget rateLimitTarget) throws IOException {
         RateLimitChecker guard = selectChecker(rateLimitTarget);
         if (guard == RateLimitChecker.NONE) {
             return;
@@ -178,10 +157,36 @@ final class GitHubRateLimitChecker {
      *            and no change will be made.
      * @return a new {@link GitHubRateLimitChecker}
      */
-    GitHubRateLimitChecker with(@Nonnull RateLimitChecker checker, @Nonnull RateLimitTarget rateLimitTarget) {
+    public GitHubRateLimitChecker with(@Nonnull RateLimitChecker checker, @Nonnull RateLimitTarget rateLimitTarget) {
         return new GitHubRateLimitChecker(rateLimitTarget == RateLimitTarget.CORE ? checker : core,
                 rateLimitTarget == RateLimitTarget.SEARCH ? checker : search,
                 rateLimitTarget == RateLimitTarget.GRAPHQL ? checker : graphql,
                 rateLimitTarget == RateLimitTarget.INTEGRATION_MANIFEST ? checker : integrationManifest);
+    }
+
+    /**
+     * Gets the appropriate {@link RateLimitChecker} for a particular target.
+     *
+     * Analogous with {@link GHRateLimit#getRecord(RateLimitTarget)}.
+     *
+     * @param rateLimitTarget
+     *            the rate limit to check
+     * @return the {@link RateLimitChecker} for a particular target
+     */
+    @Nonnull
+    private RateLimitChecker selectChecker(@Nonnull RateLimitTarget rateLimitTarget) {
+        if (rateLimitTarget == RateLimitTarget.NONE) {
+            return RateLimitChecker.NONE;
+        } else if (rateLimitTarget == RateLimitTarget.CORE) {
+            return core;
+        } else if (rateLimitTarget == RateLimitTarget.SEARCH) {
+            return search;
+        } else if (rateLimitTarget == RateLimitTarget.GRAPHQL) {
+            return graphql;
+        } else if (rateLimitTarget == RateLimitTarget.INTEGRATION_MANIFEST) {
+            return integrationManifest;
+        } else {
+            throw new IllegalArgumentException("Unknown rate limit target: " + rateLimitTarget.toString());
+        }
     }
 }

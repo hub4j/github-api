@@ -9,6 +9,9 @@ import org.kohsuke.github.GHWorkflowJob.Step;
 import org.kohsuke.github.GHWorkflowRun.Conclusion;
 import org.kohsuke.github.GHWorkflowRun.Status;
 import org.kohsuke.github.function.InputStreamFunction;
+import org.kohsuke.github.internal.GHArtifactsPage;
+import org.kohsuke.github.internal.GHWorkflowJobsPage;
+import org.kohsuke.github.internal.GHWorkflowRunsPage;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;

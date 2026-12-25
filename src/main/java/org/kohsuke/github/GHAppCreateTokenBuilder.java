@@ -1,5 +1,8 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.internal.GitHubRequestBuilder;
+import org.kohsuke.github.internal.Requester;
+
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;

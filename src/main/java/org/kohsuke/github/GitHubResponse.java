@@ -33,7 +33,7 @@ import static java.net.HttpURLConnection.HTTP_NO_CONTENT;
  */
 class GitHubResponse<T> {
 
-    private static final Logger LOGGER = Logger.getLogger(GitHubResponse.class.getName());
+    private static final Logger LOGGER = Logger.getLogger("org.kohsuke.github.GitHubResponse");
 
     /**
      * Gets the body of the response as a {@link String}.

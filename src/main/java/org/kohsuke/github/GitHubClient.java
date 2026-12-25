@@ -109,7 +109,12 @@ class GitHubClient {
     private static final int DEFAULT_MAXIMUM_RETRY_MILLIS = 100;
     /** The Constant DEFAULT_MINIMUM_RETRY_TIMEOUT_MILLIS. */
     private static final int DEFAULT_MINIMUM_RETRY_MILLIS = DEFAULT_MAXIMUM_RETRY_MILLIS;
-    private static final Logger LOGGER = Logger.getLogger(GitHubClient.class.getName());
+    /**
+     * Users configure logging and retries with this name. It must not follow the class if the class moves.
+     */
+    private static final String CONFIGURATION_NAME = "org.kohsuke.github.GitHubClient";
+
+    private static final Logger LOGGER = Logger.getLogger(CONFIGURATION_NAME);
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             .addModule(new JavaTimeModule())
             .visibility(new VisibilityChecker.Std(NONE, NONE, NONE, NONE, ANY))
@@ -227,9 +232,9 @@ class GitHubClient {
         // WARNING: These are unsupported environment variables.
         // The GitHubClient class is internal and may change at any time.
         int minRetryInterval = Math.max(DEFAULT_MINIMUM_RETRY_MILLIS,
-                Integer.getInteger(GitHubClient.class.getName() + ".minRetryInterval", DEFAULT_MINIMUM_RETRY_MILLIS));
+                Integer.getInteger(CONFIGURATION_NAME + ".minRetryInterval", DEFAULT_MINIMUM_RETRY_MILLIS));
         int maxRetryInterval = Math.max(DEFAULT_MAXIMUM_RETRY_MILLIS,
-                Integer.getInteger(GitHubClient.class.getName() + ".maxRetryInterval", DEFAULT_MAXIMUM_RETRY_MILLIS));
+                Integer.getInteger(CONFIGURATION_NAME + ".maxRetryInterval", DEFAULT_MAXIMUM_RETRY_MILLIS));
 
         long sleepTime = maxRetryInterval <= minRetryInterval
                 ? minRetryInterval
@@ -637,7 +642,7 @@ class GitHubClient {
         // WARNING: This is an unsupported environment variable.
         // The GitHubClient class is internal and may change at any time.
         int retryCount = Math.max(DEFAULT_CONNECTION_ERROR_RETRIES,
-                Integer.getInteger(GitHubClient.class.getName() + ".retryCount", DEFAULT_CONNECTION_ERROR_RETRIES));
+                Integer.getInteger(CONFIGURATION_NAME + ".retryCount", DEFAULT_CONNECTION_ERROR_RETRIES));
 
         int retries = retryCount;
         sendRequestTraceId.set(Integer.toHexString(request.hashCode()));

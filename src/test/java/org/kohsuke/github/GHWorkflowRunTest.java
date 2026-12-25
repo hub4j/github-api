@@ -299,7 +299,7 @@ public class GHWorkflowRunTest extends AbstractGitHubWireMockTest {
         checkArtifactProperties(artifacts.get(0), "artifact1");
         checkArtifactProperties(artifacts.get(1), "artifact2");
 
-        Logger clientLogger = Logger.getLogger(GitHubClient.class.getName());
+        Logger clientLogger = Logger.getLogger("org.kohsuke.github.GitHubClient");
 
         // Test download from upload-artifact@v3 infrastructure
         String artifactContent = artifacts.get(0).download((is) -> {

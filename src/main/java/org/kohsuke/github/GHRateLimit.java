@@ -386,7 +386,7 @@ public class GHRateLimit {
         }
     }
 
-    private static final Logger LOGGER = Logger.getLogger(Requester.class.getName());
+    private static final Logger LOGGER = Logger.getLogger("org.kohsuke.github.Requester");
 
     /**
      * The default GHRateLimit provided to new {@link GitHubClient}s.

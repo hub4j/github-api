@@ -25,6 +25,7 @@ package org.kohsuke.github.internal;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import org.apache.commons.io.IOUtils;
+import org.kohsuke.github.GitHub;
 import org.kohsuke.github.GitHubRequest;
 import org.kohsuke.github.PagedIterable;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
@@ -35,7 +36,9 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Iterator;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import javax.annotation.Nonnull;
 
@@ -46,6 +49,8 @@ import javax.annotation.Nonnull;
  * @author Kohsuke Kawaguchi
  */
 public class Requester extends GitHubRequestBuilder<Requester> {
+
+    private static final AtomicReference<Function<GitHub, Requester>> FACTORY = new AtomicReference<>();
 
     /**
      * Helper function to make it easy to pull streams.
@@ -64,6 +69,31 @@ public class Requester extends GitHubRequestBuilder<Requester> {
      */
     @NonNull public static InputStream copyInputStream(InputStream inputStream) throws IOException {
         return new ByteArrayInputStream(IOUtils.toByteArray(inputStream));
+    }
+
+    /**
+     * Creates a request that belongs to a {@link GitHub}. Objects read from the response can send their own requests.
+     *
+     * @param gitHub
+     *            the instance to send the request with
+     * @return a new request
+     */
+    @Nonnull
+    public static Requester of(@Nonnull GitHub gitHub) {
+        // Any GitHub instance means the class is initialized, which sets the factory
+        return FACTORY.get().apply(gitHub);
+    }
+
+    /**
+     * Sets how {@link #of(GitHub)} creates requests. Only {@link GitHub} calls this, when its class is initialized.
+     *
+     * @param factory
+     *            creates a request for an instance
+     */
+    public static void setFactory(@Nonnull Function<GitHub, Requester> factory) {
+        if (!FACTORY.compareAndSet(null, factory)) {
+            throw new IllegalStateException("The factory is already set");
+        }
     }
 
     /** The client. */

@@ -10,7 +10,7 @@ import java.util.*;
 
 import javax.annotation.Nonnull;
 
-import static org.kohsuke.github.GitHubRequest.transformEnum;
+import static org.kohsuke.github.GitHubRequestBuilder.transformEnum;
 
 // TODO: Auto-generated Javadoc
 /**

@@ -77,7 +77,7 @@ class PaginatedEndpointPages<Page extends GitHubPage<Item>, Item> implements Ite
         this.client = client;
 
         if (pageSize > 0) {
-            GitHubRequest.Builder<?> builder = request.toBuilder().with("per_page", pageSize);
+            GitHubRequestBuilder<?> builder = client.access().toBuilder(request).with("per_page", pageSize);
             request = builder.build();
         }
 
@@ -191,7 +191,7 @@ class PaginatedEndpointPages<Page extends GitHubPage<Item>, Item> implements Ite
                     // found the next page. This should look something like
                     // <https://api.github.com/repos?page=3&per_page=100>; rel="next"
                     int idx = token.indexOf('>');
-                    result = nextRequest.toBuilder().setRawUrlPath(token.substring(1, idx)).build();
+                    result = client.access().toBuilder(nextRequest).setRawUrlPath(token.substring(1, idx)).build();
                     break;
                 }
             }

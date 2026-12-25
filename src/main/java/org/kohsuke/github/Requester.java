@@ -39,11 +39,11 @@ import javax.annotation.Nonnull;
 
 // TODO: Auto-generated Javadoc
 /**
- * A thin helper for {@link GitHubRequest.Builder} that includes {@link GitHubClient}.
+ * A thin helper for {@link GitHubRequestBuilder} that includes {@link GitHubClient}.
  *
  * @author Kohsuke Kawaguchi
  */
-class Requester extends GitHubRequest.Builder<Requester> {
+class Requester extends GitHubRequestBuilder<Requester> {
 
     /**
      * Helper function to make it easy to pull streams.
@@ -74,6 +74,7 @@ class Requester extends GitHubRequest.Builder<Requester> {
      *            the client
      */
     Requester(GitHubClient client) {
+        super(client.access());
         this.client = client;
         this.withApiUrl(client.getApiUrl());
     }
@@ -202,7 +203,7 @@ class Requester extends GitHubRequest.Builder<Requester> {
     public <P extends GitHubPage<R>, R> PagedIterable<R> toIterable(Class<P> pageType,
             Class<R> itemType,
             Consumer<R> itemInitializer) {
-        return new PagedIterable<>(toPaginatedEndpoint(pageType, itemType, itemInitializer));
+        return client.access().toIterable(toPaginatedEndpoint(pageType, itemType, itemInitializer));
     }
 
     /**
@@ -222,7 +223,8 @@ class Requester extends GitHubRequest.Builder<Requester> {
      */
     public <R> PagedIterable<R> toIterable(Class<R[]> receiverType, Consumer<R> itemInitializer) {
         GitHubRequest request = buildPagedRequest();
-        return new PagedIterable<>(PaginatedEndpoint.ofArrayEndpoint(client, request, receiverType, itemInitializer));
+        return client.access()
+                .toIterable(PaginatedEndpoint.ofArrayEndpoint(client, request, receiverType, itemInitializer));
     }
 
     private GitHubRequest buildPagedRequest() {

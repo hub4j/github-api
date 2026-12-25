@@ -403,7 +403,8 @@ public class GitHub {
         users = new ConcurrentHashMap<>();
         orgs = new ConcurrentHashMap<>();
 
-        this.client = new GitHubClient(apiUrl,
+        this.client = new GitHubClient(GitHubPackageAccessImpl.INSTANCE,
+                apiUrl,
                 connector,
                 rateLimitHandler,
                 abuseLimitHandler,

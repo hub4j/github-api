@@ -145,10 +145,10 @@ final class GitHubRateLimitChecker {
 
         // For the first rate limit, accept the current limit if a valid one is already present.
         GHRateLimit rateLimit = client.rateLimit(rateLimitTarget);
-        GHRateLimit.Record rateLimitRecord = rateLimit.getRecord(rateLimitTarget);
+        GHRateLimit.Record rateLimitRecord = client.access().getRecord(rateLimit, rateLimitTarget);
         long waitCount = 0;
         try {
-            while (guard.checkRateLimit(rateLimitRecord, waitCount)) {
+            while (client.access().checkRateLimit(guard, rateLimitRecord, waitCount)) {
                 waitCount++;
 
                 // When rate limit is exceeded, sleep for one additional second beyond when the
@@ -159,7 +159,7 @@ final class GitHubRateLimitChecker {
 
                 // After the first wait, always request a new rate limit from the server.
                 rateLimit = client.getRateLimit(rateLimitTarget);
-                rateLimitRecord = rateLimit.getRecord(rateLimitTarget);
+                rateLimitRecord = client.access().getRecord(rateLimit, rateLimitTarget);
             }
         } catch (InterruptedException e) {
             throw (IOException) new InterruptedIOException(e.getMessage()).initCause(e);

@@ -1320,7 +1320,7 @@
     "name": "org.kohsuke.github.GitHubRequest$1"
   },
   {
-    "name": "org.kohsuke.github.GitHubRequest$Builder"
+    "name": "org.kohsuke.github.GitHubRequestBuilder"
   },
   {
     "name": "org.kohsuke.github.GitHubRequest"

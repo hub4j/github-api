@@ -6675,7 +6675,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.GitHubRequest$Builder",
+    "name": "org.kohsuke.github.GitHubRequestBuilder",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,

@@ -140,17 +140,6 @@ class GitHubClient {
         return new GitHubResponse<>(connectorResponse, body);
     }
 
-    private static void detectOTPRequired(@Nonnull GitHubConnectorResponse connectorResponse) throws GHIOException {
-        // 401 Unauthorized == bad creds or OTP request
-        if (connectorResponse.statusCode() == HTTP_UNAUTHORIZED) {
-            // In the case of a user with 2fa enabled, a header with X-GitHub-OTP
-            // will be returned indicating the user needs to respond with an otp
-            if (connectorResponse.header("X-GitHub-OTP") != null) {
-                throw new GHOTPRequiredException().withResponseHeaderFields(connectorResponse.allHeaders());
-            }
-        }
-    }
-
     // This implements the exact same rules as the ones applied in jdk.internal.net.http.RedirectFilter
     private static String getRedirectedMethod(int statusCode, String originalMethod) {
         switch (statusCode) {
@@ -177,47 +166,6 @@ class GitHubClient {
         // then redirect is used.
         redirectedURI = requestUri.resolve(redirectedURI);
         return redirectedURI;
-    }
-
-    /**
-     * Handle API error by either throwing it or by returning normally to retry.
-     */
-    private static IOException interpretApiError(IOException e,
-            @Nonnull GitHubConnectorRequest connectorRequest,
-            @CheckForNull GitHubConnectorResponse connectorResponse) {
-        // If we're already throwing a GHIOException, pass through
-        if (e instanceof GHIOException) {
-            return e;
-        }
-
-        int statusCode = -1;
-        String message = null;
-        Map<String, List<String>> headers = new HashMap<>();
-        String errorMessage = null;
-
-        if (connectorResponse != null) {
-            statusCode = connectorResponse.statusCode();
-            message = connectorResponse.header("Status");
-            headers = connectorResponse.allHeaders();
-            if (connectorResponse.statusCode() >= HTTP_BAD_REQUEST) {
-                errorMessage = GitHubResponse.getBodyAsStringOrNull(connectorResponse);
-            }
-        }
-
-        if (errorMessage != null) {
-            if (e instanceof FileNotFoundException) {
-                // pass through 404 Not Found to allow the caller to handle it intelligently
-                e = new GHFileNotFoundException(e.getMessage() + " " + errorMessage, e)
-                        .withResponseHeaderFields(headers);
-            } else if (statusCode >= 0) {
-                e = new HttpException(errorMessage, statusCode, message, connectorRequest.url().toString(), e);
-            } else {
-                e = new GHIOException(errorMessage).withResponseHeaderFields(headers);
-            }
-        } else if (!(e instanceof FileNotFoundException)) {
-            e = new HttpException(statusCode, message, connectorRequest.url().toString(), e);
-        }
-        return e;
     }
 
     // This implements the exact same rules as the ones applied in jdk.internal.net.http.RedirectFilter
@@ -254,41 +202,6 @@ class GitHubClient {
         } catch (InterruptedException ie) {
             throw (IOException) new InterruptedIOException().initCause(e);
         }
-    }
-
-    private static GitHubConnectorRequest prepareConnectorRequest(GitHubRequest request,
-            AuthorizationProvider authorizationProvider) throws IOException {
-        GitHubRequest.Builder<?> builder = request.toBuilder();
-        // if the authentication is needed but no credential is given, try it anyway (so that some calls
-        // that do work with anonymous access in the reduced form should still work.)
-        if (!request.allHeaders().containsKey("Authorization")) {
-            String authorization = authorizationProvider.getEncodedAuthorization();
-            if (authorization != null) {
-                builder.setHeader("Authorization", authorization);
-            }
-        }
-        if (request.header("Accept") == null) {
-            builder.setHeader("Accept", "application/vnd.github+json");
-        }
-        builder.setHeader("Accept-Encoding", "gzip");
-
-        builder.setHeader("X-GitHub-Api-Version", "2022-11-28");
-
-        if (request.hasBody()) {
-            if (request.body() != null) {
-                builder.contentType(defaultString(request.contentType(), "application/x-www-form-urlencoded"));
-            } else {
-                builder.contentType("application/json");
-                Map<String, Object> json = new HashMap<>();
-                for (GitHubRequest.Entry e : request.args()) {
-                    json.put(e.key, e.value);
-                }
-                builder.with(new ByteArrayInputStream(getMappingObjectWriter().writeValueAsBytes(json)));
-            }
-
-        }
-
-        return builder.build();
     }
 
     private static boolean shouldIgnoreBody(@Nonnull GitHubConnectorResponse connectorResponse) {
@@ -459,15 +372,16 @@ class GitHubClient {
 
     private final GitHubAbuseLimitHandler abuseLimitHandler;
 
+    private final GitHubPackageAccess access;
+
     // Cache of myself object.
     private final String apiUrl;
 
     private final AuthorizationProvider authorizationProvider;
-
     private GitHubConnector connector;
 
     @Nonnull
-    private final AtomicReference<GHRateLimit> rateLimit = new AtomicReference<>(GHRateLimit.DEFAULT);
+    private final AtomicReference<GHRateLimit> rateLimit;
 
     private final GitHubRateLimitChecker rateLimitChecker;
 
@@ -482,6 +396,8 @@ class GitHubClient {
     /**
      * Instantiates a new git hub client.
      *
+     * @param access
+     *            gives access to members that are not public API
      * @param apiUrl
      *            the api url
      * @param connector
@@ -495,7 +411,8 @@ class GitHubClient {
      * @param authorizationProvider
      *            the authorization provider
      */
-    GitHubClient(String apiUrl,
+    GitHubClient(GitHubPackageAccess access,
+            String apiUrl,
             GitHubConnector connector,
             GitHubRateLimitHandler rateLimitHandler,
             GitHubAbuseLimitHandler abuseLimitHandler,
@@ -509,6 +426,8 @@ class GitHubClient {
         if (null == connector) {
             connector = GitHubConnector.DEFAULT;
         }
+        this.access = access;
+        this.rateLimit = new AtomicReference<>(access.getDefaultRateLimit());
         this.apiUrl = apiUrl;
         this.connector = connector;
 
@@ -689,7 +608,7 @@ class GitHubClient {
      *             if an I/O Exception occurs
      */
     @Nonnull
-    public <T> GitHubResponse<T> sendRequest(@Nonnull GitHubRequest.Builder<?> builder,
+    public <T> GitHubResponse<T> sendRequest(@Nonnull GitHubRequestBuilder<?> builder,
             @CheckForNull BodyHandler<T> handler) throws IOException {
         return sendRequest(builder.build(), handler);
     }
@@ -734,7 +653,7 @@ class GitHubClient {
             // "If-Modified-Since" or "If-None-Match" values.
             // This makes GitHub give us current data (not incorrectly cached data)
             throw new RetryRequestException(
-                    prepareConnectorRequest(request.toBuilder().setHeader("Cache-Control", "no-cache").build(),
+                    prepareConnectorRequest(access.toBuilder(request).setHeader("Cache-Control", "no-cache").build(),
                             authorizationProvider));
         }
     }
@@ -746,15 +665,25 @@ class GitHubClient {
         detectInvalidCached404Response(connectorResponse, request);
         detectExpiredToken(connectorResponse, request);
         detectRedirect(connectorResponse, request);
-        if (rateLimitHandler.isError(connectorResponse)) {
+        if (access.isError(rateLimitHandler, connectorResponse)) {
             rateLimitHandler.onError(connectorResponse);
             throw new RetryRequestException();
-        } else if (abuseLimitHandler.isError(connectorResponse)) {
+        } else if (access.isError(abuseLimitHandler, connectorResponse)) {
             abuseLimitHandler.onError(connectorResponse);
             throw new RetryRequestException();
-        } else if (detectStatusCodeError
-                && GitHubConnectorResponseErrorHandler.STATUS_HTTP_BAD_REQUEST_OR_GREATER.isError(connectorResponse)) {
-            GitHubConnectorResponseErrorHandler.STATUS_HTTP_BAD_REQUEST_OR_GREATER.onError(connectorResponse);
+        } else if (detectStatusCodeError && access.isError(connectorResponse)) {
+            access.onError(connectorResponse);
+        }
+    }
+
+    private void detectOTPRequired(@Nonnull GitHubConnectorResponse connectorResponse) throws GHIOException {
+        // 401 Unauthorized == bad creds or OTP request
+        if (connectorResponse.statusCode() == HTTP_UNAUTHORIZED) {
+            // In the case of a user with 2fa enabled, a header with X-GitHub-OTP
+            // will be returned indicating the user needs to respond with an otp
+            if (connectorResponse.header("X-GitHub-OTP") != null) {
+                throw access.withResponseHeaders(new GHOTPRequiredException(), connectorResponse.allHeaders());
+            }
         }
     }
 
@@ -777,8 +706,49 @@ class GitHubClient {
     }
 
     private <T> T fetch(Class<T> type, String urlPath) throws IOException {
-        GitHubRequest request = GitHubRequest.newBuilder().withApiUrl(getApiUrl()).withUrlPath(urlPath).build();
+        GitHubRequest request = newRequestBuilder().withApiUrl(getApiUrl()).withUrlPath(urlPath).build();
         return sendRequest(request, (connectorResponse) -> GitHubResponse.parseBody(connectorResponse, type)).body();
+    }
+
+    /**
+     * Handle API error by either throwing it or by returning normally to retry.
+     */
+    private IOException interpretApiError(IOException e,
+            @Nonnull GitHubConnectorRequest connectorRequest,
+            @CheckForNull GitHubConnectorResponse connectorResponse) {
+        // If we're already throwing a GHIOException, pass through
+        if (e instanceof GHIOException) {
+            return e;
+        }
+
+        int statusCode = -1;
+        String message = null;
+        Map<String, List<String>> headers = new HashMap<>();
+        String errorMessage = null;
+
+        if (connectorResponse != null) {
+            statusCode = connectorResponse.statusCode();
+            message = connectorResponse.header("Status");
+            headers = connectorResponse.allHeaders();
+            if (connectorResponse.statusCode() >= HTTP_BAD_REQUEST) {
+                errorMessage = GitHubResponse.getBodyAsStringOrNull(connectorResponse);
+            }
+        }
+
+        if (errorMessage != null) {
+            if (e instanceof FileNotFoundException) {
+                // pass through 404 Not Found to allow the caller to handle it intelligently
+                e = access.withResponseHeaders(new GHFileNotFoundException(e.getMessage() + " " + errorMessage, e),
+                        headers);
+            } else if (statusCode >= 0) {
+                e = new HttpException(errorMessage, statusCode, message, connectorRequest.url().toString(), e);
+            } else {
+                e = access.withResponseHeaders(new GHIOException(errorMessage), headers);
+            }
+        } else if (!(e instanceof FileNotFoundException)) {
+            e = new HttpException(statusCode, message, connectorRequest.url().toString(), e);
+        }
+        return e;
     }
 
     /**
@@ -811,7 +781,7 @@ class GitHubClient {
      */
     private boolean isPrivateModeEnabled() {
         try {
-            GitHubResponse<?> response = sendRequest(GitHubRequest.newBuilder().withApiUrl(getApiUrl()), null);
+            GitHubResponse<?> response = sendRequest(newRequestBuilder().withApiUrl(getApiUrl()), null);
             return response.statusCode() == HTTP_UNAUTHORIZED && response.header("X-GitHub-Media-Type") != null;
         } catch (IOException e) {
             return false;
@@ -849,20 +819,59 @@ class GitHubClient {
         });
     }
 
+    @Nonnull
+    private GitHubRequestBuilder<?> newRequestBuilder() {
+        return new GitHubRequestBuilder<>(access);
+    }
+
     private void noteRateLimit(@Nonnull RateLimitTarget rateLimitTarget,
             @Nonnull GitHubConnectorResponse connectorResponse) {
         try {
             int limit = connectorResponse.parseInt("X-RateLimit-Limit");
             int remaining = connectorResponse.parseInt("X-RateLimit-Remaining");
             int reset = connectorResponse.parseInt("X-RateLimit-Reset");
-            GHRateLimit.Record observed = new GHRateLimit.Record(limit, remaining, reset, connectorResponse);
-            updateRateLimit(GHRateLimit.fromRecord(observed, rateLimitTarget));
+            updateRateLimit(access.readRateLimit(limit, remaining, reset, connectorResponse, rateLimitTarget));
         } catch (NumberFormatException e) {
             LOGGER.log(FINER,
                     () -> String.format("(%s) Missing or malformed X-RateLimit header: %s",
                             sendRequestTraceId.get(),
                             e.getMessage()));
         }
+    }
+
+    private GitHubConnectorRequest prepareConnectorRequest(GitHubRequest request,
+            AuthorizationProvider authorizationProvider) throws IOException {
+        GitHubRequestBuilder<?> builder = access.toBuilder(request);
+        // if the authentication is needed but no credential is given, try it anyway (so that some calls
+        // that do work with anonymous access in the reduced form should still work.)
+        if (!request.allHeaders().containsKey("Authorization")) {
+            String authorization = authorizationProvider.getEncodedAuthorization();
+            if (authorization != null) {
+                builder.setHeader("Authorization", authorization);
+            }
+        }
+        if (request.header("Accept") == null) {
+            builder.setHeader("Accept", "application/vnd.github+json");
+        }
+        builder.setHeader("Accept-Encoding", "gzip");
+
+        builder.setHeader("X-GitHub-Api-Version", "2022-11-28");
+
+        if (request.hasBody()) {
+            if (request.body() != null) {
+                builder.contentType(defaultString(request.contentType(), "application/x-www-form-urlencoded"));
+            } else {
+                builder.contentType("application/json");
+                Map<String, Object> json = new HashMap<>();
+                for (Map.Entry<String, Object> e : access.getArgs(request)) {
+                    json.put(e.getKey(), e.getValue());
+                }
+                builder.with(new ByteArrayInputStream(getMappingObjectWriter().writeValueAsBytes(json)));
+            }
+
+        }
+
+        return builder.build();
     }
 
     private GitHubConnectorRequest prepareRedirectRequest(GitHubConnectorResponse connectorResponse,
@@ -887,7 +896,7 @@ class GitHubClient {
         String redirectedMethod = getRedirectedMethod(connectorResponse.statusCode(), request.method());
 
         // let's build the new redirected request
-        GitHubRequest.Builder<?> requestBuilder = request.toBuilder()
+        GitHubRequestBuilder<?> requestBuilder = access.toBuilder(request)
                 .setRawUrlPath(redirectedUri.toString())
                 .method(redirectedMethod);
         // if we redirect to a different host (even https), we remove the Authorization header
@@ -909,9 +918,19 @@ class GitHubClient {
      *            {@link GHRateLimit.Record} constructed from the response header information
      */
     private GHRateLimit updateRateLimit(@Nonnull GHRateLimit observed) {
-        GHRateLimit result = rateLimit.accumulateAndGet(observed, (current, x) -> current.getMergedRateLimit(x));
+        GHRateLimit result = rateLimit.accumulateAndGet(observed, (current, x) -> access.mergeRateLimit(current, x));
         LOGGER.log(FINEST, "Rate limit now: {0}", rateLimit.get());
         return result;
+    }
+
+    /**
+     * Gets the access to members that are not public API.
+     *
+     * @return the access
+     */
+    @Nonnull
+    GitHubPackageAccess access() {
+        return access;
     }
 
     /**
@@ -961,8 +980,7 @@ class GitHubClient {
         GHRateLimit output = sanityCachedRateLimit.get(() -> {
             GHRateLimit result;
             try {
-                final GitHubRequest request = GitHubRequest.newBuilder()
-                        .rateLimit(RateLimitTarget.NONE)
+                final GitHubRequest request = newRequestBuilder().rateLimit(RateLimitTarget.NONE)
                         .withApiUrl(getApiUrl())
                         .withUrlPath("/rate_limit")
                         .build();
@@ -977,7 +995,7 @@ class GitHubClient {
                 // However some newer versions of GHE include rate limit header information
                 // If the header info is missing and the endpoint returns 404, fill the rate limit
                 // with unknown
-                result = GHRateLimit.fromRecord(GHRateLimit.UnknownLimitRecord.current(), rateLimitTarget);
+                result = access.getUnknownRateLimit(rateLimitTarget);
             }
             return result;
         });
@@ -1019,11 +1037,11 @@ class GitHubClient {
     GHRateLimit rateLimit(@Nonnull RateLimitTarget rateLimitTarget) throws IOException {
         GHRateLimit result = rateLimit.get();
         // Most of the time rate limit is not expired, so try to avoid locking.
-        if (result.getRecord(rateLimitTarget).isExpired()) {
+        if (access.getRecord(result, rateLimitTarget).isExpired()) {
             // if the rate limit is expired, synchronize to ensure
             // only one call to getRateLimit() is made to refresh it.
             synchronized (this) {
-                if (rateLimit.get().getRecord(rateLimitTarget).isExpired()) {
+                if (access.getRecord(rateLimit.get(), rateLimitTarget).isExpired()) {
                     getRateLimit(rateLimitTarget);
                 }
             }

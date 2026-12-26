@@ -173,7 +173,7 @@ public class GitHubBuilder implements Cloneable {
     public static GitHubBuilder fromEnvironment() throws IOException {
         Properties props = new Properties();
         for (Entry<String, String> e : System.getenv().entrySet()) {
-            String name = e.getKey().toLowerCase(Locale.ENGLISH);
+            String name = e.getKey().toLowerCase(Locale.ROOT);
             if (name.startsWith("github_"))
                 name = name.substring(7);
             props.put(name, e.getValue());

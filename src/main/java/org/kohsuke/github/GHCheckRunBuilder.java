@@ -28,13 +28,13 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import edu.umd.cs.findbugs.annotations.CheckForNull;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.kohsuke.github.internal.EnumUtils;
 
 import java.io.IOException;
 import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Locale;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -146,7 +146,7 @@ public final class GHCheckRunBuilder {
     public @NonNull GHCheckRunBuilder withStatus(@CheckForNull GHCheckRun.Status status) {
         if (status != null) {
             // Do *not* use the overload taking Enum, as that s/_/-/g which would be wrong here.
-            requester.with("status", status.toString().toLowerCase(Locale.ROOT));
+            requester.with("status", EnumUtils.toLowerCaseName(status));
         }
         return this;
     }
@@ -160,7 +160,7 @@ public final class GHCheckRunBuilder {
      */
     public @NonNull GHCheckRunBuilder withConclusion(@CheckForNull GHCheckRun.Conclusion conclusion) {
         if (conclusion != null) {
-            requester.with("conclusion", conclusion.toString().toLowerCase(Locale.ROOT));
+            requester.with("conclusion", EnumUtils.toLowerCaseName(conclusion));
         }
         return this;
     }
@@ -386,7 +386,7 @@ public final class GHCheckRunBuilder {
             this.path = path;
             start_line = startLine;
             end_line = endLine;
-            annotation_level = annotationLevel.toString().toLowerCase(Locale.ROOT);
+            annotation_level = EnumUtils.toLowerCaseName(annotationLevel);
             this.message = message;
         }
 

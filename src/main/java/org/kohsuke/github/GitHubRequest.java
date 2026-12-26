@@ -519,6 +519,12 @@ public class GitHubRequest implements GitHubConnectorRequest {
             }
 
             String tailUrlPath = urlPath;
+            for (String item : urlPathItems) {
+                if ("".equals(item)) {
+                    // This would address the collection instead of one item in it
+                    throw new GHException("Invalid path, empty name below " + urlPath);
+                }
+            }
             if (urlPathItems.length != 0) {
                 tailUrlPath += "/" + String.join("/", urlPathItems);
             }
@@ -556,6 +562,19 @@ public class GitHubRequest implements GitHubConnectorRequest {
     private static final Comparator<String> nullableCaseInsensitiveComparator = Comparator
             .nullsFirst(String.CASE_INSENSITIVE_ORDER);
     /**
+     * Rejects {@code .} and {@code ..} in paths. Some HTTP clients resolve them before they send a request, also in
+     * their encoded form, and the request then goes to another resource.
+     */
+    private static void checkPath(String url) {
+        String path = url.split("[?#]", 2)[0];
+        for (String segment : path.split("[/\\\\]")) {
+            if (segment.matches("(?i)(\\.|%2e){1,2}")) {
+                throw new GHException("Invalid path, '.' and '..' are not allowed: " + path);
+            }
+        }
+    }
+
+    /**
      * Encode the path to url safe string.
      *
      * @param value
@@ -582,6 +601,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
      */
     @Nonnull
     static URL getApiURL(String apiUrl, String tailApiUrl) {
+        checkPath(tailApiUrl);
         try {
             if (!tailApiUrl.startsWith("/")) {
                 apiUrl = "";

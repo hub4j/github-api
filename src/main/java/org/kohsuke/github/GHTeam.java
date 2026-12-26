@@ -3,6 +3,8 @@ package org.kohsuke.github;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
 import org.kohsuke.github.internal.EnumUtils;
+import org.kohsuke.github.internal.GHExternalGroupPage;
+import org.kohsuke.github.internal.GitHubClient;
 
 import java.io.IOException;
 import java.net.URL;
@@ -10,7 +12,7 @@ import java.util.*;
 
 import javax.annotation.Nonnull;
 
-import static org.kohsuke.github.GitHubRequest.transformEnum;
+import static org.kohsuke.github.internal.GitHubRequestBuilder.transformEnum;
 
 // TODO: Auto-generated Javadoc
 /**

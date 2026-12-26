@@ -1,5 +1,10 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.internal.PaginatedEndpoint;
+import org.kohsuke.github.internal.PaginatedEndpointItems;
+import org.kohsuke.github.internal.PaginatedEndpointPages;
+import org.kohsuke.github.internal.SearchResult;
+
 // TODO: Auto-generated Javadoc
 /**
  * {@link PagedIterable} enhanced to report search result specific information.
@@ -36,7 +41,7 @@ public class PagedSearchIterable<T> extends PagedIterable<T> {
      * @return the total count
      */
     public int getTotalCount() {
-        return firstPage().totalCount;
+        return firstPage().getTotalCount();
     }
 
     /**
@@ -45,7 +50,7 @@ public class PagedSearchIterable<T> extends PagedIterable<T> {
      * @return the boolean
      */
     public boolean isIncomplete() {
-        return firstPage().incompleteResults;
+        return firstPage().isIncompleteResults();
     }
 
     /**

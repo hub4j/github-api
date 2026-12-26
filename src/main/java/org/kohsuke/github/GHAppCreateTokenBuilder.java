@@ -1,5 +1,8 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.internal.GitHubRequestBuilder;
+import org.kohsuke.github.internal.Requester;
+
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -58,7 +61,7 @@ public class GHAppCreateTokenBuilder extends GitHubInteractiveObject {
     public GHAppCreateTokenBuilder permissions(Map<String, GHPermissionType> permissions) {
         Map<String, String> retMap = new HashMap<>();
         for (Map.Entry<String, GHPermissionType> entry : permissions.entrySet()) {
-            retMap.put(entry.getKey(), GitHubRequest.transformEnum(entry.getValue()));
+            retMap.put(entry.getKey(), GitHubRequestBuilder.transformEnum(entry.getValue()));
         }
         builder.with("permissions", retMap);
         return this;

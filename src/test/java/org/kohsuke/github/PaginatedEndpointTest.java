@@ -3,6 +3,10 @@ package org.kohsuke.github;
 import org.junit.Test;
 import org.kohsuke.github.connector.GitHubConnector;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
+import org.kohsuke.github.internal.GitHubPageArrayAdapter;
+import org.kohsuke.github.internal.PaginatedEndpoint;
+import org.kohsuke.github.internal.PaginatedEndpointItems;
+import org.kohsuke.github.internal.PaginatedEndpointPages;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;

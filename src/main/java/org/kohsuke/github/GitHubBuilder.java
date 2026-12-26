@@ -5,6 +5,8 @@ import org.kohsuke.github.authorization.AuthorizationProvider;
 import org.kohsuke.github.authorization.ImmutableAuthorizationProvider;
 import org.kohsuke.github.connector.GitHubConnector;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
+import org.kohsuke.github.internal.GitHubClient;
+import org.kohsuke.github.internal.GitHubRateLimitChecker;
 
 import java.io.File;
 import java.io.FileInputStream;

@@ -1,19 +1,15 @@
 package org.kohsuke.github;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.kohsuke.github.connector.GitHubConnectorRequest;
-import org.kohsuke.github.internal.EnumUtils;
+import org.kohsuke.github.internal.GitHubClient;
+import org.kohsuke.github.internal.GitHubRequestBuilder;
 
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.MalformedURLException;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -21,14 +17,13 @@ import java.util.*;
 
 import javax.annotation.CheckForNull;
 import javax.annotation.Nonnull;
-import javax.annotation.WillClose;
 
 import static java.util.Arrays.asList;
 
 // TODO: Auto-generated Javadoc
 /**
  * Class {@link GitHubRequest} represents an immutable instance used by the client to determine what information to
- * retrieve from a GitHub server. Use the {@link Builder} to construct a {@link GitHubRequest}.
+ * retrieve from a GitHub server. Use the {@link GitHubRequestBuilder} to construct a {@link GitHubRequest}.
  * <p>
  * NOTE: {@link GitHubRequest} should include the data type to be returned. Any use cases where the same request should
  * be used to return different types of data could be handled in some other way. However, the return type is currently
@@ -64,534 +59,9 @@ public class GitHubRequest implements GitHubConnectorRequest {
         }
     }
 
-    /**
-     * Class {@link Builder} follows the builder pattern for {@link GitHubRequest}.
-     *
-     * @param <B>
-     *            The type of {@link Builder} to return from the various "with*" methods.
-     */
-    static class Builder<B extends Builder<B>> {
-
-        /**
-         * The base GitHub API for this request.
-         */
-        @Nonnull
-        private String apiUrl;
-
-        @Nonnull
-        private final List<Entry> args;
-
-        private byte[] body;
-
-        private boolean forceBody;
-
-        /**
-         * The header values for this request.
-         */
-        @Nonnull
-        private final Map<String, List<String>> headers;
-        /**
-         * Injected local data map
-         */
-        @Nonnull
-        private final Map<String, Object> injectedMappingValues;
-
-        /**
-         * Request method.
-         */
-        @Nonnull
-        private String method;
-
-        @Nonnull
-        private RateLimitTarget rateLimitTarget;
-        @Nonnull
-        private String urlPath;
-
-        private Builder(@Nonnull List<Entry> args,
-                @Nonnull Map<String, List<String>> headers,
-                @Nonnull Map<String, Object> injectedMappingValues,
-                @Nonnull String apiUrl,
-                @Nonnull String urlPath,
-                @Nonnull String method,
-                @Nonnull RateLimitTarget rateLimitTarget,
-                @CheckForNull byte[] body,
-                boolean forceBody) {
-            this.args = new ArrayList<>(args);
-            TreeMap<String, List<String>> caseInsensitiveMap = new TreeMap<>(nullableCaseInsensitiveComparator);
-            for (Map.Entry<String, List<String>> entry : headers.entrySet()) {
-                caseInsensitiveMap.put(entry.getKey(), new ArrayList<>(entry.getValue()));
-            }
-            this.headers = caseInsensitiveMap;
-            this.injectedMappingValues = new LinkedHashMap<>(injectedMappingValues);
-            this.apiUrl = apiUrl;
-            this.urlPath = urlPath;
-            this.method = method;
-            this.rateLimitTarget = rateLimitTarget;
-            this.body = body;
-            this.forceBody = forceBody;
-        }
-
-        /**
-         * Create a new {@link GitHubRequest.Builder}
-         */
-        protected Builder() {
-            this(new ArrayList<>(),
-                    new TreeMap<>(nullableCaseInsensitiveComparator),
-                    new LinkedHashMap<>(),
-                    GitHubClient.GITHUB_URL,
-                    "/",
-                    "GET",
-                    RateLimitTarget.CORE,
-                    null,
-                    false);
-        }
-
-        /**
-         * Builds a {@link GitHubRequest} from this builder.
-         *
-         * @return a {@link GitHubRequest}
-         * @throws GHException
-         *             wrapping a {@link MalformedURLException} if the GitHub API URL cannot be constructed
-         */
-        public GitHubRequest build() {
-            return new GitHubRequest(args,
-                    headers,
-                    injectedMappingValues,
-                    apiUrl,
-                    urlPath,
-                    method,
-                    rateLimitTarget,
-                    body,
-                    forceBody);
-        }
-
-        /**
-         * Content type requester.
-         *
-         * @param contentType
-         *            the content type
-         * @return the request builder
-         */
-        public B contentType(String contentType) {
-            this.setHeader("Content-type", contentType);
-            return (B) this;
-        }
-
-        /**
-         * Small number of GitHub APIs use HTTP methods somewhat inconsistently, and use a body where it's not expected.
-         * Normally whether parameters go as query parameters or a body depends on the HTTP verb in use, but this method
-         * forces the parameters to be sent as a body.
-         *
-         * @return the request builder
-         */
-        public B inBody() {
-            forceBody = true;
-            return (B) this;
-        }
-
-        /**
-         * Object to inject into binding.
-         *
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B injectMappingValue(@NonNull Object value) {
-            return injectMappingValue(value.getClass().getName(), value);
-        }
-
-        /**
-         * Object to inject into binding.
-         *
-         * @param name
-         *            the name
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B injectMappingValue(@NonNull String name, Object value) {
-            this.injectedMappingValues.put(name, value);
-            return (B) this;
-        }
-
-        /**
-         * Method requester.
-         *
-         * @param method
-         *            the method
-         * @return the request builder
-         */
-        public B method(@Nonnull String method) {
-            this.method = method;
-            return (B) this;
-        }
-
-        /**
-         * Method requester.
-         *
-         * @param rateLimitTarget
-         *            the rate limit target for this request. Default is {@link RateLimitTarget#CORE}.
-         * @return the request builder
-         */
-        public B rateLimit(@Nonnull RateLimitTarget rateLimitTarget) {
-            this.rateLimitTarget = rateLimitTarget;
-            return (B) this;
-        }
-
-        /**
-         * Removes all arg entries for a specific key.
-         *
-         * @param key
-         *            the key
-         * @return the request builder
-         */
-        public B remove(String key) {
-            for (int index = 0; index < args.size();) {
-                if (args.get(index).key.equals(key)) {
-                    args.remove(index);
-                } else {
-                    index++;
-                }
-            }
-            return (B) this;
-        }
-
-        /**
-         * Removes the named request HTTP header.
-         *
-         * @param name
-         *            the name
-         * @return the request builder
-         */
-        public B removeHeader(String name) {
-            headers.remove(name);
-            return (B) this;
-        }
-
-        /**
-         * Unlike {@link #with(String, String)}, overrides the existing value.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B set(String key, Object value) {
-            remove(key);
-            return with(key, value);
-
-        }
-
-        /**
-         * Sets the request HTTP header.
-         * <p>
-         * If a header of the same name is already set, this method overrides it.
-         *
-         * @param name
-         *            the name
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B setHeader(String name, String value) {
-            List<String> field = new ArrayList<>();
-            field.add(value);
-            headers.put(name, field);
-            return (B) this;
-        }
-
-        /**
-         * With requester.
-         *
-         * @param body
-         *            the body
-         * @return the request builder
-         * @throws IOException
-         *             Signals that an I/O exception has occurred.
-         */
-        public B with(@WillClose InputStream body) throws IOException {
-            this.body = IOUtils.toByteArray(body);
-            IOUtils.closeQuietly(body);
-            return (B) this;
-        }
-
-        /**
-         * With requester.
-         *
-         * @param map
-         *            map of key value pairs to add
-         * @return the request builder
-         */
-        public B with(Map<String, Object> map) {
-            if (map != null) {
-                for (Map.Entry<String, Object> entry : map.entrySet()) {
-                    with(entry.getKey(), entry.getValue());
-                }
-            }
-            return (B) this;
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, boolean value) {
-            return with(key, (Object) value);
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, Collection<?> value) {
-            return with(key, (Object) value);
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param e
-         *            the e
-         * @return the request builder
-         */
-        public B with(String key, Enum<?> e) {
-            if (e == null)
-                return with(key, (Object) null);
-            return with(key, transformEnum(e));
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, int value) {
-            return with(key, (Object) value);
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, long value) {
-            return with(key, (Object) value);
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, Map<?, ?> value) {
-            return with(key, (Object) value);
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, Object value) {
-            if (value != null) {
-                args.add(new Entry(key, value));
-            }
-            return (B) this;
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, String value) {
-            return with(key, (Object) value);
-        }
-
-        /**
-         * With preview.
-         *
-         * @param name
-         *            the name
-         * @return the b
-         */
-        public B withAccept(String name) {
-            return withHeader("Accept", name);
-        }
-
-        /**
-         * With header requester.
-         *
-         * @param url
-         *            the url
-         * @return the request builder
-         */
-        public B withApiUrl(String url) {
-            this.apiUrl = url;
-            return (B) this;
-        }
-
-        /**
-         * With header requester.
-         *
-         * @param name
-         *            the name
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B withHeader(String name, String value) {
-            List<String> field = headers.get(name);
-            if (field == null) {
-                setHeader(name, value);
-            } else {
-                field.add(value);
-            }
-            return (B) this;
-        }
-
-        /**
-         * With nullable requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B withNullable(String key, Object value) {
-            args.add(new Entry(key, value));
-            return (B) this;
-        }
-
-        /**
-         * Path component of api URL. Appended to api url.
-         * <p>
-         * If urlPath starts with a slash, it will be URI encoded as a path. If it starts with anything else, it will be
-         * used as is.
-         *
-         * @param urlPath
-         *            the url path
-         * @param urlPathItems
-         *            the content type
-         * @return the request builder
-         */
-        public B withUrlPath(@Nonnull String urlPath, @Nonnull String... urlPathItems) {
-            // full url may be set and reset as needed
-            if (urlPathItems.length == 0 && !urlPath.startsWith("/")) {
-                return setRawUrlPath(urlPath);
-            }
-
-            // Once full url is set, do not allow path setting
-            if (!this.urlPath.startsWith("/")) {
-                throw new GHException("Cannot append to url path after setting a full url");
-            }
-
-            String tailUrlPath = urlPath;
-            if (urlPathItems.length != 0) {
-                tailUrlPath += "/" + String.join("/", urlPathItems);
-            }
-
-            tailUrlPath = StringUtils.prependIfMissing(tailUrlPath, "/");
-
-            this.urlPath = urlPathEncode(tailUrlPath);
-            return (B) this;
-        }
-
-        /**
-         * NOT FOR PUBLIC USE. Do not make this method public.
-         * <p>
-         * Sets the path component of api URL without URI encoding.
-         * <p>
-         * Should only be used when passing a literal URL field from a GHObject, such as {@link GHContent#refresh()} or
-         * when needing to set query parameters on requests methods that don't usually have them, such as
-         * {@link GHRelease#uploadAsset(String, InputStream, String)}.
-         *
-         * @param rawUrlPath
-         *            the content type
-         * @return the request builder
-         */
-        B setRawUrlPath(@Nonnull String rawUrlPath) {
-            Objects.requireNonNull(rawUrlPath);
-            // This method should only work for full urls, which must start with "http"
-            if (!rawUrlPath.startsWith("http")) {
-                throw new GHException("Raw URL must start with 'http'");
-            }
-            this.urlPath = encodeBracketsInPath(rawUrlPath);
-            return (B) this;
-        }
-    }
     private static final List<String> METHODS_WITHOUT_BODY = asList("GET", "DELETE");
     private static final Comparator<String> nullableCaseInsensitiveComparator = Comparator
             .nullsFirst(String.CASE_INSENSITIVE_ORDER);
-    /**
-     * Encode square brackets in the path of a full url.
-     * <p>
-     * GitHub encodes other special characters in the urls it returns, but not square brackets. {@link URI} rejects them
-     * in a path. It accepts them in the query and around an IPv6 host, so those stay as they are.
-     *
-     * @param url
-     *            the full url
-     * @return the url with encoded square brackets in the path
-     */
-    private static String encodeBracketsInPath(String url) {
-        int pathStart = url.indexOf('/', url.indexOf("://") + 3);
-        int queryStart = url.indexOf('?');
-        int pathEnd = queryStart < 0 ? url.length() : queryStart;
-        if (pathStart < 0 || pathStart > pathEnd) {
-            return url;
-        }
-        String path = url.substring(pathStart, pathEnd).replace("[", "%5B").replace("]", "%5D");
-        return url.substring(0, pathStart) + path + url.substring(pathEnd);
-    }
-
-    /**
-     * Encode the path to url safe string.
-     *
-     * @param value
-     *            string to be path encoded.
-     * @return The encoded string.
-     */
-    private static String urlPathEncode(String value) {
-        try {
-            return new URI(null, null, value, null, null).toASCIIString();
-        } catch (URISyntaxException ex) {
-            throw new AssertionError(ex);
-        }
-    }
     /**
      * Gets the final GitHub API URL.
      *
@@ -621,27 +91,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
             throw new GHException("Unable to build GitHub API URL", e);
         }
     }
-    /**
-     * Create a new {@link Builder}.
-     *
-     * @return a new {@link Builder}.
-     */
-    static Builder<?> newBuilder() {
-        return new Builder<>();
-    }
-    /**
-     * Transform Java Enum into Github constants given its conventions.
-     *
-     * @param en
-     *            Enum to be transformed
-     * @return a String containing the value of a Github constant
-     */
-    static String transformEnum(Enum<?> en) {
-        // by convention Java constant names are upper cases, but github uses
-        // lower-case constants. GitHub also uses '-', which in Java we always
-        // replace with '_'
-        return EnumUtils.toLowerCaseName(en).replace('_', '-');
-    }
     private final String apiUrl;
     private final List<Entry> args;
     private final byte[] body;
@@ -661,7 +110,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
     private final String urlPath;
 
     @SuppressFBWarnings(value = { "CT_CONSTRUCTOR_THROW" }, justification = "Basic argument validation")
-    private GitHubRequest(@Nonnull List<Entry> args,
+    GitHubRequest(@Nonnull List<Map.Entry<String, Object>> args,
             @Nonnull Map<String, List<String>> headers,
             @Nonnull Map<String, Object> injectedMappingValues,
             @Nonnull String apiUrl,
@@ -670,7 +119,11 @@ public class GitHubRequest implements GitHubConnectorRequest {
             @Nonnull RateLimitTarget rateLimitTarget,
             @CheckForNull byte[] body,
             boolean forceBody) {
-        this.args = Collections.unmodifiableList(new ArrayList<>(args));
+        List<Entry> entries = new ArrayList<>(args.size());
+        for (Map.Entry<String, Object> arg : args) {
+            entries.add(new Entry(arg.getKey(), arg.getValue()));
+        }
+        this.args = Collections.unmodifiableList(entries);
         TreeMap<String, List<String>> caseInsensitiveMap = new TreeMap<>(nullableCaseInsensitiveComparator);
         for (Map.Entry<String, List<String>> entry : headers.entrySet()) {
             caseInsensitiveMap.put(entry.getKey(), Collections.unmodifiableList(new ArrayList<>(entry.getValue())));
@@ -845,13 +298,28 @@ public class GitHubRequest implements GitHubConnectorRequest {
     }
 
     /**
-     * Create a {@link Builder} from this request. Initial values of the builder will be the same as this
+     * Gets the arguments in a form that classes outside this package can read.
+     *
+     * @return the arguments, in order
+     */
+    @Nonnull
+    List<Map.Entry<String, Object>> argEntries() {
+        List<Map.Entry<String, Object>> entries = new ArrayList<>(args.size());
+        for (Entry arg : args) {
+            entries.add(new AbstractMap.SimpleImmutableEntry<>(arg.key, arg.value));
+        }
+        return entries;
+    }
+
+    /**
+     * Create a {@link GitHubRequestBuilder} from this request. Initial values of the builder will be the same as this
      * {@link GitHubRequest}.
      *
-     * @return a {@link Builder} based on this request.
+     * @return a {@link GitHubRequestBuilder} based on this request.
      */
-    Builder<?> toBuilder() {
-        return new Builder<>(args,
+    GitHubRequestBuilder<?> toBuilder() {
+        return new GitHubRequestBuilder<>(GitHubPackageAccessImpl.INSTANCE,
+                argEntries(),
                 headers,
                 injectedMappingValues,
                 apiUrl,

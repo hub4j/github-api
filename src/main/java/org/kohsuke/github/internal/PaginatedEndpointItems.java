@@ -1,11 +1,11 @@
-package org.kohsuke.github;
+package org.kohsuke.github.internal;
 
 import java.util.*;
 
 /**
  * This class is not thread-safe. Any one instance should only be called from a single thread.
  */
-class PaginatedEndpointItems<Page extends GitHubPage<Item>, Item> implements Iterator<Item> {
+public class PaginatedEndpointItems<Page extends GitHubPage<Item>, Item> implements Iterator<Item> {
 
     /**
      * Current batch of items. Each time {@link #next()} is called the next item in this array will be returned. After
@@ -25,7 +25,13 @@ class PaginatedEndpointItems<Page extends GitHubPage<Item>, Item> implements Ite
 
     private final PaginatedEndpointPages<Page, Item> pageIterator;
 
-    PaginatedEndpointItems(PaginatedEndpointPages<Page, Item> pageIterator) {
+    /**
+     * Creates an iterator over the items of each page.
+     *
+     * @param pageIterator
+     *            the pages
+     */
+    public PaginatedEndpointItems(PaginatedEndpointPages<Page, Item> pageIterator) {
         this.pageIterator = pageIterator;
     }
 
@@ -34,6 +40,8 @@ class PaginatedEndpointItems<Page extends GitHubPage<Item>, Item> implements Ite
      *
      * If not previously fetched, will attempt fetch the first page. Will still return the last page even after
      * hasNext() returns false.
+     *
+     * @return the current page
      */
     public Page getCurrentPage() {
         if (currentPage == null) {

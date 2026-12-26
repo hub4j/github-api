@@ -2,6 +2,8 @@ package org.kohsuke.github;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
+import org.kohsuke.github.internal.GitHubClient;
+import org.kohsuke.github.internal.SearchResult;
 
 import java.io.IOException;
 
@@ -30,7 +32,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder<GHCommit> {
         private GHCommit[] items;
 
         @Override
-        GHCommit[] getItems(GitHub root) {
+        public GHCommit[] getItems(GitHub root) {
             return items;
         }
     }

@@ -30,6 +30,10 @@ import org.kohsuke.github.authorization.AuthorizationProvider;
 import org.kohsuke.github.authorization.ImmutableAuthorizationProvider;
 import org.kohsuke.github.authorization.UserAuthorizationProvider;
 import org.kohsuke.github.connector.GitHubConnector;
+import org.kohsuke.github.internal.GitHubClient;
+import org.kohsuke.github.internal.GitHubRateLimitChecker;
+import org.kohsuke.github.internal.GitHubSanityCachedValue;
+import org.kohsuke.github.internal.Requester;
 
 import java.io.*;
 import java.util.*;
@@ -164,6 +168,10 @@ public class GitHub {
         }
     }
     private static final Logger LOGGER = Logger.getLogger(GitHub.class.getName());
+
+    static {
+        Requester.setFactory(GitHub::createRequest);
+    }
 
     /**
      * Obtains the credential from "~/.github" or from the System Environment Properties.
@@ -403,7 +411,8 @@ public class GitHub {
         users = new ConcurrentHashMap<>();
         orgs = new ConcurrentHashMap<>();
 
-        this.client = new GitHubClient(apiUrl,
+        this.client = new GitHubClient(GitHubPackageAccessImpl.INSTANCE,
+                apiUrl,
                 connector,
                 rateLimitHandler,
                 abuseLimitHandler,

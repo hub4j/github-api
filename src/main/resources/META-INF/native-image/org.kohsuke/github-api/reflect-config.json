@@ -585,7 +585,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.GHAppInstallationsPage",
+    "name": "org.kohsuke.github.internal.GHAppInstallationsPage",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -660,7 +660,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.GHArtifactsPage",
+    "name": "org.kohsuke.github.internal.GHArtifactsPage",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -1275,7 +1275,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.GHCheckRunsPage",
+    "name": "org.kohsuke.github.internal.GHCheckRunsPage",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -1560,7 +1560,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.GHCommitFilesPage",
+    "name": "org.kohsuke.github.internal.GHCommitFilesPage",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -2925,7 +2925,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.GHExternalGroupPage",
+    "name": "org.kohsuke.github.internal.GHExternalGroupPage",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -4005,7 +4005,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.GHPermission",
+    "name": "org.kohsuke.github.internal.GHPermission",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -6300,7 +6300,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.GHWorkflowJobsPage",
+    "name": "org.kohsuke.github.internal.GHWorkflowJobsPage",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -6420,7 +6420,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.GHWorkflowRunsPage",
+    "name": "org.kohsuke.github.internal.GHWorkflowRunsPage",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -6465,7 +6465,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.GHWorkflowsPage",
+    "name": "org.kohsuke.github.internal.GHWorkflowsPage",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -6675,7 +6675,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.GitHubRequest$Builder",
+    "name": "org.kohsuke.github.internal.GitHubRequestBuilder",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -6705,7 +6705,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.GitHubResponse",
+    "name": "org.kohsuke.github.internal.GitHubResponse",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -6720,7 +6720,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.GitHubSanityCachedValue",
+    "name": "org.kohsuke.github.internal.GitHubSanityCachedValue",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -6750,7 +6750,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.JsonRateLimit",
+    "name": "org.kohsuke.github.internal.JsonRateLimit",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -6930,7 +6930,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.SearchResult",
+    "name": "org.kohsuke.github.internal.SearchResult",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -6960,7 +6960,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.SkipFromToString",
+    "name": "org.kohsuke.github.internal.SkipFromToString",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -7110,7 +7110,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.GitHubPage",
+    "name": "org.kohsuke.github.internal.GitHubPage",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -7125,7 +7125,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.PaginatedEndpoint",
+    "name": "org.kohsuke.github.internal.PaginatedEndpoint",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -7140,7 +7140,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.GitHubPageArrayAdapter",
+    "name": "org.kohsuke.github.internal.GitHubPageArrayAdapter",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -7155,7 +7155,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.PaginatedEndpointItems",
+    "name": "org.kohsuke.github.internal.PaginatedEndpointItems",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -7170,7 +7170,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.PaginatedEndpointPages",
+    "name": "org.kohsuke.github.internal.PaginatedEndpointPages",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -7185,7 +7185,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.PaginatedEndpoint$SinglePageEndpoint",
+    "name": "org.kohsuke.github.internal.PaginatedEndpoint$SinglePageEndpoint",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -7200,7 +7200,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.PaginatedArrayEndpoint",
+    "name": "org.kohsuke.github.internal.PaginatedArrayEndpoint",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,
@@ -7215,7 +7215,7 @@
     "allDeclaredClasses": true
   },
   {
-    "name": "org.kohsuke.github.PaginatedArrayEndpoint$ArrayPages",
+    "name": "org.kohsuke.github.internal.PaginatedArrayEndpoint$ArrayPages",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,

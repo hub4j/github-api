@@ -551,6 +551,10 @@
               <exclude>org.kohsuke.github.PagedIterator#base</exclude>
               <exclude>org.kohsuke.github.PagedIterator#wrapUp(java.lang.Object[])</exclude>
               <exclude>org.kohsuke.github.PagedSearchIterable#adapt(java.util.Iterator)</exclude>
+              <!-- Protected fields whose type moved to internal. The type was package-private, so callers could not use it. -->
+              <exclude>org.kohsuke.github.GHAppCreateTokenBuilder#builder</exclude>
+              <exclude>org.kohsuke.github.GHQueryBuilder#req</exclude>
+              <exclude>org.kohsuke.github.GHTeamBuilder#builder</exclude>
             </excludes>
           </parameter>
         </configuration>

@@ -4,6 +4,7 @@ import org.assertj.core.util.Objects;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.kohsuke.github.internal.GHWorkflowsPage;
 
 import java.io.IOException;
 import java.util.Collections;

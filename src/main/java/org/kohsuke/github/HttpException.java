@@ -1,6 +1,7 @@
 package org.kohsuke.github;
 
 import org.kohsuke.github.connector.GitHubConnectorResponse;
+import org.kohsuke.github.internal.GitHubResponse;
 
 import java.io.IOException;
 import java.net.HttpURLConnection;

@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.infradna.tool.bridge_method_injector.WithBridgeMethods;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.kohsuke.github.internal.EnumUtils;
+import org.kohsuke.github.internal.GitHubClient;
+import org.kohsuke.github.internal.SearchResult;
 
 import java.io.IOException;
 import java.net.URL;
@@ -31,7 +33,7 @@ public class GHAppInstallation extends GHObject {
         private GHRepository[] repositories;
 
         @Override
-        GHRepository[] getItems(GitHub root) {
+        public GHRepository[] getItems(GitHub root) {
             return repositories;
         }
     }

@@ -3,6 +3,8 @@ package org.kohsuke.github;
 import org.junit.Test;
 import org.kohsuke.github.connector.GitHubConnector;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
+import org.kohsuke.github.internal.GitHubPageArrayAdapter;
+import org.kohsuke.github.internal.PaginatedEndpoint;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;

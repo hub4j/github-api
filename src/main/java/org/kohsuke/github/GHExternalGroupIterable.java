@@ -1,6 +1,10 @@
 package org.kohsuke.github;
 
 import org.jetbrains.annotations.NotNull;
+import org.kohsuke.github.internal.GHExternalGroupPage;
+import org.kohsuke.github.internal.GitHubRequestBuilder;
+import org.kohsuke.github.internal.PaginatedEndpoint;
+import org.kohsuke.github.internal.PaginatedEndpointPages;
 
 /**
  * Iterable for external group listing.
@@ -17,7 +21,7 @@ class GHExternalGroupIterable extends PagedIterable<GHExternalGroup> {
      * @param requestBuilder
      *            the request builder
      */
-    GHExternalGroupIterable(final GHOrganization owner, GitHubRequest.Builder<?> requestBuilder) {
+    GHExternalGroupIterable(final GHOrganization owner, GitHubRequestBuilder<?> requestBuilder) {
         super(new PaginatedEndpoint<>(owner.root().getClient(),
                 requestBuilder.build(),
                 GHExternalGroupPage.class,

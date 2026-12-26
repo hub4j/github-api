@@ -1,5 +1,11 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.internal.GitHubPage;
+import org.kohsuke.github.internal.GitHubResponse;
+import org.kohsuke.github.internal.PaginatedEndpoint;
+import org.kohsuke.github.internal.PaginatedEndpointItems;
+import org.kohsuke.github.internal.PaginatedEndpointPages;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;

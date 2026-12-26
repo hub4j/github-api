@@ -86,6 +86,11 @@ public class CodeGeneratorTest {
         return generate("options:\n  GHThingOptions:\n    doc: \"Options.\"\n" + body).get("GHThingOptions");
     }
 
+    /** Git on Windows can check files out with other line ends. */
+    private static String read(Path path) throws IOException {
+        return Files.readString(path).replace("\r\n", "\n");
+    }
+
     private static String thing(String fields) throws IOException {
         return thing(fields, "ThingRecord") + thing(fields, "GHThing");
     }
@@ -137,7 +142,7 @@ public class CodeGeneratorTest {
                     equalTo(flat(file.getValue())));
         }
         for (Path path : List.of(CodeGenerator.REFLECTION, CodeGenerator.NO_REFLECTION)) {
-            String current = Files.readString(path);
+            String current = read(path);
             CodeGenerator generator = CodeGenerator.fromRepository();
             assertThat(path + " is out of date",
                     current,
@@ -146,7 +151,7 @@ public class CodeGeneratorTest {
                             : generator.noReflectionList(current)));
         }
         assertThat("unmapped.txt is out of date",
-                Files.readString(CodeGenerator.UNMAPPED),
+                read(CodeGenerator.UNMAPPED),
                 equalTo(CodeGenerator.fromRepository().unmapped()));
     }
 

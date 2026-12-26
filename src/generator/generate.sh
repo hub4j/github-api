@@ -10,6 +10,7 @@ mvn -q dependency:build-classpath -Dmdep.includeScope=test -Dmdep.outputFile="$o
 javac -proc:none -d "$out" -cp "$(cat "$out/classpath")" \
     src/test/java/org/kohsuke/github/generator/CodeGenerator.java \
     src/test/java/org/kohsuke/github/generator/Mapping.java \
-    src/test/java/org/kohsuke/github/generator/OpenApi.java
+    src/test/java/org/kohsuke/github/generator/OpenApi.java \
+    src/test/java/org/kohsuke/github/generator/VerbGenerator.java
 java -cp "$out:$(cat "$out/classpath")" org.kohsuke.github.generator.CodeGenerator ${input:+"$input"}
 mvn -q spotless:apply

@@ -8,34 +8,69 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.Test;
 import org.kohsuke.github.GHLabel;
 import org.kohsuke.github.GitHub;
+import org.kohsuke.github.GitHubBuilder;
+import org.kohsuke.github.connector.GitHubConnectorRequest;
+import org.kohsuke.github.connector.GitHubConnectorResponse;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.Assert.assertThrows;
 
 /**
- * Checks every generated getter against sample JSON, and every generated setter against the name GitHub expects. The
- * samples come from GitHub's description, so a new field in the mapping needs no new test.
+ * Checks every generated getter against sample JSON, every generated setter against the name GitHub expects, and every
+ * generated verb against the operation GitHub documents. The samples come from GitHub's description, so a new field in
+ * the mapping needs no new test.
  */
 public class GeneratedCodeTest {
 
+    private static final class Answer extends GitHubConnectorResponse {
+        private final String body;
+
+        Answer(GitHubConnectorRequest request, String body) {
+            super(request, body.isEmpty() ? 204 : 200, Map.of());
+            this.body = body;
+        }
+
+        @Override
+        protected InputStream rawBodyStream() {
+            return new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
     private static final Instant TIME = Instant.parse("2026-01-02T03:04:05Z");
+
+    /** Every login is "o", every repository is "r", and other keys have the value that {@link #argument} gives. */
+    private static String address(String template) {
+        return template.replaceAll("\\{(owner|org|username)}", "o")
+                .replace("{repo}", "r")
+                .replaceAll("\\{\\w+_(number|id)}", "7")
+                .replaceAll("\\{\\w+}", "text");
+    }
 
     private static Object argument(Class<?> type) {
         if (type.isEnum()) {
@@ -55,6 +90,27 @@ public class GeneratedCodeTest {
                         Instant.class,
                         TIME)
                 .get(type);
+    }
+
+    /** Makes arguments. A lambda for options sets the first option, and its key goes into the list. */
+    private static Object[] arguments(Method method, List<String> keys) {
+        List<Object> arguments = new ArrayList<>();
+        for (Class<?> type : method.getParameterTypes()) {
+            Consumer<Object> fill = options -> {
+                Method setter = publicMethods(options.getClass()).stream()
+                        .filter(m -> m.getParameterCount() == 1)
+                        .findFirst()
+                        .orElseThrow();
+                call(options, setter, argument(setter.getParameterTypes()[0]));
+                String text = options.toString();
+                keys.add(text.substring(text.indexOf('{') + 1, text.indexOf('=')));
+            };
+            arguments.add(type == Consumer.class ? fill : argument(type));
+        }
+        if (method.getName().equals("close")) {
+            keys.add("\"state\":\"closed\"");
+        }
+        return arguments.toArray();
     }
 
     private static Object call(Object target, Method method, Object... arguments) {
@@ -104,6 +160,16 @@ public class GeneratedCodeTest {
         node.forEach(child -> collect(child, values));
     }
 
+    private static Mapping.Collection collection(Mapping mapping, String simpleName) {
+        return mapping.collections()
+                .entrySet()
+                .stream()
+                .filter(entry -> simpleName(mapping, entry.getKey()).equals(simpleName))
+                .map(Map.Entry::getValue)
+                .findFirst()
+                .orElse(null);
+    }
+
     /** Finds the value that each getter must return. */
     private static void expect(String key,
             Mapping.Field field,
@@ -141,6 +207,12 @@ public class GeneratedCodeTest {
                 .toList();
     }
 
+    private static boolean isNoun(Mapping mapping, Method method) {
+        String type = method.getReturnType().getSimpleName();
+        return Stream.concat(mapping.references().keySet().stream(), mapping.collections().keySet().stream())
+                .anyMatch(name -> simpleName(mapping, name).equals(type));
+    }
+
     private static Class<?> javaClass(Mapping mapping, String name) throws ClassNotFoundException {
         return Class.forName(GHLabel.class.getPackageName() + "." + mapping.temporaryNames().getOrDefault(name, name));
     }
@@ -151,6 +223,41 @@ public class GeneratedCodeTest {
 
     private static OpenApi openApi() throws Exception {
         return new OpenApi(new ObjectMapper().readTree(Path.of("src/generator/openapi.json").toFile()));
+    }
+
+    private static Map<String, String> operations(Mapping.Collection spec) {
+        Map<String, String> operations = new TreeMap<>(Map.of("list", spec.list().operation()));
+        if (spec.create() != null) {
+            operations.put("create", spec.create().operation());
+        }
+        if (spec.add() != null) {
+            operations.put("add", spec.add().operation());
+        }
+        if (spec.remove() != null) {
+            operations.put("remove", spec.remove().operation());
+        }
+        return operations;
+    }
+
+    private static Map<String, String> operations(Mapping.Reference spec) {
+        Map<String, String> operations = new TreeMap<>(Map.of("read", spec.read(), "readOptional", spec.read()));
+        if (spec.update() != null) {
+            operations.put("update", spec.update());
+        }
+        if (spec.delete() != null) {
+            operations.put("delete", spec.delete());
+        }
+        spec.actions()
+                .forEach((name, action) -> operations.put(name,
+                        action.operation() == null ? spec.update() : action.operation()));
+        return operations;
+    }
+
+    private static List<Method> publicMethods(Class<?> type) {
+        return Arrays.stream(type.getDeclaredMethods())
+                .filter(method -> !method.isSynthetic() && Modifier.isPublic(method.getModifiers()))
+                .sorted(Comparator.comparing(Method::toString))
+                .toList();
     }
 
     /** Parts of other objects have no JSON constructor, so they are made from their record. */
@@ -199,7 +306,16 @@ public class GeneratedCodeTest {
         };
     }
 
-    /** Every getter returns the value that GitHub sent, and null when GitHub sent nothing. */
+    private static String simpleName(Mapping mapping, String name) {
+        return mapping.temporaryNames().getOrDefault(name, name);
+    }
+
+    /**
+     * Every getter returns the value that GitHub sent, and null when GitHub sent nothing.
+     *
+     * @throws Exception
+     *             if a class is missing
+     */
     @Test
     public void getters() throws Exception {
         Mapping mapping = mapping();
@@ -230,7 +346,12 @@ public class GeneratedCodeTest {
         }
     }
 
-    /** Every setter sends one value under the name, and in the spelling, that GitHub documents. */
+    /**
+     * Every setter sends one value under the name, and in the spelling, that GitHub documents.
+     *
+     * @throws Exception
+     *             if a class is missing
+     */
     @Test
     public void setters() throws Exception {
         Mapping mapping = mapping();
@@ -259,6 +380,96 @@ public class GeneratedCodeTest {
                 }
             }
             assertThat(type.getName(), sent, hasItems(entry.getValue().values().keySet().toArray(new String[0])));
+        }
+    }
+
+    /**
+     * Every verb sends one request, to the address and with the HTTP method that GitHub documents, and it sends the
+     * arguments and the options. Every noun sends none.
+     *
+     * @throws Exception
+     *             if a class is missing
+     */
+    @Test
+    public void verbs() throws Exception {
+        Mapping mapping = mapping();
+        OpenApi openApi = openApi();
+        List<GitHubConnectorRequest> requests = new ArrayList<>();
+        List<String> bodies = new ArrayList<>();
+        String[] answer = { "" };
+        GitHub gitHub = new GitHubBuilder().withConnector((GitHubConnectorRequest request) -> {
+            requests.add(request);
+            bodies.add(request.hasBody() ? new String(request.body().readAllBytes(), StandardCharsets.UTF_8) : "");
+            return new Answer(request, answer[0]);
+        }).build();
+
+        Map<String, Object> targets = new TreeMap<>();
+        Deque<Object> open = new ArrayDeque<>(
+                List.of(gitHub.user("o"), gitHub.myself(), gitHub.organization("o"), gitHub.repository("o/r")));
+        while (!open.isEmpty()) {
+            Object target = open.pop();
+            if (targets.putIfAbsent(target.getClass().getSimpleName(), target) != null) {
+                continue;
+            }
+            for (Method noun : publicMethods(target.getClass())) {
+                if (isNoun(mapping, noun)) {
+                    open.add(call(target,
+                            noun,
+                            Arrays.stream(noun.getParameterTypes()).map(type -> argument(type)).toArray()));
+                }
+            }
+        }
+        assertThat("nouns send no request", requests, empty());
+
+        Map<String, Map<String, String>> operations = new TreeMap<>();
+        mapping.references().forEach((name, spec) -> operations.put(simpleName(mapping, name), operations(spec)));
+        mapping.collections().forEach((name, spec) -> operations.put(simpleName(mapping, name), operations(spec)));
+        assertThat("every reference and collection can be reached", targets.keySet(), equalTo(operations.keySet()));
+
+        for (Map.Entry<String, Object> target : targets.entrySet()) {
+            Set<String> called = new TreeSet<>();
+            for (Method verb : publicMethods(target.getValue().getClass())) {
+                if (isNoun(mapping, verb)) {
+                    continue;
+                }
+                String id = operations.get(target.getKey()).get(verb.getName());
+                assertThat(verb + " is in the mapping", id, notNullValue());
+                OpenApi.Operation operation = openApi.operation(id);
+                requests.clear();
+                bodies.clear();
+                answer[0] = verb.getReturnType() == void.class ? "" : operation.list() ? "[]" : "{}";
+
+                List<String> keys = new ArrayList<>();
+                Object result = call(target.getValue(), verb, arguments(verb, keys));
+                if (verb.getName().equals("list")) {
+                    Iterable<?> items = (Iterable<?>) result;
+                    assertThat(verb + " waits for the first item", requests, empty());
+                    assertThat(items.iterator().hasNext(), is(false));
+                }
+
+                assertThat(verb.toString(), requests, hasSize(1));
+                assertThat(verb.toString(),
+                        requests.get(0).method().toLowerCase(Locale.ROOT) + " " + requests.get(0).url().getPath(),
+                        equalTo(operation.method() + " " + address(operation.path())));
+                String sent = requests.get(0).url().getQuery() + bodies.get(0);
+                if (List.of(verb.getParameterTypes()).contains(Consumer.class)) {
+                    assertThat(verb + " uses the options", keys, not(empty()));
+                }
+                keys.forEach(key -> assertThat(verb.toString(), sent, containsString(key)));
+                Mapping.Collection collection = collection(mapping, target.getKey());
+                if (verb.getName().equals("create")) {
+                    collection.create()
+                            .params()
+                            .keySet()
+                            .forEach(name -> assertThat(verb.toString(),
+                                    sent,
+                                    containsString("\"" + name + "\":\"text\"")));
+                } else if (verb.getName().equals("add")) {
+                    assertThat(sent, containsString("\"" + collection.add().key() + "\":[\"a\",\"b\"]"));
+                }
+                called.add(verb.getName());
+            }
+            assertThat(target.getKey(), called, equalTo(operations.get(target.getKey()).keySet()));
         }
     }
 }

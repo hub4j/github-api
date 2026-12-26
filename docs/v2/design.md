@@ -26,7 +26,7 @@ Counts are from `main` at c021b563c.
 
 1. **Plural nouns are collections.** `repo.pullRequests()` has `list` and `create`.
 2. **Singular nouns with a key are references.** `repo.pullRequest(5)` has `read`, `readOptional`, `update` and `delete`.
-3. **Nouns, `get*()` and `is*()` never send a request.** Verbs do.
+3. **Nouns and getters never send a request.** Verbs do. Getters start with `get`, `is`, `has` or `can`.
 4. **Objects never change.** `update`, `close` and `read` return a new object.
 5. **A type has only fields that GitHub sends for it.** Partial objects have their own type.
 6. **Null means that GitHub did not send the field.** An empty list means that GitHub sent an empty list.
@@ -139,7 +139,7 @@ add methods.
 
 ## Records inside
 
-Each class wraps a package-private record that mirrors GitHub's schema:
+Each class wraps a package-private record. It has the fields of GitHub's schema that the mapping uses:
 
 ```java
 record PullRequestRecord(@JsonUnwrapped PullRequestSummaryRecord summary, Boolean mergeable, Integer additions, ...) {}
@@ -197,9 +197,11 @@ candidates before that can have both.
 Every entity by hand is too much code: pull requests alone take 15 files and 1,121 lines. A generator is part of 2.0.
 [Its guide](generator.md) says how to use it.
 
-**Status, 2026-12-25:** it writes the records, data types, options and enums of this POC: 48 files from a mapping of 508 lines. It
-found two problems that the hand-written code hid: `GHIssueStateReason` lacked `DUPLICATE`, and GitHub's description gives no format for
-the avatar address of an organization. References, collections, webhook payloads and native-image lists come next.
+**Status, 2026-12-25:** it writes 99 files with 7,244 lines from a mapping of 1,070 lines. That is every class of this POC except the shared
+base classes and `GHIssueOrPullRequest`. It also writes the native-image lists. Webhook payloads come next.
+
+It found problems that hand-written code hid: `GHIssueStateReason` lacked `DUPLICATE`, and GitHub's description gives no format for the
+avatar address of an organization.
 
 - **Input:** a pinned copy of GitHub's OpenAPI description, and a mapping file that we write. The mapping has what the description
   does not: type names, nouns, which schemas form a summary and its full type, and names to keep from 1.x.
@@ -214,7 +216,7 @@ Removing a field from the description must not remove a getter within 2.x. The b
 
 ## Next steps
 
-1. **Generator:** add references and collections, then native-image lists.
+1. **Generator:** add webhook payloads.
 2. **All other entities and webhooks**, in groups small enough to review.
 3. **Migration recipe.** It must flag `catch (IOException e)` and `catch (FileNotFoundException e)` blocks that still compile but
    never run. Five of the ten projects have them.

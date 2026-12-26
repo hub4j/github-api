@@ -813,7 +813,7 @@ options:
     values:
       base: { doc: "Selects by the branch that receives the changes.", param: "branch", value: "the name of the branch" }
       direction: { doc: "Sets the sort direction.", value: "the direction", enum: "GHDirection" }
-      head: { doc: "Selects by the branch that has the changes. A name without an owner means a branch in the repository you list.", param: "branch", value: "the name of the branch, or {@code owner:branch} for a fork" }
+      head: { owner: true, doc: "Selects by the branch that has the changes. A name without an owner means a branch in the repository you list.", param: "branch", value: "the name of the branch, or {@code owner:branch} for a fork" }
       sort: { doc: "Sets the sort order.", value: "the order", enum: "Sort" }
       state: { doc: "Selects by state. Without this, GitHub returns open pull requests.", value: "the state", enum: "State" }
   GHIssueCreateOptions:
@@ -877,6 +877,160 @@ options:
       since: { doc: "Selects commits at or after a time.", param: "time", value: "the time" }
       until: { doc: "Selects commits at or before a time.", param: "time", value: "the time" }
       committer: { doc: "Selects by committer.", value: "a login or an email address" }
+
+# The classes that have the verbs. Each verb names an operation in GitHub's description.
+references:
+  GHUserReference:
+    doc: "The address of a user, an organization or a bot."
+    noun: user
+    type: GHUser
+    read: users/get-by-username
+    nouns:
+      organization: { to: GHOrganizationReference, doc: "Gets the organization with the same login. It exists only if {@link GHUserSummary#getType()} is {@code ORGANIZATION}.", endpoint: "endpoint().asOrganization()" }
+      repositories: { to: GHUserRepositories, doc: "Gets the public repositories of the user." }
+  GHMyselfReference:
+    doc: "The address of the user that the credentials belong to."
+    noun: user
+    type: GHUser
+    read: users/get-authenticated
+    nouns:
+      repositories: { to: GHMyRepositories, doc: "Gets the repositories that this user can access, including private ones." }
+  GHOrganizationReference:
+    doc: "The address of an organization."
+    noun: organization
+    type: GHOrganization
+    read: orgs/get
+    nouns:
+      repositories: { to: GHOrganizationRepositories, doc: "Gets the repositories that the organization owns, including private ones that the credentials can see." }
+  GHRepositoryReference:
+    doc: "The address of a repository."
+    noun: repository
+    type: GHRepository
+    read: repos/get
+    update: repos/update
+    updateOptions: GHRepositoryUpdateOptions
+    delete: repos/delete
+    nouns:
+      commit: { to: GHCommitReference, doc: "Gets one commit.", key: "String ref", value: "a SHA, a branch or a tag" }
+      commits: { to: GHCommits, doc: "Gets the commits." }
+      issue: { to: GHIssueReference, doc: "Gets one issue.", key: "int number", value: "the number" }
+      issues: { to: GHIssues, doc: "Gets the issues." }
+      label: { to: GHLabelReference, doc: "Gets one label.", key: "String name", value: "the name" }
+      labels: { to: GHLabels, doc: "Gets the labels." }
+      pullRequest: { to: GHPullRequestReference, doc: "Gets one pull request.", key: "int number", value: "the number" }
+      pullRequests: { to: GHPullRequests, doc: "Gets the pull requests." }
+  GHLabelReference:
+    doc: "The address of a label."
+    noun: label
+    type: GHLabel
+    read: issues/get-label
+    update: issues/update-label
+    updateOptions: GHLabelUpdateOptions
+    delete: issues/delete-label
+  GHIssueCommentReference:
+    doc: "The address of a comment on an issue or a pull request."
+    noun: comment
+    type: GHIssueComment
+    read: issues/get-comment
+    update: issues/update-comment
+    updateOptions: GHIssueCommentUpdateOptions
+    delete: issues/delete-comment
+  GHIssueReference:
+    doc: "The address of an issue."
+    noun: issue
+    type: GHIssue
+    read: issues/get
+    update: issues/update
+    updateOptions: GHIssueUpdateOptions
+    nouns:
+      comment: { to: GHIssueCommentReference, doc: "Gets one comment.", key: "long id", value: "the id" }
+      comments: { to: GHIssueComments, doc: "Gets the comments." }
+      issue: { to: GHIssueReference, doc: "Gets this issue without its data.", endpoint: "endpoint()" }
+      labels: { to: GHIssueLabels, doc: "Gets the labels, to list or change them." }
+      pullRequest: { to: GHPullRequestReference, doc: "Gets the pull request with the same number. It exists only if {@link GHIssue#isPullRequest()}.", endpoint: "endpoint().inSameRepository(\"pulls\")" }
+    actions:
+      close: { doc: "Closes the issue.", set: "state(GHIssueState.CLOSED)" }
+  GHPullRequestReference:
+    doc: "The address of a pull request."
+    noun: pull request
+    type: GHPullRequest
+    read: pulls/get
+    update: pulls/update
+    updateOptions: GHPullRequestUpdateOptions
+    nouns:
+      comment: { to: GHIssueCommentReference, doc: "Gets one comment.", key: "long id", value: "the id", endpoint: "issue().endpoint().sibling(\"comments\", id)" }
+      comments: { to: GHIssueComments, doc: "Gets the comments. This leaves out comments on lines of code.", endpoint: "issue().endpoint().child(\"comments\")" }
+      commits: { to: GHPullRequestCommits, doc: "Gets the commits. GitHub returns at most 250." }
+      issue: { to: GHIssueReference, doc: "Gets the issue with the same number. GitHub keeps labels, assignees and comments there.", endpoint: "endpoint().inSameRepository(\"issues\")" }
+      labels: { to: GHIssueLabels, doc: "Gets the labels, to list or change them.", endpoint: "issue().endpoint().child(\"labels\")" }
+    actions:
+      close: { doc: "Closes the pull request without merging it.", set: "state(GHIssueState.CLOSED)" }
+      merge: { doc: "Merges the pull request.", operation: pulls/merge, options: GHPullRequestMergeOptions, type: GHPullRequestMergeResult, returns: "the result. Call {@link #read()} for the new state." }
+  GHCommitReference:
+    doc: "The address of a commit. It can name a branch or a tag, and then means the latest commit there."
+    noun: commit
+    type: GHCommit
+    read: repos/get-commit
+
+collections:
+  GHUserRepositories:
+    doc: "The public repositories of one user or organization."
+    noun: repositories
+    item: GHRepositorySummary
+    list: { operation: repos/list-for-user, options: GHRepositoryQuery }
+  GHMyRepositories:
+    doc: "The repositories that the authenticated user can access."
+    noun: repositories
+    item: GHRepositorySummary
+    list: { operation: repos/list-for-authenticated-user, options: GHMyRepositoryQuery }
+    create: &repository { operation: repos/create-for-authenticated-user, noun: a repository, type: GHRepository, options: GHRepositoryCreateOptions, params: { name: "the name, without the owner" } }
+  GHOrganizationRepositories:
+    doc: "The repositories that one organization owns."
+    noun: repositories
+    item: GHRepositorySummary
+    list: { operation: repos/list-for-org, options: GHOrganizationRepositoryQuery }
+    create: { <<: *repository, operation: repos/create-in-org }
+  GHLabels:
+    doc: "The labels of one repository."
+    noun: labels
+    item: GHLabel
+    list: { operation: issues/list-labels-for-repo }
+    create: { operation: issues/create-label, noun: a label, type: GHLabel, options: GHLabelCreateOptions, params: { name: "the name" } }
+  GHIssueLabels:
+    doc: "The labels on one issue or pull request. {@code add} and {@code remove} change which labels it has. To create a label, use {@link GHRepositoryReference#labels()}."
+    noun: labels
+    item: GHLabel
+    list: { operation: issues/list-labels-on-issue }
+    add: { operation: issues/add-labels, key: labels, param: names, value: "the names", doc: "Adds labels and keeps the ones already there. GitHub creates labels that do not exist." }
+    remove: { operation: issues/remove-label, param: name, value: "the name", doc: "Removes one label." }
+  GHIssueComments:
+    doc: "The comments on one issue or pull request."
+    noun: comments
+    item: GHIssueComment
+    list: { operation: issues/list-comments, options: GHIssueCommentQuery }
+    create: { operation: issues/create-comment, noun: a comment, type: GHIssueComment, params: { body: "the text, in Markdown" } }
+  GHIssues:
+    doc: "The issues of one repository. GitHub includes pull requests in lists: see {@link GHIssue#isPullRequest()}."
+    noun: issues
+    item: GHIssue
+    list: { operation: issues/list-for-repo, options: GHIssueQuery, doc: "Lists the open issues and pull requests." }
+    create: { operation: issues/create, noun: an issue, type: GHIssue, options: GHIssueCreateOptions, params: { title: "the title" } }
+  GHPullRequests:
+    doc: "The pull requests of one repository."
+    noun: pull requests
+    item: GHPullRequestSummary
+    list: { operation: pulls/list, options: GHPullRequestQuery, doc: "Lists the open pull requests." }
+    create: { operation: pulls/create, noun: a pull request, type: GHPullRequest, options: GHPullRequestCreateOptions, params: { title: "the title", head: "the branch that has the changes, or {@code owner:branch} for a fork", base: "the branch that receives the changes" } }
+  GHPullRequestCommits:
+    doc: "The commits of one pull request."
+    noun: commits
+    item: GHCommitSummary
+    list: { operation: pulls/list-commits }
+  GHCommits:
+    doc: "The commits of one repository."
+    noun: commits
+    item: GHCommitSummary
+    list: { operation: repos/list-commits, options: GHCommitQuery, doc: "Lists the commits of the default branch." }
 
 # Why we leave out the rest. A key is a field, or Type.field, and * stands for any text.
 omitted:

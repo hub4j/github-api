@@ -93,4 +93,10 @@ public class GHPullRequestQuery extends GHOptions<GHPullRequestQuery> {
     GHPullRequestQuery newInstance() {
         return new GHPullRequestQuery();
     }
+
+    /** Adds the owner to {@code head} if it has none. GitHub ignores the value otherwise. */
+    GHPullRequestQuery withOwner(String owner) {
+        Object value = snapshot().get("head");
+        return value == null || value.toString().contains(":") ? this : put("head", owner + ":" + value);
+    }
 }

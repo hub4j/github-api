@@ -11,7 +11,8 @@ import java.util.Map;
  * What GitHub's description does not say. Unknown keys are errors, so that a typing mistake does not go unnoticed.
  */
 record Mapping(Map<String, String> temporaryNames, Map<String, EnumSpec> enums, Map<String, Map<String, Field>> groups,
-        Map<String, Type> types, Map<String, Options> options, Map<String, String> omitted) {
+        Map<String, Type> types, Map<String, Options> options, Map<String, Reference> references,
+        Map<String, Collection> collections, Map<String, String> omitted) {
 
     static Mapping parse(String yaml) {
         return new ObjectMapper().convertValue(new Yaml().load(yaml), Mapping.class);
@@ -31,6 +32,8 @@ record Mapping(Map<String, String> temporaryNames, Map<String, EnumSpec> enums, 
         groups = orEmpty(groups);
         types = orEmpty(types);
         options = orEmpty(options);
+        references = orEmpty(references);
+        collections = orEmpty(collections);
         omitted = orEmpty(omitted);
     }
 
@@ -77,6 +80,42 @@ record Mapping(Map<String, String> temporaryNames, Map<String, EnumSpec> enums, 
 
     /** One option. */
     record Value(String name, String doc, String param, String value, @JsonProperty("enum") String enumName,
-            boolean csv, String type, String clear) {
+            boolean csv, boolean owner, String type, String clear) {
+    }
+
+    /** The address of one object, with the verbs for it. The operation that reads it gives its path. */
+    record Reference(String doc, String noun, String type, String read, String update, String updateOptions,
+            String delete, Map<String, Noun> nouns, Map<String, Action> actions) {
+        Reference {
+            nouns = orEmpty(nouns);
+            actions = orEmpty(actions);
+        }
+    }
+
+    /**
+     * A way from one object to another. The generator derives the address from both paths, unless the mapping gives the
+     * endpoint. A key is a type and a name.
+     */
+    record Noun(String to, String doc, String key, String value, String endpoint) {
+    }
+
+    /** A named action: a fixed update, or an operation of its own. */
+    record Action(String doc, String set, String operation, String options, String type, String returns) {
+    }
+
+    /** Many objects, with the verbs to list, create, add and remove. */
+    record Collection(String doc, String noun, String item, ListVerb list, Create create, Change add, Change remove) {
+    }
+
+    /** How to list. */
+    record ListVerb(String operation, String options, String doc) {
+    }
+
+    /** How to create. */
+    record Create(String operation, String noun, String type, String options, Map<String, String> params) {
+    }
+
+    /** How to add or remove by name. */
+    record Change(String operation, String doc, String key, String param, String value) {
     }
 }

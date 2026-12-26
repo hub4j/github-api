@@ -3,20 +3,63 @@ package org.kohsuke.github.generator;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.MissingNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 
 /**
  * The part of GitHub's OpenAPI description that the mapping uses.
  */
 final class OpenApi {
 
+    /** What an operation does. */
+    record Operation(String method, String path, String documentation, boolean list, List<String> schemas) {
+    }
+
     private static final Set<String> PAGING = Set.of("page", "per_page");
+
+    /** Names the schemas that an operation returns. */
+    private static void addResponse(JsonNode full, JsonNode responses, ObjectNode result) {
+        JsonNode response = toMap(responses).entrySet()
+                .stream()
+                .filter(e -> e.getKey().startsWith("2"))
+                .map(Map.Entry::getValue)
+                .findFirst()
+                .orElse(MissingNode.getInstance());
+        JsonNode schema = resolve(full, response).at("/content/application~1json/schema");
+        result.put("list", schema.has("items"));
+        ArrayNode names = result.putArray("schemas");
+        JsonNode item = schema.has("items") ? schema.get("items") : schema;
+        List<JsonNode> candidates = new ArrayList<>(List.of(item));
+        for (String combination : List.of("allOf", "oneOf", "anyOf")) {
+            item.path(combination).forEach(candidates::add);
+        }
+        candidates.stream()
+                .filter(candidate -> candidate.has("$ref"))
+                .forEach(candidate -> names.add(candidate.get("$ref").asText().replaceAll(".*/", "")));
+    }
+
+    private static void addValues(JsonNode full, JsonNode operation, ObjectNode result) {
+        JsonNode body = resolve(full, operation.at("/requestBody/content/application~1json/schema"));
+        ObjectNode values = properties(full, body);
+        for (JsonNode reference : operation.path("parameters")) {
+            JsonNode parameter = resolve(full, reference);
+            if (parameter.path("in").asText().equals("query") && !PAGING.contains(parameter.path("name").asText())) {
+                values.set(parameter.path("name").asText(), resolve(full, parameter.path("schema")));
+            }
+        }
+        ArrayNode required = result.putArray("required");
+        body.path("required").forEach(required::add);
+        result.set("values", values);
+    }
 
     /** Replaces references to schemas that the mapping reaches into, because the extract has only mapped schemas. */
     private static void inline(JsonNode full, ObjectNode properties, Map<String, Mapping.Field> fields) {
@@ -35,22 +78,15 @@ final class OpenApi {
     }
 
     private static JsonNode operation(JsonNode full, String id) {
-        for (JsonNode path : full.path("paths")) {
-            for (JsonNode operation : path) {
-                if (id.equals(operation.path("operationId").asText())) {
+        for (Map.Entry<String, JsonNode> path : toMap(full.path("paths")).entrySet()) {
+            for (Map.Entry<String, JsonNode> method : toMap(path.getValue()).entrySet()) {
+                if (id.equals(method.getValue().path("operationId").asText())) {
                     ObjectNode result = new ObjectMapper().createObjectNode();
-                    JsonNode body = resolve(full, operation.at("/requestBody/content/application~1json/schema"));
-                    ObjectNode values = properties(full, body);
-                    for (JsonNode reference : operation.path("parameters")) {
-                        JsonNode parameter = resolve(full, reference);
-                        if (parameter.path("in").asText().equals("query")
-                                && !PAGING.contains(parameter.path("name").asText())) {
-                            values.set(parameter.path("name").asText(), resolve(full, parameter.path("schema")));
-                        }
-                    }
-                    ArrayNode required = result.putArray("required");
-                    body.path("required").forEach(required::add);
-                    result.set("values", values);
+                    result.put("method", method.getKey());
+                    result.put("path", path.getKey());
+                    result.put("documentation", method.getValue().at("/externalDocs/url").asText());
+                    addResponse(full, method.getValue().path("responses"), result);
+                    addValues(full, method.getValue(), result);
                     return result;
                 }
             }
@@ -118,6 +154,17 @@ final class OpenApi {
         ObjectNode operations = result.putObject("operations");
         Set<String> ids = new TreeSet<>();
         mapping.options().values().forEach(o -> ids.addAll(o.operations()));
+        mapping.references().values().forEach(r -> {
+            ids.addAll(Stream.of(r.read(), r.update(), r.delete()).filter(Objects::nonNull).toList());
+            r.actions().values().stream().map(Mapping.Action::operation).filter(Objects::nonNull).forEach(ids::add);
+        });
+        mapping.collections().values().forEach(c -> {
+            ids.add(c.list().operation());
+            Stream.of(c.add(), c.remove()).filter(Objects::nonNull).forEach(change -> ids.add(change.operation()));
+            if (c.create() != null) {
+                ids.add(c.create().operation());
+            }
+        });
         ids.forEach(id -> operations.set(id, operation(full, id)));
         removeExamples(result);
         return result;
@@ -143,6 +190,21 @@ final class OpenApi {
             fields = require(fields.path(path[i]).path("properties"), schema);
         }
         return toMap(fields);
+    }
+
+    Operation operation(String id) {
+        JsonNode operation = data.path("operations").path(id);
+        if (operation.isMissingNode()) {
+            throw new IllegalStateException(
+                    "The extract has no operation " + id + ". Pass GitHub's description to update it");
+        }
+        List<String> schemas = new ArrayList<>();
+        operation.get("schemas").forEach(schema -> schemas.add(schema.asText()));
+        return new Operation(operation.get("method").asText(),
+                operation.get("path").asText(),
+                operation.get("documentation").asText(),
+                operation.get("list").asBoolean(),
+                schemas);
     }
 
     Set<String> required(String operation) {

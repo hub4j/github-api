@@ -2910,7 +2910,54 @@
     }
   },
   "operations" : {
+    "issues/add-labels" : {
+      "method" : "post",
+      "path" : "/repos/{owner}/{repo}/issues/{issue_number}/labels",
+      "documentation" : "https://docs.github.com/rest/issues/labels#add-labels-to-an-issue",
+      "list" : true,
+      "schemas" : [ "label" ],
+      "required" : [ ],
+      "values" : {
+        "labels" : {
+          "type" : "array",
+          "minItems" : 1,
+          "description" : "The labels to add to the issue's existing labels. You can also pass an `array` of labels directly, but GitHub recommends passing an object with the `labels` key. To replace all of the labels for an issue, use \"[Set labels for an issue](https://docs.github.com/rest/issues/labels#set-labels-for-an-issue).\"",
+          "items" : {
+            "oneOf" : [ {
+              "type" : "string"
+            }, {
+              "type" : "object",
+              "properties" : {
+                "name" : {
+                  "type" : "string",
+                  "description" : "The name of the label to add."
+                },
+                "rationale" : {
+                  "type" : "string",
+                  "description" : "Optional reasoning for adding this label."
+                },
+                "suggest" : {
+                  "type" : "boolean",
+                  "description" : "If `true`, the label is stored as a pending suggestion for human review rather than applied directly."
+                },
+                "confidence" : {
+                  "type" : "string",
+                  "description" : "The confidence level for this label choice.",
+                  "enum" : [ "low", "medium", "high" ]
+                }
+              },
+              "required" : [ "name" ]
+            } ]
+          }
+        }
+      }
+    },
     "issues/create" : {
+      "method" : "post",
+      "path" : "/repos/{owner}/{repo}/issues",
+      "documentation" : "https://docs.github.com/rest/issues/issues#create-an-issue",
+      "list" : false,
+      "schemas" : [ "issue" ],
       "required" : [ "title" ],
       "values" : {
         "title" : {
@@ -3016,7 +3063,26 @@
         }
       }
     },
+    "issues/create-comment" : {
+      "method" : "post",
+      "path" : "/repos/{owner}/{repo}/issues/{issue_number}/comments",
+      "documentation" : "https://docs.github.com/rest/issues/comments#create-an-issue-comment",
+      "list" : false,
+      "schemas" : [ "issue-comment" ],
+      "required" : [ "body" ],
+      "values" : {
+        "body" : {
+          "type" : "string",
+          "description" : "The contents of the comment."
+        }
+      }
+    },
     "issues/create-label" : {
+      "method" : "post",
+      "path" : "/repos/{owner}/{repo}/labels",
+      "documentation" : "https://docs.github.com/rest/issues/labels#create-a-label",
+      "list" : false,
+      "schemas" : [ "label" ],
       "required" : [ "name" ],
       "values" : {
         "name" : {
@@ -3033,7 +3099,57 @@
         }
       }
     },
+    "issues/delete-comment" : {
+      "method" : "delete",
+      "path" : "/repos/{owner}/{repo}/issues/comments/{comment_id}",
+      "documentation" : "https://docs.github.com/rest/issues/comments#delete-an-issue-comment",
+      "list" : false,
+      "schemas" : [ ],
+      "required" : [ ],
+      "values" : { }
+    },
+    "issues/delete-label" : {
+      "method" : "delete",
+      "path" : "/repos/{owner}/{repo}/labels/{name}",
+      "documentation" : "https://docs.github.com/rest/issues/labels#delete-a-label",
+      "list" : false,
+      "schemas" : [ ],
+      "required" : [ ],
+      "values" : { }
+    },
+    "issues/get" : {
+      "method" : "get",
+      "path" : "/repos/{owner}/{repo}/issues/{issue_number}",
+      "documentation" : "https://docs.github.com/rest/issues/issues#get-an-issue",
+      "list" : false,
+      "schemas" : [ "issue" ],
+      "required" : [ ],
+      "values" : { }
+    },
+    "issues/get-comment" : {
+      "method" : "get",
+      "path" : "/repos/{owner}/{repo}/issues/comments/{comment_id}",
+      "documentation" : "https://docs.github.com/rest/issues/comments#get-an-issue-comment",
+      "list" : false,
+      "schemas" : [ "issue-comment" ],
+      "required" : [ ],
+      "values" : { }
+    },
+    "issues/get-label" : {
+      "method" : "get",
+      "path" : "/repos/{owner}/{repo}/labels/{name}",
+      "documentation" : "https://docs.github.com/rest/issues/labels#get-a-label",
+      "list" : false,
+      "schemas" : [ "label" ],
+      "required" : [ ],
+      "values" : { }
+    },
     "issues/list-comments" : {
+      "method" : "get",
+      "path" : "/repos/{owner}/{repo}/issues/{issue_number}/comments",
+      "documentation" : "https://docs.github.com/rest/issues/comments#list-issue-comments",
+      "list" : true,
+      "schemas" : [ "issue-comment" ],
       "required" : [ ],
       "values" : {
         "since" : {
@@ -3043,6 +3159,11 @@
       }
     },
     "issues/list-for-repo" : {
+      "method" : "get",
+      "path" : "/repos/{owner}/{repo}/issues",
+      "documentation" : "https://docs.github.com/rest/issues/issues#list-repository-issues",
+      "list" : true,
+      "schemas" : [ "issue" ],
       "required" : [ ],
       "values" : {
         "milestone" : {
@@ -3087,7 +3208,39 @@
         }
       }
     },
+    "issues/list-labels-for-repo" : {
+      "method" : "get",
+      "path" : "/repos/{owner}/{repo}/labels",
+      "documentation" : "https://docs.github.com/rest/issues/labels#list-labels-for-a-repository",
+      "list" : true,
+      "schemas" : [ "label" ],
+      "required" : [ ],
+      "values" : { }
+    },
+    "issues/list-labels-on-issue" : {
+      "method" : "get",
+      "path" : "/repos/{owner}/{repo}/issues/{issue_number}/labels",
+      "documentation" : "https://docs.github.com/rest/issues/labels#list-labels-for-an-issue",
+      "list" : true,
+      "schemas" : [ "label" ],
+      "required" : [ ],
+      "values" : { }
+    },
+    "issues/remove-label" : {
+      "method" : "delete",
+      "path" : "/repos/{owner}/{repo}/issues/{issue_number}/labels/{name}",
+      "documentation" : "https://docs.github.com/rest/issues/labels#remove-a-label-from-an-issue",
+      "list" : true,
+      "schemas" : [ "label" ],
+      "required" : [ ],
+      "values" : { }
+    },
     "issues/update" : {
+      "method" : "patch",
+      "path" : "/repos/{owner}/{repo}/issues/{issue_number}",
+      "documentation" : "https://docs.github.com/rest/issues/issues#update-an-issue",
+      "list" : false,
+      "schemas" : [ "issue" ],
       "required" : [ ],
       "values" : {
         "title" : {
@@ -3281,6 +3434,11 @@
       }
     },
     "issues/update-comment" : {
+      "method" : "patch",
+      "path" : "/repos/{owner}/{repo}/issues/comments/{comment_id}",
+      "documentation" : "https://docs.github.com/rest/issues/comments#update-an-issue-comment",
+      "list" : false,
+      "schemas" : [ "issue-comment" ],
       "required" : [ "body" ],
       "values" : {
         "body" : {
@@ -3290,6 +3448,11 @@
       }
     },
     "issues/update-label" : {
+      "method" : "patch",
+      "path" : "/repos/{owner}/{repo}/labels/{name}",
+      "documentation" : "https://docs.github.com/rest/issues/labels#update-a-label",
+      "list" : false,
+      "schemas" : [ "label" ],
       "required" : [ ],
       "values" : {
         "new_name" : {
@@ -3310,7 +3473,21 @@
         }
       }
     },
+    "orgs/get" : {
+      "method" : "get",
+      "path" : "/orgs/{org}",
+      "documentation" : "https://docs.github.com/rest/orgs/orgs#get-an-organization",
+      "list" : false,
+      "schemas" : [ "organization-full" ],
+      "required" : [ ],
+      "values" : { }
+    },
     "pulls/create" : {
+      "method" : "post",
+      "path" : "/repos/{owner}/{repo}/pulls",
+      "documentation" : "https://docs.github.com/rest/pulls/pulls#create-a-pull-request",
+      "list" : false,
+      "schemas" : [ "pull-request" ],
       "required" : [ "head", "base" ],
       "values" : {
         "title" : {
@@ -3349,7 +3526,21 @@
         }
       }
     },
+    "pulls/get" : {
+      "method" : "get",
+      "path" : "/repos/{owner}/{repo}/pulls/{pull_number}",
+      "documentation" : "https://docs.github.com/rest/pulls/pulls#get-a-pull-request",
+      "list" : false,
+      "schemas" : [ "pull-request" ],
+      "required" : [ ],
+      "values" : { }
+    },
     "pulls/list" : {
+      "method" : "get",
+      "path" : "/repos/{owner}/{repo}/pulls",
+      "documentation" : "https://docs.github.com/rest/pulls/pulls#list-pull-requests",
+      "list" : true,
+      "schemas" : [ "pull-request-simple" ],
       "required" : [ ],
       "values" : {
         "state" : {
@@ -3374,7 +3565,21 @@
         }
       }
     },
+    "pulls/list-commits" : {
+      "method" : "get",
+      "path" : "/repos/{owner}/{repo}/pulls/{pull_number}/commits",
+      "documentation" : "https://docs.github.com/rest/pulls/pulls#list-commits-on-a-pull-request",
+      "list" : true,
+      "schemas" : [ "commit" ],
+      "required" : [ ],
+      "values" : { }
+    },
     "pulls/merge" : {
+      "method" : "put",
+      "path" : "/repos/{owner}/{repo}/pulls/{pull_number}/merge",
+      "documentation" : "https://docs.github.com/rest/pulls/pulls#merge-a-pull-request",
+      "list" : false,
+      "schemas" : [ "pull-request-merge-result" ],
       "required" : [ ],
       "values" : {
         "commit_title" : {
@@ -3397,6 +3602,11 @@
       }
     },
     "pulls/update" : {
+      "method" : "patch",
+      "path" : "/repos/{owner}/{repo}/pulls/{pull_number}",
+      "documentation" : "https://docs.github.com/rest/pulls/pulls#update-a-pull-request",
+      "list" : false,
+      "schemas" : [ "pull-request" ],
       "required" : [ ],
       "values" : {
         "title" : {
@@ -3423,6 +3633,11 @@
       }
     },
     "repos/create-for-authenticated-user" : {
+      "method" : "post",
+      "path" : "/user/repos",
+      "documentation" : "https://docs.github.com/rest/repos/repos#create-a-repository-for-the-authenticated-user",
+      "list" : false,
+      "schemas" : [ "full-repository" ],
       "required" : [ "name" ],
       "values" : {
         "name" : {
@@ -3542,6 +3757,11 @@
       }
     },
     "repos/create-in-org" : {
+      "method" : "post",
+      "path" : "/orgs/{org}/repos",
+      "documentation" : "https://docs.github.com/rest/repos/repos#create-an-organization-repository",
+      "list" : false,
+      "schemas" : [ "full-repository" ],
       "required" : [ "name" ],
       "values" : {
         "name" : {
@@ -3671,7 +3891,39 @@
         }
       }
     },
+    "repos/delete" : {
+      "method" : "delete",
+      "path" : "/repos/{owner}/{repo}",
+      "documentation" : "https://docs.github.com/rest/repos/repos#delete-a-repository",
+      "list" : false,
+      "schemas" : [ ],
+      "required" : [ ],
+      "values" : { }
+    },
+    "repos/get" : {
+      "method" : "get",
+      "path" : "/repos/{owner}/{repo}",
+      "documentation" : "https://docs.github.com/rest/repos/repos#get-a-repository",
+      "list" : false,
+      "schemas" : [ "full-repository" ],
+      "required" : [ ],
+      "values" : { }
+    },
+    "repos/get-commit" : {
+      "method" : "get",
+      "path" : "/repos/{owner}/{repo}/commits/{ref}",
+      "documentation" : "https://docs.github.com/rest/commits/commits#get-a-commit",
+      "list" : false,
+      "schemas" : [ "commit" ],
+      "required" : [ ],
+      "values" : { }
+    },
     "repos/list-commits" : {
+      "method" : "get",
+      "path" : "/repos/{owner}/{repo}/commits",
+      "documentation" : "https://docs.github.com/rest/commits/commits#list-commits",
+      "list" : true,
+      "schemas" : [ "commit" ],
       "required" : [ ],
       "values" : {
         "sha" : {
@@ -3697,6 +3949,11 @@
       }
     },
     "repos/list-for-authenticated-user" : {
+      "method" : "get",
+      "path" : "/user/repos",
+      "documentation" : "https://docs.github.com/rest/repos/repos#list-repositories-for-the-authenticated-user",
+      "list" : true,
+      "schemas" : [ "repository" ],
       "required" : [ ],
       "values" : {
         "visibility" : {
@@ -3733,6 +3990,11 @@
       }
     },
     "repos/list-for-org" : {
+      "method" : "get",
+      "path" : "/orgs/{org}/repos",
+      "documentation" : "https://docs.github.com/rest/repos/repos#list-organization-repositories",
+      "list" : true,
+      "schemas" : [ "minimal-repository" ],
       "required" : [ ],
       "values" : {
         "type" : {
@@ -3752,6 +4014,11 @@
       }
     },
     "repos/list-for-user" : {
+      "method" : "get",
+      "path" : "/users/{username}/repos",
+      "documentation" : "https://docs.github.com/rest/repos/repos#list-repositories-for-a-user",
+      "list" : true,
+      "schemas" : [ "minimal-repository" ],
       "required" : [ ],
       "values" : {
         "type" : {
@@ -3771,6 +4038,11 @@
       }
     },
     "repos/update" : {
+      "method" : "patch",
+      "path" : "/repos/{owner}/{repo}",
+      "documentation" : "https://docs.github.com/rest/repos/repos#update-a-repository",
+      "list" : false,
+      "schemas" : [ "full-repository" ],
       "required" : [ ],
       "values" : {
         "name" : {
@@ -4019,6 +4291,24 @@
           "default" : false
         }
       }
+    },
+    "users/get-authenticated" : {
+      "method" : "get",
+      "path" : "/user",
+      "documentation" : "https://docs.github.com/rest/users/users#get-the-authenticated-user",
+      "list" : false,
+      "schemas" : [ "private-user", "public-user" ],
+      "required" : [ ],
+      "values" : { }
+    },
+    "users/get-by-username" : {
+      "method" : "get",
+      "path" : "/users/{username}",
+      "documentation" : "https://docs.github.com/rest/users/users#get-a-user",
+      "list" : false,
+      "schemas" : [ "private-user", "public-user" ],
+      "required" : [ ],
+      "values" : { }
     }
   }
 }

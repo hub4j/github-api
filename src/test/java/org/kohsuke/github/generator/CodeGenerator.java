@@ -255,7 +255,11 @@ final class CodeGenerator {
                     "com.fasterxml.jackson.annotation.JsonProperty",
                     "com.fasterxml.jackson.annotation.JsonUnwrapped",
                     "org.kohsuke.github.internal.EnumUtils"),
-            List.of("java.net.URI", "java.time.Instant", "java.util.List"),
+            List.of("java.net.URI",
+                    "java.time.Instant",
+                    "java.util.List",
+                    "java.util.Optional",
+                    "java.util.function.Consumer"),
             List.of("javax.annotation.CheckForNull"));
 
     private static final Set<String> KEYWORDS = Set.of("private", "default", "public", "protected", "package");
@@ -329,15 +333,6 @@ final class CodeGenerator {
         return names.containsKey(name.replaceFirst("\\$.*", ""));
     }
 
-    private static String javadoc(String text, String... tags) {
-        return "/**\n * " + text + "\n" + (tags.length == 0 ? "" : " *\n")
-                + Pattern.compile("^", Pattern.MULTILINE)
-                        .matcher(String.join("\n", tags))
-                        .replaceAll(" * ")
-                        .replaceFirst("^ \\* $", "")
-                + (tags.length == 0 ? "" : "\n") + " */\n";
-    }
-
     private static void omit(String omitted, Map<String, Set<String>> missing) {
         Pattern pattern = Pattern.compile(omitted.replace(".", "\\.").replace("*", ".*"));
         boolean used = false;
@@ -349,6 +344,20 @@ final class CodeGenerator {
         if (!used) {
             throw problem("omitted", "no field matches " + omitted);
         }
+    }
+
+    /** Generates the method that adds the owner to a value like {@code owner:branch}. */
+    private static String ownerMethod(String type, Mapping.Options options) {
+        return options.values()
+                .entrySet()
+                .stream()
+                .filter(value -> value.getValue().owner())
+                .map(value -> "\n/** Adds the owner to {@code " + value.getKey()
+                        + "} if it has none. GitHub ignores the value otherwise. */\n" + type
+                        + " withOwner(String owner) {\nObject value = snapshot().get(\"" + value.getKey()
+                        + "\");\nreturn value == null || value.toString().contains(\":\") ? this : put(\""
+                        + value.getKey() + "\", owner + \":\" + value);\n}\n")
+                .collect(Collectors.joining());
     }
 
     private static IllegalStateException problem(String owner, String text) {
@@ -382,6 +391,15 @@ final class CodeGenerator {
         return key.contains("_can_")
                 ? "can" + capitalize(name.replaceFirst("Can(?=[A-Z])", ""))
                 : "is" + capitalize(name);
+    }
+
+    static String javadoc(String text, String... tags) {
+        return "/**\n * " + text + "\n" + (tags.length == 0 ? "" : " *\n")
+                + Pattern.compile("^", Pattern.MULTILINE)
+                        .matcher(String.join("\n", tags))
+                        .replaceAll(" * ")
+                        .replaceFirst("^ \\* $", "")
+                + (tags.length == 0 ? "" : "\n") + " */\n";
     }
 
     private final Mapping mapping;
@@ -505,7 +523,7 @@ final class CodeGenerator {
         Map<String, Boolean> names = new TreeMap<>();
         for (Map.Entry<String, String> file : generate().entrySet()) {
             Matcher matcher = Pattern.compile("(?m)^(?:public )?(class|record|enum) (\\w+)").matcher(file.getValue());
-            boolean mapped = file.getValue().contains("Record");
+            boolean mapped = file.getValue().contains("Record") || file.getKey().endsWith("Reference");
             while (matcher.find()) {
                 boolean nested = !matcher.group(2).equals(file.getKey());
                 names.put("org.kohsuke.github." + file.getKey() + (nested ? "$" + matcher.group(2) : ""), mapped);
@@ -588,7 +606,8 @@ final class CodeGenerator {
             addOption(methods, name, options, entry.getKey(), entry.getValue());
         }
         methods.values().forEach(method -> source.append(method).append("\n"));
-        return source + "@Override\n" + type + " newInstance() {\nreturn new " + type + "();\n}\n}\n";
+        return source + "@Override\n" + type + " newInstance() {\nreturn new " + type + "();\n}\n"
+                + ownerMethod(type, options) + "}\n";
     }
 
     /** Finds the type for a schema that GitHub refers to by name. */
@@ -606,20 +625,16 @@ final class CodeGenerator {
                 .orElseThrow(() -> new IllegalStateException("No type has schema " + schemaName));
     }
 
-    private String temporary(String text) {
-        String result = text;
-        for (Map.Entry<String, String> name : mapping.temporaryNames().entrySet()) {
-            result = result.replaceAll("\\b" + name.getKey() + "\\b", name.getValue());
-        }
-        return result;
-    }
-
     private Mapping.Type type(String name) {
         Mapping.Type type = mapping.types().get(name);
         if (type == null) {
             throw new IllegalStateException("The mapping has no type " + name);
         }
         return type;
+    }
+
+    private VerbGenerator verbs(String name) {
+        return new VerbGenerator(this, openApi, mapping, name);
     }
 
     /** Generates every file, by class name. */
@@ -641,6 +656,12 @@ final class CodeGenerator {
         }
         for (Map.Entry<String, Mapping.Options> entry : mapping.options().entrySet()) {
             add(files, entry.getKey(), optionsSource(entry.getKey(), entry.getValue()));
+        }
+        for (Map.Entry<String, Mapping.Reference> entry : mapping.references().entrySet()) {
+            add(files, entry.getKey(), verbs(entry.getKey()).reference(entry.getValue()));
+        }
+        for (Map.Entry<String, Mapping.Collection> entry : mapping.collections().entrySet()) {
+            add(files, entry.getKey(), verbs(entry.getKey()).collection(entry.getValue()));
         }
         return files;
     }
@@ -682,6 +703,14 @@ final class CodeGenerator {
             }
         }
         return "[\n" + String.join(",\n", entries) + "\n]\n";
+    }
+
+    String temporary(String text) {
+        String result = text;
+        for (Map.Entry<String, String> name : mapping.temporaryNames().entrySet()) {
+            result = result.replaceAll("\\b" + name.getKey() + "\\b", name.getValue());
+        }
+        return result;
     }
 
     /** Lists what GitHub has and the mapping neither uses nor omits, so that a new extract shows new fields. */

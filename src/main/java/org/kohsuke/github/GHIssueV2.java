@@ -25,13 +25,27 @@ public class GHIssueV2 extends GHIssueReference implements GHIssueOrPullRequest 
     }
 
     /**
-     * Gets the users assigned to the issue.
+     * Gets the assigned users.
      *
      * @return the users, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
+    @Override
     public List<GHUserSummary> getAssignees() {
         return map(data.assignees(), value -> new GHUserSummary(root(), value));
+    }
+
+    /**
+     * Gets how the author relates to the repository.
+     *
+     * @return the relation, or null if GitHub did not send it
+     */
+    @CheckForNull
+    @Override
+    public GHCommentAuthorAssociation getAuthorAssociation() {
+        return EnumUtils.getNullableEnumOrDefault(GHCommentAuthorAssociation.class,
+                data.authorAssociation(),
+                GHCommentAuthorAssociation.UNKNOWN);
     }
 
     /**
@@ -57,6 +71,16 @@ public class GHIssueV2 extends GHIssueReference implements GHIssueOrPullRequest 
     }
 
     /**
+     * Gets who closed it.
+     *
+     * @return the user, or null if it is open or GitHub did not send it
+     */
+    @CheckForNull
+    public GHUserSummary getClosedBy() {
+        return get(data.closedBy(), value -> new GHUserSummary(root(), value));
+    }
+
+    /**
      * Gets the number of comments.
      *
      * @return the count, or null if GitHub did not send it
@@ -75,6 +99,16 @@ public class GHIssueV2 extends GHIssueReference implements GHIssueOrPullRequest 
     @Override
     public Instant getCreatedAt() {
         return data.createdAt();
+    }
+
+    /**
+     * Gets how many issues this one blocks, and how many block it.
+     *
+     * @return the counts, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public GHIssueDependencies getDependencies() {
+        return get(data.issueDependenciesSummary(), value -> new GHIssueDependencies(value));
     }
 
     /**
@@ -111,6 +145,17 @@ public class GHIssueV2 extends GHIssueReference implements GHIssueOrPullRequest 
     }
 
     /**
+     * Gets why someone locked the conversation, for example {@code off-topic}.
+     *
+     * @return the reason, or null if there is none
+     */
+    @CheckForNull
+    @Override
+    public String getLockReason() {
+        return data.activeLockReason();
+    }
+
+    /**
      * Gets the id that GraphQL uses.
      *
      * @return the id, or null if GitHub did not send it
@@ -130,6 +175,26 @@ public class GHIssueV2 extends GHIssueReference implements GHIssueOrPullRequest 
     @Override
     public Integer getNumber() {
         return data.number();
+    }
+
+    /**
+     * Gets when the pull request was merged.
+     *
+     * @return the time, or null if this is not a merged pull request
+     */
+    @CheckForNull
+    public Instant getPullRequestMergedAt() {
+        return get(data.pullRequest(), IssueRecord.PullRequestLink::mergedAt);
+    }
+
+    /**
+     * Gets the number of reactions of each kind.
+     *
+     * @return the counts, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public GHReactionCounts getReactions() {
+        return get(data.reactions(), value -> new GHReactionCounts(value));
     }
 
     /**
@@ -155,6 +220,16 @@ public class GHIssueV2 extends GHIssueReference implements GHIssueOrPullRequest 
     }
 
     /**
+     * Gets how many sub-issues there are, and how many are complete.
+     *
+     * @return the counts, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public GHSubIssuesProgress getSubIssues() {
+        return get(data.subIssuesSummary(), value -> new GHSubIssuesProgress(value));
+    }
+
+    /**
      * Gets the title.
      *
      * @return the title, or null if GitHub did not send it
@@ -163,6 +238,16 @@ public class GHIssueV2 extends GHIssueReference implements GHIssueOrPullRequest 
     @Override
     public String getTitle() {
         return data.title();
+    }
+
+    /**
+     * Gets the type, such as a bug or a task.
+     *
+     * @return the type, or null if it has none
+     */
+    @CheckForNull
+    public GHIssueTypeV2 getType() {
+        return get(data.type(), value -> new GHIssueTypeV2(value));
     }
 
     /**
@@ -185,6 +270,27 @@ public class GHIssueV2 extends GHIssueReference implements GHIssueOrPullRequest 
     @Override
     public GHUserSummary getUser() {
         return get(data.user(), value -> new GHUserSummary(root(), value));
+    }
+
+    /**
+     * Tells whether the pull request is a draft.
+     *
+     * @return true if the pull request is a draft, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean isDraft() {
+        return data.draft();
+    }
+
+    /**
+     * Tells whether only collaborators can comment.
+     *
+     * @return true if only collaborators can comment, or null if GitHub did not send it
+     */
+    @CheckForNull
+    @Override
+    public Boolean isLocked() {
+        return data.locked();
     }
 
     /**

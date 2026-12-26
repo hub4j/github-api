@@ -59,7 +59,7 @@ public class GHOrganizationRepositoryQuery extends GHOptions<GHOrganizationRepos
      * @return these options
      */
     public GHOrganizationRepositoryQuery sort(Sort sort) {
-        return put("sort", sort);
+        return put("sort", toSnakeCase(sort));
     }
 
     /**

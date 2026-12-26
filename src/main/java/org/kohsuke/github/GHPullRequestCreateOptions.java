@@ -35,6 +35,17 @@ public class GHPullRequestCreateOptions extends GHOptions<GHPullRequestCreateOpt
     }
 
     /**
+     * Names the repository of the head branch, if one organization owns both repositories.
+     *
+     * @param name
+     *            the name of the repository
+     * @return these options
+     */
+    public GHPullRequestCreateOptions headRepo(String name) {
+        return put("head_repo", name);
+    }
+
+    /**
      * Sets whether maintainers of the base repository can push to the head branch.
      *
      * @param allowed

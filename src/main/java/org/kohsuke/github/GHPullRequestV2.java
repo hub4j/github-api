@@ -21,6 +21,16 @@ public class GHPullRequestV2 extends GHPullRequestSummary {
     }
 
     /**
+     * Tells whether maintainers of the base repository can push to the head branch.
+     *
+     * @return true if maintainers of the base repository can push to the head branch, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean canMaintainerModify() {
+        return data.maintainerCanModify();
+    }
+
+    /**
      * Gets the number of added lines.
      *
      * @return the count, or null if GitHub did not send it
@@ -38,6 +48,16 @@ public class GHPullRequestV2 extends GHPullRequestSummary {
     @CheckForNull
     public Integer getChangedFilesCount() {
         return data.changedFiles();
+    }
+
+    /**
+     * Gets the number of comments, without those on lines of code.
+     *
+     * @return the count, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Integer getCommentsCount() {
+        return data.comments();
     }
 
     /**
@@ -82,6 +102,16 @@ public class GHPullRequestV2 extends GHPullRequestSummary {
     }
 
     /**
+     * Gets the number of comments on lines of code.
+     *
+     * @return the count, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Integer getReviewCommentsCount() {
+        return data.reviewComments();
+    }
+
+    /**
      * Tells whether GitHub can merge the pull request. GitHub works this out after a change and answers null until it
      * has finished. Call {@link #read()} later to ask again.
      *
@@ -100,6 +130,16 @@ public class GHPullRequestV2 extends GHPullRequestSummary {
     @CheckForNull
     public Boolean isMerged() {
         return data.merged();
+    }
+
+    /**
+     * Tells whether GitHub can rebase the commits onto the base branch.
+     *
+     * @return true if it can, or null if GitHub does not know yet
+     */
+    @CheckForNull
+    public Boolean isRebaseable() {
+        return data.rebaseable();
     }
 
     @Override

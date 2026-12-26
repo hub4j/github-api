@@ -6,11 +6,13 @@ import java.util.List;
 
 /** Mirrors GitHub's {@code issue} schema. */
 record IssueRecord(String body, Instant closedAt, Instant createdAt, String htmlUrl, Long id, List<LabelRecord> labels,
-        String nodeId, Integer number, String state, String title, Instant updatedAt, UserSummaryRecord user,
-        String url, String stateReason, List<UserSummaryRecord> assignees, Integer comments,
-        PullRequestLink pullRequest) {
+        String nodeId, Integer number, String state, String title, String activeLockReason,
+        List<UserSummaryRecord> assignees, String authorAssociation, Boolean locked, Instant updatedAt,
+        UserSummaryRecord user, String url, String stateReason, Integer comments, PullRequestLink pullRequest,
+        UserSummaryRecord closedBy, Boolean draft, IssueDependenciesRecord issueDependenciesSummary,
+        ReactionCountsRecord reactions, SubIssuesRecord subIssuesSummary, IssueTypeRecord type) {
 
     /** Present only when the issue is a pull request. */
-    record PullRequestLink(String url) {
+    record PullRequestLink(Instant mergedAt, String url) {
     }
 }

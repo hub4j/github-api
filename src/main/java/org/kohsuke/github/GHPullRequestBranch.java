@@ -55,4 +55,14 @@ public class GHPullRequestBranch {
     public String getSha() {
         return data.sha();
     }
+
+    /**
+     * Gets the owner of the repository of the branch.
+     *
+     * @return the user, or null if the account was deleted
+     */
+    @CheckForNull
+    public GHUserSummary getUser() {
+        return GHReference.get(data.user(), value -> new GHUserSummary(root, value));
+    }
 }

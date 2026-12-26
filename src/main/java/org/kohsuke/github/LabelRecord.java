@@ -3,7 +3,9 @@ package org.kohsuke.github;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.time.Instant;
+
 /** Mirrors GitHub's {@code label} schema. */
 record LabelRecord(Long id, String nodeId, String url, String name, String color, String description,
-        @JsonProperty("default") Boolean isDefault) {
+        @JsonProperty("default") Boolean isDefault, Instant archivedAt, UserSummaryRecord archivedBy) {
 }

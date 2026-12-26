@@ -23,6 +23,181 @@ public class GHOrganizationV2 extends GHOrganizationReference implements GHSnaps
     }
 
     /**
+     * Tells whether members can change the visibility of repositories.
+     *
+     * @return true if members can change the visibility of repositories, or null if the credentials do not belong to an
+     *         owner
+     */
+    @CheckForNull
+    public Boolean canMembersChangeRepositoryVisibility() {
+        return data.membersCanChangeRepoVisibility();
+    }
+
+    /**
+     * Tells whether members can create internal repositories.
+     *
+     * @return true if members can create internal repositories, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Boolean canMembersCreateInternalRepositories() {
+        return data.membersCanCreateInternalRepositories();
+    }
+
+    /**
+     * Tells whether members can publish GitHub Pages sites.
+     *
+     * @return true if members can publish GitHub Pages sites, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Boolean canMembersCreatePages() {
+        return data.membersCanCreatePages();
+    }
+
+    /**
+     * Tells whether members can publish private GitHub Pages sites.
+     *
+     * @return true if members can publish private GitHub Pages sites, or null if the credentials do not belong to an
+     *         owner
+     */
+    @CheckForNull
+    public Boolean canMembersCreatePrivatePages() {
+        return data.membersCanCreatePrivatePages();
+    }
+
+    /**
+     * Tells whether members can create private repositories.
+     *
+     * @return true if members can create private repositories, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Boolean canMembersCreatePrivateRepositories() {
+        return data.membersCanCreatePrivateRepositories();
+    }
+
+    /**
+     * Tells whether members can publish public GitHub Pages sites.
+     *
+     * @return true if members can publish public GitHub Pages sites, or null if the credentials do not belong to an
+     *         owner
+     */
+    @CheckForNull
+    public Boolean canMembersCreatePublicPages() {
+        return data.membersCanCreatePublicPages();
+    }
+
+    /**
+     * Tells whether members can create public repositories.
+     *
+     * @return true if members can create public repositories, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Boolean canMembersCreatePublicRepositories() {
+        return data.membersCanCreatePublicRepositories();
+    }
+
+    /**
+     * Tells whether members can create repositories.
+     *
+     * @return true if members can create repositories, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Boolean canMembersCreateRepositories() {
+        return data.membersCanCreateRepositories();
+    }
+
+    /**
+     * Tells whether members can create teams.
+     *
+     * @return true if members can create teams, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Boolean canMembersCreateTeams() {
+        return data.membersCanCreateTeams();
+    }
+
+    /**
+     * Tells whether members can delete issues.
+     *
+     * @return true if members can delete issues, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Boolean canMembersDeleteIssues() {
+        return data.membersCanDeleteIssues();
+    }
+
+    /**
+     * Tells whether members can delete repositories.
+     *
+     * @return true if members can delete repositories, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Boolean canMembersDeleteRepositories() {
+        return data.membersCanDeleteRepositories();
+    }
+
+    /**
+     * Tells whether members can fork private repositories.
+     *
+     * @return true if members can fork private repositories, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Boolean canMembersForkPrivateRepositories() {
+        return data.membersCanForkPrivateRepositories();
+    }
+
+    /**
+     * Tells whether members can invite collaborators from outside the organization.
+     *
+     * @return true if members can invite collaborators from outside the organization, or null if the credentials do not
+     *         belong to an owner
+     */
+    @CheckForNull
+    public Boolean canMembersInviteOutsideCollaborators() {
+        return data.membersCanInviteOutsideCollaborators();
+    }
+
+    /**
+     * Tells whether members can view dependency insights.
+     *
+     * @return true if members can view dependency insights, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Boolean canMembersViewDependencyInsights() {
+        return data.membersCanViewDependencyInsights();
+    }
+
+    /**
+     * Tells whether everyone with read access can create discussions.
+     *
+     * @return true if everyone with read access can create discussions, or null if the credentials do not belong to an
+     *         owner
+     */
+    @CheckForNull
+    public Boolean canReadersCreateDiscussions() {
+        return data.readersCanCreateDiscussions();
+    }
+
+    /**
+     * Gets which repositories members can create, for example {@code private}.
+     *
+     * @return the kind, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public String getAllowedRepositoryCreationType() {
+        return data.membersAllowedRepositoryCreationType();
+    }
+
+    /**
+     * Gets when an owner archived the organization.
+     *
+     * @return the time, or null if it is not archived
+     */
+    @CheckForNull
+    public Instant getArchivedAt() {
+        return data.archivedAt();
+    }
+
+    /**
      * Gets the address of the avatar image.
      *
      * @return the address, or null if GitHub did not send it
@@ -33,6 +208,16 @@ public class GHOrganizationV2 extends GHOrganizationReference implements GHSnaps
     }
 
     /**
+     * Gets the email address for bills.
+     *
+     * @return the address, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public String getBillingEmail() {
+        return data.billingEmail();
+    }
+
+    /**
      * Gets the blog address as the owner typed it, which can be any text.
      *
      * @return the text, or null if GitHub did not send it
@@ -40,6 +225,16 @@ public class GHOrganizationV2 extends GHOrganizationReference implements GHSnaps
     @CheckForNull
     public String getBlog() {
         return data.blog();
+    }
+
+    /**
+     * Gets the number of collaborators on private repositories.
+     *
+     * @return the count, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Integer getCollaboratorsCount() {
+        return data.collaborators();
     }
 
     /**
@@ -63,6 +258,26 @@ public class GHOrganizationV2 extends GHOrganizationReference implements GHSnaps
     }
 
     /**
+     * Gets the name of the default branch of new repositories.
+     *
+     * @return the name, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public String getDefaultRepositoryBranch() {
+        return data.defaultRepositoryBranch();
+    }
+
+    /**
+     * Gets what members can do in every repository, for example {@code read}.
+     *
+     * @return the permission, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public String getDefaultRepositoryPermission() {
+        return data.defaultRepositoryPermission();
+    }
+
+    /**
      * Gets the description.
      *
      * @return the description, or null if GitHub did not send it
@@ -73,6 +288,16 @@ public class GHOrganizationV2 extends GHOrganizationReference implements GHSnaps
     }
 
     /**
+     * Gets the space that the repositories use, in kilobytes.
+     *
+     * @return the size, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Integer getDiskUsage() {
+        return data.diskUsage();
+    }
+
+    /**
      * Gets the public email address.
      *
      * @return the address, or null if it is not public
@@ -80,6 +305,26 @@ public class GHOrganizationV2 extends GHOrganizationReference implements GHSnaps
     @CheckForNull
     public String getEmail() {
         return data.email();
+    }
+
+    /**
+     * Gets the number of followers.
+     *
+     * @return the count, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Integer getFollowersCount() {
+        return data.followers();
+    }
+
+    /**
+     * Gets the number of users this organization follows.
+     *
+     * @return the count, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Integer getFollowingCount() {
+        return data.following();
     }
 
     /**
@@ -143,6 +388,46 @@ public class GHOrganizationV2 extends GHOrganizationReference implements GHSnaps
     }
 
     /**
+     * Gets the number of private repositories that the organization owns.
+     *
+     * @return the count, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Integer getOwnedPrivateReposCount() {
+        return data.ownedPrivateRepos();
+    }
+
+    /**
+     * Gets the organization's plan.
+     *
+     * @return the plan, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public GHOrganizationPlan getPlan() {
+        return get(data.plan(), value -> new GHOrganizationPlan(value));
+    }
+
+    /**
+     * Gets the number of private gists.
+     *
+     * @return the count, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Integer getPrivateGistsCount() {
+        return data.privateGists();
+    }
+
+    /**
+     * Gets the number of public gists.
+     *
+     * @return the count, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Integer getPublicGistsCount() {
+        return data.publicGists();
+    }
+
+    /**
      * Gets the number of public repositories.
      *
      * @return the count, or null if GitHub did not send it
@@ -150,6 +435,128 @@ public class GHOrganizationV2 extends GHOrganizationReference implements GHSnaps
     @CheckForNull
     public Integer getPublicReposCount() {
         return data.publicRepos();
+    }
+
+    /**
+     * Gets the address that GitHub shows when it blocks a push with a secret.
+     *
+     * @return the address, or null if there is none
+     */
+    @CheckForNull
+    public String getSecretScanningPushProtectionCustomLink() {
+        return data.secretScanningPushProtectionCustomLink();
+    }
+
+    /**
+     * Gets the number of private repositories.
+     *
+     * @return the count, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Integer getTotalPrivateReposCount() {
+        return data.totalPrivateRepos();
+    }
+
+    /**
+     * Gets the name on X, formerly Twitter.
+     *
+     * @return the name, or null if there is none
+     */
+    @CheckForNull
+    public String getTwitterUsername() {
+        return data.twitterUsername();
+    }
+
+    /**
+     * Gets when the profile last changed.
+     *
+     * @return the time, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Instant getUpdatedAt() {
+        return data.updatedAt();
+    }
+
+    /**
+     * Tells whether the organization can have projects.
+     *
+     * @return true if the organization can have projects, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean hasOrganizationProjects() {
+        return data.hasOrganizationProjects();
+    }
+
+    /**
+     * Tells whether repositories can have projects.
+     *
+     * @return true if repositories can have projects, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean hasRepositoryProjects() {
+        return data.hasRepositoryProjects();
+    }
+
+    /**
+     * Tells whether comments in private repositories show the full name of their author.
+     *
+     * @return true if comments in private repositories show the full name of their author, or null if the credentials
+     *         do not belong to an owner
+     */
+    @CheckForNull
+    public Boolean isCommenterFullNameShown() {
+        return data.displayCommenterFullNameSettingEnabled();
+    }
+
+    /**
+     * Tells whether repositories can have deploy keys.
+     *
+     * @return true if repositories can have deploy keys, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Boolean isDeployKeysEnabled() {
+        return data.deployKeysEnabledForRepositories();
+    }
+
+    /**
+     * Tells whether GitHub shows an address when it blocks a push with a secret.
+     *
+     * @return true if GitHub shows an address when it blocks a push with a secret, or null if the credentials do not
+     *         belong to an owner
+     */
+    @CheckForNull
+    public Boolean isSecretScanningPushProtectionCustomLinkEnabled() {
+        return data.secretScanningPushProtectionCustomLinkEnabled();
+    }
+
+    /**
+     * Tells whether members must use two-factor authentication.
+     *
+     * @return true if members must use two-factor authentication, or null if the credentials do not belong to an owner
+     */
+    @CheckForNull
+    public Boolean isTwoFactorRequired() {
+        return data.twoFactorRequirementEnabled();
+    }
+
+    /**
+     * Tells whether GitHub verified the domain of the organization.
+     *
+     * @return true if GitHub verified the domain of the organization, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean isVerified() {
+        return data.isVerified();
+    }
+
+    /**
+     * Tells whether members must sign off commits that they make on the website.
+     *
+     * @return true if members must sign off commits that they make on the website, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean isWebCommitSignoffRequired() {
+        return data.webCommitSignoffRequired();
     }
 
     @Override

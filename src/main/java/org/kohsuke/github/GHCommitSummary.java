@@ -64,6 +64,16 @@ public class GHCommitSummary extends GHCommitReference implements GHSnapshot {
     }
 
     /**
+     * Gets the number of comments on the commit.
+     *
+     * @return the count, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Integer getCommentsCount() {
+        return get(summary.commit(), CommitSummaryRecord.GitCommit::commentCount);
+    }
+
+    /**
      * Gets when the commit was last applied, for example by a rebase.
      *
      * @return the time, or null if GitHub did not send it
@@ -132,6 +142,27 @@ public class GHCommitSummary extends GHCommitReference implements GHSnapshot {
     @CheckForNull
     public String getSha() {
         return summary.sha();
+    }
+
+    /**
+     * Gets the tree, which holds the files at the commit.
+     *
+     * @return the SHA, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getTreeSha() {
+        return get(get(summary.commit(), CommitSummaryRecord.GitCommit::tree), CommitSummaryRecord.Tree::sha);
+    }
+
+    /**
+     * Gets what GitHub found when it checked the signature.
+     *
+     * @return the result, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public GHCommitVerification getVerification() {
+        return get(get(summary.commit(), CommitSummaryRecord.GitCommit::verification),
+                value -> new GHCommitVerification(value));
     }
 
     @Override

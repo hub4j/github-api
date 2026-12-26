@@ -6,5 +6,5 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped;
 /** Mirrors GitHub's {@code pull-request} schema. */
 record PullRequestRecord(@JsonUnwrapped PullRequestSummaryRecord summary, Boolean mergeable, String mergeableState,
         Boolean merged, UserSummaryRecord mergedBy, Integer additions, Integer deletions, Integer changedFiles,
-        Integer commits) {
+        Integer commits, Integer comments, Boolean maintainerCanModify, Boolean rebaseable, Integer reviewComments) {
 }

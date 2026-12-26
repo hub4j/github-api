@@ -3,8 +3,18 @@ package org.kohsuke.github;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.time.Instant;
+import java.util.List;
+
 /** The fields that GitHub's {@code minimal-repository} and {@code repository} schemas share. */
 record RepositorySummaryRecord(Long id, String nodeId, String name, String fullName, UserSummaryRecord owner,
         String description, String url, String htmlUrl, String defaultBranch,
-        @JsonProperty("private") Boolean isPrivate, Boolean fork, Boolean archived) {
+        @JsonProperty("private") Boolean isPrivate, Boolean fork, Boolean archived, Boolean allowForking,
+        String cloneUrl, Instant createdAt, Boolean deleteBranchOnMerge, Boolean disabled, Integer forksCount,
+        Boolean hasDiscussions, Boolean hasDownloads, Boolean hasIssues, Boolean hasPages, Boolean hasProjects,
+        Boolean hasPullRequests, Boolean hasWiki, String homepage, Boolean isTemplate, String language,
+        LicenseSummaryRecord license, String mirrorUrl, Integer openIssuesCount,
+        RepositoryPermissionsRecord permissions, String pullRequestCreationPolicy, Instant pushedAt, Integer size,
+        String sshUrl, Integer stargazersCount, List<String> topics, Instant updatedAt, String visibility,
+        Boolean webCommitSignoffRequired) {
 }

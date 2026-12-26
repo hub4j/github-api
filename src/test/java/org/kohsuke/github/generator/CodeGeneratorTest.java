@@ -7,6 +7,7 @@ import org.junit.Test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -32,8 +33,15 @@ public class CodeGeneratorTest {
                 "topics": {"type": "array", "items": {"type": "string"}},
                 "owner": {"$ref": "#/components/schemas/nullable-person"},
                 "detail": {"$ref": "#/components/schemas/detail"},
+                "has_wiki": {"type": "boolean"},
+                "is_template": {"type": "boolean"},
+                "members_can_fork": {"type": "boolean"},
+                "+1": {"type": "integer"},
+                "level": {"$ref": "#/components/schemas/level"},
                 "secret": {"type": "string"}}},
-              "detail": {"type": "object", "properties": {"note": {"type": "string"}}},
+              "level": {"type": "string", "enum": ["LOW", "HIGH"]},
+              "detail": {"type": "object", "properties": {"note": {"type": "string"}, "extra": {"type": "string"}}},
+              "nullable-person": {"properties": {"login": {"type": "string"}}},
               "person": {"properties": {"login": {"type": "string", "example": "x"}}}}},
              "paths": {"/things": {
                "get": {"operationId": "things/list", "parameters": [
@@ -45,6 +53,10 @@ public class CodeGeneratorTest {
                    "name": {"type": "string"},
                    "note": {"type": "string"},
                    "size": {"type": "integer"},
+                   "team_id": {"type": "integer"},
+                   "number": {"oneOf": [{"type": "string"}, {"type": "integer"}]},
+                   "title": {"type": "string", "enum": ["PR_TITLE", "BLANK"]},
+                   "policy": {"type": "string", "enum": ["all", "members_only"]},
                    "tags": {"type": "array", "items": {"type": "string"}}}}}}}}}}}
             """;
 
@@ -83,6 +95,12 @@ public class CodeGeneratorTest {
                 + "    fields:\n" + fields + "enums:\n  GHIssueStateReason: { external: true }\n").get(file);
     }
 
+    private static String unmapped(String yaml) throws IOException {
+        Mapping mapping = Mapping.parse(yaml);
+        return new CodeGenerator(new OpenApi(OpenApi.extract(new ObjectMapper().readTree(DESCRIPTION), mapping)),
+                mapping).unmapped();
+    }
+
     /** GitHub leaves out the format of some addresses. The mapping then has to say which type the getter returns. */
     @Test
     public void addressWithoutFormatNeedsType() throws IOException {
@@ -91,6 +109,15 @@ public class CodeGeneratorTest {
         String field = "      icon_url: { doc: \"Gets it.\", returns: \"it\", type: ";
         assertThat(thing(field + "URI }\n"), containsString("public URI getIconUrl()"));
         assertThat(thing(field + "String }\n"), containsString("public String getIconUrl()"));
+    }
+
+    /** Yes-or-no fields read like questions. */
+    @Test
+    public void booleanNames() throws IOException {
+        String code = thing("      has_wiki: " + DOC + "      is_template: " + DOC + "      members_can_fork: " + DOC);
+        assertThat(code, containsString("public Boolean hasWiki()"));
+        assertThat(code, containsString("public Boolean isTemplate()"));
+        assertThat(code, containsString("public Boolean canMembersFork()"));
     }
 
     /**
@@ -109,9 +136,26 @@ public class CodeGeneratorTest {
                     flat(Files.readString(path)),
                     equalTo(flat(file.getValue())));
         }
+        for (Path path : List.of(CodeGenerator.REFLECTION, CodeGenerator.NO_REFLECTION)) {
+            String current = Files.readString(path);
+            CodeGenerator generator = CodeGenerator.fromRepository();
+            assertThat(path + " is out of date",
+                    current,
+                    equalTo(path == CodeGenerator.REFLECTION
+                            ? generator.reflectionConfig(current)
+                            : generator.noReflectionList(current)));
+        }
         assertThat("unmapped.txt is out of date",
                 Files.readString(CodeGenerator.UNMAPPED),
                 equalTo(CodeGenerator.fromRepository().unmapped()));
+    }
+
+    /** Some JSON names are not Java names. */
+    @Test
+    public void componentName() throws IOException {
+        String code = thing("      \"+1\": { component: plusOne, doc: \"Gets it.\", returns: \"it\" }\n");
+        assertThat(code, containsString("@JsonProperty(\"+1\") Integer plusOne"));
+        assertThat(code, containsString("getPlusOne()"));
     }
 
     /** A field without a text is in the record only. */
@@ -132,6 +176,16 @@ public class CodeGeneratorTest {
                 containsString("GHIssueStateReason has no value for open"));
     }
 
+    /** GitHub defines some enums by name. */
+    @Test
+    public void namedEnumIsChecked() {
+        assertThat(
+                assertThrows(IllegalStateException.class,
+                        () -> thing("      level: { doc: \"Gets it.\", returns: \"it\", enum: GHIssueStateReason }\n"))
+                        .getMessage(),
+                containsString("GHIssueStateReason has no value for HIGH"));
+    }
+
     /** A getter can reach into a nested object, and a missing object gives null. */
     @Test
     public void nestedFields() throws IOException {
@@ -139,6 +193,20 @@ public class CodeGeneratorTest {
                 + "          note: " + DOC);
         assertThat(code, containsString("record Detail(String note)"));
         assertThat(code, containsString("return GHReference.get(data.detail(), ThingRecord.Detail::note);"));
+    }
+
+    /** A field that we leave out needs a reason, and a reason needs a field. */
+    @Test
+    public void omittedFields() throws IOException {
+        String mapping = PERSON + "  GHThing:\n    doc: \"x\"\n    schemas: [thing]\n    record: ThingRecord\n"
+                + "    fields: { detail: { record: Detail, recordDoc: \"x\", fields: { note: {} } } }\nomitted:\n"
+                + "  \"*e*\": \"Has an e.\"\n  GHThing.id: \"Not needed.\"\n";
+        assertThat(unmapped(mapping),
+                equalTo("GHThing: +1\nGHThing: has_wiki\nGHThing: html_url\nGHThing: icon_url\nGHThing: topics\nGHThing: total\n"));
+        assertThat(
+                assertThrows(IllegalStateException.class, () -> unmapped(mapping + "  GHThing.idd: \"x\"\n"))
+                        .getMessage(),
+                containsString("omitted: no field matches GHThing.idd"));
     }
 
     /** Setters take their types from the operation. */
@@ -153,6 +221,22 @@ public class CodeGeneratorTest {
         assertThat(code, containsString("public GHThingOptions size(int size)"));
         assertThat(code, containsString("tags(String... tags)"));
         assertThat(code, containsString("return put(\"tags\", List.of(tags));"));
+    }
+
+    /** GitHub spells enum values in several ways, and ids are long. */
+    @Test
+    public void optionSpellings() throws IOException {
+        String code = options("    operations: [things/create]\n    required: [name]\n    enums:\n"
+                + "      Policy: { doc: \"x\", values: { ALL: \"x\", MEMBERS_ONLY: \"x\" } }\n"
+                + "      Title: { doc: \"x\", values: { BLANK: \"x\", PR_TITLE: \"x\" } }\n    values:\n"
+                + "      number: { doc: \"x\", value: \"x\", type: int }\n"
+                + "      policy: { doc: \"x\", value: \"x\", enum: Policy }\n"
+                + "      team_id: { doc: \"x\", value: \"x\" }\n"
+                + "      title: { doc: \"x\", value: \"x\", enum: Title }\n");
+        assertThat(code, containsString("number(int number)"));
+        assertThat(code, containsString("put(\"policy\", toSnakeCase(policy))"));
+        assertThat(code, containsString("teamId(long teamId)"));
+        assertThat(code, containsString("put(\"title\", toUpperCase(title))"));
     }
 
     /** A query sends times as text. */
@@ -192,19 +276,13 @@ public class CodeGeneratorTest {
     /** What GitHub has and the mapping lacks is listed, so that an update shows new fields. */
     @Test
     public void unmappedFieldsAreListed() throws IOException {
-        JsonNode description = new ObjectMapper().readTree(DESCRIPTION);
-        Mapping mapping = Mapping.parse(PERSON + "options:\n  GHThingOptions:\n    doc: \"x\"\n"
-                + "    operations: [things/list]\n    values: { since: { doc: \"x\", value: \"x\" } }\n");
-        assertThat(new CodeGenerator(new OpenApi(OpenApi.extract(description, mapping)), mapping).unmapped(),
-                equalTo("GHThingOptions: sort\n"));
-    }
-
-    /** The compiler must see required values, so options that hide one stop the generator. */
-    @Test
-    public void unmappedRequiredValueFails() {
         assertThat(
-                assertThrows(IllegalStateException.class,
-                        () -> options("    operations: [things/create]\n    values: {}\n")).getMessage(),
-                containsString("things/create requires name"));
+                unmapped(PERSON + "options:\n  GHThingOptions:\n    doc: \"x\"\n"
+                        + "    operations: [things/list]\n    values: { since: { doc: \"x\", value: \"x\" } }\n"),
+                equalTo("GHThingOptions: sort\n"));
+        assertThat("nested fields too",
+                unmapped("types:\n  GHThing:\n    doc: \"x\"\n    schemas: [thing]\n    record: ThingRecord\n"
+                        + "    fields: { detail: { record: Detail, recordDoc: \"x\", fields: { note: {} } } }\n"),
+                containsString("GHThing: detail.extra\n"));
     }
 }

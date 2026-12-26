@@ -12,7 +12,8 @@ record CommitSummaryRecord(String sha, String nodeId, String url, String htmlUrl
         UserSummaryRecord author, UserSummaryRecord committer, List<Parent> parents) {
 
     /** The commit as Git stores it. */
-    record GitCommit(String message, Signature author, Signature committer) {
+    record GitCommit(String message, Signature author, Signature committer, Integer commentCount, Tree tree,
+            CommitVerificationRecord verification) {
     }
 
     /** A parent commit. */
@@ -21,5 +22,9 @@ record CommitSummaryRecord(String sha, String nodeId, String url, String htmlUrl
 
     /** Who did something, and when. */
     record Signature(String name, String email, Instant date) {
+    }
+
+    /** The files at the commit. */
+    record Tree(String sha) {
     }
 }

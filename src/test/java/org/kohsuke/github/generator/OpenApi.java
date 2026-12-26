@@ -61,7 +61,12 @@ final class OpenApi {
     private static ObjectNode properties(JsonNode full, JsonNode schema) {
         JsonNode resolved = resolve(full, schema);
         ObjectNode result = new ObjectMapper().createObjectNode();
-        resolved.path("properties").fields().forEachRemaining(p -> result.set(p.getKey(), p.getValue().deepCopy()));
+        resolved.path("properties").fields().forEachRemaining(p -> {
+            // An enum or a simple type has no Java type of its own, so its definition moves to the field
+            JsonNode target = resolve(full, p.getValue());
+            boolean object = target.has("properties") || target.has("allOf") || target.has("anyOf");
+            result.set(p.getKey(), (object ? p.getValue() : target).deepCopy());
+        });
         for (String combination : List.of("allOf", "oneOf", "anyOf")) {
             resolved.path(combination).forEach(part -> result.setAll(properties(full, part)));
         }

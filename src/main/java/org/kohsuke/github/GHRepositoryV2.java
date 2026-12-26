@@ -3,6 +3,7 @@ package org.kohsuke.github;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
+import org.kohsuke.github.internal.EnumUtils;
 
 import javax.annotation.CheckForNull;
 
@@ -17,6 +18,40 @@ public class GHRepositoryV2 extends GHRepositorySummary {
     GHRepositoryV2(@JacksonInject GitHub root, RepositoryRecord data) {
         super(root, data.summary());
         this.data = data;
+    }
+
+    /**
+     * Gets the code of conduct.
+     *
+     * @return the code of conduct, or null if GitHub found none
+     */
+    @CheckForNull
+    public GHCodeOfConduct getCodeOfConduct() {
+        return get(data.codeOfConduct(), value -> new GHCodeOfConduct(value));
+    }
+
+    /**
+     * Gets what GitHub proposes as the text of merge commits.
+     *
+     * @return the setting, or null if the credentials do not allow pushing
+     */
+    @CheckForNull
+    public GHMergeCommitMessage getMergeCommitMessage() {
+        return EnumUtils.getNullableEnumOrDefault(GHMergeCommitMessage.class,
+                data.mergeCommitMessage(),
+                GHMergeCommitMessage.UNKNOWN);
+    }
+
+    /**
+     * Gets what GitHub proposes as the title of merge commits.
+     *
+     * @return the setting, or null if the credentials do not allow pushing
+     */
+    @CheckForNull
+    public GHMergeCommitTitle getMergeCommitTitle() {
+        return EnumUtils.getNullableEnumOrDefault(GHMergeCommitTitle.class,
+                data.mergeCommitTitle(),
+                GHMergeCommitTitle.UNKNOWN);
     }
 
     /**
@@ -50,6 +85,30 @@ public class GHRepositoryV2 extends GHRepositorySummary {
     }
 
     /**
+     * Gets what GitHub proposes as the text of squashed commits.
+     *
+     * @return the setting, or null if the credentials do not allow pushing
+     */
+    @CheckForNull
+    public GHSquashMergeCommitMessage getSquashMergeCommitMessage() {
+        return EnumUtils.getNullableEnumOrDefault(GHSquashMergeCommitMessage.class,
+                data.squashMergeCommitMessage(),
+                GHSquashMergeCommitMessage.UNKNOWN);
+    }
+
+    /**
+     * Gets what GitHub proposes as the title of squashed commits.
+     *
+     * @return the setting, or null if the credentials do not allow pushing
+     */
+    @CheckForNull
+    public GHSquashMergeCommitTitle getSquashMergeCommitTitle() {
+        return EnumUtils.getNullableEnumOrDefault(GHSquashMergeCommitTitle.class,
+                data.squashMergeCommitTitle(),
+                GHSquashMergeCommitTitle.UNKNOWN);
+    }
+
+    /**
      * Gets the number of users who watch the repository.
      *
      * @return the count, or null if GitHub did not send it
@@ -57,6 +116,78 @@ public class GHRepositoryV2 extends GHRepositorySummary {
     @CheckForNull
     public Integer getSubscribersCount() {
         return data.subscribersCount();
+    }
+
+    /**
+     * Gets the repository that this one was created from.
+     *
+     * @return the template, or null if there is none
+     */
+    @CheckForNull
+    public GHRepositorySummary getTemplateRepository() {
+        return get(data.templateRepository(), value -> new GHRepositorySummary(root(), value));
+    }
+
+    /**
+     * Tells whether pull requests can use auto-merge.
+     *
+     * @return true if pull requests can use auto-merge, or null if the credentials do not allow pushing
+     */
+    @CheckForNull
+    public Boolean isAllowAutoMerge() {
+        return data.allowAutoMerge();
+    }
+
+    /**
+     * Tells whether pull requests can merge with a merge commit.
+     *
+     * @return true if pull requests can merge with a merge commit, or null if the credentials do not allow pushing
+     */
+    @CheckForNull
+    public Boolean isAllowMergeCommit() {
+        return data.allowMergeCommit();
+    }
+
+    /**
+     * Tells whether pull requests can merge by rebasing.
+     *
+     * @return true if pull requests can merge by rebasing, or null if the credentials do not allow pushing
+     */
+    @CheckForNull
+    public Boolean isAllowRebaseMerge() {
+        return data.allowRebaseMerge();
+    }
+
+    /**
+     * Tells whether pull requests can merge by squashing.
+     *
+     * @return true if pull requests can merge by squashing, or null if the credentials do not allow pushing
+     */
+    @CheckForNull
+    public Boolean isAllowSquashMerge() {
+        return data.allowSquashMerge();
+    }
+
+    /**
+     * Tells whether people can always update the head branch of a pull request that is behind.
+     *
+     * @return true if people can always update the head branch of a pull request that is behind, or null if the
+     *         credentials do not allow pushing
+     */
+    @CheckForNull
+    public Boolean isAllowUpdateBranch() {
+        return data.allowUpdateBranch();
+    }
+
+    /**
+     * Tells whether anyone can read the repository over the Git protocol, on GitHub Enterprise Server.
+     *
+     * @return true if anyone can read the repository over the Git protocol, on GitHub Enterprise Server, or null if
+     *         GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean isAnonymousAccessEnabled() {
+        return data.anonymousAccessEnabled();
     }
 
     @Override

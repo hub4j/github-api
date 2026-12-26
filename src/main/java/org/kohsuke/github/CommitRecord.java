@@ -6,11 +6,7 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import java.util.List;
 
 /** A commit with the fields that only a single read returns. */
-record CommitRecord(@JsonUnwrapped CommitSummaryRecord summary, Stats stats, List<ChangedFile> files) {
-
-    /** A file that the commit changed. */
-    record ChangedFile(String filename, String status, Integer additions, Integer deletions) {
-    }
+record CommitRecord(@JsonUnwrapped CommitSummaryRecord summary, Stats stats, List<CommitFileRecord> files) {
 
     /** Line counts. */
     record Stats(Integer additions, Integer deletions, Integer total) {

@@ -6,6 +6,9 @@ import java.util.List;
 
 /** Mirrors GitHub's {@code pull-request-simple} schema. */
 record PullRequestSummaryRecord(String body, Instant closedAt, Instant createdAt, String htmlUrl, Long id,
-        List<LabelRecord> labels, String nodeId, Integer number, String state, String title, Instant updatedAt,
-        UserSummaryRecord user, String url, Boolean draft, BranchRecord head, BranchRecord base, Instant mergedAt) {
+        List<LabelRecord> labels, String nodeId, Integer number, String state, String title, String activeLockReason,
+        List<UserSummaryRecord> assignees, String authorAssociation, Boolean locked, Instant updatedAt,
+        UserSummaryRecord user, String url, Boolean draft, BranchRecord head, BranchRecord base, Instant mergedAt,
+        AutoMergeRecord autoMerge, String diffUrl, String mergeCommitSha, String patchUrl,
+        List<UserSummaryRecord> requestedReviewers) {
 }

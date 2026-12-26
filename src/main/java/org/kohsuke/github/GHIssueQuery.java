@@ -79,6 +79,28 @@ public class GHIssueQuery extends GHOptions<GHIssueQuery> {
     }
 
     /**
+     * Selects issues that mention a user.
+     *
+     * @param login
+     *            the login
+     * @return these options
+     */
+    public GHIssueQuery mentioned(String login) {
+        return put("mentioned", login);
+    }
+
+    /**
+     * Selects by milestone.
+     *
+     * @param milestone
+     *            the number, {@code none} or {@code *} for any
+     * @return these options
+     */
+    public GHIssueQuery milestone(String milestone) {
+        return put("milestone", milestone);
+    }
+
+    /**
      * Selects issues that changed at or after a time.
      *
      * @param time
@@ -109,6 +131,17 @@ public class GHIssueQuery extends GHOptions<GHIssueQuery> {
      */
     public GHIssueQuery state(State state) {
         return put("state", state);
+    }
+
+    /**
+     * Selects by type.
+     *
+     * @param type
+     *            the name, {@code none} or {@code *} for any
+     * @return these options
+     */
+    public GHIssueQuery type(String type) {
+        return put("type", type);
     }
 
     @Override

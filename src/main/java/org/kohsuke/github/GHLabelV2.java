@@ -4,6 +4,8 @@ package org.kohsuke.github;
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
 
+import java.time.Instant;
+
 import javax.annotation.CheckForNull;
 
 /**
@@ -17,6 +19,26 @@ public class GHLabelV2 extends GHLabelReference implements GHSnapshot {
     GHLabelV2(@JacksonInject GitHub root, LabelRecord data) {
         super(root, GHEndpoint.inRepository(root, data.url(), "labels", data.name()));
         this.data = data;
+    }
+
+    /**
+     * Gets when someone archived the label.
+     *
+     * @return the time, or null if it is not archived
+     */
+    @CheckForNull
+    public Instant getArchivedAt() {
+        return data.archivedAt();
+    }
+
+    /**
+     * Gets who archived the label.
+     *
+     * @return the user, or null if it is not archived
+     */
+    @CheckForNull
+    public GHUserSummary getArchivedBy() {
+        return get(data.archivedBy(), value -> new GHUserSummary(root(), value));
     }
 
     /**

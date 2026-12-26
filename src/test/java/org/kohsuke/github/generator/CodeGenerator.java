@@ -56,7 +56,7 @@ final class CodeGenerator {
                 components.add(add(field.getKey(),
                         field.getValue(),
                         schemas.get(0).get(field.getKey()),
-                        new Expression(variable + "." + component(field.getKey()) + "()", false),
+                        new Expression(variable + "." + component(field.getKey(), field.getValue()) + "()", false),
                         inherited.contains(field.getKey())));
             }
         }
@@ -82,8 +82,10 @@ final class CodeGenerator {
                         list,
                         override);
             }
-            String annotation = KEYWORDS.contains(key) ? "@JsonProperty(\"" + key + "\") " : "";
-            return annotation + (list ? "List<" + component + ">" : component) + " " + component(key);
+            String annotation = KEYWORDS.contains(key) || field.component() != null
+                    ? "@JsonProperty(\"" + key + "\") "
+                    : "";
+            return annotation + (list ? "List<" + component + ">" : component) + " " + component(key, field);
         }
 
         private String addNested(Mapping.Field field, JsonNode schema, Expression path) throws IOException {
@@ -93,7 +95,7 @@ final class CodeGenerator {
             List<String> parts = new ArrayList<>();
             for (Map.Entry<String, Mapping.Field> child : field.fields().entrySet()) {
                 String step = (isReference() ? "" : "GHReference.") + (path.list() ? "map(" : "get(")
-                        + path.expression() + ", " + record + "::" + component(child.getKey()) + ")";
+                        + path.expression() + ", " + record + "::" + component(child.getKey(), child.getValue()) + ")";
                 parts.add(add(child.getKey(),
                         child.getValue(),
                         schemas.get(child.getKey()),
@@ -114,7 +116,7 @@ final class CodeGenerator {
                 if (!fieldsOf(type).containsKey(field.group(1))) {
                     throw problem(name, "the address uses " + field.group(1) + ", which is not in the mapping");
                 }
-                return variable + "." + component(field.group(1)) + "()";
+                return variable + "." + component(field.group(1), fieldsOf(type).get(field.group(1))) + "()";
             });
         }
 
@@ -138,8 +140,12 @@ final class CodeGenerator {
                 Mapping.Type other = type(target);
                 stored = other.record();
                 result = temporary(target);
+                String client = isReference() ? "root(), " : "root, ";
                 expression = prefix + (path.list() ? "map(" : "get(") + expression + ", value -> new " + result + "("
-                        + (isReference() ? "root()" : "root") + ", value))";
+                        + (needsClient(other) ? client : "") + "value))";
+            } else if ("Instant".equals(target)) {
+                stored = target;
+                result = target;
             } else if (target != null && !Set.of("String", "URI").contains(target)) {
                 throw problem(name, key + " has unknown type " + target);
             } else if (field.doc() != null && target == null && key.endsWith("_url") && !schema.has("format")) {
@@ -152,9 +158,7 @@ final class CodeGenerator {
                 throw problem(name, key + " needs a type or a record");
             }
             if (field.doc() != null) {
-                String getter = field.name() != null
-                        ? field.name()
-                        : (result.equals("Boolean") ? "is" : "get") + capitalize(camel(key));
+                String getter = getterName(key, field, path.list() ? "List" : result);
                 source.put(getter,
                         javadoc(temporary(field.doc()), "@return " + field.returnText()) + "@CheckForNull\n"
                                 + (override ? "@Override\n" : "") + "public "
@@ -178,21 +182,6 @@ final class CodeGenerator {
             return !type.isPart();
         }
 
-        /** Finds the type for a schema that GitHub refers to by name. */
-        private String referenced(JsonNode schema) {
-            if (!schema.has("$ref")) {
-                return null;
-            }
-            String schemaName = schema.get("$ref").asText().replaceAll(".*/(nullable-)?", "");
-            return mapping.types()
-                    .entrySet()
-                    .stream()
-                    .filter(e -> e.getValue().schemas().contains(schemaName))
-                    .map(Map.Entry::getKey)
-                    .findFirst()
-                    .orElseThrow(() -> problem(name, "no type has schema " + schemaName));
-        }
-
         private String scalar(String key, JsonNode schema) {
             return switch (schema.path("type").asText()) {
                 case "boolean" -> "Boolean";
@@ -207,7 +196,7 @@ final class CodeGenerator {
         String classSource() {
             String java = temporary(name);
             boolean part = type.isPart();
-            boolean root = !part || String.join("", source.values()).contains("root");
+            boolean root = needsClient(type);
             String parent = part
                     ? ""
                     : " extends " + temporary(type.summary() == null ? type.reference() : type.summary());
@@ -247,12 +236,15 @@ final class CodeGenerator {
                     + (nested.isEmpty() ? "" : "\n") + String.join("\n", nested.values()) + "}\n";
         }
     }
+
     static final Path SOURCES = Path.of("src/main/java/org/kohsuke/github");
+
+    static final Path REFLECTION = Path
+            .of("src/main/resources/META-INF/native-image/org.kohsuke/github-api/reflect-config.json");
+    static final Path NO_REFLECTION = Path.of("src/test/resources/no-reflect-and-serialization-list");
     static final Path UNMAPPED = Path.of("src/generator/unmapped.txt");
     private static final Path EXTRACT = Path.of("src/generator/openapi.json");
-
     private static final Path MAPPING = Path.of("src/generator/mapping.yaml");
-
     private static final String HEADER = "// Generated by CodeGenerator. Do not edit: see docs/v2/generator.md\n"
             + "package org.kohsuke.github;\n\n";
 
@@ -289,6 +281,23 @@ final class CodeGenerator {
             Files.writeString(SOURCES.resolve(file.getKey() + ".java"), file.getValue());
         }
         Files.writeString(UNMAPPED, generator.unmapped());
+        Files.writeString(REFLECTION, generator.reflectionConfig(Files.readString(REFLECTION)));
+        Files.writeString(NO_REFLECTION, generator.noReflectionList(Files.readString(NO_REFLECTION)));
+    }
+
+    private static void addMissing(String prefix,
+            Map<String, Mapping.Field> fields,
+            Map<String, JsonNode> schema,
+            Set<String> missing) {
+        schema.forEach((key, value) -> {
+            Mapping.Field field = fields.get(key);
+            if (field == null) {
+                missing.add(prefix + key);
+            } else if (field.fields() != null) {
+                JsonNode object = value.has("items") ? value.get("items") : value;
+                addMissing(prefix + key + ".", field.fields(), OpenApi.toMap(object.path("properties")), missing);
+            }
+        });
     }
 
     private static String camel(String name) {
@@ -299,8 +308,11 @@ final class CodeGenerator {
         return Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 
-    private static String component(String field) {
-        return KEYWORDS.contains(field) ? "is" + capitalize(field) : camel(field);
+    private static String component(String key, Mapping.Field field) {
+        if (field.component() != null) {
+            return field.component();
+        }
+        return KEYWORDS.contains(key) ? "is" + capitalize(key) : camel(key);
     }
 
     private static String constant(String value) {
@@ -313,6 +325,10 @@ final class CodeGenerator {
         return values;
     }
 
+    private static boolean isGenerated(String name, Map<String, Boolean> names) {
+        return names.containsKey(name.replaceFirst("\\$.*", ""));
+    }
+
     private static String javadoc(String text, String... tags) {
         return "/**\n * " + text + "\n" + (tags.length == 0 ? "" : " *\n")
                 + Pattern.compile("^", Pattern.MULTILINE)
@@ -322,14 +338,52 @@ final class CodeGenerator {
                 + (tags.length == 0 ? "" : "\n") + " */\n";
     }
 
+    private static void omit(String omitted, Map<String, Set<String>> missing) {
+        Pattern pattern = Pattern.compile(omitted.replace(".", "\\.").replace("*", ".*"));
+        boolean used = false;
+        for (Map.Entry<String, Set<String>> entry : missing.entrySet()) {
+            used |= entry.getValue()
+                    .removeIf(field -> pattern.matcher(field).matches()
+                            || pattern.matcher(entry.getKey() + "." + field).matches());
+        }
+        if (!used) {
+            throw problem("omitted", "no field matches " + omitted);
+        }
+    }
+
     private static IllegalStateException problem(String owner, String text) {
         return new IllegalStateException(owner + ": " + text);
+    }
+
+    /** Says how to send an enum: GHOptions writes {@code long-running} unless told otherwise. */
+    private static String spelling(Set<String> values) {
+        if (values.stream().allMatch(value -> value.equals(value.toUpperCase(Locale.ROOT)))) {
+            return "toUpperCase(?)";
+        }
+        return values.stream().anyMatch(value -> value.contains("_")) ? "toSnakeCase(?)" : "?";
     }
 
     static CodeGenerator fromRepository() throws IOException {
         return new CodeGenerator(new OpenApi(new ObjectMapper().readTree(EXTRACT.toFile())),
                 Mapping.parse(Files.readString(MAPPING)));
     }
+    /** Names a getter: {@code hasWiki}, {@code canMembersFork}, {@code isTemplate} or {@code getSize}. */
+    static String getterName(String key, Mapping.Field field, String type) {
+        if (field.name() != null) {
+            return field.name();
+        }
+        String name = field.component() == null ? camel(key) : field.component();
+        if (!type.equals("Boolean")) {
+            return "get" + capitalize(name);
+        }
+        if (key.startsWith("has_") || key.startsWith("is_")) {
+            return name;
+        }
+        return key.contains("_can_")
+                ? "can" + capitalize(name.replaceFirst("Can(?=[A-Z])", ""))
+                : "is" + capitalize(name);
+    }
+
     private final Mapping mapping;
 
     private final OpenApi openApi;
@@ -377,6 +431,9 @@ final class CodeGenerator {
         String expression = param;
         if (value.enumName() != null) {
             type = temporary(value.enumName());
+            expression = spelling(enumValues(schema)).replace("?", param);
+        } else if (value.type() != null) {
+            type = value.type();
         } else if (value.csv()) {
             type = "String...";
             expression = "String.join(\",\", " + param + ")";
@@ -389,9 +446,10 @@ final class CodeGenerator {
         } else {
             type = switch (schema.path("type").asText()) {
                 case "boolean" -> "boolean";
-                case "integer" -> schema.path("format").asText().equals("int64") ? "long" : "int";
-                case "object" -> throw problem(owner, key + " is an object, which options do not support");
-                default -> "String";
+                case "integer" ->
+                    key.endsWith("_id") || schema.path("format").asText().equals("int64") ? "long" : "int";
+                case "string" -> "String";
+                default -> throw problem(owner, key + " needs a type");
             };
         }
         String returns = "@return these options";
@@ -435,18 +493,25 @@ final class CodeGenerator {
         if (own != null && !constants.containsAll(own.values().keySet())) {
             throw problem(owner, name + " has values that GitHub does not accept: it accepts " + values);
         }
-        for (String value : values) {
-            // GHOptions turns every other underscore into a hyphen
-            if (value.contains("_") && !value.equals("full_name") && !name.equals("GHIssueStateReason")
-                    || !value.equals(value.toLowerCase(Locale.ROOT))) {
-                throw problem(owner, "GHOptions cannot send " + value + " of " + name);
-            }
-        }
     }
 
     private String classDoc(String name, String doc) {
         return temporary(doc)
                 + (mapping.temporaryNames().containsKey(name) ? " Named {@code " + name + "} in the 2.x package." : "");
+    }
+
+    /** Names every generated class, including nested ones, and tells whether Jackson uses it. */
+    private Map<String, Boolean> classNames() throws IOException {
+        Map<String, Boolean> names = new TreeMap<>();
+        for (Map.Entry<String, String> file : generate().entrySet()) {
+            Matcher matcher = Pattern.compile("(?m)^(?:public )?(class|record|enum) (\\w+)").matcher(file.getValue());
+            boolean mapped = file.getValue().contains("Record");
+            while (matcher.find()) {
+                boolean nested = !matcher.group(2).equals(file.getKey());
+                names.put("org.kohsuke.github." + file.getKey() + (nested ? "$" + matcher.group(2) : ""), mapped);
+            }
+        }
+        return names;
     }
 
     private String enumBody(String name, Mapping.EnumSpec spec) {
@@ -473,6 +538,34 @@ final class CodeGenerator {
         return fields;
     }
 
+    private Set<String> missingFields(String name, Mapping.Type type) {
+        Set<String> fields = new TreeSet<>();
+        List<Map<String, JsonNode>> schemas = type.schemas().stream().map(openApi::fields).toList();
+        addMissing("", fieldsOf(type), schemas.get(0), fields);
+        schemas.forEach(schema -> fields.removeIf(field -> !schema.containsKey(field.split("\\.")[0])));
+        if (type.summary() != null) {
+            fields.removeAll(fieldsOf(type(type.summary())).keySet());
+        }
+        // One schema can serve a summary and its full type
+        mapping.types()
+                .values()
+                .stream()
+                .filter(full -> name.equals(full.summary()) && full.schemas().equals(type.schemas()))
+                .forEach(full -> fields.removeAll(fieldsOf(full).keySet()));
+        return fields;
+    }
+
+    /** Tells whether a type holds the client: every reference does, and a part that contains other objects. */
+    private boolean needsClient(Mapping.Type type) {
+        return !type.isPart() || type.fields().entrySet().stream().anyMatch(field -> {
+            JsonNode schema = openApi.fields(type.schemas().get(0)).get(field.getKey());
+            String target = field.getValue().type() != null
+                    ? field.getValue().type()
+                    : schema == null ? null : referenced(schema.has("items") ? schema.get("items") : schema);
+            return mapping.types().containsKey(String.valueOf(target)) && needsClient(type(target));
+        });
+    }
+
     private String optionsSource(String name, Mapping.Options options) throws IOException {
         for (String operation : options.operations()) {
             for (String required : openApi.required(operation)) {
@@ -496,6 +589,21 @@ final class CodeGenerator {
         }
         methods.values().forEach(method -> source.append(method).append("\n"));
         return source + "@Override\n" + type + " newInstance() {\nreturn new " + type + "();\n}\n}\n";
+    }
+
+    /** Finds the type for a schema that GitHub refers to by name. */
+    private String referenced(JsonNode schema) {
+        if (!schema.has("$ref")) {
+            return null;
+        }
+        String schemaName = schema.get("$ref").asText().replaceAll(".*/(nullable-)?", "");
+        return mapping.types()
+                .entrySet()
+                .stream()
+                .filter(e -> e.getValue().schemas().contains(schemaName))
+                .map(Map.Entry::getKey)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No type has schema " + schemaName));
     }
 
     private String temporary(String text) {
@@ -537,25 +645,57 @@ final class CodeGenerator {
         return files;
     }
 
-    /** Lists what GitHub has and the mapping lacks, so that a new extract shows new fields. */
+    /** Replaces the generated classes in the list of classes that need no reflection. */
+    String noReflectionList(String current) throws IOException {
+        Map<String, Boolean> names = classNames();
+        List<String> lines = new ArrayList<>(
+                current.lines().filter(line -> !isGenerated(line.strip(), names)).toList());
+        names.forEach((name, mapped) -> {
+            if (!mapped) {
+                lines.add(name);
+            }
+        });
+        return String.join("\n", lines) + "\n";
+    }
+
+    /** Replaces the entries of generated classes in the list of classes that a native image can reflect on. */
+    String reflectionConfig(String current) throws IOException {
+        Map<String, Boolean> names = classNames();
+        List<String> entries = new ArrayList<>();
+        String flags = null;
+        for (JsonNode entry : new ObjectMapper().readTree(current)) {
+            StringBuilder text = new StringBuilder();
+            entry.fields().forEachRemaining(f -> {
+                if (!f.getKey().equals("name")) {
+                    text.append(",\n    \"" + f.getKey() + "\": " + f.getValue());
+                }
+            });
+            flags = flags == null ? text.toString() : flags;
+            String name = entry.get("name").asText();
+            if (!isGenerated(name, names)) {
+                entries.add("  {\n    \"name\": \"" + name + "\"" + text + "\n  }");
+            }
+        }
+        for (Map.Entry<String, Boolean> name : names.entrySet()) {
+            if (name.getValue()) {
+                entries.add("  {\n    \"name\": \"" + name.getKey() + "\"" + flags + "\n  }");
+            }
+        }
+        return "[\n" + String.join(",\n", entries) + "\n]\n";
+    }
+
+    /** Lists what GitHub has and the mapping neither uses nor omits, so that a new extract shows new fields. */
     String unmapped() {
         Map<String, Set<String>> missing = new TreeMap<>();
-        mapping.types().forEach((name, type) -> {
-            Set<String> fields = new TreeSet<>();
-            type.schemas().forEach(schema -> fields.addAll(openApi.fields(schema).keySet()));
-            fields.removeAll(fieldsOf(type).keySet());
-            if (type.summary() != null) {
-                fields.removeAll(fieldsOf(type(type.summary())).keySet());
-            }
-            missing.put(name, fields);
-        });
+        mapping.types().forEach((name, type) -> missing.put(name, missingFields(name, type)));
         mapping.options().forEach((name, options) -> {
-            Set<String> values = new TreeSet<>();
-            options.operations().forEach(operation -> values.addAll(openApi.values(operation).keySet()));
+            Set<String> values = new TreeSet<>(openApi.values(options.operations().get(0)).keySet());
+            options.operations().forEach(operation -> values.retainAll(openApi.values(operation).keySet()));
             values.removeAll(options.values().keySet());
             values.removeAll(options.required());
             missing.put(name, values);
         });
+        mapping.omitted().keySet().forEach(omitted -> omit(omitted, missing));
         return missing.entrySet()
                 .stream()
                 .flatMap(e -> e.getValue().stream().map(field -> e.getKey() + ": " + field + "\n"))

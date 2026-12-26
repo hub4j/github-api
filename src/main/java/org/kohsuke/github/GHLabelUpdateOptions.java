@@ -13,6 +13,17 @@ public class GHLabelUpdateOptions extends GHOptions<GHLabelUpdateOptions> {
     }
 
     /**
+     * Archives or unarchives the label. Nobody can add an archived label.
+     *
+     * @param archived
+     *            true to archive it
+     * @return these options
+     */
+    public GHLabelUpdateOptions archived(boolean archived) {
+        return put("archived", archived);
+    }
+
+    /**
      * Removes the description.
      *
      * @return these options

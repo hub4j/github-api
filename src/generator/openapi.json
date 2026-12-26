@@ -1,6 +1,41 @@
 {
   "version" : "1.1.4",
   "schemas" : {
+    "auto-merge" : {
+      "enabled_by" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "merge_method" : {
+        "type" : "string",
+        "description" : "The merge method to use.",
+        "enum" : [ "merge", "squash", "rebase" ]
+      },
+      "commit_title" : {
+        "type" : "string",
+        "description" : "Title for the merge commit message."
+      },
+      "commit_message" : {
+        "type" : "string",
+        "description" : "Commit message for the merge commit."
+      }
+    },
+    "code-of-conduct-simple" : {
+      "url" : {
+        "type" : "string",
+        "format" : "uri"
+      },
+      "key" : {
+        "type" : "string"
+      },
+      "name" : {
+        "type" : "string"
+      },
+      "html_url" : {
+        "type" : "string",
+        "nullable" : true,
+        "format" : "uri"
+      }
+    },
     "commit" : {
       "url" : {
         "type" : "string",
@@ -141,51 +176,48 @@
       "files" : {
         "type" : "array",
         "items" : {
-          "title" : "Diff Entry",
-          "description" : "Diff Entry",
-          "type" : "object",
-          "properties" : {
-            "sha" : {
-              "type" : "string",
-              "nullable" : true
-            },
-            "filename" : {
-              "type" : "string"
-            },
-            "status" : {
-              "type" : "string",
-              "enum" : [ "added", "removed", "modified", "renamed", "copied", "changed", "unchanged" ]
-            },
-            "additions" : {
-              "type" : "integer"
-            },
-            "deletions" : {
-              "type" : "integer"
-            },
-            "changes" : {
-              "type" : "integer"
-            },
-            "blob_url" : {
-              "type" : "string",
-              "format" : "uri"
-            },
-            "raw_url" : {
-              "type" : "string",
-              "format" : "uri"
-            },
-            "contents_url" : {
-              "type" : "string",
-              "format" : "uri"
-            },
-            "patch" : {
-              "type" : "string"
-            },
-            "previous_filename" : {
-              "type" : "string"
-            }
-          },
-          "required" : [ "additions", "blob_url", "changes", "contents_url", "deletions", "filename", "raw_url", "sha", "status" ]
+          "$ref" : "#/components/schemas/diff-entry"
         }
+      }
+    },
+    "diff-entry" : {
+      "sha" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "filename" : {
+        "type" : "string"
+      },
+      "status" : {
+        "type" : "string",
+        "enum" : [ "added", "removed", "modified", "renamed", "copied", "changed", "unchanged" ]
+      },
+      "additions" : {
+        "type" : "integer"
+      },
+      "deletions" : {
+        "type" : "integer"
+      },
+      "changes" : {
+        "type" : "integer"
+      },
+      "blob_url" : {
+        "type" : "string",
+        "format" : "uri"
+      },
+      "raw_url" : {
+        "type" : "string",
+        "format" : "uri"
+      },
+      "contents_url" : {
+        "type" : "string",
+        "format" : "uri"
+      },
+      "patch" : {
+        "type" : "string"
+      },
+      "previous_filename" : {
+        "type" : "string"
       }
     },
     "full-repository" : {
@@ -787,7 +819,10 @@
         "$ref" : "#/components/schemas/nullable-integration"
       },
       "author_association" : {
-        "$ref" : "#/components/schemas/author-association"
+        "title" : "author_association",
+        "type" : "string",
+        "description" : "How the author is associated with the repository.",
+        "enum" : [ "COLLABORATOR", "CONTRIBUTOR", "FIRST_TIMER", "FIRST_TIME_CONTRIBUTOR", "MANNEQUIN", "MEMBER", "NONE", "OWNER" ]
       },
       "reactions" : {
         "$ref" : "#/components/schemas/reaction-rollup"
@@ -858,7 +893,10 @@
         "format" : "uri"
       },
       "author_association" : {
-        "$ref" : "#/components/schemas/author-association"
+        "title" : "author_association",
+        "type" : "string",
+        "description" : "How the author is associated with the repository.",
+        "enum" : [ "COLLABORATOR", "CONTRIBUTOR", "FIRST_TIMER", "FIRST_TIME_CONTRIBUTOR", "MANNEQUIN", "MEMBER", "NONE", "OWNER" ]
       },
       "performed_via_github_app" : {
         "$ref" : "#/components/schemas/nullable-integration"
@@ -870,7 +908,71 @@
         "$ref" : "#/components/schemas/nullable-pinned-issue-comment"
       },
       "minimized" : {
-        "$ref" : "#/components/schemas/nullable-issue-comment-minimized"
+        "title" : "Minimized Issue Comment",
+        "description" : "Details about why an issue comment was minimized.",
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "description" : "The reason the comment was minimized.",
+            "type" : "string",
+            "nullable" : true
+          }
+        },
+        "required" : [ "reason" ],
+        "nullable" : true
+      }
+    },
+    "issue-dependencies-summary" : {
+      "blocked_by" : {
+        "type" : "integer"
+      },
+      "blocking" : {
+        "type" : "integer"
+      },
+      "total_blocked_by" : {
+        "type" : "integer"
+      },
+      "total_blocking" : {
+        "type" : "integer"
+      }
+    },
+    "issue-type" : {
+      "id" : {
+        "type" : "integer",
+        "description" : "The unique identifier of the issue type."
+      },
+      "node_id" : {
+        "type" : "string",
+        "description" : "The node identifier of the issue type."
+      },
+      "name" : {
+        "type" : "string",
+        "description" : "The name of the issue type."
+      },
+      "description" : {
+        "type" : "string",
+        "description" : "The description of the issue type.",
+        "nullable" : true
+      },
+      "color" : {
+        "type" : "string",
+        "description" : "The color of the issue type.",
+        "enum" : [ "gray", "blue", "green", "yellow", "orange", "red", "pink", "purple" ],
+        "nullable" : true
+      },
+      "created_at" : {
+        "type" : "string",
+        "description" : "The time the issue type created.",
+        "format" : "date-time"
+      },
+      "updated_at" : {
+        "type" : "string",
+        "description" : "The time the issue type last updated.",
+        "format" : "date-time"
+      },
+      "is_enabled" : {
+        "type" : "boolean",
+        "description" : "The enabled state of the issue type."
       }
     },
     "label" : {
@@ -916,6 +1018,30 @@
         "allOf" : [ {
           "$ref" : "#/components/schemas/simple-user"
         } ]
+      }
+    },
+    "license-simple" : {
+      "key" : {
+        "type" : "string"
+      },
+      "name" : {
+        "type" : "string"
+      },
+      "url" : {
+        "type" : "string",
+        "nullable" : true,
+        "format" : "uri"
+      },
+      "spdx_id" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "node_id" : {
+        "type" : "string"
+      },
+      "html_url" : {
+        "type" : "string",
+        "format" : "uri"
       }
     },
     "minimal-repository" : {
@@ -1918,7 +2044,10 @@
         "required" : [ "comments", "commits", "statuses", "html", "issue", "review_comments", "review_comment", "self" ]
       },
       "author_association" : {
-        "$ref" : "#/components/schemas/author-association"
+        "title" : "author_association",
+        "type" : "string",
+        "description" : "How the author is associated with the repository.",
+        "enum" : [ "COLLABORATOR", "CONTRIBUTOR", "FIRST_TIMER", "FIRST_TIME_CONTRIBUTOR", "MANNEQUIN", "MEMBER", "NONE", "OWNER" ]
       },
       "auto_merge" : {
         "$ref" : "#/components/schemas/auto-merge"
@@ -2208,7 +2337,10 @@
         "required" : [ "comments", "commits", "statuses", "html", "issue", "review_comments", "review_comment", "self" ]
       },
       "author_association" : {
-        "$ref" : "#/components/schemas/author-association"
+        "title" : "author_association",
+        "type" : "string",
+        "description" : "How the author is associated with the repository.",
+        "enum" : [ "COLLABORATOR", "CONTRIBUTOR", "FIRST_TIMER", "FIRST_TIME_CONTRIBUTOR", "MANNEQUIN", "MEMBER", "NONE", "OWNER" ]
       },
       "auto_merge" : {
         "$ref" : "#/components/schemas/auto-merge"
@@ -2219,6 +2351,39 @@
       "draft" : {
         "description" : "Indicates whether or not the pull request is a draft.",
         "type" : "boolean"
+      }
+    },
+    "reaction-rollup" : {
+      "url" : {
+        "type" : "string",
+        "format" : "uri"
+      },
+      "total_count" : {
+        "type" : "integer"
+      },
+      "+1" : {
+        "type" : "integer"
+      },
+      "-1" : {
+        "type" : "integer"
+      },
+      "laugh" : {
+        "type" : "integer"
+      },
+      "confused" : {
+        "type" : "integer"
+      },
+      "heart" : {
+        "type" : "integer"
+      },
+      "hooray" : {
+        "type" : "integer"
+      },
+      "eyes" : {
+        "type" : "integer"
+      },
+      "rocket" : {
+        "type" : "integer"
       }
     },
     "repository" : {
@@ -2710,6 +2875,37 @@
       },
       "user_view_type" : {
         "type" : "string"
+      }
+    },
+    "sub-issues-summary" : {
+      "total" : {
+        "type" : "integer"
+      },
+      "completed" : {
+        "type" : "integer"
+      },
+      "percent_completed" : {
+        "type" : "integer"
+      }
+    },
+    "verification" : {
+      "verified" : {
+        "type" : "boolean"
+      },
+      "reason" : {
+        "type" : "string"
+      },
+      "payload" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "signature" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "verified_at" : {
+        "type" : "string",
+        "nullable" : true
       }
     }
   },

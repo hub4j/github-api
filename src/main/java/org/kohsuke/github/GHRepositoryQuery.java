@@ -53,7 +53,7 @@ public class GHRepositoryQuery extends GHOptions<GHRepositoryQuery> {
      * @return these options
      */
     public GHRepositoryQuery sort(Sort sort) {
-        return put("sort", sort);
+        return put("sort", toSnakeCase(sort));
     }
 
     /**

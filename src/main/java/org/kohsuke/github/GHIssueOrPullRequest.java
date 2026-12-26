@@ -22,6 +22,22 @@ public interface GHIssueOrPullRequest extends GHSnapshot {
     GHIssueComments comments();
 
     /**
+     * Gets the assigned users.
+     *
+     * @return the users, in a list that cannot change, or null if GitHub did not send it
+     */
+    @CheckForNull
+    List<GHUserSummary> getAssignees();
+
+    /**
+     * Gets how the author relates to the repository.
+     *
+     * @return the relation, or null if GitHub did not send it
+     */
+    @CheckForNull
+    GHCommentAuthorAssociation getAuthorAssociation();
+
+    /**
      * Gets the text, in Markdown.
      *
      * @return the text, or null if there is none
@@ -70,6 +86,14 @@ public interface GHIssueOrPullRequest extends GHSnapshot {
     List<GHLabelV2> getLabels();
 
     /**
+     * Gets why someone locked the conversation, for example {@code off-topic}.
+     *
+     * @return the reason, or null if there is none
+     */
+    @CheckForNull
+    String getLockReason();
+
+    /**
      * Gets the id that GraphQL uses.
      *
      * @return the id, or null if GitHub did not send it
@@ -116,6 +140,14 @@ public interface GHIssueOrPullRequest extends GHSnapshot {
      */
     @CheckForNull
     GHUserSummary getUser();
+
+    /**
+     * Tells whether only collaborators can comment.
+     *
+     * @return true if only collaborators can comment, or null if GitHub did not send it
+     */
+    @CheckForNull
+    Boolean isLocked();
 
     /**
      * Gets the issue. For a pull request, this is the issue with the same number. Sends no request.

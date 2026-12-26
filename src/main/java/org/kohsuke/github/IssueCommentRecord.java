@@ -5,5 +5,10 @@ import java.time.Instant;
 
 /** Mirrors GitHub's {@code issue-comment} schema. */
 record IssueCommentRecord(Long id, String nodeId, String url, String htmlUrl, String body, UserSummaryRecord user,
-        Instant createdAt, Instant updatedAt) {
+        Instant createdAt, Instant updatedAt, String authorAssociation, Minimized minimized,
+        ReactionCountsRecord reactions) {
+
+    /** Why someone hid the comment. */
+    record Minimized(String reason) {
+    }
 }

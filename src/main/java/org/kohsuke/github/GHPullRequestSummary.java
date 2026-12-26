@@ -26,6 +26,40 @@ public class GHPullRequestSummary extends GHPullRequestReference implements GHIs
     }
 
     /**
+     * Gets the assigned users.
+     *
+     * @return the users, in a list that cannot change, or null if GitHub did not send it
+     */
+    @CheckForNull
+    @Override
+    public List<GHUserSummary> getAssignees() {
+        return map(summary.assignees(), value -> new GHUserSummary(root(), value));
+    }
+
+    /**
+     * Gets how the author relates to the repository.
+     *
+     * @return the relation, or null if GitHub did not send it
+     */
+    @CheckForNull
+    @Override
+    public GHCommentAuthorAssociation getAuthorAssociation() {
+        return EnumUtils.getNullableEnumOrDefault(GHCommentAuthorAssociation.class,
+                summary.authorAssociation(),
+                GHCommentAuthorAssociation.UNKNOWN);
+    }
+
+    /**
+     * Gets the settings of auto-merge.
+     *
+     * @return the settings, or null if it is off
+     */
+    @CheckForNull
+    public GHAutoMerge getAutoMerge() {
+        return get(summary.autoMerge(), value -> new GHAutoMerge(root(), value));
+    }
+
+    /**
      * Gets the branch that receives the changes.
      *
      * @return the branch, or null if GitHub did not send it
@@ -66,6 +100,16 @@ public class GHPullRequestSummary extends GHPullRequestReference implements GHIs
     @Override
     public Instant getCreatedAt() {
         return summary.createdAt();
+    }
+
+    /**
+     * Gets the address of the changes as a diff.
+     *
+     * @return the address, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public URI getDiffUrl() {
+        return parseUri(summary.diffUrl());
     }
 
     /**
@@ -112,6 +156,27 @@ public class GHPullRequestSummary extends GHPullRequestReference implements GHIs
     }
 
     /**
+     * Gets why someone locked the conversation, for example {@code off-topic}.
+     *
+     * @return the reason, or null if there is none
+     */
+    @CheckForNull
+    @Override
+    public String getLockReason() {
+        return summary.activeLockReason();
+    }
+
+    /**
+     * Gets the merge commit. Before the merge, this is a commit that GitHub made to test it.
+     *
+     * @return the SHA, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getMergeCommitSha() {
+        return summary.mergeCommitSha();
+    }
+
+    /**
      * Gets when it was merged.
      *
      * @return the time, or null if it is not merged
@@ -141,6 +206,26 @@ public class GHPullRequestSummary extends GHPullRequestReference implements GHIs
     @Override
     public Integer getNumber() {
         return summary.number();
+    }
+
+    /**
+     * Gets the address of the changes as a patch.
+     *
+     * @return the address, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public URI getPatchUrl() {
+        return parseUri(summary.patchUrl());
+    }
+
+    /**
+     * Gets the users whose review is still missing.
+     *
+     * @return the users, in a list that cannot change, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public List<GHUserSummary> getRequestedReviewers() {
+        return map(summary.requestedReviewers(), value -> new GHUserSummary(root(), value));
     }
 
     /**
@@ -195,6 +280,17 @@ public class GHPullRequestSummary extends GHPullRequestReference implements GHIs
     @CheckForNull
     public Boolean isDraft() {
         return summary.draft();
+    }
+
+    /**
+     * Tells whether only collaborators can comment.
+     *
+     * @return true if only collaborators can comment, or null if GitHub did not send it
+     */
+    @CheckForNull
+    @Override
+    public Boolean isLocked() {
+        return summary.locked();
     }
 
     @Override

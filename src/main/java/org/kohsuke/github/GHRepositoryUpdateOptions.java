@@ -13,6 +13,72 @@ public class GHRepositoryUpdateOptions extends GHOptions<GHRepositoryUpdateOptio
     }
 
     /**
+     * Sets whether pull requests can use auto-merge.
+     *
+     * @param allowAutoMerge
+     *            true if pull requests can use auto-merge
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions allowAutoMerge(boolean allowAutoMerge) {
+        return put("allow_auto_merge", allowAutoMerge);
+    }
+
+    /**
+     * Sets whether people can fork a private repository.
+     *
+     * @param allowForking
+     *            true if people can fork a private repository
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions allowForking(boolean allowForking) {
+        return put("allow_forking", allowForking);
+    }
+
+    /**
+     * Sets whether pull requests can merge with a merge commit.
+     *
+     * @param allowMergeCommit
+     *            true if pull requests can merge with a merge commit
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions allowMergeCommit(boolean allowMergeCommit) {
+        return put("allow_merge_commit", allowMergeCommit);
+    }
+
+    /**
+     * Sets whether pull requests can merge by rebasing.
+     *
+     * @param allowRebaseMerge
+     *            true if pull requests can merge by rebasing
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions allowRebaseMerge(boolean allowRebaseMerge) {
+        return put("allow_rebase_merge", allowRebaseMerge);
+    }
+
+    /**
+     * Sets whether pull requests can merge by squashing.
+     *
+     * @param allowSquashMerge
+     *            true if pull requests can merge by squashing
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions allowSquashMerge(boolean allowSquashMerge) {
+        return put("allow_squash_merge", allowSquashMerge);
+    }
+
+    /**
+     * Sets whether people can always update the head branch of a pull request that is behind.
+     *
+     * @param allowUpdateBranch
+     *            true if people can always update the head branch of a pull request that is behind
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions allowUpdateBranch(boolean allowUpdateBranch) {
+        return put("allow_update_branch", allowUpdateBranch);
+    }
+
+    /**
      * Archives or unarchives the repository.
      *
      * @param archived
@@ -44,6 +110,17 @@ public class GHRepositoryUpdateOptions extends GHOptions<GHRepositoryUpdateOptio
     }
 
     /**
+     * Sets whether GitHub deletes the head branch after a merge.
+     *
+     * @param deleteBranchOnMerge
+     *            true if GitHub deletes the head branch after a merge
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions deleteBranchOnMerge(boolean deleteBranchOnMerge) {
+        return put("delete_branch_on_merge", deleteBranchOnMerge);
+    }
+
+    /**
      * Sets the description.
      *
      * @param description
@@ -52,6 +129,83 @@ public class GHRepositoryUpdateOptions extends GHOptions<GHRepositoryUpdateOptio
      */
     public GHRepositoryUpdateOptions description(String description) {
         return put("description", description);
+    }
+
+    /**
+     * Sets whether the repository has issues.
+     *
+     * @param hasIssues
+     *            true if the repository has issues
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions hasIssues(boolean hasIssues) {
+        return put("has_issues", hasIssues);
+    }
+
+    /**
+     * Sets whether the repository can have projects.
+     *
+     * @param hasProjects
+     *            true if the repository can have projects
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions hasProjects(boolean hasProjects) {
+        return put("has_projects", hasProjects);
+    }
+
+    /**
+     * Sets whether the repository accepts pull requests.
+     *
+     * @param hasPullRequests
+     *            true if the repository accepts pull requests
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions hasPullRequests(boolean hasPullRequests) {
+        return put("has_pull_requests", hasPullRequests);
+    }
+
+    /**
+     * Sets whether the repository has a wiki.
+     *
+     * @param hasWiki
+     *            true if the repository has a wiki
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions hasWiki(boolean hasWiki) {
+        return put("has_wiki", hasWiki);
+    }
+
+    /**
+     * Sets the home page.
+     *
+     * @param homepage
+     *            the address
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions homepage(String homepage) {
+        return put("homepage", homepage);
+    }
+
+    /**
+     * Sets what GitHub proposes as the text of merge commits. GitHub requires {@code merge_commit_title} with it.
+     *
+     * @param mergeCommitMessage
+     *            the setting
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions mergeCommitMessage(GHMergeCommitMessage mergeCommitMessage) {
+        return put("merge_commit_message", toUpperCase(mergeCommitMessage));
+    }
+
+    /**
+     * Sets what GitHub proposes as the title of merge commits.
+     *
+     * @param mergeCommitTitle
+     *            the setting
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions mergeCommitTitle(GHMergeCommitTitle mergeCommitTitle) {
+        return put("merge_commit_title", toUpperCase(mergeCommitTitle));
     }
 
     /**
@@ -74,6 +228,73 @@ public class GHRepositoryUpdateOptions extends GHOptions<GHRepositoryUpdateOptio
      */
     public GHRepositoryUpdateOptions privateRepository(boolean privateRepository) {
         return put("private", privateRepository);
+    }
+
+    /**
+     * Sets who can open pull requests.
+     *
+     * @param pullRequestCreationPolicy
+     *            the policy
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions pullRequestCreationPolicy(GHPullRequestCreationPolicy pullRequestCreationPolicy) {
+        return put("pull_request_creation_policy", toSnakeCase(pullRequestCreationPolicy));
+    }
+
+    /**
+     * Sets what GitHub proposes as the text of squashed commits. GitHub requires {@code squash_merge_commit_title} with
+     * it.
+     *
+     * @param squashMergeCommitMessage
+     *            the setting
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions squashMergeCommitMessage(GHSquashMergeCommitMessage squashMergeCommitMessage) {
+        return put("squash_merge_commit_message", toUpperCase(squashMergeCommitMessage));
+    }
+
+    /**
+     * Sets what GitHub proposes as the title of squashed commits.
+     *
+     * @param squashMergeCommitTitle
+     *            the setting
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions squashMergeCommitTitle(GHSquashMergeCommitTitle squashMergeCommitTitle) {
+        return put("squash_merge_commit_title", toUpperCase(squashMergeCommitTitle));
+    }
+
+    /**
+     * Sets whether people can create repositories from this one.
+     *
+     * @param template
+     *            true if people can create repositories from this one
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions template(boolean template) {
+        return put("is_template", template);
+    }
+
+    /**
+     * Sets who can see the repository.
+     *
+     * @param visibility
+     *            the visibility
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions visibility(GHVisibility visibility) {
+        return put("visibility", visibility);
+    }
+
+    /**
+     * Sets whether contributors must sign off commits that they make on the website.
+     *
+     * @param webCommitSignoffRequired
+     *            true if contributors must sign off commits that they make on the website
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions webCommitSignoffRequired(boolean webCommitSignoffRequired) {
+        return put("web_commit_signoff_required", webCommitSignoffRequired);
     }
 
     @Override

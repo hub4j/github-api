@@ -3,6 +3,7 @@ package org.kohsuke.github;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
+import org.kohsuke.github.internal.EnumUtils;
 
 import java.net.URI;
 import java.time.Instant;
@@ -20,6 +21,18 @@ public class GHIssueCommentV2 extends GHIssueCommentReference implements GHSnaps
     GHIssueCommentV2(@JacksonInject GitHub root, IssueCommentRecord data) {
         super(root, GHEndpoint.inRepository(root, data.url(), "issues", "comments", data.id()));
         this.data = data;
+    }
+
+    /**
+     * Gets how the author relates to the repository.
+     *
+     * @return the relation, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public GHCommentAuthorAssociation getAuthorAssociation() {
+        return EnumUtils.getNullableEnumOrDefault(GHCommentAuthorAssociation.class,
+                data.authorAssociation(),
+                GHCommentAuthorAssociation.UNKNOWN);
     }
 
     /**
@@ -63,6 +76,16 @@ public class GHIssueCommentV2 extends GHIssueCommentReference implements GHSnaps
     }
 
     /**
+     * Gets why someone hid the comment, for example {@code outdated}.
+     *
+     * @return the reason, or null if the comment is visible
+     */
+    @CheckForNull
+    public String getMinimizedReason() {
+        return get(data.minimized(), IssueCommentRecord.Minimized::reason);
+    }
+
+    /**
      * Gets the id that GraphQL uses.
      *
      * @return the id, or null if GitHub did not send it
@@ -70,6 +93,16 @@ public class GHIssueCommentV2 extends GHIssueCommentReference implements GHSnaps
     @CheckForNull
     public String getNodeId() {
         return data.nodeId();
+    }
+
+    /**
+     * Gets the number of reactions of each kind.
+     *
+     * @return the counts, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public GHReactionCounts getReactions() {
+        return get(data.reactions(), value -> new GHReactionCounts(value));
     }
 
     /**

@@ -47,6 +47,39 @@ public class GHIssueCreateOptions extends GHOptions<GHIssueCreateOptions> {
         return put("labels", List.of(labels));
     }
 
+    /**
+     * Adds the issue to a milestone.
+     *
+     * @param number
+     *            the number of the milestone
+     * @return these options
+     */
+    public GHIssueCreateOptions milestone(int number) {
+        return put("milestone", number);
+    }
+
+    /**
+     * Makes this a sub-issue.
+     *
+     * @param id
+     *            the id of the parent, which is not its number
+     * @return these options
+     */
+    public GHIssueCreateOptions parentIssueId(long id) {
+        return put("parent_issue_id", id);
+    }
+
+    /**
+     * Sets the type.
+     *
+     * @param name
+     *            the name of the type
+     * @return these options
+     */
+    public GHIssueCreateOptions type(String name) {
+        return put("type", name);
+    }
+
     @Override
     GHIssueCreateOptions newInstance() {
         return new GHIssueCreateOptions();

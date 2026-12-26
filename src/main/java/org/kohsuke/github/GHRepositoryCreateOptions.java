@@ -6,10 +6,62 @@ package org.kohsuke.github;
  */
 public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptions> {
 
+    /** Ways to name Git objects. */
+    public enum HashAlgorithm {
+        /** SHA-1. */
+        SHA1,
+        /** SHA-256. */
+        SHA256
+    }
+
     /**
      * Creates options with nothing set.
      */
     public GHRepositoryCreateOptions() {
+    }
+
+    /**
+     * Sets whether pull requests can use auto-merge.
+     *
+     * @param allowAutoMerge
+     *            true if pull requests can use auto-merge
+     * @return these options
+     */
+    public GHRepositoryCreateOptions allowAutoMerge(boolean allowAutoMerge) {
+        return put("allow_auto_merge", allowAutoMerge);
+    }
+
+    /**
+     * Sets whether pull requests can merge with a merge commit.
+     *
+     * @param allowMergeCommit
+     *            true if pull requests can merge with a merge commit
+     * @return these options
+     */
+    public GHRepositoryCreateOptions allowMergeCommit(boolean allowMergeCommit) {
+        return put("allow_merge_commit", allowMergeCommit);
+    }
+
+    /**
+     * Sets whether pull requests can merge by rebasing.
+     *
+     * @param allowRebaseMerge
+     *            true if pull requests can merge by rebasing
+     * @return these options
+     */
+    public GHRepositoryCreateOptions allowRebaseMerge(boolean allowRebaseMerge) {
+        return put("allow_rebase_merge", allowRebaseMerge);
+    }
+
+    /**
+     * Sets whether pull requests can merge by squashing.
+     *
+     * @param allowSquashMerge
+     *            true if pull requests can merge by squashing
+     * @return these options
+     */
+    public GHRepositoryCreateOptions allowSquashMerge(boolean allowSquashMerge) {
+        return put("allow_squash_merge", allowSquashMerge);
     }
 
     /**
@@ -24,6 +76,17 @@ public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptio
     }
 
     /**
+     * Sets whether GitHub deletes the head branch after a merge.
+     *
+     * @param deleteBranchOnMerge
+     *            true if GitHub deletes the head branch after a merge
+     * @return these options
+     */
+    public GHRepositoryCreateOptions deleteBranchOnMerge(boolean deleteBranchOnMerge) {
+        return put("delete_branch_on_merge", deleteBranchOnMerge);
+    }
+
+    /**
      * Sets the description.
      *
      * @param description
@@ -35,6 +98,116 @@ public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptio
     }
 
     /**
+     * Adds a file of patterns that Git ignores.
+     *
+     * @param gitignoreTemplate
+     *            the name of a template, for example {@code Java}
+     * @return these options
+     */
+    public GHRepositoryCreateOptions gitignoreTemplate(String gitignoreTemplate) {
+        return put("gitignore_template", gitignoreTemplate);
+    }
+
+    /**
+     * Sets whether the repository has downloads.
+     *
+     * @param hasDownloads
+     *            true if the repository has downloads
+     * @return these options
+     */
+    public GHRepositoryCreateOptions hasDownloads(boolean hasDownloads) {
+        return put("has_downloads", hasDownloads);
+    }
+
+    /**
+     * Sets how Git names objects. You cannot change it later.
+     *
+     * @param hashAlgorithm
+     *            the algorithm
+     * @return these options
+     */
+    public GHRepositoryCreateOptions hashAlgorithm(HashAlgorithm hashAlgorithm) {
+        return put("hash_algorithm", hashAlgorithm);
+    }
+
+    /**
+     * Sets whether the repository has issues.
+     *
+     * @param hasIssues
+     *            true if the repository has issues
+     * @return these options
+     */
+    public GHRepositoryCreateOptions hasIssues(boolean hasIssues) {
+        return put("has_issues", hasIssues);
+    }
+
+    /**
+     * Sets whether the repository can have projects.
+     *
+     * @param hasProjects
+     *            true if the repository can have projects
+     * @return these options
+     */
+    public GHRepositoryCreateOptions hasProjects(boolean hasProjects) {
+        return put("has_projects", hasProjects);
+    }
+
+    /**
+     * Sets whether the repository has a wiki.
+     *
+     * @param hasWiki
+     *            true if the repository has a wiki
+     * @return these options
+     */
+    public GHRepositoryCreateOptions hasWiki(boolean hasWiki) {
+        return put("has_wiki", hasWiki);
+    }
+
+    /**
+     * Sets the home page.
+     *
+     * @param homepage
+     *            the address
+     * @return these options
+     */
+    public GHRepositoryCreateOptions homepage(String homepage) {
+        return put("homepage", homepage);
+    }
+
+    /**
+     * Adds a license.
+     *
+     * @param licenseTemplate
+     *            the key of the license, for example {@code apache-2.0}
+     * @return these options
+     */
+    public GHRepositoryCreateOptions licenseTemplate(String licenseTemplate) {
+        return put("license_template", licenseTemplate);
+    }
+
+    /**
+     * Sets what GitHub proposes as the text of merge commits. GitHub requires {@code merge_commit_title} with it.
+     *
+     * @param mergeCommitMessage
+     *            the setting
+     * @return these options
+     */
+    public GHRepositoryCreateOptions mergeCommitMessage(GHMergeCommitMessage mergeCommitMessage) {
+        return put("merge_commit_message", toUpperCase(mergeCommitMessage));
+    }
+
+    /**
+     * Sets what GitHub proposes as the title of merge commits.
+     *
+     * @param mergeCommitTitle
+     *            the setting
+     * @return these options
+     */
+    public GHRepositoryCreateOptions mergeCommitTitle(GHMergeCommitTitle mergeCommitTitle) {
+        return put("merge_commit_title", toUpperCase(mergeCommitTitle));
+    }
+
+    /**
      * Sets whether the repository is private.
      *
      * @param privateRepository
@@ -43,6 +216,51 @@ public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptio
      */
     public GHRepositoryCreateOptions privateRepository(boolean privateRepository) {
         return put("private", privateRepository);
+    }
+
+    /**
+     * Sets what GitHub proposes as the text of squashed commits. GitHub requires {@code squash_merge_commit_title} with
+     * it.
+     *
+     * @param squashMergeCommitMessage
+     *            the setting
+     * @return these options
+     */
+    public GHRepositoryCreateOptions squashMergeCommitMessage(GHSquashMergeCommitMessage squashMergeCommitMessage) {
+        return put("squash_merge_commit_message", toUpperCase(squashMergeCommitMessage));
+    }
+
+    /**
+     * Sets what GitHub proposes as the title of squashed commits.
+     *
+     * @param squashMergeCommitTitle
+     *            the setting
+     * @return these options
+     */
+    public GHRepositoryCreateOptions squashMergeCommitTitle(GHSquashMergeCommitTitle squashMergeCommitTitle) {
+        return put("squash_merge_commit_title", toUpperCase(squashMergeCommitTitle));
+    }
+
+    /**
+     * Gives a team access. Only for a repository of an organization.
+     *
+     * @param teamId
+     *            the id of the team
+     * @return these options
+     */
+    public GHRepositoryCreateOptions teamId(long teamId) {
+        return put("team_id", teamId);
+    }
+
+    /**
+     * Sets whether people can create repositories from this one.
+     *
+     * @param template
+     *            true if people can create repositories from this one
+     * @return these options
+     */
+    public GHRepositoryCreateOptions template(boolean template) {
+        return put("is_template", template);
     }
 
     @Override

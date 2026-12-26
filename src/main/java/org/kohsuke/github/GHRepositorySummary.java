@@ -3,8 +3,11 @@ package org.kohsuke.github;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
+import org.kohsuke.github.internal.EnumUtils;
 
 import java.net.URI;
+import java.time.Instant;
+import java.util.List;
 
 import javax.annotation.CheckForNull;
 
@@ -19,6 +22,26 @@ public class GHRepositorySummary extends GHRepositoryReference implements GHSnap
     GHRepositorySummary(@JacksonInject GitHub root, RepositorySummaryRecord summary) {
         super(root, GHEndpoint.ofRepository(root, summary.fullName(), summary.url()));
         this.summary = summary;
+    }
+
+    /**
+     * Gets the HTTPS address for Git.
+     *
+     * @return the address, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getCloneUrl() {
+        return summary.cloneUrl();
+    }
+
+    /**
+     * Gets when the repository was created.
+     *
+     * @return the time, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Instant getCreatedAt() {
+        return summary.createdAt();
     }
 
     /**
@@ -42,6 +65,16 @@ public class GHRepositorySummary extends GHRepositoryReference implements GHSnap
     }
 
     /**
+     * Gets the number of forks.
+     *
+     * @return the count, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Integer getForksCount() {
+        return summary.forksCount();
+    }
+
+    /**
      * Gets the owner and the name, for example {@code hub4j/github-api}.
      *
      * @return the full name, or null if GitHub did not send it
@@ -49,6 +82,16 @@ public class GHRepositorySummary extends GHRepositoryReference implements GHSnap
     @CheckForNull
     public String getFullName() {
         return summary.fullName();
+    }
+
+    /**
+     * Gets the home page as the owner typed it, which can be any text.
+     *
+     * @return the text, or null if there is none
+     */
+    @CheckForNull
+    public String getHomepage() {
+        return summary.homepage();
     }
 
     /**
@@ -72,6 +115,36 @@ public class GHRepositorySummary extends GHRepositoryReference implements GHSnap
     }
 
     /**
+     * Gets the language that most of the code uses.
+     *
+     * @return the language, or null if GitHub recognizes none
+     */
+    @CheckForNull
+    public String getLanguage() {
+        return summary.language();
+    }
+
+    /**
+     * Gets the license.
+     *
+     * @return the license, or null if GitHub found none
+     */
+    @CheckForNull
+    public GHLicenseSummary getLicense() {
+        return get(summary.license(), value -> new GHLicenseSummary(value));
+    }
+
+    /**
+     * Gets the address of the repository that this one mirrors.
+     *
+     * @return the address, or null if this is not a mirror
+     */
+    @CheckForNull
+    public String getMirrorUrl() {
+        return summary.mirrorUrl();
+    }
+
+    /**
      * Gets the name without the owner.
      *
      * @return the name, or null if GitHub did not send it
@@ -92,6 +165,16 @@ public class GHRepositorySummary extends GHRepositoryReference implements GHSnap
     }
 
     /**
+     * Gets the number of open issues and pull requests.
+     *
+     * @return the count, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Integer getOpenIssuesCount() {
+        return summary.openIssuesCount();
+    }
+
+    /**
      * Gets the user or organization that owns the repository.
      *
      * @return the owner, or null if GitHub did not send it
@@ -102,6 +185,178 @@ public class GHRepositorySummary extends GHRepositoryReference implements GHSnap
     }
 
     /**
+     * Gets what the credentials allow in the repository.
+     *
+     * @return the permissions, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public GHRepositoryPermissions getPermissions() {
+        return get(summary.permissions(), value -> new GHRepositoryPermissions(value));
+    }
+
+    /**
+     * Gets who can open pull requests.
+     *
+     * @return the policy, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public GHPullRequestCreationPolicy getPullRequestCreationPolicy() {
+        return EnumUtils.getNullableEnumOrDefault(GHPullRequestCreationPolicy.class,
+                summary.pullRequestCreationPolicy(),
+                GHPullRequestCreationPolicy.UNKNOWN);
+    }
+
+    /**
+     * Gets when someone last pushed.
+     *
+     * @return the time, or null if the repository is empty
+     */
+    @CheckForNull
+    public Instant getPushedAt() {
+        return summary.pushedAt();
+    }
+
+    /**
+     * Gets the size in kilobytes. GitHub updates it every hour.
+     *
+     * @return the size, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Integer getSize() {
+        return summary.size();
+    }
+
+    /**
+     * Gets the SSH address for Git.
+     *
+     * @return the address, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getSshUrl() {
+        return summary.sshUrl();
+    }
+
+    /**
+     * Gets the number of stars.
+     *
+     * @return the count, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Integer getStargazersCount() {
+        return summary.stargazersCount();
+    }
+
+    /**
+     * Gets the topics.
+     *
+     * @return the topics, in a list that cannot change, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public List<String> getTopics() {
+        return summary.topics();
+    }
+
+    /**
+     * Gets when the repository last changed. A push changes {@link #getPushedAt()} instead.
+     *
+     * @return the time, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Instant getUpdatedAt() {
+        return summary.updatedAt();
+    }
+
+    /**
+     * Gets who can see the repository.
+     *
+     * @return the visibility, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public GHVisibility getVisibility() {
+        return EnumUtils.getNullableEnumOrDefault(GHVisibility.class, summary.visibility(), GHVisibility.UNKNOWN);
+    }
+
+    /**
+     * Tells whether the repository has discussions.
+     *
+     * @return true if the repository has discussions, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean hasDiscussions() {
+        return summary.hasDiscussions();
+    }
+
+    /**
+     * Tells whether the repository has downloads.
+     *
+     * @return true if the repository has downloads, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean hasDownloads() {
+        return summary.hasDownloads();
+    }
+
+    /**
+     * Tells whether the repository has issues.
+     *
+     * @return true if the repository has issues, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean hasIssues() {
+        return summary.hasIssues();
+    }
+
+    /**
+     * Tells whether the repository has a GitHub Pages site.
+     *
+     * @return true if the repository has a GitHub Pages site, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean hasPages() {
+        return summary.hasPages();
+    }
+
+    /**
+     * Tells whether the repository can have projects.
+     *
+     * @return true if the repository can have projects, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean hasProjects() {
+        return summary.hasProjects();
+    }
+
+    /**
+     * Tells whether the repository accepts pull requests.
+     *
+     * @return true if the repository accepts pull requests, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean hasPullRequests() {
+        return summary.hasPullRequests();
+    }
+
+    /**
+     * Tells whether the repository has a wiki.
+     *
+     * @return true if the repository has a wiki, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean hasWiki() {
+        return summary.hasWiki();
+    }
+
+    /**
+     * Tells whether people can fork a private repository.
+     *
+     * @return true if people can fork a private repository, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean isAllowForking() {
+        return summary.allowForking();
+    }
+
+    /**
      * Tells whether the repository is archived.
      *
      * @return true if it is archived, or null if GitHub did not send it
@@ -109,6 +364,26 @@ public class GHRepositorySummary extends GHRepositoryReference implements GHSnap
     @CheckForNull
     public Boolean isArchived() {
         return summary.archived();
+    }
+
+    /**
+     * Tells whether GitHub deletes the head branch after a merge.
+     *
+     * @return true if GitHub deletes the head branch after a merge, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean isDeleteBranchOnMerge() {
+        return summary.deleteBranchOnMerge();
+    }
+
+    /**
+     * Tells whether GitHub disabled the repository.
+     *
+     * @return true if GitHub disabled the repository, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean isDisabled() {
+        return summary.disabled();
     }
 
     /**
@@ -129,6 +404,27 @@ public class GHRepositorySummary extends GHRepositoryReference implements GHSnap
     @CheckForNull
     public Boolean isPrivate() {
         return summary.isPrivate();
+    }
+
+    /**
+     * Tells whether people can create repositories from this one.
+     *
+     * @return true if people can create repositories from this one, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean isTemplate() {
+        return summary.isTemplate();
+    }
+
+    /**
+     * Tells whether contributors must sign off commits that they make on the website.
+     *
+     * @return true if contributors must sign off commits that they make on the website, or null if GitHub did not send
+     *         it
+     */
+    @CheckForNull
+    public Boolean isWebCommitSignoffRequired() {
+        return summary.webCommitSignoffRequired();
     }
 
     @Override

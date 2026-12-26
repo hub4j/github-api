@@ -194,7 +194,7 @@ public class V2ApiTest {
         assertThat(summary.getHtmlUrl().getHost(), is("github.com"));
         assertThat(full.getAdditions(), is(3));
         assertThat(full.getDeletions(), is(1));
-        assertThat(full.getFilenames(), contains("a.txt"));
+        assertThat(full.getFiles().get(0).getFilename(), is("a.txt"));
         assertThat(repository.commit("abc").read(), equalTo(summary));
     }
 
@@ -484,7 +484,7 @@ public class V2ApiTest {
         assertThat(commit.getAdditions(), nullValue());
         assertThat(commit.getAuthorName(), nullValue());
         assertThat(commit.getMessage(), nullValue());
-        assertThat(commit.getFilenames(), nullValue());
+        assertThat(commit.getFiles(), nullValue());
         assertThat(commit.getParentShas(), nullValue());
     }
 
@@ -593,8 +593,8 @@ public class V2ApiTest {
 
         assertThat(pull.close().getState(), is(GHIssueStateV2.CLOSED));
         assertThat(pull.getState(), is(GHIssueStateV2.OPEN));
-        GHPullRequestMergeResult result = pull.merge(
-                m -> m.method(GHPullRequestMergeOptions.Method.SQUASH).expectedHeadSha("abc").title("t").message("m"));
+        GHPullRequestMergeResult result = pull
+                .merge(m -> m.method(GHMergeMethod.SQUASH).expectedHeadSha("abc").title("t").message("m"));
         assertThat(result.getSha(), is("m1"));
         assertThat(result.getMessage(), is("Done"));
         assertThat(result.isMerged(), is(true));

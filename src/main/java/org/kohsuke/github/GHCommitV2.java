@@ -42,13 +42,13 @@ public class GHCommitV2 extends GHCommitSummary {
     }
 
     /**
-     * Gets the paths of the changed files. GitHub includes at most 300.
+     * Gets the changed files. GitHub includes at most 300.
      *
-     * @return the paths, or null if GitHub did not send it
+     * @return the files, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
-    public List<String> getFilenames() {
-        return map(data.files(), CommitRecord.ChangedFile::filename);
+    public List<GHCommitFile> getFiles() {
+        return map(data.files(), value -> new GHCommitFile(value));
     }
 
     @Override

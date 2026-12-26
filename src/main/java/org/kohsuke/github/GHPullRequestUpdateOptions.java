@@ -45,6 +45,17 @@ public class GHPullRequestUpdateOptions extends GHOptions<GHPullRequestUpdateOpt
     }
 
     /**
+     * Sets whether maintainers of the base repository can push to the head branch.
+     *
+     * @param allowed
+     *            true if maintainers of the base repository can push to the head branch
+     * @return these options
+     */
+    public GHPullRequestUpdateOptions maintainerCanModify(boolean allowed) {
+        return put("maintainer_can_modify", allowed);
+    }
+
+    /**
      * Closes or reopens the pull request.
      *
      * @param state

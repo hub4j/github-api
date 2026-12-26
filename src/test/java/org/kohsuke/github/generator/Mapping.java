@@ -11,7 +11,7 @@ import java.util.Map;
  * What GitHub's description does not say. Unknown keys are errors, so that a typing mistake does not go unnoticed.
  */
 record Mapping(Map<String, String> temporaryNames, Map<String, EnumSpec> enums, Map<String, Map<String, Field>> groups,
-        Map<String, Type> types, Map<String, Options> options) {
+        Map<String, Type> types, Map<String, Options> options, Map<String, String> omitted) {
 
     static Mapping parse(String yaml) {
         return new ObjectMapper().convertValue(new Yaml().load(yaml), Mapping.class);
@@ -31,6 +31,7 @@ record Mapping(Map<String, String> temporaryNames, Map<String, EnumSpec> enums, 
         groups = orEmpty(groups);
         types = orEmpty(types);
         options = orEmpty(options);
+        omitted = orEmpty(omitted);
     }
 
     /** An enum. An external one is written by hand, and the generator only checks its values. */
@@ -42,7 +43,7 @@ record Mapping(Map<String, String> temporaryNames, Map<String, EnumSpec> enums, 
      * fields, and their getters go on the outer type.
      */
     record Field(String name, String doc, String returns, String nullWhen, String type,
-            @JsonProperty("enum") String enumName, String record, String recordDoc, Field present,
+            @JsonProperty("enum") String enumName, String record, String recordDoc, Field present, String component,
             Map<String, Field> fields) {
 
         String returnText() {
@@ -76,6 +77,6 @@ record Mapping(Map<String, String> temporaryNames, Map<String, EnumSpec> enums, 
 
     /** One option. */
     record Value(String name, String doc, String param, String value, @JsonProperty("enum") String enumName,
-            boolean csv, String clear) {
+            boolean csv, String type, String clear) {
     }
 }

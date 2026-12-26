@@ -2,5 +2,5 @@
 package org.kohsuke.github;
 
 /** One side of a pull request. The repository is null once someone deletes a fork. */
-record BranchRecord(String ref, String sha, String label, RepositorySummaryRecord repo) {
+record BranchRecord(String ref, String sha, String label, RepositorySummaryRecord repo, UserSummaryRecord user) {
 }

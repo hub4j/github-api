@@ -164,7 +164,7 @@ github.organization("o").repositories().list(q -> q.type(GHOrganizationRepositor
 GHPullRequest pull = repo.pullRequests().create("Fix typo", "my-branch", "main", c -> c.body("See #42").draft(true));
 pull.labels().add("documentation");
 String head = pull.getHead().getSha();
-pull.merge(m -> m.method(GHPullRequestMergeOptions.Method.SQUASH).expectedHeadSha(head));
+pull.merge(m -> m.method(GHMergeMethod.SQUASH).expectedHeadSha(head));
 ```
 
 GitHub keeps assignees on the issue with the same number: `pull.issue().update(u -> u.assignees("octocat"))`.
@@ -192,7 +192,7 @@ class Titles {
 ```java
 repo.commits().list(q -> q.from("main").path("pom.xml"));
 GHCommit commit = repo.commit("main").read();
-System.out.println(commit.getAuthorName() + " changed " + commit.getFilenames());
+System.out.println(commit.getAuthorName() + " changed " + commit.getFiles().size() + " files");
 ```
 
 `getAuthor()` returns the GitHub account, or null if the email address matches none. `getAuthorName()` comes from Git.

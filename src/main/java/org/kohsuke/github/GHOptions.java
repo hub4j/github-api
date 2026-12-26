@@ -20,14 +20,11 @@ import java.util.function.Consumer;
  */
 public abstract class GHOptions<S extends GHOptions<S>> implements Consumer<S> {
 
-    private static String toWireName(Enum<?> value) {
+    private static String nameOf(Enum<?> value) {
         if (value.name().equals("UNKNOWN")) {
-            throw new IllegalArgumentException("Cannot send " + value.getClass().getSimpleName() + ".UNKNOWN");
+            throw new IllegalArgumentException("Cannot send " + value.getDeclaringClass().getSimpleName() + ".UNKNOWN");
         }
-        // GitHub writes state reasons with an underscore and everything else with a hyphen
-        return value instanceof GHIssueStateReason || value.name().equals("FULL_NAME")
-                ? value.name().toLowerCase(Locale.ROOT)
-                : GitHubRequest.transformEnum(value);
+        return value.name();
     }
 
     /**
@@ -36,6 +33,16 @@ public abstract class GHOptions<S extends GHOptions<S>> implements Consumer<S> {
     static <O extends GHOptions<O>> O fill(O options, Consumer<O> consumer) {
         consumer.accept(options);
         return options;
+    }
+
+    /** Writes an enum the way GitHub writes state reasons: {@code not_planned}. */
+    static String toSnakeCase(Enum<?> value) {
+        return nameOf(value).toLowerCase(Locale.ROOT);
+    }
+
+    /** Writes an enum the way GitHub writes merge commit titles: {@code PR_TITLE}. */
+    static String toUpperCase(Enum<?> value) {
+        return nameOf(value);
     }
 
     private final Map<String, Object> values = new LinkedHashMap<>();
@@ -94,7 +101,7 @@ public abstract class GHOptions<S extends GHOptions<S>> implements Consumer<S> {
 
     final S put(String name, Object value) {
         Objects.requireNonNull(value, name);
-        values.put(name, value instanceof Enum ? toWireName((Enum<?>) value) : value);
+        values.put(name, value instanceof Enum ? toSnakeCase((Enum<?>) value).replace('_', '-') : value);
         return self();
     }
 

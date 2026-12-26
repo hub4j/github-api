@@ -46,6 +46,35 @@ public class GHIssueUpdateOptions extends GHOptions<GHIssueUpdateOptions> {
     }
 
     /**
+     * Removes the issue from its milestone.
+     *
+     * @return these options
+     */
+    public GHIssueUpdateOptions clearMilestone() {
+        return clear("milestone");
+    }
+
+    /**
+     * Removes the type.
+     *
+     * @return these options
+     */
+    public GHIssueUpdateOptions clearType() {
+        return clear("type");
+    }
+
+    /**
+     * Names the issue that this one duplicates. Use it with {@link GHIssueStateReason#DUPLICATE}.
+     *
+     * @param id
+     *            the id of the other issue, which is not its number
+     * @return these options
+     */
+    public GHIssueUpdateOptions duplicateIssueId(long id) {
+        return put("duplicate_issue_id", id);
+    }
+
+    /**
      * Replaces all labels. To keep the others, use {@link GHIssueReference#labels()}.
      *
      * @param labels
@@ -54,6 +83,17 @@ public class GHIssueUpdateOptions extends GHOptions<GHIssueUpdateOptions> {
      */
     public GHIssueUpdateOptions labels(String... labels) {
         return put("labels", List.of(labels));
+    }
+
+    /**
+     * Moves the issue to a milestone.
+     *
+     * @param number
+     *            the number of the milestone
+     * @return these options
+     */
+    public GHIssueUpdateOptions milestone(int number) {
+        return put("milestone", number);
     }
 
     /**
@@ -75,7 +115,7 @@ public class GHIssueUpdateOptions extends GHOptions<GHIssueUpdateOptions> {
      * @return these options
      */
     public GHIssueUpdateOptions stateReason(GHIssueStateReason reason) {
-        return put("state_reason", reason);
+        return put("state_reason", toSnakeCase(reason));
     }
 
     /**
@@ -87,6 +127,17 @@ public class GHIssueUpdateOptions extends GHOptions<GHIssueUpdateOptions> {
      */
     public GHIssueUpdateOptions title(String title) {
         return put("title", title);
+    }
+
+    /**
+     * Sets the type.
+     *
+     * @param name
+     *            the name of the type
+     * @return these options
+     */
+    public GHIssueUpdateOptions type(String name) {
+        return put("type", name);
     }
 
     @Override

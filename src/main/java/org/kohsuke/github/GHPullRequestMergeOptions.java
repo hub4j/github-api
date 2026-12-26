@@ -6,16 +6,6 @@ package org.kohsuke.github;
  */
 public class GHPullRequestMergeOptions extends GHOptions<GHPullRequestMergeOptions> {
 
-    /** Ways to merge. */
-    public enum Method {
-        /** Adds a merge commit. */
-        MERGE,
-        /** Moves the commits onto the base branch. */
-        REBASE,
-        /** Combines the commits into one. */
-        SQUASH
-    }
-
     /**
      * Creates options with nothing set.
      */
@@ -51,7 +41,7 @@ public class GHPullRequestMergeOptions extends GHOptions<GHPullRequestMergeOptio
      *            the method
      * @return these options
      */
-    public GHPullRequestMergeOptions method(Method method) {
+    public GHPullRequestMergeOptions method(GHMergeMethod method) {
         return put("merge_method", method);
     }
 

@@ -7,5 +7,8 @@ import java.time.Instant;
 
 /** Mirrors GitHub's {@code public-user} schema. */
 record UserRecord(@JsonUnwrapped UserSummaryRecord summary, String name, String company, String blog, String location,
-        String email, Integer followers, Integer following, Integer publicRepos, Instant createdAt) {
+        String email, Integer followers, Integer following, Integer publicRepos, Instant createdAt, String bio,
+        Integer collaborators, Integer diskUsage, Boolean hireable, String notificationEmail, Integer ownedPrivateRepos,
+        UserPlanRecord plan, Integer privateGists, Integer publicGists, Integer totalPrivateRepos,
+        String twitterUsername, Instant updatedAt) {
 }

@@ -26,6 +26,17 @@ public class GHCommitQuery extends GHOptions<GHCommitQuery> {
     }
 
     /**
+     * Selects by committer.
+     *
+     * @param committer
+     *            a login or an email address
+     * @return these options
+     */
+    public GHCommitQuery committer(String committer) {
+        return put("committer", committer);
+    }
+
+    /**
      * Starts at a branch or commit. Without this, GitHub starts at the default branch.
      *
      * @param ref

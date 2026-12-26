@@ -22,6 +22,16 @@ public class GHUserV2 extends GHUserSummary {
     }
 
     /**
+     * Gets what the user wrote about themselves.
+     *
+     * @return the text, or null if there is none
+     */
+    @CheckForNull
+    public String getBio() {
+        return data.bio();
+    }
+
+    /**
      * Gets the blog address as the user typed it, which can be any text.
      *
      * @return the text, or null if GitHub did not send it
@@ -29,6 +39,16 @@ public class GHUserV2 extends GHUserSummary {
     @CheckForNull
     public String getBlog() {
         return data.blog();
+    }
+
+    /**
+     * Gets the number of collaborators on private repositories.
+     *
+     * @return the count, or null if this is not the account of the credentials
+     */
+    @CheckForNull
+    public Integer getCollaboratorsCount() {
+        return data.collaborators();
     }
 
     /**
@@ -49,6 +69,16 @@ public class GHUserV2 extends GHUserSummary {
     @CheckForNull
     public Instant getCreatedAt() {
         return data.createdAt();
+    }
+
+    /**
+     * Gets the space that the repositories use, in kilobytes.
+     *
+     * @return the size, or null if this is not the account of the credentials
+     */
+    @CheckForNull
+    public Integer getDiskUsage() {
+        return data.diskUsage();
     }
 
     /**
@@ -102,6 +132,56 @@ public class GHUserV2 extends GHUserSummary {
     }
 
     /**
+     * Gets the email address for notifications.
+     *
+     * @return the address, or null if it is not public
+     */
+    @CheckForNull
+    public String getNotificationEmail() {
+        return data.notificationEmail();
+    }
+
+    /**
+     * Gets the number of private repositories that the user owns.
+     *
+     * @return the count, or null if this is not the account of the credentials
+     */
+    @CheckForNull
+    public Integer getOwnedPrivateReposCount() {
+        return data.ownedPrivateRepos();
+    }
+
+    /**
+     * Gets the user's plan.
+     *
+     * @return the plan, or null if this is not the account of the credentials
+     */
+    @CheckForNull
+    public GHUserPlan getPlan() {
+        return get(data.plan(), value -> new GHUserPlan(value));
+    }
+
+    /**
+     * Gets the number of private gists.
+     *
+     * @return the count, or null if this is not the account of the credentials
+     */
+    @CheckForNull
+    public Integer getPrivateGistsCount() {
+        return data.privateGists();
+    }
+
+    /**
+     * Gets the number of public gists.
+     *
+     * @return the count, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Integer getPublicGistsCount() {
+        return data.publicGists();
+    }
+
+    /**
      * Gets the number of public repositories.
      *
      * @return the count, or null if GitHub did not send it
@@ -109,6 +189,46 @@ public class GHUserV2 extends GHUserSummary {
     @CheckForNull
     public Integer getPublicReposCount() {
         return data.publicRepos();
+    }
+
+    /**
+     * Gets the number of private repositories that the user can access.
+     *
+     * @return the count, or null if this is not the account of the credentials
+     */
+    @CheckForNull
+    public Integer getTotalPrivateReposCount() {
+        return data.totalPrivateRepos();
+    }
+
+    /**
+     * Gets the name on X, formerly Twitter.
+     *
+     * @return the name, or null if there is none
+     */
+    @CheckForNull
+    public String getTwitterUsername() {
+        return data.twitterUsername();
+    }
+
+    /**
+     * Gets when the profile last changed.
+     *
+     * @return the time, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Instant getUpdatedAt() {
+        return data.updatedAt();
+    }
+
+    /**
+     * Tells whether the user is available for hire.
+     *
+     * @return true if the user is available for hire, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Boolean isHireable() {
+        return data.hireable();
     }
 
     @Override

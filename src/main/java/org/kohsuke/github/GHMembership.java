@@ -1,10 +1,10 @@
 package org.kohsuke.github;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.kohsuke.github.internal.EnumUtils;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.Locale;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -13,7 +13,7 @@ import java.util.Locale;
  * @author Kohsuke Kawaguchi
  * @see GHMyself#listOrgMemberships() GHMyself#listOrgMemberships()
  */
-@SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" }, justification = "JSON API")
+@SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD" }, justification = "JSON API")
 public class GHMembership extends GitHubInteractiveObject {
 
     /**
@@ -89,7 +89,7 @@ public class GHMembership extends GitHubInteractiveObject {
      * @return the role
      */
     public Role getRole() {
-        return Enum.valueOf(Role.class, role.toUpperCase(Locale.ENGLISH));
+        return EnumUtils.parseEnum(Role.class, role);
     }
 
     /**
@@ -98,7 +98,7 @@ public class GHMembership extends GitHubInteractiveObject {
      * @return the state
      */
     public State getState() {
-        return Enum.valueOf(State.class, state.toUpperCase(Locale.ENGLISH));
+        return EnumUtils.parseEnum(State.class, state);
     }
 
     /**

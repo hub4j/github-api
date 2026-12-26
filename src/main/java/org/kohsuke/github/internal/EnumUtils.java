@@ -27,7 +27,7 @@ public final class EnumUtils {
     public static <E extends Enum<E>> E getEnumOrDefault(Class<E> enumClass, String value, E defaultEnum) {
         try {
             if (value != null) {
-                return Enum.valueOf(enumClass, value.toUpperCase(Locale.ROOT));
+                return parseEnum(enumClass, value);
             }
         } catch (IllegalArgumentException e) {
         }
@@ -58,6 +58,39 @@ public final class EnumUtils {
             return null;
         }
         return getEnumOrDefault(enumClass, value, defaultEnum);
+    }
+
+    /**
+     * Returns the enum value matching the value.
+     * <p>
+     * The value is converted to uppercase before being matched to the enum values. The default locale does not affect
+     * the result.
+     *
+     * @param <E>
+     *            the type of the enum
+     * @param enumClass
+     *            the type of the enum
+     * @param value
+     *            the value to interpret
+     * @return an enum value
+     * @throws IllegalArgumentException
+     *             if the value cannot be matched to a value of the enum
+     */
+    public static <E extends Enum<E>> E parseEnum(Class<E> enumClass, String value) {
+        return Enum.valueOf(enumClass, value.toUpperCase(Locale.ROOT));
+    }
+
+    /**
+     * Returns the name of the enum value in lowercase, which is the form GitHub uses. Underscores stay as they are.
+     * <p>
+     * The default locale does not affect the result.
+     *
+     * @param value
+     *            the enum value
+     * @return the name in lowercase
+     */
+    public static String toLowerCaseName(Enum<?> value) {
+        return value.name().toLowerCase(Locale.ROOT);
     }
 
     private EnumUtils() {

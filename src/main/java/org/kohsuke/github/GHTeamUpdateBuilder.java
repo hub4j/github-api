@@ -1,7 +1,8 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.internal.EnumUtils;
+
 import java.io.IOException;
-import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -63,9 +64,7 @@ public class GHTeamUpdateBuilder extends GitHubInteractiveObject {
     public GHTeamUpdateBuilder notifications(GHTeam.NotificationSetting notificationSetting) {
         // GitHub uses underscores in these values. Passing the enum itself would send hyphens.
         this.builder.with("notification_setting",
-                Optional.ofNullable(notificationSetting)
-                        .map(setting -> setting.name().toLowerCase(Locale.ENGLISH))
-                        .orElse(null));
+                Optional.ofNullable(notificationSetting).map(EnumUtils::toLowerCaseName).orElse(null));
         return this;
     }
 

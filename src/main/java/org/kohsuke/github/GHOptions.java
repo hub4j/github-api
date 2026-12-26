@@ -1,8 +1,9 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.internal.EnumUtils;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -20,11 +21,11 @@ import java.util.function.Consumer;
  */
 public abstract class GHOptions<S extends GHOptions<S>> implements Consumer<S> {
 
-    private static String nameOf(Enum<?> value) {
+    private static <E extends Enum<?>> E known(E value) {
         if (value.name().equals("UNKNOWN")) {
             throw new IllegalArgumentException("Cannot send " + value.getDeclaringClass().getSimpleName() + ".UNKNOWN");
         }
-        return value.name();
+        return value;
     }
 
     /**
@@ -37,12 +38,12 @@ public abstract class GHOptions<S extends GHOptions<S>> implements Consumer<S> {
 
     /** Writes an enum the way GitHub writes state reasons: {@code not_planned}. */
     static String toSnakeCase(Enum<?> value) {
-        return nameOf(value).toLowerCase(Locale.ROOT);
+        return EnumUtils.toLowerCaseName(known(value));
     }
 
     /** Writes an enum the way GitHub writes merge commit titles: {@code PR_TITLE}. */
     static String toUpperCase(Enum<?> value) {
-        return nameOf(value);
+        return known(value).name();
     }
 
     private final Map<String, Object> values = new LinkedHashMap<>();

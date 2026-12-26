@@ -333,6 +333,9 @@ public class ArchTests {
                 .and()
                 // reads the names of environment variables, not enums
                 .doNotHaveFullyQualifiedName(GitHubBuilder.class.getName())
+                .and()
+                // compares the names of owners and repositories, not enums
+                .doNotHaveFullyQualifiedName(GHEndpoint.class.getName())
                 .should(notUse(caseConversion))
                 .because("EnumUtils converts between enums and the values GitHub uses.");
 

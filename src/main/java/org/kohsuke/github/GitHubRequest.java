@@ -5,6 +5,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.kohsuke.github.connector.GitHubConnectorRequest;
+import org.kohsuke.github.internal.EnumUtils;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -618,7 +619,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
         // by convention Java constant names are upper cases, but github uses
         // lower-case constants. GitHub also uses '-', which in Java we always
         // replace with '_'
-        return en.toString().toLowerCase(Locale.ENGLISH).replace('_', '-');
+        return EnumUtils.toLowerCaseName(en).replace('_', '-');
     }
     private final String apiUrl;
     private final List<Entry> args;

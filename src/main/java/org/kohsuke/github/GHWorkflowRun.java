@@ -14,7 +14,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 
 import static java.util.Objects.requireNonNull;
@@ -72,7 +71,7 @@ public class GHWorkflowRun extends GHObject {
          */
         @Override
         public String toString() {
-            return name().toLowerCase(Locale.ROOT);
+            return EnumUtils.toLowerCaseName(this);
         }
     }
 
@@ -204,7 +203,7 @@ public class GHWorkflowRun extends GHObject {
          */
         @Override
         public String toString() {
-            return name().toLowerCase(Locale.ROOT);
+            return EnumUtils.toLowerCaseName(this);
         }
     }
     private GHUser actor;

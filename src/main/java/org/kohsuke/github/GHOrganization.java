@@ -1,5 +1,7 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.internal.EnumUtils;
+
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
@@ -62,7 +64,7 @@ public class GHOrganization extends GHPerson {
          * @return the repository role
          */
         public static RepositoryRole from(Permission permission) {
-            return custom(permission.toString().toLowerCase());
+            return custom(EnumUtils.toLowerCaseName(permission));
         }
 
         private final String permission;
@@ -116,7 +118,7 @@ public class GHOrganization extends GHPerson {
     public void add(GHUser user, Role role) throws IOException {
         root().createRequest()
                 .method("PUT")
-                .with("role", role.name().toLowerCase())
+                .with("role", EnumUtils.toLowerCaseName(role))
                 .withUrlPath("/orgs/" + login + "/memberships/" + user.getLogin())
                 .send();
     }

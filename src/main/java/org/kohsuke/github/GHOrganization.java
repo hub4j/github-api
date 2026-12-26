@@ -1,5 +1,7 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.internal.EnumUtils;
+
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
@@ -62,7 +64,7 @@ public class GHOrganization extends GHPerson {
          * @return the repository role
          */
         public static RepositoryRole from(Permission permission) {
-            return custom(permission.toString().toLowerCase());
+            return custom(EnumUtils.toLowerCaseName(permission));
         }
 
         private final String permission;
@@ -116,7 +118,7 @@ public class GHOrganization extends GHPerson {
     public void add(GHUser user, Role role) throws IOException {
         root().createRequest()
                 .method("PUT")
-                .with("role", role.name().toLowerCase())
+                .with("role", EnumUtils.toLowerCaseName(role))
                 .withUrlPath("/orgs/" + login + "/memberships/" + user.getLogin())
                 .send();
     }
@@ -504,6 +506,19 @@ public class GHOrganization extends GHPerson {
             requester.with("display_name", displayName);
         }
         return new GHExternalGroupIterable(this, requester);
+    }
+
+    /**
+     * Lists the issue types configured for this organization.
+     *
+     * @return the issue types
+     * @see <a href="https://docs.github.com/en/rest/orgs/issue-types#list-issue-types-for-an-organization">List issue
+     *      types for an organization</a>
+     */
+    public PagedIterable<GHIssueType> listIssueTypes() {
+        return root().createRequest()
+                .withUrlPath(String.format("/orgs/%s/issue-types", login))
+                .toIterable(GHIssueType[].class, null);
     }
 
     /**

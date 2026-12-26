@@ -1,7 +1,6 @@
 package org.kohsuke.github;
 
 import java.io.IOException;
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -9,9 +8,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import javax.annotation.CheckForNull;
 import javax.annotation.Nonnull;
 
-// TODO: Auto-generated Javadoc
 /**
  * {@link Iterable} that returns {@link PagedIterator}. {@link PagedIterable} is thread-safe but {@link PagedIterator}
  * is not. Any one instance of {@link PagedIterator} should only be called from a single thread.
@@ -20,72 +19,92 @@ import javax.annotation.Nonnull;
  * @param <T>
  *            the type of items on each page
  */
-public abstract class PagedIterable<T> implements Iterable<T> {
-    /**
-     * Page size. 0 is default.
-     */
+public class PagedIterable<T> implements Iterable<T> {
+
+    /** Used only by subclasses outside this library, which have no endpoint. */
     private int pageSize = 0;
 
+    /** Null for subclasses outside this library. They supply items by overriding {@link #_iterator(int)}. */
+    @CheckForNull
+    private final PaginatedEndpoint<? extends GitHubPage<T>, T> paginatedEndpoint;
+
     /**
-     * Instantiate a PagedIterable.
+     * Instantiates a new iterable that reads from {@link #_iterator(int)}, which the subclass must override.
+     *
+     * @deprecated This class is not intended to be extended outside this library. This constructor exists for
+     *             compatibility with subclasses written for earlier versions.
      */
+    @Deprecated
     public PagedIterable() {
+        this.paginatedEndpoint = null;
     }
 
     /**
-     * Iterator over page items.
+     * Instantiates a new git hub page contents iterable.
+     */
+    <Page extends GitHubPage<T>> PagedIterable(PaginatedEndpoint<Page, T> paginatedEndpoint) {
+        this.paginatedEndpoint = paginatedEndpoint;
+    }
+
+    /**
+     * Iterates over the items, retrieving the given number of items per page.
      *
      * @param pageSize
-     *            the page size
+     *            the page size. Later calls to this instance also use it.
      * @return the paged iterator
+     * @deprecated Use {@link #withPageSize(int)} and {@link #iterator()}.
      */
+    @Deprecated
     @Nonnull
-    public abstract PagedIterator<T> _iterator(int pageSize);
+    public PagedIterator<T> _iterator(int pageSize) {
+        // Without this check, a subclass that does not override this method would call itself forever
+        endpoint();
+        return withPageSize(pageSize).iterator();
+    }
 
-    /**
-     * Returns an iterator over elements of type {@code T}.
-     *
-     * @return an Iterator.
-     */
     @Nonnull
     public final PagedIterator<T> iterator() {
-        return _iterator(pageSize);
+        return paginatedEndpoint == null ? _iterator(pageSize) : new PagedIterator<>(items());
     }
 
     /**
-     * Eagerly walk {@link Iterable} and return the result in an array.
+     * Eagerly walks all pages and returns the items as an array.
      *
-     * @return the list
+     * @return an array of all items
      * @throws IOException
      *             if an I/O exception occurs.
      */
     @Nonnull
     public T[] toArray() throws IOException {
-        return toArray(iterator());
+        return paginatedEndpoint == null ? readAll() : paginatedEndpoint.toArray();
     }
 
     /**
-     * Eagerly walk {@link Iterable} and return the result in a list.
+     * Eagerly walks all pages and returns the items as a list.
      *
-     * @return the list
+     * @return a list of all items
      * @throws IOException
-     *             if an I/O Exception occurs
+     *             if an I/O exception occurs.
      */
     @Nonnull
     public List<T> toList() throws IOException {
-        return Collections.unmodifiableList(Arrays.asList(this.toArray()));
+        return paginatedEndpoint == null
+                ? Collections.unmodifiableList(Arrays.asList(toArray()))
+                : paginatedEndpoint.toList();
     }
 
     /**
-     * Eagerly walk {@link Iterable} and return the result in a set.
+     * Eagerly walks all pages and returns the items as a set.
      *
-     * @return the set
+     * @return a set of all items
      * @throws IOException
-     *             if an I/O Exception occurs
+     *             if an I/O exception occurs.
      */
     @Nonnull
     public Set<T> toSet() throws IOException {
-        return Collections.unmodifiableSet(new LinkedHashSet<>(Arrays.asList(this.toArray())));
+        return paginatedEndpoint == null
+                ? Collections.unmodifiableSet(new LinkedHashSet<>(toList()))
+                : paginatedEndpoint.toSet();
     }
 
     /**
@@ -99,67 +118,50 @@ public abstract class PagedIterable<T> implements Iterable<T> {
      * @return the paged iterable
      */
     public PagedIterable<T> withPageSize(int size) {
-        this.pageSize = size;
+        pageSize = size;
+        if (paginatedEndpoint != null) {
+            paginatedEndpoint.withPageSize(size);
+        }
         return this;
     }
 
-    /**
-     * Concatenates a list of arrays into a single array.
-     *
-     * @param type
-     *            the type of array to be returned.
-     * @param pages
-     *            the list of arrays to be concatenated.
-     * @param totalLength
-     *            the total length of the returned array.
-     * @return an array containing all elements from all pages.
-     */
-    @Nonnull
-    private T[] concatenatePages(Class<T[]> type, List<T[]> pages, int totalLength) {
-
-        T[] result = type.cast(Array.newInstance(type.getComponentType(), totalLength));
-
-        int position = 0;
-        for (T[] page : pages) {
-            final int pageLength = Array.getLength(page);
-            System.arraycopy(page, 0, result, position, pageLength);
-            position += pageLength;
+    private PaginatedEndpoint<? extends GitHubPage<T>, T> endpoint() {
+        if (paginatedEndpoint == null) {
+            throw new UnsupportedOperationException("Subclasses of PagedIterable must override _iterator(int)");
         }
-        return result;
+        return paginatedEndpoint;
     }
 
     /**
-     * Eagerly walk {@link PagedIterator} and return the result in an array.
-     *
-     * @param iterator
-     *            the {@link PagedIterator} to read
-     * @return an array of all elements from the {@link PagedIterator}
-     * @throws IOException
-     *             if an I/O exception occurs.
+     * Reads all items from a subclass's iterator.
      */
-    protected T[] toArray(final PagedIterator<T> iterator) throws IOException {
+    private T[] readAll() throws IOException {
         try {
-            ArrayList<T[]> pages = new ArrayList<>();
-            int totalSize = 0;
-            T[] item;
+            PagedIterator<T> iterator = iterator();
+            List<T> items = new ArrayList<>();
             do {
-                item = iterator.nextPageArray();
-                totalSize += Array.getLength(item);
-                pages.add(item);
+                items.addAll(iterator.nextPage());
             } while (iterator.hasNext());
-
-            Class<T[]> type = (Class<T[]>) item.getClass();
-
-            return concatenatePages(type, pages, totalSize);
+            // The page provides the runtime type of the array
+            return items.toArray(Arrays.copyOf(iterator.getCurrentPage().getItems(), 0));
         } catch (GHException e) {
-            // if there was an exception inside the iterator it is wrapped as a GHException
-            // if the wrapped exception is an IOException, throw that
+            // Iterators wrap an IOException in a GHException. Throw the original.
             if (e.getCause() instanceof IOException) {
                 throw (IOException) e.getCause();
-            } else {
-                throw e;
             }
+            throw e;
         }
     }
 
+    PaginatedEndpointItems<? extends GitHubPage<T>, T> items() {
+        return endpoint().items();
+    }
+
+    PaginatedEndpointPages<? extends GitHubPage<T>, T> pages() {
+        return endpoint().pages();
+    }
+
+    GitHubResponse<T[]> toResponse() throws IOException {
+        return endpoint().toResponse();
+    }
 }

@@ -98,6 +98,50 @@ public class OkHttpGitHubConnectorTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Delete cache.
+     *
+     * @throws IOException
+     *             Signals that an I/O exception has occurred.
+     */
+    @After
+    public void deleteCache() throws IOException {
+        if (cache != null) {
+            cache.delete();
+        }
+    }
+
+    /**
+     * Ok http connector cache max age three.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void OkHttpConnector_Cache_MaxAge_Three() throws Exception {
+
+        // NOTE: This test is very timing sensitive.
+        // It can be run locally to verify behavior but snapshot data is to touchy
+        assumeFalse("Test only valid when not taking a snapshot", mockGitHub.isTakeSnapshot());
+        assumeTrue("Test only valid when proxying (-Dtest.github.useProxy to enable)", mockGitHub.isUseProxy());
+
+        OkHttpClient client = createClient(true);
+        OkHttpGitHubConnector connector = new OkHttpGitHubConnector(client, 3);
+
+        this.gitHub = getGitHubBuilder().withEndpoint(mockGitHub.apiServer().baseUrl())
+                .withConnector(connector)
+                .build();
+
+        doTestActions();
+
+        // Due to max-age=3 this eventually checks the site and gets updated information. Yay?
+        assertThat(getRepository(gitHub).getDescription(), is("Tricky"));
+
+        checkRequestAndLimit(maxAgeThreeNetworkRequestCount, maxAgeThreeRateLimitUsed);
+
+        assertThat("getHitCount", cache.hitCount(), is(maxAgeThreeHitCount));
+    }
+
+    /**
      * Ok http connector cache max age default zero.
      *
      * @throws Exception
@@ -163,37 +207,6 @@ public class OkHttpGitHubConnectorTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Ok http connector cache max age three.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void OkHttpConnector_Cache_MaxAge_Three() throws Exception {
-
-        // NOTE: This test is very timing sensitive.
-        // It can be run locally to verify behavior but snapshot data is to touchy
-        assumeFalse("Test only valid when not taking a snapshot", mockGitHub.isTakeSnapshot());
-        assumeTrue("Test only valid when proxying (-Dtest.github.useProxy to enable)", mockGitHub.isUseProxy());
-
-        OkHttpClient client = createClient(true);
-        OkHttpGitHubConnector connector = new OkHttpGitHubConnector(client, 3);
-
-        this.gitHub = getGitHubBuilder().withEndpoint(mockGitHub.apiServer().baseUrl())
-                .withConnector(connector)
-                .build();
-
-        doTestActions();
-
-        // Due to max-age=3 this eventually checks the site and gets updated information. Yay?
-        assertThat(getRepository(gitHub).getDescription(), is("Tricky"));
-
-        checkRequestAndLimit(maxAgeThreeNetworkRequestCount, maxAgeThreeRateLimitUsed);
-
-        assertThat("getHitCount", cache.hitCount(), is(maxAgeThreeHitCount));
-    }
-
-    /**
      * Ok http connector no cache.
      *
      * @throws Exception
@@ -218,19 +231,6 @@ public class OkHttpGitHubConnectorTest extends AbstractGitHubWireMockTest {
         checkRequestAndLimit(okhttpNetworkRequestCount, okhttpRateLimitUsed);
 
         assertThat("Cache", cache, is(nullValue()));
-    }
-
-    /**
-     * Delete cache.
-     *
-     * @throws IOException
-     *             Signals that an I/O exception has occurred.
-     */
-    @After
-    public void deleteCache() throws IOException {
-        if (cache != null) {
-            cache.delete();
-        }
     }
 
     /**

@@ -5,6 +5,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.kohsuke.github.connector.GitHubConnectorRequest;
+import org.kohsuke.github.internal.EnumUtils;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -323,11 +324,25 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B with(Map<String, Object> map) {
-            for (Map.Entry<String, Object> entry : map.entrySet()) {
-                with(entry.getKey(), entry.getValue());
+            if (map != null) {
+                for (Map.Entry<String, Object> entry : map.entrySet()) {
+                    with(entry.getKey(), entry.getValue());
+                }
             }
-
             return (B) this;
+        }
+
+        /**
+         * With requester.
+         *
+         * @param key
+         *            the key
+         * @param value
+         *            the value
+         * @return the request builder
+         */
+        public B with(String key, boolean value) {
+            return with(key, (Object) value);
         }
 
         /**
@@ -356,6 +371,32 @@ public class GitHubRequest implements GitHubConnectorRequest {
             if (e == null)
                 return with(key, (Object) null);
             return with(key, transformEnum(e));
+        }
+
+        /**
+         * With requester.
+         *
+         * @param key
+         *            the key
+         * @param value
+         *            the value
+         * @return the request builder
+         */
+        public B with(String key, int value) {
+            return with(key, (Object) value);
+        }
+
+        /**
+         * With requester.
+         *
+         * @param key
+         *            the key
+         * @param value
+         *            the value
+         * @return the request builder
+         */
+        public B with(String key, long value) {
+            return with(key, (Object) value);
         }
 
         /**
@@ -397,45 +438,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B with(String key, String value) {
-            return with(key, (Object) value);
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, boolean value) {
-            return with(key, (Object) value);
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, int value) {
-            return with(key, (Object) value);
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, long value) {
             return with(key, (Object) value);
         }
 
@@ -654,7 +656,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
         // by convention Java constant names are upper cases, but github uses
         // lower-case constants. GitHub also uses '-', which in Java we always
         // replace with '_'
-        return en.toString().toLowerCase(Locale.ENGLISH).replace('_', '-');
+        return EnumUtils.toLowerCaseName(en).replace('_', '-');
     }
     private final String apiUrl;
     private final List<Entry> args;
@@ -707,7 +709,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
      * @return the {@link Map} of headers
      */
     @Override
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable Map of unmodifiable lists")
     @Nonnull
     public Map<String, List<String>> allHeaders() {
         return headers;
@@ -729,7 +730,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
      *
      * @return the list of arguments
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Already unmodifiable")
     @Nonnull
     public List<Entry> args() {
         return args;
@@ -787,7 +787,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
      *
      * @return the {@link Map} of headers
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Already unmodifiable")
     @Nonnull
     public Map<String, Object> injectedMappingValues() {
         return injectedMappingValues;

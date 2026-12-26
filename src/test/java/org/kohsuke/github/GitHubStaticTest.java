@@ -4,6 +4,7 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
 
+import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.time.Duration;
@@ -309,6 +310,32 @@ public class GitHubStaticTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * HTTP exception built from a URL and cause.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testHttpExceptionConstructors() throws Exception {
+        Throwable cause = new IOException("boom");
+        HttpException withUrl = new HttpException(404, "Not Found", new URL("https://example.com/x"), cause);
+        assertThat(withUrl.getResponseCode(), equalTo(404));
+        assertThat(withUrl.getResponseMessage(), equalTo("Not Found"));
+        assertThat(withUrl.getUrl(), equalTo("https://example.com/x"));
+        assertThat(withUrl.getCause(), sameInstance(cause));
+
+        HttpException nullUrl = new HttpException(500, "Err", (URL) null, null);
+        assertThat(nullUrl.getUrl(), nullValue());
+
+        HttpException withMessage = new HttpException("msg", 403, "Forbidden", "https://example.com/y", cause);
+        assertThat(withMessage.getMessage(), equalTo("msg"));
+        assertThat(withMessage.getResponseCode(), equalTo(403));
+        assertThat(withMessage.getResponseMessage(), equalTo("Forbidden"));
+        assertThat(withMessage.getUrl(), equalTo("https://example.com/y"));
+        assertThat(withMessage.getCause(), sameInstance(cause));
+    }
+
+    /**
      * Test mapping reader writer.
      *
      * @throws Exception
@@ -460,5 +487,4 @@ public class GitHubStaticTest extends AbstractGitHubWireMockTest {
         assertThat(bridge.instantToDate(Instant.ofEpochMilli(stableInstantEpochMilli), null),
                 equalTo(Date.from(instantNow)));
     }
-
 }

@@ -208,6 +208,22 @@ public class GHReleaseTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Test reading the mentions count and asset digest, which none of the recorded responses include.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testReadMentionsCountAndAssetDigest() throws Exception {
+        GHRelease release = GitHub.getMappingObjectReader()
+                .forType(GHRelease.class)
+                .readValue("{\"mentions_count\":3,\"assets\":[{\"digest\":\"sha256:0123abcd\"}]}");
+
+        assertThat(release.getMentionsCount(), is(3));
+        assertThat(release.getAssets().get(0).getDigest(), is("sha256:0123abcd"));
+    }
+
+    /**
      * Test update release.
      *
      * @throws Exception

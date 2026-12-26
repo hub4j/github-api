@@ -726,7 +726,12 @@ public class V2ApiTest {
                         "DELETE /repos/o/r"));
     }
 
-    /** Webhook payloads can hold a web address where the REST API has an API address. */
+    /**
+     * Webhook payloads can hold a web address where the REST API has an API address.
+     *
+     * @throws IOException
+     *             if the sample is not JSON
+     */
     @Test
     public void repositoryAddressComesFromItsName() throws IOException {
         ObjectReader reader = GitHub.getMappingObjectReader(ObjectReader.class).forType(GHRepositorySummary.class);

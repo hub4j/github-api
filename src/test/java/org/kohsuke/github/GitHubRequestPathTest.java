@@ -96,6 +96,8 @@ public class GitHubRequestPathTest {
             } else if (path.contains("/branches/")) {
                 body = "{\"name\":\"" + branchName + "\",\"protection_url\":\"" + API + "/repos/o/r/branches/"
                         + branchName + "/protection\"}";
+            } else if (request.method().equals("PUT") && path.contains("/contents/")) {
+                body = "{\"content\":{\"path\":\"f\"},\"commit\":{\"sha\":\"abc\"}}";
             } else if (path.endsWith("/issues/1")) {
                 body = "{\"number\":1,\"url\":\"" + API + path + "\"}";
             } else if (path.contains("/labels/") && request.method().equals("GET")) {
@@ -108,6 +110,22 @@ public class GitHubRequestPathTest {
         repository = gitHub.getRepository("o/r");
         issue = repository.getIssue(1);
         requests.clear();
+    }
+
+    /**
+     * A file path cannot lead to another repository when the library writes a file.
+     *
+     * @throws IOException
+     *             if a request fails
+     */
+    @Test
+    public void contentWritesStayInPlace() throws IOException {
+        for (String path : new String[]{ "../../x/contents/f", "docs/../f", "./f", ".." }) {
+            GHContentBuilder content = repository.createContent().path(path).content("text").message("message");
+            checkRejected(content::commit);
+        }
+        repository.createContent().path("docs/f").content("text").message("message").commit();
+        assertThat(requests, contains("PUT /repos/o/r/contents/docs/f"));
     }
 
     /**

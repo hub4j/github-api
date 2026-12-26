@@ -67,7 +67,7 @@ public class GHBranch extends GitHubInteractiveObject {
      *             if disabling protection fails
      */
     public void disableProtection() throws IOException {
-        root().createRequest().method("DELETE").setRawUrlPath(protectionUrl).send();
+        protectionRequest(GHBranchProtection.PATH).method("DELETE").send();
     }
 
     /**
@@ -107,7 +107,7 @@ public class GHBranch extends GitHubInteractiveObject {
      *             the io exception
      */
     public GHBranchProtection getProtection() throws IOException {
-        return root().createRequest().setRawUrlPath(protectionUrl).fetch(GHBranchProtection.class);
+        return protectionRequest(GHBranchProtection.PATH).fetch(GHBranchProtection.class).wrap(this);
     }
 
     /**
@@ -208,6 +208,14 @@ public class GHBranch extends GitHubInteractiveObject {
      */
     String getApiRoute() {
         return owner.getApiTailUrl("/branches/" + name);
+    }
+
+    /**
+     * Starts a request to the protection of this branch. GitHub does not escape the branch name in
+     * {@code protection_url}, so that address can lead to another branch.
+     */
+    Requester protectionRequest(String path) {
+        return root().createRequest().withUrlPath(owner.getApiTailUrl("branches"), name, path);
     }
 
     /**

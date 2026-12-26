@@ -3,6 +3,7 @@ package org.kohsuke.github;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.base.HasDescription;
 import com.tngtech.archunit.core.domain.*;
+import com.tngtech.archunit.core.domain.AccessTarget.CodeUnitAccessTarget;
 import com.tngtech.archunit.core.domain.properties.HasName;
 import com.tngtech.archunit.core.domain.properties.HasOwner;
 import com.tngtech.archunit.core.domain.properties.HasSourceCodeLocation;
@@ -23,6 +24,7 @@ import org.junit.Test;
 import org.kohsuke.github.GHDiscussion.Creator;
 import org.kohsuke.github.GHPullRequestCommitDetail.Commit;
 import org.kohsuke.github.GHPullRequestCommitDetail.CommitPointer;
+import org.kohsuke.github.internal.EnumUtils;
 
 import java.io.Closeable;
 import java.io.InputStream;
@@ -31,6 +33,7 @@ import java.io.Reader;
 import java.lang.reflect.Field;
 import java.nio.charset.Charset;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -47,6 +50,7 @@ import static com.tngtech.archunit.core.domain.JavaModifier.STATIC;
 import static com.tngtech.archunit.core.domain.properties.HasModifiers.Predicates.modifier;
 import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.name;
 import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.nameContaining;
+import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.nameMatching;
 import static com.tngtech.archunit.core.domain.properties.HasOwner.Predicates.With.owner;
 import static com.tngtech.archunit.core.domain.properties.HasParameterTypes.Predicates.rawParameterTypes;
 import static com.tngtech.archunit.lang.conditions.ArchConditions.*;
@@ -200,6 +204,29 @@ public class ArchTests {
         return new UnlessPredicate(first, second);
     }
 
+    private static DescribedPredicate<JavaAccess<?>> accessTo(Class<?> owner,
+            DescribedPredicate<? super HasName> member) {
+        return JavaAccess.Predicates.target(owner(type(owner)))
+                .and(JavaAccess.Predicates.target(member))
+                .as("member of %s whose %s", owner.getSimpleName(), member.getDescription());
+    }
+
+    /**
+     * Unlike {@code accessTargetWhere()}, this also finds method references such as {@code String::toLowerCase}.
+     */
+    private static ArchCondition<JavaClass> notUse(DescribedPredicate<JavaAccess<?>> forbidden) {
+        return new ArchCondition<JavaClass>("not use a " + forbidden.getDescription()) {
+            @Override
+            public void check(JavaClass javaClass, ConditionEvents events) {
+                Stream.concat(javaClass.getAccessesFromSelf().stream(),
+                        javaClass.getCodeUnitReferencesFromSelf().stream())
+                        .distinct()
+                        .filter(forbidden)
+                        .forEach(access -> events.add(SimpleConditionEvent.violated(access, access.getDescription())));
+            }
+        };
+    }
+
     /**
      * Default constructor.
      */
@@ -291,6 +318,36 @@ public class ArchTests {
         instanceFieldsShouldFollowConvention.check(classFiles);
         methodsNotFollowingConvention.check(classFiles);
         classesNotFollowingConvention.check(classFiles);
+    }
+
+    /**
+     * Test require locale independent case conversion.
+     */
+    @Test
+    public void testRequireLocaleIndependentCaseConversion() {
+        final DescribedPredicate<JavaAccess<?>> caseConversion = accessTo(String.class,
+                nameMatching("to(Upper|Lower)Case"));
+
+        final ArchRule caseConversionStaysInOnePlace = classes().that()
+                .doNotHaveFullyQualifiedName(EnumUtils.class.getName())
+                .and()
+                // reads the names of environment variables, not enums
+                .doNotHaveFullyQualifiedName(GitHubBuilder.class.getName())
+                .should(notUse(caseConversion))
+                .because("EnumUtils converts between enums and the values GitHub uses.");
+
+        final ArchRule caseConversionNamesLocale = classes()
+                .should(notUse(caseConversion.and(DescribedPredicate.describe("without a Locale",
+                        access -> access.getTarget() instanceof CodeUnitAccessTarget
+                                && ((CodeUnitAccessTarget) access.getTarget()).getRawParameterTypes().isEmpty()))))
+                .because("The default locale changes the result. In Turkish, \"ADMIN\" becomes \"adm\u0131n\".");
+
+        final ArchRule onlyRootLocale = classes().should(notUse(accessTo(Locale.class, not(nameMatching("ROOT")))))
+                .because("This project uses Locale.ROOT for text that programs read.");
+
+        caseConversionNamesLocale.check(classFiles);
+        onlyRootLocale.check(classFiles);
+        caseConversionStaysInOnePlace.check(classFiles);
     }
 
     /**

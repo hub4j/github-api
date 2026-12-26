@@ -47,7 +47,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -233,7 +232,7 @@ public class GHRepository extends GHObject {
          */
         @Override
         public String toString() {
-            return name().toLowerCase(Locale.ROOT);
+            return EnumUtils.toLowerCaseName(this);
         }
     }
 

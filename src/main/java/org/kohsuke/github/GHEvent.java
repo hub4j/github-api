@@ -1,6 +1,6 @@
 package org.kohsuke.github;
 
-import java.util.Locale;
+import org.kohsuke.github.internal.EnumUtils;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -220,6 +220,6 @@ public enum GHEvent {
     String symbol() {
         if (this == ALL)
             return "*";
-        return name().toLowerCase(Locale.ENGLISH);
+        return EnumUtils.toLowerCaseName(this);
     }
 }

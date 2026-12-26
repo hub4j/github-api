@@ -1,0 +1,1070 @@
+# What GitHub's OpenAPI description does not say: names, texts, and which schemas form a type.
+# CodeGenerator reads this file and openapi.json. After a change, run the generator: see docs/v2/generator.md.
+
+# Names that the old API still uses in this package. The package move removes this section.
+temporaryNames:
+  GHRepository: GHRepositoryV2
+  GHPullRequest: GHPullRequestV2
+  GHIssue: GHIssueV2
+  GHIssueComment: GHIssueCommentV2
+  GHIssueState: GHIssueStateV2
+  GHLabel: GHLabelV2
+  GHUser: GHUserV2
+  GHOrganization: GHOrganizationV2
+  GHCommit: GHCommitV2
+  GHIssueType: GHIssueTypeV2
+
+enums:
+  GHIssueState:
+    doc: "The state of an issue or a pull request."
+    values:
+      CLOSED: "Closed. A merged pull request is closed too."
+      OPEN: "Open."
+      UNKNOWN: "A state that this version of the library does not know. You cannot send it."
+  GHUserType:
+    doc: "The type of an account."
+    values:
+      BOT: "The account of a GitHub App."
+      MANNEQUIN: "A stand-in for a user from another system."
+      ORGANIZATION: "An organization."
+      UNKNOWN: "A type that this version of the library does not know."
+      USER: "A person."
+  GHMergeableState:
+    doc: "Why a pull request can or cannot merge."
+    values:
+      BEHIND: "The head branch is behind the base branch."
+      BLOCKED: "A rule prevents the merge."
+      CLEAN: "Nothing prevents the merge."
+      DIRTY: "The branches conflict."
+      DRAFT: "The pull request is a draft."
+      HAS_HOOKS: "Nothing prevents the merge, and the server runs a hook before it."
+      UNKNOWN: "GitHub is still working it out, or sent a state that this version of the library does not know."
+      UNSTABLE: "It can merge, but a check that is not required did not pass."
+  GHCommitFileStatus:
+    doc: "What a commit did to a file."
+    values:
+      ADDED: "Added."
+      CHANGED: "Changed in type or mode."
+      COPIED: "Copied from another file."
+      MODIFIED: "Modified."
+      REMOVED: "Removed."
+      RENAMED: "Renamed."
+      UNCHANGED: "Left as it was."
+      UNKNOWN: "A value that this version of the library does not know. You cannot send it."
+  GHMergeCommitMessage:
+    doc: "What GitHub proposes as the text of a merge commit."
+    values:
+      BLANK: "Nothing."
+      PR_BODY: "The text of the pull request."
+      PR_TITLE: "The title of the pull request."
+      UNKNOWN: "A value that this version of the library does not know. You cannot send it."
+  GHMergeCommitTitle:
+    doc: "What GitHub proposes as the title of a merge commit."
+    values:
+      MERGE_MESSAGE: "The number and the branch of the pull request."
+      PR_TITLE: "The title of the pull request."
+      UNKNOWN: "A value that this version of the library does not know. You cannot send it."
+  GHMergeMethod:
+    doc: "Ways to merge."
+    values:
+      MERGE: "Adds a merge commit."
+      REBASE: "Moves the commits onto the base branch."
+      SQUASH: "Combines the commits into one."
+      UNKNOWN: "A value that this version of the library does not know. You cannot send it."
+  GHPullRequestCreationPolicy:
+    doc: "Who can open pull requests."
+    values:
+      ALL: "Everyone."
+      COLLABORATORS_ONLY: "Only collaborators."
+      UNKNOWN: "A value that this version of the library does not know. You cannot send it."
+  GHSquashMergeCommitMessage:
+    doc: "What GitHub proposes as the text of a squashed commit."
+    values:
+      BLANK: "Nothing."
+      COMMIT_MESSAGES: "The messages of all commits."
+      PR_BODY: "The text of the pull request."
+      UNKNOWN: "A value that this version of the library does not know. You cannot send it."
+  GHSquashMergeCommitTitle:
+    doc: "What GitHub proposes as the title of a squashed commit."
+    values:
+      COMMIT_OR_PR_TITLE: "The title of the commit if there is only one, otherwise the title of the pull request."
+      PR_TITLE: "The title of the pull request."
+      UNKNOWN: "A value that this version of the library does not know. You cannot send it."
+  GHVisibility:
+    doc: "Who can see a repository."
+    values:
+      INTERNAL: "Everyone in the enterprise. Only GitHub Enterprise has it."
+      PRIVATE: "Only people with access."
+      PUBLIC: "Everyone."
+      UNKNOWN: "A value that this version of the library does not know. You cannot send it."
+  # Written by hand, shared with the old API
+  GHCommentAuthorAssociation: { external: true }
+  GHDirection: { external: true }
+  GHIssueStateReason: { external: true }
+
+# Fields that several types share. The getters implement an interface.
+groups:
+  issueOrPullRequest:
+    body: { doc: "Gets the text, in Markdown.", returns: "the text", nullWhen: "there is none" }
+    closed_at: { doc: "Gets when it was closed.", returns: "the time", nullWhen: "it is open" }
+    created_at: { doc: "Gets when it was opened.", returns: "the time" }
+    html_url: { doc: "Gets the address of the web page.", returns: "the address" }
+    id: { doc: "Gets the id. This is not the number, and an issue and its pull request have different ids.", returns: "the id" }
+    labels: { doc: "Gets the labels.", returns: "the labels, in a list that cannot change", type: "GHLabel" }
+    node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+    number: { doc: "Gets the number.", returns: "the number" }
+    state: { doc: "Gets the state.", returns: "the state", enum: "GHIssueState" }
+    title: { doc: "Gets the title.", returns: "the title" }
+    active_lock_reason: { doc: "Gets why someone locked the conversation, for example {@code off-topic}.", returns: "the reason", name: "getLockReason", nullWhen: "there is none" }
+    assignees: { doc: "Gets the assigned users.", returns: "the users, in a list that cannot change", type: "GHUserSummary" }
+    author_association: { doc: "Gets how the author relates to the repository.", returns: "the relation", enum: "GHCommentAuthorAssociation" }
+    locked: { doc: "Tells whether only collaborators can comment.", returns: "true if only collaborators can comment" }
+    updated_at: { doc: "Gets when it last changed.", returns: "the time" }
+    user: { doc: "Gets the author.", returns: "the author", nullWhen: "the account was deleted" }
+
+types:
+  GHUserSummary:
+    doc: "The part of a user that GitHub includes in other objects and in lists. The user can also be an organization or a bot: see {@link #getType()}."
+    schemas: ["simple-user"]
+    record: UserSummaryRecord
+    reference: GHUserReference
+    address: "GHEndpoint.ofUser(root, {login})"
+    fields:
+      id: { doc: "Gets the id, which stays the same when the user changes their login.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      login: { doc: "Gets the login.", returns: "the login" }
+      type: { doc: "Gets the type of the account.", returns: "the type", enum: "GHUserType" }
+      site_admin: { doc: "Tells whether the user administers GitHub.", returns: "true for an administrator" }
+      avatar_url: { doc: "Gets the address of the avatar image.", returns: "the address" }
+      html_url: { doc: "Gets the address of the profile page.", returns: "the address" }
+  GHUser:
+    doc: "A user with all public fields."
+    schemas: ["public-user"]
+    record: UserRecord
+    summary: GHUserSummary
+    fields:
+      name: { doc: "Gets the display name.", returns: "the name" }
+      company: { doc: "Gets the company.", returns: "the company" }
+      blog: { doc: "Gets the blog address as the user typed it, which can be any text.", returns: "the text", type: "String" }
+      location: { doc: "Gets the location.", returns: "the location" }
+      email: { doc: "Gets the public email address.", returns: "the address", nullWhen: "it is not public" }
+      followers: { name: "getFollowersCount", doc: "Gets the number of followers.", returns: "the count" }
+      following: { name: "getFollowingCount", doc: "Gets the number of users this user follows.", returns: "the count" }
+      public_repos: { name: "getPublicReposCount", doc: "Gets the number of public repositories.", returns: "the count" }
+      created_at: { doc: "Gets when the user joined.", returns: "the time" }
+      bio: { doc: "Gets what the user wrote about themselves.", returns: "the text", nullWhen: "there is none" }
+      collaborators: { doc: "Gets the number of collaborators on private repositories.", returns: "the count", name: "getCollaboratorsCount", nullWhen: "this is not the account of the credentials" }
+      disk_usage: { doc: "Gets the space that the repositories use, in kilobytes.", returns: "the size", nullWhen: "this is not the account of the credentials" }
+      hireable: { doc: "Tells whether the user is available for hire.", returns: "true if the user is available for hire" }
+      notification_email: { doc: "Gets the email address for notifications.", returns: "the address", nullWhen: "it is not public" }
+      owned_private_repos: { doc: "Gets the number of private repositories that the user owns.", returns: "the count", name: "getOwnedPrivateReposCount", nullWhen: "this is not the account of the credentials" }
+      plan: { doc: "Gets the user's plan.", returns: "the plan", type: "GHUserPlan", nullWhen: "this is not the account of the credentials" }
+      private_gists: { doc: "Gets the number of private gists.", returns: "the count", name: "getPrivateGistsCount", nullWhen: "this is not the account of the credentials" }
+      public_gists: { doc: "Gets the number of public gists.", returns: "the count", name: "getPublicGistsCount" }
+      total_private_repos: { doc: "Gets the number of private repositories that the user can access.", returns: "the count", name: "getTotalPrivateReposCount", nullWhen: "this is not the account of the credentials" }
+      twitter_username: { doc: "Gets the name on X, formerly Twitter.", returns: "the name", nullWhen: "there is none" }
+      updated_at: { doc: "Gets when the profile last changed.", returns: "the time" }
+  GHOrganization:
+    doc: "An organization."
+    schemas: ["organization-full"]
+    record: OrganizationRecord
+    reference: GHOrganizationReference
+    address: "GHEndpoint.ofOrganization(root, {login})"
+    fields:
+      id: { doc: "Gets the id, which stays the same when someone renames the organization.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      login: { doc: "Gets the login.", returns: "the login" }
+      name: { doc: "Gets the display name.", returns: "the name" }
+      description: { doc: "Gets the description.", returns: "the description" }
+      company: { doc: "Gets the company.", returns: "the company" }
+      blog: { doc: "Gets the blog address as the owner typed it, which can be any text.", returns: "the text", type: "String" }
+      location: { doc: "Gets the location.", returns: "the location" }
+      email: { doc: "Gets the public email address.", returns: "the address", nullWhen: "it is not public" }
+      avatar_url: { doc: "Gets the address of the avatar image.", returns: "the address", type: "URI" }
+      html_url: { doc: "Gets the address of the profile page.", returns: "the address" }
+      public_repos: { name: "getPublicReposCount", doc: "Gets the number of public repositories.", returns: "the count" }
+      created_at: { doc: "Gets when the organization was created.", returns: "the time" }
+      archived_at: { doc: "Gets when an owner archived the organization.", returns: "the time", nullWhen: "it is not archived" }
+      billing_email: { doc: "Gets the email address for bills.", returns: "the address", nullWhen: "the credentials do not belong to an owner" }
+      collaborators: { doc: "Gets the number of collaborators on private repositories.", returns: "the count", name: "getCollaboratorsCount", nullWhen: "the credentials do not belong to an owner" }
+      default_repository_branch: { doc: "Gets the name of the default branch of new repositories.", returns: "the name", nullWhen: "the credentials do not belong to an owner" }
+      default_repository_permission: { doc: "Gets what members can do in every repository, for example {@code read}.", returns: "the permission", nullWhen: "the credentials do not belong to an owner" }
+      deploy_keys_enabled_for_repositories: { doc: "Tells whether repositories can have deploy keys.", returns: "true if repositories can have deploy keys", name: "isDeployKeysEnabled", nullWhen: "the credentials do not belong to an owner" }
+      disk_usage: { doc: "Gets the space that the repositories use, in kilobytes.", returns: "the size", nullWhen: "the credentials do not belong to an owner" }
+      display_commenter_full_name_setting_enabled: { doc: "Tells whether comments in private repositories show the full name of their author.", returns: "true if comments in private repositories show the full name of their author", name: "isCommenterFullNameShown", nullWhen: "the credentials do not belong to an owner" }
+      followers: { doc: "Gets the number of followers.", returns: "the count", name: "getFollowersCount" }
+      following: { doc: "Gets the number of users this organization follows.", returns: "the count", name: "getFollowingCount" }
+      has_organization_projects: { doc: "Tells whether the organization can have projects.", returns: "true if the organization can have projects" }
+      has_repository_projects: { doc: "Tells whether repositories can have projects.", returns: "true if repositories can have projects" }
+      is_verified: { doc: "Tells whether GitHub verified the domain of the organization.", returns: "true if GitHub verified the domain of the organization" }
+      members_allowed_repository_creation_type: { doc: "Gets which repositories members can create, for example {@code private}.", returns: "the kind", name: "getAllowedRepositoryCreationType", nullWhen: "the credentials do not belong to an owner" }
+      members_can_change_repo_visibility: { doc: "Tells whether members can change the visibility of repositories.", returns: "true if members can change the visibility of repositories", name: "canMembersChangeRepositoryVisibility", nullWhen: "the credentials do not belong to an owner" }
+      members_can_create_internal_repositories: { doc: "Tells whether members can create internal repositories.", returns: "true if members can create internal repositories", nullWhen: "the credentials do not belong to an owner" }
+      members_can_create_pages: { doc: "Tells whether members can publish GitHub Pages sites.", returns: "true if members can publish GitHub Pages sites", nullWhen: "the credentials do not belong to an owner" }
+      members_can_create_private_pages: { doc: "Tells whether members can publish private GitHub Pages sites.", returns: "true if members can publish private GitHub Pages sites", nullWhen: "the credentials do not belong to an owner" }
+      members_can_create_private_repositories: { doc: "Tells whether members can create private repositories.", returns: "true if members can create private repositories", nullWhen: "the credentials do not belong to an owner" }
+      members_can_create_public_pages: { doc: "Tells whether members can publish public GitHub Pages sites.", returns: "true if members can publish public GitHub Pages sites", nullWhen: "the credentials do not belong to an owner" }
+      members_can_create_public_repositories: { doc: "Tells whether members can create public repositories.", returns: "true if members can create public repositories", nullWhen: "the credentials do not belong to an owner" }
+      members_can_create_repositories: { doc: "Tells whether members can create repositories.", returns: "true if members can create repositories", nullWhen: "the credentials do not belong to an owner" }
+      members_can_create_teams: { doc: "Tells whether members can create teams.", returns: "true if members can create teams", nullWhen: "the credentials do not belong to an owner" }
+      members_can_delete_issues: { doc: "Tells whether members can delete issues.", returns: "true if members can delete issues", nullWhen: "the credentials do not belong to an owner" }
+      members_can_delete_repositories: { doc: "Tells whether members can delete repositories.", returns: "true if members can delete repositories", nullWhen: "the credentials do not belong to an owner" }
+      members_can_fork_private_repositories: { doc: "Tells whether members can fork private repositories.", returns: "true if members can fork private repositories", nullWhen: "the credentials do not belong to an owner" }
+      members_can_invite_outside_collaborators: { doc: "Tells whether members can invite collaborators from outside the organization.", returns: "true if members can invite collaborators from outside the organization", nullWhen: "the credentials do not belong to an owner" }
+      members_can_view_dependency_insights: { doc: "Tells whether members can view dependency insights.", returns: "true if members can view dependency insights", nullWhen: "the credentials do not belong to an owner" }
+      owned_private_repos: { doc: "Gets the number of private repositories that the organization owns.", returns: "the count", name: "getOwnedPrivateReposCount", nullWhen: "the credentials do not belong to an owner" }
+      plan: { doc: "Gets the organization's plan.", returns: "the plan", type: "GHOrganizationPlan", nullWhen: "the credentials do not belong to an owner" }
+      private_gists: { doc: "Gets the number of private gists.", returns: "the count", name: "getPrivateGistsCount", nullWhen: "the credentials do not belong to an owner" }
+      public_gists: { doc: "Gets the number of public gists.", returns: "the count", name: "getPublicGistsCount" }
+      readers_can_create_discussions: { doc: "Tells whether everyone with read access can create discussions.", returns: "true if everyone with read access can create discussions", nullWhen: "the credentials do not belong to an owner" }
+      secret_scanning_push_protection_custom_link: { doc: "Gets the address that GitHub shows when it blocks a push with a secret.", returns: "the address", type: "String", nullWhen: "there is none" }
+      secret_scanning_push_protection_custom_link_enabled: { doc: "Tells whether GitHub shows an address when it blocks a push with a secret.", returns: "true if GitHub shows an address when it blocks a push with a secret", nullWhen: "the credentials do not belong to an owner" }
+      total_private_repos: { doc: "Gets the number of private repositories.", returns: "the count", name: "getTotalPrivateReposCount", nullWhen: "the credentials do not belong to an owner" }
+      twitter_username: { doc: "Gets the name on X, formerly Twitter.", returns: "the name", nullWhen: "there is none" }
+      two_factor_requirement_enabled: { doc: "Tells whether members must use two-factor authentication.", returns: "true if members must use two-factor authentication", name: "isTwoFactorRequired", nullWhen: "the credentials do not belong to an owner" }
+      updated_at: { doc: "Gets when the profile last changed.", returns: "the time" }
+      web_commit_signoff_required: { doc: "Tells whether members must sign off commits that they make on the website.", returns: "true if members must sign off commits that they make on the website", name: "isWebCommitSignoffRequired" }
+  GHRepositorySummary:
+    doc: "The part of a repository that GitHub includes in lists and in other objects."
+    schemas: ["minimal-repository", "repository"]
+    record: RepositorySummaryRecord
+    reference: GHRepositoryReference
+    address: "GHEndpoint.ofRepository(root, {full_name}, {url})"
+    fields:
+      id: { doc: "Gets the id, which stays the same when someone renames the repository.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      name: { doc: "Gets the name without the owner.", returns: "the name" }
+      full_name: { doc: "Gets the owner and the name, for example {@code hub4j/github-api}.", returns: "the full name" }
+      owner: { doc: "Gets the user or organization that owns the repository.", returns: "the owner" }
+      description: { doc: "Gets the description.", returns: "the description", nullWhen: "there is none" }
+      url: {}
+      html_url: { doc: "Gets the address of the web page.", returns: "the address" }
+      default_branch: { doc: "Gets the name of the default branch.", returns: "the name" }
+      private: { doc: "Tells whether the repository is private.", returns: "true if it is private" }
+      fork: { doc: "Tells whether the repository is a fork.", returns: "true if it is a fork" }
+      archived: { doc: "Tells whether the repository is archived.", returns: "true if it is archived" }
+      allow_forking: { doc: "Tells whether people can fork a private repository.", returns: "true if people can fork a private repository" }
+      clone_url: { doc: "Gets the HTTPS address for Git.", returns: "the address", type: "String" }
+      created_at: { doc: "Gets when the repository was created.", returns: "the time" }
+      delete_branch_on_merge: { doc: "Tells whether GitHub deletes the head branch after a merge.", returns: "true if GitHub deletes the head branch after a merge" }
+      disabled: { doc: "Tells whether GitHub disabled the repository.", returns: "true if GitHub disabled the repository" }
+      forks_count: { doc: "Gets the number of forks.", returns: "the count" }
+      has_discussions: { doc: "Tells whether the repository has discussions.", returns: "true if the repository has discussions" }
+      has_downloads: { doc: "Tells whether the repository has downloads.", returns: "true if the repository has downloads" }
+      has_issues: { doc: "Tells whether the repository has issues.", returns: "true if the repository has issues" }
+      has_pages: { doc: "Tells whether the repository has a GitHub Pages site.", returns: "true if the repository has a GitHub Pages site" }
+      has_projects: { doc: "Tells whether the repository can have projects.", returns: "true if the repository can have projects" }
+      has_pull_requests: { doc: "Tells whether the repository accepts pull requests.", returns: "true if the repository accepts pull requests" }
+      has_wiki: { doc: "Tells whether the repository has a wiki.", returns: "true if the repository has a wiki" }
+      homepage: { doc: "Gets the home page as the owner typed it, which can be any text.", returns: "the text", nullWhen: "there is none", type: "String" }
+      is_template: { doc: "Tells whether people can create repositories from this one.", returns: "true if people can create repositories from this one" }
+      language: { doc: "Gets the language that most of the code uses.", returns: "the language", nullWhen: "GitHub recognizes none" }
+      license: { doc: "Gets the license.", returns: "the license", nullWhen: "GitHub found none", type: "GHLicenseSummary" }
+      mirror_url: { doc: "Gets the address of the repository that this one mirrors.", returns: "the address", nullWhen: "this is not a mirror", type: "String" }
+      open_issues_count: { doc: "Gets the number of open issues and pull requests.", returns: "the count" }
+      permissions: { doc: "Gets what the credentials allow in the repository.", returns: "the permissions", type: "GHRepositoryPermissions" }
+      pull_request_creation_policy: { doc: "Gets who can open pull requests.", returns: "the policy", enum: "GHPullRequestCreationPolicy" }
+      pushed_at: { doc: "Gets when someone last pushed.", returns: "the time", nullWhen: "the repository is empty" }
+      size: { doc: "Gets the size in kilobytes. GitHub updates it every hour.", returns: "the size" }
+      ssh_url: { doc: "Gets the SSH address for Git.", returns: "the address", type: "String" }
+      stargazers_count: { doc: "Gets the number of stars.", returns: "the count" }
+      topics: { doc: "Gets the topics.", returns: "the topics, in a list that cannot change" }
+      updated_at: { doc: "Gets when the repository last changed. A push changes {@link #getPushedAt()} instead.", returns: "the time" }
+      visibility: { doc: "Gets who can see the repository.", returns: "the visibility", enum: "GHVisibility" }
+      web_commit_signoff_required: { doc: "Tells whether contributors must sign off commits that they make on the website.", returns: "true if contributors must sign off commits that they make on the website", name: "isWebCommitSignoffRequired" }
+  GHRepository:
+    doc: "A repository with all fields."
+    schemas: ["full-repository"]
+    record: RepositoryRecord
+    summary: GHRepositorySummary
+    fields:
+      parent: { doc: "Gets the repository that this one was forked from.", returns: "the parent", nullWhen: "this is not a fork" }
+      source: { doc: "Gets the first repository in the chain of forks.", returns: "the source", nullWhen: "this is not a fork" }
+      subscribers_count: { doc: "Gets the number of users who watch the repository.", returns: "the count" }
+      network_count: { doc: "Gets the number of repositories in the network of forks.", returns: "the count" }
+      allow_auto_merge: { doc: "Tells whether pull requests can use auto-merge.", returns: "true if pull requests can use auto-merge", nullWhen: "the credentials do not allow pushing" }
+      allow_merge_commit: { doc: "Tells whether pull requests can merge with a merge commit.", returns: "true if pull requests can merge with a merge commit", nullWhen: "the credentials do not allow pushing" }
+      allow_rebase_merge: { doc: "Tells whether pull requests can merge by rebasing.", returns: "true if pull requests can merge by rebasing", nullWhen: "the credentials do not allow pushing" }
+      allow_squash_merge: { doc: "Tells whether pull requests can merge by squashing.", returns: "true if pull requests can merge by squashing", nullWhen: "the credentials do not allow pushing" }
+      allow_update_branch: { doc: "Tells whether people can always update the head branch of a pull request that is behind.", returns: "true if people can always update the head branch of a pull request that is behind", nullWhen: "the credentials do not allow pushing" }
+      anonymous_access_enabled: { doc: "Tells whether anyone can read the repository over the Git protocol, on GitHub Enterprise Server.", returns: "true if anyone can read the repository over the Git protocol, on GitHub Enterprise Server" }
+      code_of_conduct: { doc: "Gets the code of conduct.", returns: "the code of conduct", nullWhen: "GitHub found none", type: "GHCodeOfConduct" }
+      merge_commit_message: { doc: "Gets what GitHub proposes as the text of merge commits.", returns: "the setting", enum: "GHMergeCommitMessage", nullWhen: "the credentials do not allow pushing" }
+      merge_commit_title: { doc: "Gets what GitHub proposes as the title of merge commits.", returns: "the setting", enum: "GHMergeCommitTitle", nullWhen: "the credentials do not allow pushing" }
+      squash_merge_commit_message: { doc: "Gets what GitHub proposes as the text of squashed commits.", returns: "the setting", enum: "GHSquashMergeCommitMessage", nullWhen: "the credentials do not allow pushing" }
+      squash_merge_commit_title: { doc: "Gets what GitHub proposes as the title of squashed commits.", returns: "the setting", enum: "GHSquashMergeCommitTitle", nullWhen: "the credentials do not allow pushing" }
+      template_repository: { doc: "Gets the repository that this one was created from.", returns: "the template", nullWhen: "there is none", type: "GHRepositorySummary" }
+  GHLabel:
+    doc: "A label. Lists return every field, so labels have no summary type."
+    schemas: ["label"]
+    record: LabelRecord
+    reference: GHLabelReference
+    address: "GHEndpoint.inRepository(root, {url}, \"labels\", {name})"
+    fields:
+      id: { doc: "Gets the id, which stays the same when someone renames the label.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      url: {}
+      name: { doc: "Gets the name.", returns: "the name" }
+      color: { doc: "Gets the color, as six hexadecimal digits.", returns: "the color" }
+      description: { doc: "Gets the description.", returns: "the description", nullWhen: "there is none" }
+      default: { doc: "Tells whether GitHub adds this label to new repositories.", returns: "true for a default label" }
+      archived_at: { doc: "Gets when someone archived the label.", returns: "the time", nullWhen: "it is not archived" }
+      archived_by: { doc: "Gets who archived the label.", returns: "the user", nullWhen: "it is not archived", type: "GHUserSummary" }
+  GHIssueComment:
+    doc: "A comment on an issue or a pull request."
+    schemas: ["issue-comment"]
+    record: IssueCommentRecord
+    reference: GHIssueCommentReference
+    address: "GHEndpoint.inRepository(root, {url}, \"issues\", \"comments\", {id})"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      url: {}
+      html_url: { doc: "Gets the address of the web page.", returns: "the address" }
+      body: { doc: "Gets the text, in Markdown.", returns: "the text" }
+      user: { doc: "Gets the author.", returns: "the author", nullWhen: "the account was deleted" }
+      created_at: { doc: "Gets when the comment was written.", returns: "the time" }
+      updated_at: { doc: "Gets when the comment last changed.", returns: "the time" }
+      author_association: { doc: "Gets how the author relates to the repository.", returns: "the relation", enum: "GHCommentAuthorAssociation" }
+      minimized:
+        record: Minimized
+        recordDoc: "Why someone hid the comment."
+        fields:
+          reason: { doc: "Gets why someone hid the comment, for example {@code outdated}.", returns: "the reason", name: "getMinimizedReason", nullWhen: "the comment is visible" }
+      reactions: { doc: "Gets the number of reactions of each kind.", returns: "the counts", type: "GHReactionCounts" }
+  GHIssue:
+    doc: "An issue. Lists return every field, so issues have no summary type."
+    schemas: ["issue"]
+    record: IssueRecord
+    reference: GHIssueReference
+    address: "GHEndpoint.inRepository(root, {url}, \"issues\", {number})"
+    implements: GHIssueOrPullRequest
+    groups: [issueOrPullRequest]
+    fields:
+      url: {}
+      state_reason: { doc: "Gets why the state changed.", returns: "the reason", nullWhen: "there is none", enum: "GHIssueStateReason" }
+      comments: { name: "getCommentsCount", doc: "Gets the number of comments.", returns: "the count" }
+      pull_request:
+        record: PullRequestLink
+        recordDoc: "Present only when the issue is a pull request."
+        present: { name: isPullRequest, doc: "Tells whether this is a pull request. GitHub returns both kinds in lists of issues.", returns: "true for a pull request" }
+        fields:
+          merged_at: { name: getPullRequestMergedAt, doc: "Gets when the pull request was merged.", returns: "the time", nullWhen: "this is not a merged pull request" }
+          url: {}
+      closed_by: { doc: "Gets who closed it.", returns: "the user", nullWhen: "it is open or GitHub did not send it" }
+      draft: { doc: "Tells whether the pull request is a draft.", returns: "true if the pull request is a draft" }
+      issue_dependencies_summary: { doc: "Gets how many issues this one blocks, and how many block it.", returns: "the counts", name: "getDependencies", type: "GHIssueDependencies" }
+      reactions: { doc: "Gets the number of reactions of each kind.", returns: "the counts", type: "GHReactionCounts" }
+      sub_issues_summary: { doc: "Gets how many sub-issues there are, and how many are complete.", returns: "the counts", name: "getSubIssues", type: "GHSubIssuesProgress" }
+      type: { doc: "Gets the type, such as a bug or a task.", returns: "the type", nullWhen: "it has none", type: "GHIssueType" }
+  GHPullRequestSummary:
+    doc: "The part of a pull request that GitHub includes in lists. Call {@link #read()} for the rest, such as line counts and whether it can merge."
+    schemas: ["pull-request-simple"]
+    record: PullRequestSummaryRecord
+    reference: GHPullRequestReference
+    address: "GHEndpoint.inRepository(root, {url}, \"pulls\", {number})"
+    implements: GHIssueOrPullRequest
+    groups: [issueOrPullRequest]
+    fields:
+      url: {}
+      draft: { doc: "Tells whether this is a draft.", returns: "true for a draft" }
+      head: { doc: "Gets the branch that has the changes.", returns: "the branch", type: "GHPullRequestBranch" }
+      base: { doc: "Gets the branch that receives the changes.", returns: "the branch", type: "GHPullRequestBranch" }
+      merged_at: { doc: "Gets when it was merged.", returns: "the time", nullWhen: "it is not merged" }
+      auto_merge: { doc: "Gets the settings of auto-merge.", returns: "the settings", nullWhen: "it is off" }
+      diff_url: { doc: "Gets the address of the changes as a diff.", returns: "the address" }
+      merge_commit_sha: { doc: "Gets the merge commit. Before the merge, this is a commit that GitHub made to test it.", returns: "the SHA" }
+      patch_url: { doc: "Gets the address of the changes as a patch.", returns: "the address" }
+      requested_reviewers: { doc: "Gets the users whose review is still missing.", returns: "the users, in a list that cannot change" }
+  GHPullRequest:
+    doc: "A pull request with all fields."
+    schemas: ["pull-request"]
+    record: PullRequestRecord
+    summary: GHPullRequestSummary
+    fields:
+      mergeable: { doc: "Tells whether GitHub can merge the pull request. GitHub works this out after a change and answers null until it has finished. Call {@link #read()} later to ask again.", returns: "whether it can merge", nullWhen: "GitHub does not know yet" }
+      mergeable_state: { doc: "Gets the detail behind {@link #isMergeable()}.", returns: "the state", enum: "GHMergeableState" }
+      merged: { doc: "Tells whether it is merged.", returns: "true if it is merged" }
+      merged_by: { doc: "Gets who merged it.", returns: "the user", nullWhen: "it is not merged" }
+      additions: { doc: "Gets the number of added lines.", returns: "the count" }
+      deletions: { doc: "Gets the number of deleted lines.", returns: "the count" }
+      changed_files: { name: "getChangedFilesCount", doc: "Gets the number of changed files.", returns: "the count" }
+      commits: { name: "getCommitsCount", doc: "Gets the number of commits.", returns: "the count" }
+      comments: { doc: "Gets the number of comments, without those on lines of code.", returns: "the count", name: "getCommentsCount" }
+      maintainer_can_modify: { doc: "Tells whether maintainers of the base repository can push to the head branch.", returns: "true if maintainers of the base repository can push to the head branch" }
+      rebaseable: { doc: "Tells whether GitHub can rebase the commits onto the base branch.", returns: "true if it can", nullWhen: "GitHub does not know yet" }
+      review_comments: { doc: "Gets the number of comments on lines of code.", returns: "the count", name: "getReviewCommentsCount" }
+  GHCommitSummary:
+    doc: "The part of a commit that GitHub includes in lists. Call {@link #read()} for line counts and files."
+    schemas: [commit]
+    record: CommitSummaryRecord
+    recordDoc: "The commit fields that lists return. GitHub has one {@code commit} schema for lists and single reads, and does not say that lists leave out {@code stats} and {@code files}."
+    reference: GHCommitReference
+    address: "GHEndpoint.inRepository(root, {url}, \"commits\", {sha})"
+    fields:
+      sha: { name: "getSha", doc: "Gets the SHA.", returns: "the SHA" }
+      node_id: { name: "getNodeId", doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      url: {}
+      html_url: { name: "getHtmlUrl", doc: "Gets the address of the web page.", returns: "the address" }
+      commit:
+        record: GitCommit
+        recordDoc: "The commit as Git stores it."
+        fields:
+          message: { name: "getMessage", doc: "Gets the message.", returns: "the message" }
+          author:
+            record: Signature
+            recordDoc: "Who did something, and when."
+            fields:
+              name: { name: "getAuthorName", doc: "Gets the author's name from Git.", returns: "the name" }
+              email: { name: "getAuthorEmail", doc: "Gets the author's email address from Git.", returns: "the address" }
+              date: { name: "getAuthoredAt", doc: "Gets when the author wrote the commit.", returns: "the time" }
+          committer:
+            record: Signature
+            recordDoc: "Who did something, and when."
+            fields:
+              name: {}
+              email: {}
+              date: { name: "getCommittedAt", doc: "Gets when the commit was last applied, for example by a rebase.", returns: "the time" }
+          comment_count: { doc: "Gets the number of comments on the commit.", returns: "the count", name: "getCommentsCount" }
+          tree:
+            record: Tree
+            recordDoc: "The files at the commit."
+            fields:
+              sha: { doc: "Gets the tree, which holds the files at the commit.", returns: "the SHA", name: "getTreeSha" }
+          verification: { doc: "Gets what GitHub found when it checked the signature.", returns: "the result", type: "GHCommitVerification" }
+      author: { name: "getAuthor", doc: "Gets the author's GitHub account.", returns: "the user", nullWhen: "the email address matches no account", type: "GHUserSummary" }
+      committer: { name: "getCommitter", doc: "Gets the committer's GitHub account.", returns: "the user", nullWhen: "the email address matches no account", type: "GHUserSummary" }
+      parents:
+        record: Parent
+        recordDoc: "A parent commit."
+        fields:
+          sha: { name: "getParentShas", doc: "Gets the SHAs of the parents. Most commits have one, and a merge has several.", returns: "the SHAs" }
+  GHCommit:
+    doc: "A commit with line counts and files."
+    schemas: [commit]
+    record: CommitRecord
+    recordDoc: "A commit with the fields that only a single read returns."
+    summary: GHCommitSummary
+    fields:
+      stats:
+        record: Stats
+        recordDoc: "Line counts."
+        fields:
+          additions: { name: "getAdditions", doc: "Gets the number of added lines.", returns: "the count" }
+          deletions: { name: "getDeletions", doc: "Gets the number of deleted lines.", returns: "the count" }
+          total: {}
+      files: { doc: "Gets the changed files. GitHub includes at most 300.", returns: "the files, in a list that cannot change", type: "GHCommitFile" }
+  GHPullRequestBranch:
+    doc: "One side of a pull request."
+    schemas: [pull-request-simple/head, pull-request/head]
+    record: BranchRecord
+    recordDoc: "One side of a pull request. The repository is null once someone deletes a fork."
+    fields:
+      ref: { doc: "Gets the name of the branch.", returns: "the name" }
+      sha: { doc: "Gets the commit at the tip of the branch.", returns: "the SHA" }
+      label: { doc: "Gets the owner and the branch, for example {@code hub4j:main}.", returns: "the label" }
+      repo: { name: getRepository, doc: "Gets the repository of the branch.", returns: "the repository", nullWhen: "someone deleted the fork" }
+      user: { doc: "Gets the owner of the repository of the branch.", returns: "the user", nullWhen: "the account was deleted" }
+  GHPullRequestMergeResult:
+    doc: "What GitHub answered to a merge."
+    schemas: [pull-request-merge-result]
+    record: MergeResultRecord
+    recordDoc: "The answer to a merge request."
+    fields:
+      sha: { doc: "Gets the merge commit.", returns: "the SHA" }
+      merged: { doc: "Tells whether the merge happened.", returns: "true if it happened" }
+      message: { doc: "Gets the message.", returns: "the message" }
+  GHAutoMerge:
+    doc: "The settings of auto-merge, which merges a pull request when it meets every rule."
+    schemas: ["auto-merge"]
+    record: AutoMergeRecord
+    recordDoc: "Mirrors GitHub's {@code auto-merge} schema."
+    fields:
+      commit_message: { doc: "Gets the text of the merge commit.", returns: "the text" }
+      commit_title: { doc: "Gets the title of the merge commit.", returns: "the title" }
+      enabled_by: { doc: "Gets who turned it on.", returns: "the user" }
+      merge_method: { doc: "Gets how it merges.", returns: "the method", enum: "GHMergeMethod" }
+  GHCodeOfConduct:
+    doc: "A code of conduct."
+    schemas: ["code-of-conduct-simple"]
+    record: CodeOfConductRecord
+    recordDoc: "Mirrors GitHub's {@code code-of-conduct-simple} schema."
+    fields:
+      html_url: { doc: "Gets the address of the web page.", returns: "the address" }
+      key: { doc: "Gets the key, for example {@code contributor_covenant}.", returns: "the key" }
+      name: { doc: "Gets the name.", returns: "the name" }
+  GHCommitFile:
+    doc: "A file that a commit changed."
+    schemas: ["diff-entry"]
+    record: CommitFileRecord
+    recordDoc: "Mirrors GitHub's {@code diff-entry} schema."
+    fields:
+      additions: { doc: "Gets the number of added lines.", returns: "the count", name: "getAdditions" }
+      blob_url: { doc: "Gets the address of the web page of the file at this commit.", returns: "the address" }
+      changes: { doc: "Gets the number of added and deleted lines.", returns: "the count", name: "getChanges" }
+      deletions: { doc: "Gets the number of deleted lines.", returns: "the count", name: "getDeletions" }
+      filename: { doc: "Gets the path from the root of the repository.", returns: "the path" }
+      patch: { doc: "Gets the changes as a diff.", returns: "the diff", nullWhen: "the file is binary or the diff is too large" }
+      previous_filename: { doc: "Gets the path before the commit renamed or copied the file.", returns: "the path", nullWhen: "it did neither" }
+      sha: { doc: "Gets the blob, which holds the content of the file.", returns: "the SHA" }
+      status: { doc: "Gets what happened to the file.", returns: "the status", enum: "GHCommitFileStatus" }
+  GHCommitVerification:
+    doc: "What GitHub found when it checked the signature of a commit."
+    schemas: ["verification"]
+    record: CommitVerificationRecord
+    recordDoc: "Mirrors GitHub's {@code verification} schema."
+    fields:
+      payload: { doc: "Gets the text that someone signed.", returns: "the text", nullWhen: "there is no signature" }
+      reason: { doc: "Gets the reason for the result, for example {@code unsigned}.", returns: "the reason" }
+      signature: { doc: "Gets the signature.", returns: "the signature", nullWhen: "there is none" }
+      verified: { doc: "Tells whether the signature is valid.", returns: "true if the signature is valid" }
+      verified_at: { doc: "Gets when GitHub checked the signature.", returns: "the time", nullWhen: "it did not", type: "Instant" }
+  GHIssueDependencies:
+    doc: "How many issues one issue blocks, and how many block it."
+    schemas: ["issue-dependencies-summary"]
+    record: IssueDependenciesRecord
+    recordDoc: "Mirrors GitHub's {@code issue-dependencies-summary} schema."
+    fields:
+      blocked_by: { doc: "Gets the number of open issues that block this one.", returns: "the count", name: "getBlockedByCount" }
+      blocking: { doc: "Gets the number of open issues that this one blocks.", returns: "the count", name: "getBlockingCount" }
+      total_blocked_by: { doc: "Gets the number of issues that block this one, open or closed.", returns: "the count", name: "getTotalBlockedByCount" }
+      total_blocking: { doc: "Gets the number of issues that this one blocks, open or closed.", returns: "the count", name: "getTotalBlockingCount" }
+  GHIssueType:
+    doc: "The type of an issue, such as a bug or a task. An organization defines its types."
+    schemas: ["issue-type"]
+    record: IssueTypeRecord
+    recordDoc: "Mirrors GitHub's {@code issue-type} schema."
+    fields:
+      color: { doc: "Gets the name of the color.", returns: "the color" }
+      created_at: { doc: "Gets when the type was created.", returns: "the time" }
+      description: { doc: "Gets the description.", returns: "the description", nullWhen: "there is none" }
+      id: { doc: "Gets the id.", returns: "the id" }
+      is_enabled: { doc: "Tells whether people can use the type.", returns: "true if people can use the type" }
+      name: { doc: "Gets the name.", returns: "the name" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      updated_at: { doc: "Gets when the type last changed.", returns: "the time" }
+  GHLicenseSummary:
+    doc: "The part of a license that GitHub includes in a repository."
+    schemas: ["license-simple"]
+    record: LicenseSummaryRecord
+    recordDoc: "Mirrors GitHub's {@code license-simple} schema."
+    fields:
+      key: { doc: "Gets the key, for example {@code apache-2.0}.", returns: "the key" }
+      name: { doc: "Gets the name.", returns: "the name" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      spdx_id: { doc: "Gets the SPDX identifier, for example {@code Apache-2.0}.", returns: "the identifier", nullWhen: "it has none" }
+  GHOrganizationPlan:
+    doc: "The plan of an organization."
+    schemas: ["organization-full/plan"]
+    record: OrganizationPlanRecord
+    recordDoc: "The plan of an organization."
+    fields:
+      filled_seats: { doc: "Gets the number of seats in use.", returns: "the count" }
+      name: { doc: "Gets the name.", returns: "the name" }
+      private_repos: { doc: "Gets the number of private repositories that the plan allows.", returns: "the count", name: "getPrivateReposCount" }
+      seats: { doc: "Gets the number of seats.", returns: "the count", name: "getSeatsCount" }
+      space: { doc: "Gets the space that the plan allows, in kilobytes.", returns: "the size" }
+  GHReactionCounts:
+    doc: "The number of reactions of each kind."
+    schemas: ["reaction-rollup"]
+    record: ReactionCountsRecord
+    recordDoc: "Mirrors GitHub's {@code reaction-rollup} schema."
+    fields:
+      "+1": { doc: "Gets the number of thumbs up.", returns: "the count", component: "plusOne" }
+      "-1": { doc: "Gets the number of thumbs down.", returns: "the count", component: "minusOne" }
+      confused: { doc: "Gets the number of confused reactions.", returns: "the count" }
+      eyes: { doc: "Gets the number of eyes reactions.", returns: "the count" }
+      heart: { doc: "Gets the number of heart reactions.", returns: "the count" }
+      hooray: { doc: "Gets the number of hooray reactions.", returns: "the count" }
+      laugh: { doc: "Gets the number of laugh reactions.", returns: "the count" }
+      rocket: { doc: "Gets the number of rocket reactions.", returns: "the count" }
+      total_count: { doc: "Gets the number of reactions of every kind.", returns: "the count" }
+  GHRepositoryPermissions:
+    doc: "What the credentials allow in one repository."
+    schemas: ["full-repository/permissions", "minimal-repository/permissions"]
+    record: RepositoryPermissionsRecord
+    recordDoc: "What the credentials allow in one repository."
+    fields:
+      admin: { doc: "Tells whether the credentials can change every setting.", returns: "true if the credentials can change every setting", name: "canAdmin" }
+      maintain: { doc: "Tells whether the credentials can manage the repository without its sensitive settings.", returns: "true if the credentials can manage the repository without its sensitive settings", name: "canMaintain" }
+      pull: { doc: "Tells whether the credentials can read.", returns: "true if the credentials can read", name: "canPull" }
+      push: { doc: "Tells whether the credentials can write.", returns: "true if the credentials can write", name: "canPush" }
+      triage: { doc: "Tells whether the credentials can manage issues and pull requests.", returns: "true if the credentials can manage issues and pull requests", name: "canTriage" }
+  GHSubIssuesProgress:
+    doc: "How many sub-issues an issue has, and how many are complete."
+    schemas: ["sub-issues-summary"]
+    record: SubIssuesRecord
+    recordDoc: "Mirrors GitHub's {@code sub-issues-summary} schema."
+    fields:
+      completed: { doc: "Gets the number of complete sub-issues.", returns: "the count", name: "getCompletedCount" }
+      percent_completed: { doc: "Gets the share of complete sub-issues, from 0 to 100.", returns: "the percentage" }
+      total: { doc: "Gets the number of sub-issues.", returns: "the count", name: "getTotalCount" }
+  GHUserPlan:
+    doc: "The plan of a user."
+    schemas: ["public-user/plan"]
+    record: UserPlanRecord
+    recordDoc: "The plan of a user."
+    fields:
+      collaborators: { doc: "Gets the number of collaborators that the plan allows.", returns: "the count", name: "getCollaboratorsCount" }
+      name: { doc: "Gets the name.", returns: "the name" }
+      private_repos: { doc: "Gets the number of private repositories that the plan allows.", returns: "the count", name: "getPrivateReposCount" }
+      space: { doc: "Gets the space that the plan allows, in kilobytes.", returns: "the size" }
+
+options:
+  GHOrganizationRepositoryQuery:
+    doc: "Filters for the repositories of an organization."
+    operations: ["repos/list-for-org"]
+    enums:
+      Sort:
+        doc: "Sort orders."
+        values:
+          CREATED: "By creation time."
+          FULL_NAME: "By name, with the owner first."
+          PUSHED: "By the time of the last push."
+          UPDATED: "By the time of the last change."
+      Type:
+        doc: "Kinds of repository."
+        values:
+          ALL: "Every kind."
+          FORKS: "Only forks."
+          MEMBER: "Repositories that the authenticated user is a member of."
+          PRIVATE: "Only private repositories."
+          PUBLIC: "Only public repositories."
+          SOURCES: "Only repositories that are not forks."
+    values:
+      direction: { doc: "Sets the sort direction.", value: "the direction", enum: "GHDirection" }
+      sort: { doc: "Sets the sort order.", value: "the order", enum: "Sort" }
+      type: { doc: "Selects by kind.", value: "the kind", enum: "Type" }
+  GHRepositoryCreateOptions:
+    doc: "Optional values for a new repository."
+    operations: ["repos/create-for-authenticated-user", "repos/create-in-org"]
+    required: ["name"]
+    enums:
+      HashAlgorithm:
+        doc: "Ways to name Git objects."
+        values:
+          SHA1: "SHA-1."
+          SHA256: "SHA-256."
+    values:
+      auto_init: { doc: "Creates a first commit with an empty README.", value: "true to create it" }
+      description: { doc: "Sets the description.", value: "the description" }
+      private: { name: "privateRepository", doc: "Sets whether the repository is private.", value: "true for private" }
+      allow_auto_merge: { doc: "Sets whether pull requests can use auto-merge.", value: "true if pull requests can use auto-merge" }
+      allow_merge_commit: { doc: "Sets whether pull requests can merge with a merge commit.", value: "true if pull requests can merge with a merge commit" }
+      allow_rebase_merge: { doc: "Sets whether pull requests can merge by rebasing.", value: "true if pull requests can merge by rebasing" }
+      allow_squash_merge: { doc: "Sets whether pull requests can merge by squashing.", value: "true if pull requests can merge by squashing" }
+      delete_branch_on_merge: { doc: "Sets whether GitHub deletes the head branch after a merge.", value: "true if GitHub deletes the head branch after a merge" }
+      has_issues: { doc: "Sets whether the repository has issues.", value: "true if the repository has issues" }
+      has_projects: { doc: "Sets whether the repository can have projects.", value: "true if the repository can have projects" }
+      has_wiki: { doc: "Sets whether the repository has a wiki.", value: "true if the repository has a wiki" }
+      homepage: { doc: "Sets the home page.", value: "the address" }
+      is_template: { doc: "Sets whether people can create repositories from this one.", value: "true if people can create repositories from this one", name: "template" }
+      merge_commit_message: { doc: "Sets what GitHub proposes as the text of merge commits. GitHub requires {@code merge_commit_title} with it.", value: "the setting", enum: "GHMergeCommitMessage" }
+      merge_commit_title: { doc: "Sets what GitHub proposes as the title of merge commits.", value: "the setting", enum: "GHMergeCommitTitle" }
+      squash_merge_commit_message: { doc: "Sets what GitHub proposes as the text of squashed commits. GitHub requires {@code squash_merge_commit_title} with it.", value: "the setting", enum: "GHSquashMergeCommitMessage" }
+      squash_merge_commit_title: { doc: "Sets what GitHub proposes as the title of squashed commits.", value: "the setting", enum: "GHSquashMergeCommitTitle" }
+      gitignore_template: { doc: "Adds a file of patterns that Git ignores.", value: "the name of a template, for example {@code Java}" }
+      has_downloads: { doc: "Sets whether the repository has downloads.", value: "true if the repository has downloads" }
+      hash_algorithm: { doc: "Sets how Git names objects. You cannot change it later.", value: "the algorithm", enum: "HashAlgorithm" }
+      license_template: { doc: "Adds a license.", value: "the key of the license, for example {@code apache-2.0}" }
+      team_id: { doc: "Gives a team access. Only for a repository of an organization.", value: "the id of the team" }
+  GHRepositoryUpdateOptions:
+    doc: "Values to change on a repository."
+    operations: ["repos/update"]
+    values:
+      archived: { doc: "Archives or unarchives the repository.", value: "true to archive it" }
+      default_branch: { doc: "Sets the default branch.", param: "branch", value: "the name of a branch that exists" }
+      description: { doc: "Sets the description.", value: "the description", clear: "Removes the description." }
+      name: { doc: "Renames the repository.", value: "the new name, without the owner" }
+      private: { name: "privateRepository", doc: "Sets whether the repository is private.", value: "true for private" }
+      allow_auto_merge: { doc: "Sets whether pull requests can use auto-merge.", value: "true if pull requests can use auto-merge" }
+      allow_merge_commit: { doc: "Sets whether pull requests can merge with a merge commit.", value: "true if pull requests can merge with a merge commit" }
+      allow_rebase_merge: { doc: "Sets whether pull requests can merge by rebasing.", value: "true if pull requests can merge by rebasing" }
+      allow_squash_merge: { doc: "Sets whether pull requests can merge by squashing.", value: "true if pull requests can merge by squashing" }
+      delete_branch_on_merge: { doc: "Sets whether GitHub deletes the head branch after a merge.", value: "true if GitHub deletes the head branch after a merge" }
+      has_issues: { doc: "Sets whether the repository has issues.", value: "true if the repository has issues" }
+      has_projects: { doc: "Sets whether the repository can have projects.", value: "true if the repository can have projects" }
+      has_wiki: { doc: "Sets whether the repository has a wiki.", value: "true if the repository has a wiki" }
+      homepage: { doc: "Sets the home page.", value: "the address" }
+      is_template: { doc: "Sets whether people can create repositories from this one.", value: "true if people can create repositories from this one", name: "template" }
+      merge_commit_message: { doc: "Sets what GitHub proposes as the text of merge commits. GitHub requires {@code merge_commit_title} with it.", value: "the setting", enum: "GHMergeCommitMessage" }
+      merge_commit_title: { doc: "Sets what GitHub proposes as the title of merge commits.", value: "the setting", enum: "GHMergeCommitTitle" }
+      squash_merge_commit_message: { doc: "Sets what GitHub proposes as the text of squashed commits. GitHub requires {@code squash_merge_commit_title} with it.", value: "the setting", enum: "GHSquashMergeCommitMessage" }
+      squash_merge_commit_title: { doc: "Sets what GitHub proposes as the title of squashed commits.", value: "the setting", enum: "GHSquashMergeCommitTitle" }
+      allow_forking: { doc: "Sets whether people can fork a private repository.", value: "true if people can fork a private repository" }
+      allow_update_branch: { doc: "Sets whether people can always update the head branch of a pull request that is behind.", value: "true if people can always update the head branch of a pull request that is behind" }
+      has_pull_requests: { doc: "Sets whether the repository accepts pull requests.", value: "true if the repository accepts pull requests" }
+      pull_request_creation_policy: { doc: "Sets who can open pull requests.", value: "the policy", enum: "GHPullRequestCreationPolicy" }
+      visibility: { doc: "Sets who can see the repository.", value: "the visibility", enum: "GHVisibility" }
+      web_commit_signoff_required: { doc: "Sets whether contributors must sign off commits that they make on the website.", value: "true if contributors must sign off commits that they make on the website" }
+  GHRepositoryQuery:
+    doc: "Filters for the public repositories of one user."
+    operations: ["repos/list-for-user"]
+    enums:
+      Sort:
+        doc: "Sort orders."
+        values:
+          CREATED: "By creation time."
+          FULL_NAME: "By name, with the owner first."
+          PUSHED: "By the time of the last push."
+          UPDATED: "By the time of the last change."
+      Type:
+        doc: "The role of the user in the repository."
+        values:
+          ALL: "Any role."
+          MEMBER: "Repositories the user can access but does not own."
+          OWNER: "Repositories the user owns."
+    values:
+      direction: { doc: "Sets the sort direction.", value: "the direction", enum: "GHDirection" }
+      sort: { doc: "Sets the sort order.", value: "the order", enum: "Sort" }
+      type: { doc: "Selects by the role of the user.", value: "the role", enum: "Type" }
+  GHMyRepositoryQuery:
+    doc: "Filters for the repositories that the authenticated user can access."
+    operations: ["repos/list-for-authenticated-user"]
+    enums:
+      Sort:
+        doc: "Sort orders."
+        values:
+          CREATED: "By creation time."
+          FULL_NAME: "By name, with the owner first."
+          PUSHED: "By the time of the last push."
+          UPDATED: "By the time of the last change."
+      Visibility:
+        doc: "Who can see a repository."
+        values:
+          ALL: "Both kinds."
+          PRIVATE: "Only private repositories."
+          PUBLIC: "Only public repositories."
+    values:
+      direction: { doc: "Sets the sort direction.", value: "the direction", enum: "GHDirection" }
+      sort: { doc: "Sets the sort order.", value: "the order", enum: "Sort" }
+      visibility: { doc: "Selects by visibility.", value: "the visibility", enum: "Visibility" }
+      affiliation: { doc: "Selects by how the user got access.", value: "{@code owner}, {@code collaborator} or {@code organization_member}", param: "kinds", csv: true }
+      before: { doc: "Selects repositories that changed before a time.", value: "the time", param: "time" }
+      since: { doc: "Selects repositories that changed after a time.", value: "the time", param: "time" }
+  GHLabelCreateOptions:
+    doc: "Optional values for a new label."
+    operations: ["issues/create-label"]
+    required: ["name"]
+    values:
+      color: { doc: "Sets the color. GitHub picks one if you do not.", value: "six hexadecimal digits without a number sign" }
+      description: { doc: "Sets the description.", value: "the description" }
+  GHLabelUpdateOptions:
+    doc: "Values to change on a label."
+    operations: ["issues/update-label"]
+    values:
+      color: { doc: "Sets the color.", value: "six hexadecimal digits without a number sign" }
+      description: { doc: "Sets the description.", value: "the description", clear: "Removes the description." }
+      new_name: { name: "name", doc: "Renames the label.", value: "the new name" }
+      archived: { doc: "Archives or unarchives the label. Nobody can add an archived label.", value: "true to archive it" }
+  GHIssueCommentUpdateOptions:
+    doc: "Values to change on a comment."
+    operations: ["issues/update-comment"]
+    values:
+      body: { doc: "Sets the text.", value: "the text, in Markdown" }
+  GHIssueCommentQuery:
+    doc: "Filters for a list of comments."
+    operations: ["issues/list-comments"]
+    values:
+      since: { doc: "Selects comments that changed at or after a time.", param: "time", value: "the time" }
+  GHPullRequestCreateOptions:
+    doc: "Optional values for a new pull request."
+    operations: ["pulls/create"]
+    required: ["title", "head", "base"]
+    values:
+      body: { doc: "Sets the text.", value: "the text, in Markdown" }
+      draft: { doc: "Opens the pull request as a draft.", value: "true for a draft" }
+      maintainer_can_modify: { doc: "Sets whether maintainers of the base repository can push to the head branch.", param: "allowed", value: "true to allow it" }
+      head_repo: { doc: "Names the repository of the head branch, if one organization owns both repositories.", value: "the name of the repository", param: "name" }
+  GHPullRequestUpdateOptions:
+    doc: "Values to change on a pull request. For labels and assignees, use {@link GHPullRequestReference#labels()} and {@link GHPullRequestReference#issue()}."
+    operations: ["pulls/update"]
+    values:
+      base: { doc: "Changes the branch that receives the changes.", param: "branch", value: "the name of the branch" }
+      body: { doc: "Sets the text.", value: "the text, in Markdown", clear: "Removes the text." }
+      state: { doc: "Closes or reopens the pull request.", value: "{@code CLOSED} or {@code OPEN}", enum: "GHIssueState" }
+      title: { doc: "Sets the title.", value: "the title" }
+      maintainer_can_modify: { doc: "Sets whether maintainers of the base repository can push to the head branch.", value: "true if maintainers of the base repository can push to the head branch", param: "allowed" }
+  GHPullRequestMergeOptions:
+    doc: "Optional values for a merge."
+    operations: ["pulls/merge"]
+    values:
+      sha: { name: "expectedHeadSha", doc: "Merges only if the head branch is still at this commit. Otherwise GitHub answers 409.", param: "sha", value: "the SHA, usually from {@link GHPullRequestBranch#getSha()}" }
+      commit_message: { name: "message", doc: "Sets the text below the title of the merge commit.", value: "the text" }
+      merge_method: { name: "method", doc: "Sets how to merge.", value: "the method", enum: "GHMergeMethod" }
+      commit_title: { name: "title", doc: "Sets the title of the merge commit.", value: "the title" }
+  GHPullRequestQuery:
+    doc: "Filters for a list of pull requests."
+    operations: ["pulls/list"]
+    enums:
+      Sort:
+        doc: "Sort orders."
+        values:
+          CREATED: "By creation time."
+          LONG_RUNNING: "By age, only those open for over a month with activity in the last month."
+          POPULARITY: "By the number of comments."
+          UPDATED: "By the time of the last change."
+      State:
+        doc: "States to select."
+        values:
+          ALL: "Both open and closed."
+          CLOSED: "Closed."
+          OPEN: "Open."
+    values:
+      base: { doc: "Selects by the branch that receives the changes.", param: "branch", value: "the name of the branch" }
+      direction: { doc: "Sets the sort direction.", value: "the direction", enum: "GHDirection" }
+      head: { owner: true, doc: "Selects by the branch that has the changes. A name without an owner means a branch in the repository you list.", param: "branch", value: "the name of the branch, or {@code owner:branch} for a fork" }
+      sort: { doc: "Sets the sort order.", value: "the order", enum: "Sort" }
+      state: { doc: "Selects by state. Without this, GitHub returns open pull requests.", value: "the state", enum: "State" }
+  GHIssueCreateOptions:
+    doc: "Optional values for a new issue."
+    operations: ["issues/create"]
+    required: ["title"]
+    values:
+      assignees: { doc: "Sets the users to assign.", value: "the logins" }
+      body: { doc: "Sets the text.", value: "the text, in Markdown" }
+      labels: { doc: "Sets the labels.", value: "the names" }
+      milestone: { doc: "Adds the issue to a milestone.", value: "the number of the milestone", param: "number", type: "int" }
+      parent_issue_id: { doc: "Makes this a sub-issue.", value: "the id of the parent, which is not its number", param: "id" }
+      type: { doc: "Sets the type.", value: "the name of the type", param: "name" }
+  GHIssueUpdateOptions:
+    doc: "Values to change on an issue."
+    operations: ["issues/update"]
+    values:
+      assignees: { doc: "Replaces all assigned users.", value: "the logins, or none to remove everyone" }
+      body: { doc: "Sets the text.", value: "the text, in Markdown", clear: "Removes the text." }
+      labels: { doc: "Replaces all labels. To keep the others, use {@link GHIssueReference#labels()}.", value: "the names, or none to remove all" }
+      state: { doc: "Closes or reopens the issue.", value: "{@code CLOSED} or {@code OPEN}", enum: "GHIssueState" }
+      state_reason: { doc: "Says why the state changes.", param: "reason", value: "the reason", enum: "GHIssueStateReason" }
+      title: { doc: "Sets the title.", value: "the title", type: "String" }
+      duplicate_issue_id: { doc: "Names the issue that this one duplicates. Use it with {@link GHIssueStateReason#DUPLICATE}.", value: "the id of the other issue, which is not its number", param: "id" }
+      milestone: { doc: "Moves the issue to a milestone.", value: "the number of the milestone", param: "number", type: "int", clear: "Removes the issue from its milestone." }
+      type: { doc: "Sets the type.", value: "the name of the type", param: "name", type: "String", clear: "Removes the type." }
+  GHIssueQuery:
+    doc: "Filters for a list of issues."
+    operations: ["issues/list-for-repo"]
+    enums:
+      Sort:
+        doc: "Sort orders."
+        values:
+          COMMENTS: "By the number of comments."
+          CREATED: "By creation time."
+          UPDATED: "By the time of the last change."
+      State:
+        doc: "States to select."
+        values:
+          ALL: "Both open and closed."
+          CLOSED: "Closed."
+          OPEN: "Open."
+    values:
+      assignee: { doc: "Selects by assigned user.", param: "login", value: "the login, {@code none} or {@code *} for any" }
+      creator: { doc: "Selects by author.", param: "login", value: "the login" }
+      direction: { doc: "Sets the sort direction.", value: "the direction", enum: "GHDirection" }
+      labels: { doc: "Selects issues that have every one of these labels.", param: "names", value: "the names", csv: true }
+      since: { doc: "Selects issues that changed at or after a time.", param: "time", value: "the time" }
+      sort: { doc: "Sets the sort order.", value: "the order", enum: "Sort" }
+      state: { doc: "Selects by state. Without this, GitHub returns open issues.", value: "the state", enum: "State" }
+      mentioned: { doc: "Selects issues that mention a user.", value: "the login", param: "login" }
+      milestone: { doc: "Selects by milestone.", value: "the number, {@code none} or {@code *} for any" }
+      type: { doc: "Selects by type.", value: "the name, {@code none} or {@code *} for any" }
+  GHCommitQuery:
+    doc: "Filters for a list of commits."
+    operations: ["repos/list-commits"]
+    values:
+      author: { doc: "Selects by author.", value: "a login or an email address" }
+      sha: { name: "from", doc: "Starts at a branch or commit. Without this, GitHub starts at the default branch.", param: "ref", value: "a branch name or a SHA" }
+      path: { doc: "Selects commits that changed a file or directory.", value: "the path from the root of the repository" }
+      since: { doc: "Selects commits at or after a time.", param: "time", value: "the time" }
+      until: { doc: "Selects commits at or before a time.", param: "time", value: "the time" }
+      committer: { doc: "Selects by committer.", value: "a login or an email address" }
+
+# The classes that have the verbs. Each verb names an operation in GitHub's description.
+references:
+  GHUserReference:
+    doc: "The address of a user, an organization or a bot."
+    noun: user
+    type: GHUser
+    read: users/get-by-username
+    nouns:
+      organization: { to: GHOrganizationReference, doc: "Gets the organization with the same login. It exists only if {@link GHUserSummary#getType()} is {@code ORGANIZATION}.", endpoint: "endpoint().asOrganization()" }
+      repositories: { to: GHUserRepositories, doc: "Gets the public repositories of the user." }
+  GHMyselfReference:
+    doc: "The address of the user that the credentials belong to."
+    noun: user
+    type: GHUser
+    read: users/get-authenticated
+    nouns:
+      repositories: { to: GHMyRepositories, doc: "Gets the repositories that this user can access, including private ones." }
+  GHOrganizationReference:
+    doc: "The address of an organization."
+    noun: organization
+    type: GHOrganization
+    read: orgs/get
+    nouns:
+      repositories: { to: GHOrganizationRepositories, doc: "Gets the repositories that the organization owns, including private ones that the credentials can see." }
+  GHRepositoryReference:
+    doc: "The address of a repository."
+    noun: repository
+    type: GHRepository
+    read: repos/get
+    update: repos/update
+    updateOptions: GHRepositoryUpdateOptions
+    delete: repos/delete
+    nouns:
+      commit: { to: GHCommitReference, doc: "Gets one commit.", key: "String ref", value: "a SHA, a branch or a tag" }
+      commits: { to: GHCommits, doc: "Gets the commits." }
+      issue: { to: GHIssueReference, doc: "Gets one issue.", key: "int number", value: "the number" }
+      issues: { to: GHIssues, doc: "Gets the issues." }
+      label: { to: GHLabelReference, doc: "Gets one label.", key: "String name", value: "the name" }
+      labels: { to: GHLabels, doc: "Gets the labels." }
+      pullRequest: { to: GHPullRequestReference, doc: "Gets one pull request.", key: "int number", value: "the number" }
+      pullRequests: { to: GHPullRequests, doc: "Gets the pull requests." }
+  GHLabelReference:
+    doc: "The address of a label."
+    noun: label
+    type: GHLabel
+    read: issues/get-label
+    update: issues/update-label
+    updateOptions: GHLabelUpdateOptions
+    delete: issues/delete-label
+  GHIssueCommentReference:
+    doc: "The address of a comment on an issue or a pull request."
+    noun: comment
+    type: GHIssueComment
+    read: issues/get-comment
+    update: issues/update-comment
+    updateOptions: GHIssueCommentUpdateOptions
+    delete: issues/delete-comment
+  GHIssueReference:
+    doc: "The address of an issue."
+    noun: issue
+    type: GHIssue
+    read: issues/get
+    update: issues/update
+    updateOptions: GHIssueUpdateOptions
+    nouns:
+      comment: { to: GHIssueCommentReference, doc: "Gets one comment.", key: "long id", value: "the id" }
+      comments: { to: GHIssueComments, doc: "Gets the comments." }
+      issue: { to: GHIssueReference, doc: "Gets this issue without its data.", endpoint: "endpoint()" }
+      labels: { to: GHIssueLabels, doc: "Gets the labels, to list or change them." }
+      pullRequest: { to: GHPullRequestReference, doc: "Gets the pull request with the same number. It exists only if {@link GHIssue#isPullRequest()}.", endpoint: "endpoint().inSameRepository(\"pulls\")" }
+    actions:
+      close: { doc: "Closes the issue.", set: "state(GHIssueState.CLOSED)" }
+  GHPullRequestReference:
+    doc: "The address of a pull request."
+    noun: pull request
+    type: GHPullRequest
+    read: pulls/get
+    update: pulls/update
+    updateOptions: GHPullRequestUpdateOptions
+    nouns:
+      comment: { to: GHIssueCommentReference, doc: "Gets one comment.", key: "long id", value: "the id", endpoint: "issue().endpoint().sibling(\"comments\", id)" }
+      comments: { to: GHIssueComments, doc: "Gets the comments. This leaves out comments on lines of code.", endpoint: "issue().endpoint().child(\"comments\")" }
+      commits: { to: GHPullRequestCommits, doc: "Gets the commits. GitHub returns at most 250." }
+      issue: { to: GHIssueReference, doc: "Gets the issue with the same number. GitHub keeps labels, assignees and comments there.", endpoint: "endpoint().inSameRepository(\"issues\")" }
+      labels: { to: GHIssueLabels, doc: "Gets the labels, to list or change them.", endpoint: "issue().endpoint().child(\"labels\")" }
+    actions:
+      close: { doc: "Closes the pull request without merging it.", set: "state(GHIssueState.CLOSED)" }
+      merge: { doc: "Merges the pull request.", operation: pulls/merge, options: GHPullRequestMergeOptions, type: GHPullRequestMergeResult, returns: "the result. Call {@link #read()} for the new state." }
+  GHCommitReference:
+    doc: "The address of a commit. It can name a branch or a tag, and then means the latest commit there."
+    noun: commit
+    type: GHCommit
+    read: repos/get-commit
+
+collections:
+  GHUserRepositories:
+    doc: "The public repositories of one user or organization."
+    noun: repositories
+    item: GHRepositorySummary
+    list: { operation: repos/list-for-user, options: GHRepositoryQuery }
+  GHMyRepositories:
+    doc: "The repositories that the authenticated user can access."
+    noun: repositories
+    item: GHRepositorySummary
+    list: { operation: repos/list-for-authenticated-user, options: GHMyRepositoryQuery }
+    create: &repository { operation: repos/create-for-authenticated-user, noun: a repository, type: GHRepository, options: GHRepositoryCreateOptions, params: { name: "the name, without the owner" } }
+  GHOrganizationRepositories:
+    doc: "The repositories that one organization owns."
+    noun: repositories
+    item: GHRepositorySummary
+    list: { operation: repos/list-for-org, options: GHOrganizationRepositoryQuery }
+    create: { <<: *repository, operation: repos/create-in-org }
+  GHLabels:
+    doc: "The labels of one repository."
+    noun: labels
+    item: GHLabel
+    list: { operation: issues/list-labels-for-repo }
+    create: { operation: issues/create-label, noun: a label, type: GHLabel, options: GHLabelCreateOptions, params: { name: "the name" } }
+  GHIssueLabels:
+    doc: "The labels on one issue or pull request. {@code add} and {@code remove} change which labels it has. To create a label, use {@link GHRepositoryReference#labels()}."
+    noun: labels
+    item: GHLabel
+    list: { operation: issues/list-labels-on-issue }
+    add: { operation: issues/add-labels, key: labels, param: names, value: "the names", doc: "Adds labels and keeps the ones already there. GitHub creates labels that do not exist." }
+    remove: { operation: issues/remove-label, param: name, value: "the name", doc: "Removes one label." }
+  GHIssueComments:
+    doc: "The comments on one issue or pull request."
+    noun: comments
+    item: GHIssueComment
+    list: { operation: issues/list-comments, options: GHIssueCommentQuery }
+    create: { operation: issues/create-comment, noun: a comment, type: GHIssueComment, params: { body: "the text, in Markdown" } }
+  GHIssues:
+    doc: "The issues of one repository. GitHub includes pull requests in lists: see {@link GHIssue#isPullRequest()}."
+    noun: issues
+    item: GHIssue
+    list: { operation: issues/list-for-repo, options: GHIssueQuery, doc: "Lists the open issues and pull requests." }
+    create: { operation: issues/create, noun: an issue, type: GHIssue, options: GHIssueCreateOptions, params: { title: "the title" } }
+  GHPullRequests:
+    doc: "The pull requests of one repository."
+    noun: pull requests
+    item: GHPullRequestSummary
+    list: { operation: pulls/list, options: GHPullRequestQuery, doc: "Lists the open pull requests." }
+    create: { operation: pulls/create, noun: a pull request, type: GHPullRequest, options: GHPullRequestCreateOptions, params: { title: "the title", head: "the branch that has the changes, or {@code owner:branch} for a fork", base: "the branch that receives the changes" } }
+  GHPullRequestCommits:
+    doc: "The commits of one pull request."
+    noun: commits
+    item: GHCommitSummary
+    list: { operation: pulls/list-commits }
+  GHCommits:
+    doc: "The commits of one repository."
+    noun: commits
+    item: GHCommitSummary
+    list: { operation: repos/list-commits, options: GHCommitQuery, doc: "Lists the commits of the default branch." }
+
+# Why we leave out the rest. A key is a field, or Type.field, and * stands for any text.
+omitted:
+  "*_url": "The library builds API addresses. The mapping has the addresses that people use."
+  "*url": "The same."
+  _links: "The same."
+  "*_for_new_repositories": "GitHub is closing these down in favor of code security configurations."
+  "*.assignee": "The first of the assignees. GitHub is closing it down for updates."
+  "*body_html": "Only with a media type that the library does not request."
+  "*body_text": "The same."
+  custom_properties: "Later: needs a type for values that can be text or a list."
+  "*issue_field_values": "Later: needs the issue field entity."
+  "forks": "The same as forks_count."
+  gravatar_id: "Empty. GitHub uses avatar_url."
+  GHPullRequestCreateOptions.issue: "Converts an issue and then needs no title, so it needs a method of its own."
+  GHIssue.repository: "Only in lists across repositories, which the library does not have yet."
+  "*master_branch": "The old name of default_branch."
+  "GHIssue.milestone": "Later: needs the milestone entity."
+  "GHPullRequest*.milestone": "The same."
+  "open_issues": "The same as open_issues_count."
+  organization: "The same as owner."
+  performed_via_github_app: "Later: needs the app entity."
+  "pin*": "Later: undecided how to show pinned comments."
+  requested_teams: "Later: needs the team entity."
+  "*security_and_analysis": "Later: ten settings with a status each need a type."
+  stack: "In preview."
+  GHUserSummary.starred_at: "Only in lists of people who starred a repository, which the library does not have yet."
+  "GHIssue*.status": "In preview."
+  temp_clone_token: "A credential, which must not end up in logs."
+  GHMyRepositoryQuery.type: "GitHub rejects it together with visibility or affiliation."
+  GHOrganization.type: "Always the same."
+  GHUserSummary.email: "Only in a full read."
+  GHUserSummary.name: "The same."
+  use_squash_pr_title_as_default: "GitHub is closing it down in favor of squash_merge_commit_title."
+  user_view_type: "Undocumented."
+  watchers: "The same as stargazers_count. For watchers, use subscribers_count."
+  watchers_count: "The same."

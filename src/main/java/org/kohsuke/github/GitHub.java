@@ -286,6 +286,22 @@ public class GitHub {
     }
 
     /**
+     * Gets a reader for library objects, in the type of the Jackson version you use.
+     *
+     * @param <T>
+     *            the reader type
+     * @param readerType
+     *            {@code com.fasterxml.jackson.databind.ObjectReader} from Jackson 2
+     * @return the reader
+     * @throws IllegalArgumentException
+     *             for any other type
+     */
+    @Nonnull
+    public static <T> T getMappingObjectReader(@Nonnull Class<T> readerType) {
+        return jacksonType(readerType, "com.fasterxml.jackson.databind.ObjectReader", GitHub::getMappingObjectReader);
+    }
+
+    /**
      * Gets an {@link ObjectWriter} that can be used to convert data objects in this library to JSON.
      *
      * If you must convert data object in this library to JSON, the {@link ObjectWriter} returned by this method is the
@@ -303,6 +319,22 @@ public class GitHub {
     }
 
     /**
+     * Gets a writer for library objects, in the type of the Jackson version you use.
+     *
+     * @param <T>
+     *            the writer type
+     * @param writerType
+     *            {@code com.fasterxml.jackson.databind.ObjectWriter} from Jackson 2
+     * @return the writer
+     * @throws IllegalArgumentException
+     *             for any other type
+     */
+    @Nonnull
+    public static <T> T getMappingObjectWriter(@Nonnull Class<T> writerType) {
+        return jacksonType(writerType, "com.fasterxml.jackson.databind.ObjectWriter", GitHub::getMappingObjectWriter);
+    }
+
+    /**
      * An offline-only {@link GitHub} useful for parsing event notification from an unknown source.
      * <p>
      * All operations that require a connection will fail.
@@ -317,6 +349,14 @@ public class GitHub {
         } catch (IOException e) {
             throw new IllegalStateException("The offline implementation constructor should not connect", e);
         }
+    }
+
+    /** Compares names, so that it never loads a Jackson version that the application does not have. */
+    private static <T> T jacksonType(Class<T> requested, String supported, Supplier<?> supplier) {
+        if (!requested.getName().equals(supported)) {
+            throw new IllegalArgumentException("Unsupported type " + requested.getName() + ". Supported: " + supported);
+        }
+        return requested.cast(supplier.get());
     }
 
     @Nonnull
@@ -1108,6 +1148,26 @@ public class GitHub {
     }
 
     /**
+     * Gets the user that the credentials belong to, for the 2.x API. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHMyselfReference myself() {
+        return new GHMyselfReference(this, new GHEndpoint(this, "/user"));
+    }
+
+    /**
+     * Gets one organization, for the 2.x API. Sends no request.
+     *
+     * @param login
+     *            the login
+     * @return the reference
+     */
+    public GHOrganizationReference organization(String login) {
+        return new GHOrganizationReference(this, GHEndpoint.ofOrganization(this, login));
+    }
+
+    /**
      * Parses the GitHub event object.
      * <p>
      * This is primarily intended for receiving a POST HTTP call from a hook. Unfortunately, hook script payloads aren't
@@ -1174,6 +1234,17 @@ public class GitHub {
                         .withUrlPath("/markdown/raw")
                         .fetchStream(Requester::copyInputStream),
                 "UTF-8");
+    }
+
+    /**
+     * Gets one repository, for the 2.x API. Sends no request.
+     *
+     * @param fullName
+     *            the owner and the name, for example {@code hub4j/github-api}
+     * @return the reference
+     */
+    public GHRepositoryReference repository(String fullName) {
+        return new GHRepositoryReference(this, GHEndpoint.ofRepository(this, fullName));
     }
 
     /**
@@ -1247,6 +1318,17 @@ public class GitHub {
      */
     public GHUserSearchBuilder searchUsers() {
         return new GHUserSearchBuilder(this);
+    }
+
+    /**
+     * Gets one user, for the 2.x API. Sends no request.
+     *
+     * @param login
+     *            the login of a user, an organization or a bot
+     * @return the reference
+     */
+    public GHUserReference user(String login) {
+        return new GHUserReference(this, GHEndpoint.ofUser(this, login));
     }
 
     private GHMyself setMyself() throws IOException {

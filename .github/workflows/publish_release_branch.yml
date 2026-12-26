@@ -70,6 +70,46 @@ jobs:
           MAVEN_PASSWORD: ${{ secrets.OSSRH_TOKEN_PASSWORD }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.OSSRH_GPG_SECRET_KEY_PASSPHRASE }}
   
+  publish_bridged_package:
+    runs-on: ubuntu-latest
+    # A job of its own, so that a failure here does not affect the main package, and we can run it again alone
+    needs: publish_package
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache Maven repository
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ github.job }}-
+            maven-${{ runner.os }}-
+      - name: Set up Maven Central Repository
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          server-id: sonatype-nexus-staging
+          server-username: MAVEN_USERNAME
+          server-password: MAVEN_PASSWORD
+          gpg-private-key: ${{ secrets.OSSRH_GPG_SECRET_KEY }}
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+
+      # Maven uploads pom.xml as it is, and a property in the artifactId then has its default value, github-api.
+      # Maven Central needs the name that the package is published under.
+      - name: Set the artifactId in the POM
+        run: |
+          sed -i 's|<artifactId>${github-api.artifactId}</artifactId>|<artifactId>github-api-bridged</artifactId>|' pom.xml
+          test "$(grep -c '^  <artifactId>github-api-bridged</artifactId>$' pom.xml)" = 1
+
+      - name: Publish package with bridge methods
+        run: mvn -B clean deploy -DskipTests -Prelease -Pbridged
+        env:
+          MAVEN_OPTS: ${{ env.JAVA_11_PLUS_MAVEN_OPTS }}
+          MAVEN_USERNAME: ${{ secrets.OSSRH_TOKEN_USERNAME }}
+          MAVEN_PASSWORD: ${{ secrets.OSSRH_TOKEN_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.OSSRH_GPG_SECRET_KEY_PASSPHRASE }}
+  
   publish_gh_pages:
     runs-on: ubuntu-latest
     needs: build

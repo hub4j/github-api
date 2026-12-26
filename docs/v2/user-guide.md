@@ -211,6 +211,8 @@ boolean unchanged = before.sameContent(after);
 
 After a rename, the old object and the new one are not equal.
 
+`sameContent` compares everything the library reads. A new version of the library can read more fields.
+
 ## Errors
 
 Exceptions are unchecked:

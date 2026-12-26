@@ -21,7 +21,12 @@ import java.util.stream.Stream;
 final class OpenApi {
 
     /** What an operation does. */
-    record Operation(String method, String path, String documentation, boolean list, List<String> schemas) {
+    record Operation(
+        String method,
+        String path,
+        String documentation,
+        boolean list,
+        List<String> schemas) {
     }
 
     private static final Set<String> PAGING = Set.of("page", "per_page");

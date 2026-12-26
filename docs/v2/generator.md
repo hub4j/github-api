@@ -3,6 +3,8 @@
 The generator writes records, data types, options, enums, references, collections and the native-image lists. The shared base classes
 and `GHIssueOrPullRequest` are by hand.
 
+Records go to `org.kohsuke.github.internal.records`, one component per line. Everything else goes to `org.kohsuke.github`.
+
 | File | Content |
 |---|---|
 | `src/generator/mapping.yaml` | What we decide: names, texts, and which schemas form a type. Edit this. |

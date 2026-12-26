@@ -4,6 +4,7 @@ package org.kohsuke.github;
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import org.kohsuke.github.internal.EnumUtils;
+import org.kohsuke.github.internal.records.RepositoryRecord;
 
 import javax.annotation.CheckForNull;
 

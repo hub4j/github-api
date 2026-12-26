@@ -145,6 +145,9 @@ public class GeneratedCodeTest {
         assertThat(getter, value, notNullValue());
         if (value instanceof Collection<?> list) {
             assertThat(getter, list, hasSize(1));
+            assertThrows(getter + " returns a list that cannot change",
+                    UnsupportedOperationException.class,
+                    list::clear);
             checkValue(getter, list.iterator().next(), sent);
         } else if (value instanceof Enum<?> constant) {
             assertThat(getter, constant.name(), anyOf(equalTo("UNKNOWN"), in(sent)));
@@ -265,7 +268,7 @@ public class GeneratedCodeTest {
         if (!spec.isPart()) {
             return GitHub.getMappingObjectReader().forType(type).readValue(json.toString());
         }
-        Class<?> record = Class.forName(GHLabel.class.getPackageName() + "." + spec.record());
+        Class<?> record = Class.forName(CodeGenerator.RECORDS + "." + spec.record());
         Object data = GitHub.getMappingObjectReader().forType(record).readValue(json.toString());
         var constructor = type.getDeclaredConstructors()[0];
         constructor.setAccessible(true);

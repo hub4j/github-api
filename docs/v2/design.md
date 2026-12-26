@@ -139,10 +139,16 @@ add methods.
 
 ## Records inside
 
-Each class wraps a package-private record. It has the fields of GitHub's schema that the mapping uses:
+Each class wraps a record from `org.kohsuke.github.internal.records`. The record has the fields of GitHub's schema that the mapping
+uses. It is `public` because Java requires that across packages, but it is not part of the API:
 
 ```java
-record PullRequestRecord(@JsonUnwrapped PullRequestSummaryRecord summary, Boolean mergeable, Integer additions, ...) {}
+public record PullRequestRecord(
+    @JsonUnwrapped PullRequestSummaryRecord summary,
+    Boolean mergeable,
+    Integer additions,
+    ...) {
+}
 ```
 
 - Jackson 2.22 maps this with no custom code. The wrapper gets the record through a constructor.

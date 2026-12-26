@@ -10,6 +10,8 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.lang.conditions.ArchConditions;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -30,6 +32,7 @@ import java.lang.reflect.Field;
 import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.tngtech.archunit.base.DescribedPredicate.not;
@@ -49,6 +52,7 @@ import static com.tngtech.archunit.core.domain.properties.HasParameterTypes.Pred
 import static com.tngtech.archunit.lang.conditions.ArchConditions.*;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.members;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
@@ -200,6 +204,34 @@ public class ArchTests {
      * Default constructor.
      */
     public ArchTests() {
+    }
+
+    /**
+     * Records hold the data and are not part of the API, so a change to a record must not be able to break callers.
+     */
+    @Test
+    public void testRecordsAreNotInTheApi() {
+        ArchCondition<JavaMember> exposeNoRecord = new ArchCondition<>("expose no internal record") {
+            @Override
+            public void check(JavaMember member, ConditionEvents events) {
+                Stream<JavaType> types = member instanceof JavaCodeUnit unit
+                        ? Stream.concat(Stream.of(unit.getReturnType()), unit.getParameterTypes().stream())
+                        : Stream.of(((JavaField) member).getType());
+                types.flatMap(type -> type.getAllInvolvedRawTypes().stream())
+                        .filter(type -> type.getPackageName().equals("org.kohsuke.github.internal.records"))
+                        .forEach(type -> events.add(SimpleConditionEvent.violated(member,
+                                member.getFullName() + " exposes " + type.getSimpleName())));
+            }
+        };
+        members().that()
+                .arePublic()
+                .or()
+                .areProtected()
+                .and()
+                .areDeclaredInClassesThat()
+                .resideOutsideOfPackage("org.kohsuke.github.internal..")
+                .should(exposeNoRecord)
+                .check(classFiles);
     }
 
     /**

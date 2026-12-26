@@ -2,6 +2,7 @@
 package org.kohsuke.github;
 
 import org.kohsuke.github.internal.EnumUtils;
+import org.kohsuke.github.internal.records.AutoMergeRecord;
 
 import javax.annotation.CheckForNull;
 

@@ -136,7 +136,7 @@ public class CodeGeneratorTest {
         Map<String, String> files = CodeGenerator.fromRepository().generate();
         assertThat(files.keySet(), hasItems("GHPullRequestSummary", "PullRequestRecord", "GHPullRequestQuery"));
         for (Map.Entry<String, String> file : files.entrySet()) {
-            Path path = CodeGenerator.SOURCES.resolve(file.getKey() + ".java");
+            Path path = CodeGenerator.path(file);
             assertThat(path + " is out of date. Run the generator, see docs/v2/generator.md",
                     flat(Files.readString(path)),
                     equalTo(flat(file.getValue())));
@@ -169,6 +169,16 @@ public class CodeGeneratorTest {
         String code = thing("      size: {}\n");
         assertThat(code, containsString("Integer size"));
         assertThat(code, not(containsString("getSize")));
+    }
+
+    /** Nobody can change the lists in a record. */
+    @Test
+    public void listsAreReadOnly() throws IOException {
+        assertThat(thing("      topics: " + DOC, "ThingRecord"),
+                allOf(containsString("import java.util.Collections;"),
+                        containsString("public ThingRecord {\ntopics = topics == null ? null : "
+                                + "Collections.unmodifiableList(topics);\n}")));
+        assertThat(thing("      size: " + DOC, "ThingRecord"), not(containsString("public ThingRecord {")));
     }
 
     /** A value that GitHub added to an enum stops the generator, also for an enum written by hand. */
@@ -253,6 +263,22 @@ public class CodeGeneratorTest {
                 + "      sort: { doc: \"Sorts.\", value: \"the order\", enum: Sort }\n");
         assertThat(code, containsString("return put(\"since\", GitHubClient.printInstant(time));"));
         assertThat(code, containsString("public enum Sort"));
+    }
+
+    /** Records are internal, and the public classes import them. */
+    @Test
+    public void recordsAreInternal() throws IOException {
+        String detail = "      detail: { record: Detail, recordDoc: \"x\", fields: { note: " + DOC.strip() + " } }\n";
+        String owner = "      owner: " + DOC;
+        assertThat(thing(detail + owner, "ThingRecord"),
+                allOf(containsString("package org.kohsuke.github.internal.records;"),
+                        containsString("public record ThingRecord("),
+                        containsString("public record Detail("),
+                        not(containsString("import org.kohsuke"))));
+        assertThat(thing(detail + owner, "GHThing"),
+                allOf(containsString("package org.kohsuke.github;"),
+                        containsString("import org.kohsuke.github.internal.records.ThingRecord;"),
+                        not(containsString("import org.kohsuke.github.internal.records.PersonRecord;"))));
     }
 
     /** Types come from the description, and every one can hold null. */

@@ -337,8 +337,8 @@
             <release>17</release>
             <failOnWarnings>true</failOnWarnings>
             <doclint>all</doclint>
-            <!-- The generator is a build tool. It is only in the tests, and there javadoc 17 does not find a package that the module lacks. -->
-            <excludePackageNames>org.kohsuke.github.generator</excludePackageNames>
+            <!-- The generator is a build tool. It is only in the tests, and there javadoc 17 does not find a package that the module lacks. The records are internal. -->
+            <excludePackageNames>org.kohsuke.github.generator:org.kohsuke.github.internal.records</excludePackageNames>
           </configuration>
         </plugin>
         <plugin>

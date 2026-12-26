@@ -101,6 +101,10 @@ public class EnumTest extends AbstractGitHubWireMockTest {
 
         assertThat(GHRepository.CollaboratorAffiliation.values().length, equalTo(3));
         assertThat(GHRepository.ForkSort.values().length, equalTo(3));
+        assertThat(GHRepository.MergeCommitMessage.values().length, equalTo(3));
+        assertThat(GHRepository.MergeCommitTitle.values().length, equalTo(2));
+        assertThat(GHRepository.SquashMergeCommitMessage.values().length, equalTo(3));
+        assertThat(GHRepository.SquashMergeCommitTitle.values().length, equalTo(2));
         assertThat(GHRepository.Visibility.values().length, equalTo(4));
 
         assertThat(GHRepositoryDiscussion.State.values().length, equalTo(3));

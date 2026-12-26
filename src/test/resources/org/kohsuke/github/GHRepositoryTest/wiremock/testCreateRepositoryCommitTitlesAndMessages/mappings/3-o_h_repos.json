@@ -1,0 +1,30 @@
+{
+  "id": "5b555213-f963-4631-b9de-cbf51f7e7a73",
+  "name": "orgs_hub4j-test-org_repos",
+  "request": {
+    "url": "/orgs/hub4j-test-org/repos",
+    "method": "POST",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/vnd.github+json"
+      }
+    },
+    "bodyPatterns": [
+      {
+        "equalToJson": "{\"name\":\"test-repo-commit-titles-and-messages\",\"squash_merge_commit_title\":\"PR_TITLE\",\"squash_merge_commit_message\":\"PR_BODY\",\"merge_commit_title\":\"PR_TITLE\",\"merge_commit_message\":\"BLANK\"}",
+        "ignoreArrayOrder": true,
+        "ignoreExtraElements": false
+      }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "bodyFileName": "3-o_h_repos.json",
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  "uuid": "5b555213-f963-4631-b9de-cbf51f7e7a73",
+  "persistent": true,
+  "insertionIndex": 3
+}

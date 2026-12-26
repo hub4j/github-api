@@ -1567,6 +1567,31 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Tests that the default commit titles and messages are sent when creating a repository.
+     *
+     * The WireMock files for this test were written by hand, not recorded. The stub only matches a request body with
+     * the exact expected values.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testCreateRepositoryCommitTitlesAndMessages() throws Exception {
+        String repoName = "test-repo-commit-titles-and-messages";
+        cleanupRepository(GITHUB_API_TEST_ORG + '/' + repoName);
+
+        GHRepository repository = gitHub.getOrganization(GITHUB_API_TEST_ORG)
+                .createRepository(repoName)
+                .squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle.PR_TITLE)
+                .squashMergeCommitMessage(GHRepository.SquashMergeCommitMessage.PR_BODY)
+                .mergeCommitTitle(GHRepository.MergeCommitTitle.PR_TITLE)
+                .mergeCommitMessage(GHRepository.MergeCommitMessage.BLANK)
+                .create();
+
+        assertThat(repository.getName(), equalTo(repoName));
+    }
+
+    /**
      * Adding binary content to a tree builder wraps the blob creation failure in a GHException.
      *
      * @throws Exception
@@ -2083,6 +2108,48 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
         redux = redux.set().description(updatedDescription);
 
         assertThat(redux.getDescription(), equalTo(updatedDescription));
+    }
+
+    /**
+     * Tests that every default commit title and message value is sent exactly as GitHub expects it.
+     *
+     * The WireMock files for this test were written by hand, not recorded. Each stub only matches a request body with
+     * the exact expected values.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testUpdateRepositoryCommitTitlesAndMessages() throws Exception {
+        GHRepository repo = getTempRepository();
+
+        GHRepository updated = repo.update()
+                .squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle.PR_TITLE)
+                .squashMergeCommitMessage(GHRepository.SquashMergeCommitMessage.PR_BODY)
+                .mergeCommitTitle(GHRepository.MergeCommitTitle.PR_TITLE)
+                .mergeCommitMessage(GHRepository.MergeCommitMessage.PR_BODY)
+                .done();
+        assertThat(updated.getFullName(), equalTo(repo.getFullName()));
+
+        updated = repo.update()
+                .squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle.PR_TITLE)
+                .squashMergeCommitMessage(GHRepository.SquashMergeCommitMessage.BLANK)
+                .mergeCommitTitle(GHRepository.MergeCommitTitle.PR_TITLE)
+                .mergeCommitMessage(GHRepository.MergeCommitMessage.BLANK)
+                .done();
+        assertThat(updated.getFullName(), equalTo(repo.getFullName()));
+
+        updated = repo.update()
+                .squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle.COMMIT_OR_PR_TITLE)
+                .squashMergeCommitMessage(GHRepository.SquashMergeCommitMessage.COMMIT_MESSAGES)
+                .mergeCommitTitle(GHRepository.MergeCommitTitle.MERGE_MESSAGE)
+                .mergeCommitMessage(GHRepository.MergeCommitMessage.PR_TITLE)
+                .done();
+        assertThat(updated.getFullName(), equalTo(repo.getFullName()));
+
+        // set() sends a single property right away
+        updated = repo.set().squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle.PR_TITLE);
+        assertThat(updated.getFullName(), equalTo(repo.getFullName()));
     }
 
     /**

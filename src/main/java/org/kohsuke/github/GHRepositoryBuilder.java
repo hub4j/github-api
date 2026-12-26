@@ -1,5 +1,9 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.GHRepository.MergeCommitMessage;
+import org.kohsuke.github.GHRepository.MergeCommitTitle;
+import org.kohsuke.github.GHRepository.SquashMergeCommitMessage;
+import org.kohsuke.github.GHRepository.SquashMergeCommitTitle;
 import org.kohsuke.github.GHRepository.Visibility;
 
 import java.io.IOException;
@@ -205,6 +209,39 @@ abstract class GHRepositoryBuilder<S> extends AbstractBuilder<GHRepository, S> {
     }
 
     /**
+     * Sets the default message for merge commits.
+     *
+     * <p>
+     * GitHub requires the title to be sent in the same request as the message, so also call
+     * {@link #mergeCommitTitle(GHRepository.MergeCommitTitle)} on the same builder. To change an existing repository,
+     * use {@link GHRepository#update()}, because {@link GHRepository#set()} sends each property in its own request.
+     *
+     * @param message
+     *            the default message
+     * @return a builder to continue with building
+     * @throws IOException
+     *             In case of any networking error or error from the server.
+     * @see <a href="https://docs.github.com/en/rest/repos/repos#update-a-repository">Update a repository</a>
+     */
+    public S mergeCommitMessage(MergeCommitMessage message) throws IOException {
+        return with("merge_commit_message", message.name());
+    }
+
+    /**
+     * Sets the default title for merge commits.
+     *
+     * @param title
+     *            the default title
+     * @return a builder to continue with building
+     * @throws IOException
+     *             In case of any networking error or error from the server.
+     * @see <a href="https://docs.github.com/en/rest/repos/repos#update-a-repository">Update a repository</a>
+     */
+    public S mergeCommitTitle(MergeCommitTitle title) throws IOException {
+        return with("merge_commit_title", title.name());
+    }
+
+    /**
      * Sets the repository to private.
      *
      * @param enabled
@@ -228,6 +265,40 @@ abstract class GHRepositoryBuilder<S> extends AbstractBuilder<GHRepository, S> {
      */
     public S projects(boolean enabled) throws IOException {
         return with("has_projects", enabled);
+    }
+
+    /**
+     * Sets the default message for squash merge commits.
+     *
+     * <p>
+     * GitHub requires the title to be sent in the same request as the message, so also call
+     * {@link #squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle)} on the same builder. To change an existing
+     * repository, use {@link GHRepository#update()}, because {@link GHRepository#set()} sends each property in its own
+     * request.
+     *
+     * @param message
+     *            the default message
+     * @return a builder to continue with building
+     * @throws IOException
+     *             In case of any networking error or error from the server.
+     * @see <a href="https://docs.github.com/en/rest/repos/repos#update-a-repository">Update a repository</a>
+     */
+    public S squashMergeCommitMessage(SquashMergeCommitMessage message) throws IOException {
+        return with("squash_merge_commit_message", message.name());
+    }
+
+    /**
+     * Sets the default title for squash merge commits.
+     *
+     * @param title
+     *            the default title
+     * @return a builder to continue with building
+     * @throws IOException
+     *             In case of any networking error or error from the server.
+     * @see <a href="https://docs.github.com/en/rest/repos/repos#update-a-repository">Update a repository</a>
+     */
+    public S squashMergeCommitTitle(SquashMergeCommitTitle title) throws IOException {
+        return with("squash_merge_commit_title", title.name());
     }
 
     /**

@@ -1,0 +1,23 @@
+{
+  "id": "99c646dd-e606-42f9-913c-d3bec7167291",
+  "name": "user",
+  "request": {
+    "url": "/user",
+    "method": "GET",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/vnd.github+json"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "bodyFileName": "1-user.json",
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  "uuid": "99c646dd-e606-42f9-913c-d3bec7167291",
+  "persistent": true,
+  "insertionIndex": 1
+}

@@ -24,11 +24,11 @@
 package org.kohsuke.github;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.kohsuke.github.internal.EnumUtils;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URL;
-import java.util.Locale;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -147,7 +147,7 @@ public class GHProject extends GHObject {
      * @return the state
      */
     public ProjectState getState() {
-        return Enum.valueOf(ProjectState.class, state.toUpperCase(Locale.ENGLISH));
+        return EnumUtils.parseEnum(ProjectState.class, state);
     }
 
     /**
@@ -253,7 +253,7 @@ public class GHProject extends GHObject {
      *             the io exception
      */
     public void setState(ProjectState state) throws IOException {
-        edit("state", state.toString().toLowerCase());
+        edit("state", EnumUtils.toLowerCaseName(state));
     }
 
     /**
@@ -279,7 +279,7 @@ public class GHProject extends GHObject {
      *             the io exception
      */
     public void setOrganizationPermission(GHPermissionType permission) throws IOException {
-        edit("organization_permission", permission.toString().toLowerCase());
+        edit("organization_permission", EnumUtils.toLowerCaseName(permission));
     }
 
     /**

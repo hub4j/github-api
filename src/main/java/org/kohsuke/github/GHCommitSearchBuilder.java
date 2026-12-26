@@ -132,7 +132,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder<GHCommit> {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder merge(boolean merge) {
-        return q("merge:" + Boolean.valueOf(merge).toString().toLowerCase());
+        return q("merge:" + merge);
     }
 
     /**

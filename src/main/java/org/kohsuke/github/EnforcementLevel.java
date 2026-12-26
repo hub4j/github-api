@@ -1,6 +1,6 @@
 package org.kohsuke.github;
 
-import java.util.Locale;
+import org.kohsuke.github.internal.EnumUtils;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -24,6 +24,6 @@ public enum EnforcementLevel {
      * @return the string
      */
     public String toString() {
-        return name().toLowerCase(Locale.ENGLISH);
+        return EnumUtils.toLowerCaseName(this);
     }
 }

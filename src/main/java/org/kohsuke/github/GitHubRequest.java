@@ -774,7 +774,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
             if (!rawUrlPath.startsWith("http")) {
                 throw new GHException("Raw URL must start with 'http'");
             }
-            this.urlPath = rawUrlPath;
+            this.urlPath = encodeBracketsInPath(rawUrlPath);
             return (B) this;
         }
 
@@ -848,6 +848,27 @@ public class GitHubRequest implements GitHubConnectorRequest {
             this.key = key;
             this.value = value;
         }
+    }
+
+    /**
+     * Encode square brackets in the path of a full url.
+     * <p>
+     * GitHub encodes other special characters in the urls it returns, but not square brackets. {@link URI} rejects them
+     * in a path. It accepts them in the query and around an IPv6 host, so those stay as they are.
+     *
+     * @param url
+     *            the full url
+     * @return the url with encoded square brackets in the path
+     */
+    private static String encodeBracketsInPath(String url) {
+        int pathStart = url.indexOf('/', url.indexOf("://") + 3);
+        int queryStart = url.indexOf('?');
+        int pathEnd = queryStart < 0 ? url.length() : queryStart;
+        if (pathStart < 0 || pathStart > pathEnd) {
+            return url;
+        }
+        String path = url.substring(pathStart, pathEnd).replace("[", "%5B").replace("]", "%5D");
+        return url.substring(0, pathStart) + path + url.substring(pathEnd);
     }
 
     /**

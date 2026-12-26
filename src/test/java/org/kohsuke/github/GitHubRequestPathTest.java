@@ -44,6 +44,7 @@ public class GitHubRequestPathTest {
 
     private static final String API = "https://api.github.com";
 
+    private String branchName;
     private GitHub gitHub;
     private GHIssue issue;
     private String labelUrl = API + "/repos/o/r/labels/bug";
@@ -62,7 +63,14 @@ public class GitHubRequestPathTest {
             String path = request.url().toString().substring(API.length());
             requests.add(request.method() + " " + path);
             String body = "{\"name\":\"r\",\"full_name\":\"o/r\",\"owner\":{\"login\":\"o\"}}";
-            if (path.endsWith("/issues/1")) {
+            if (path.endsWith("/required_signatures")) {
+                body = "{\"enabled\":true}";
+            } else if (path.endsWith("/protection")) {
+                body = "{\"url\":\"" + API + "/repos/o/r/branches/" + branchName + "/protection\"}";
+            } else if (path.contains("/branches/")) {
+                body = "{\"name\":\"" + branchName + "\",\"protection_url\":\"" + API + "/repos/o/r/branches/"
+                        + branchName + "/protection\"}";
+            } else if (path.endsWith("/issues/1")) {
                 body = "{\"number\":1,\"url\":\"" + API + path + "\"}";
             } else if (path.contains("/labels/") && request.method().equals("GET")) {
                 body = "{\"name\":\"x\",\"url\":\"" + labelUrl + "\"}";
@@ -91,6 +99,37 @@ public class GitHubRequestPathTest {
         checkRejected(() -> repository.getBranch("../.."));
         checkRejected(() -> gitHub.getUser("../repos/o/r"));
         checkRejected(() -> gitHub.getRepository("o/.."));
+    }
+
+    /**
+     * GitHub does not escape the branch name in the addresses of its protection, so the library builds them.
+     *
+     * @throws IOException
+     *             if a request fails
+     */
+    @Test
+    public void branchProtection() throws IOException {
+        for (String[] name : new String[][]{ { "fix/#1", "fix/%231" }, { "%6dain", "%256dain" } }) {
+            branchName = name[0];
+            GHBranch branch = repository.getBranch(branchName);
+            requests.clear();
+            GHBranchProtection protection = branch.getProtection();
+            protection.enabledSignedCommits();
+            protection.disableSignedCommits();
+            protection.getRequiredSignatures();
+            branch.enableProtection().enable().getRequiredSignatures();
+            branch.disableProtection();
+            String path = " /repos/o/r/branches/" + name[1] + "/protection";
+            assertThat(requests,
+                    contains("GET" + path,
+                            "POST" + path + "/required_signatures",
+                            "DELETE" + path + "/required_signatures",
+                            "GET" + path + "/required_signatures",
+                            "PUT" + path,
+                            "GET" + path + "/required_signatures",
+                            "DELETE" + path));
+            requests.clear();
+        }
     }
 
     /**

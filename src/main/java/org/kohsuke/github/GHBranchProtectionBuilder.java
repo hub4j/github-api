@@ -212,13 +212,14 @@ public class GHBranchProtectionBuilder {
      *             the io exception
      */
     public GHBranchProtection enable() throws IOException {
-        return requester().method("PUT")
+        return branch.protectionRequest(GHBranchProtection.PATH)
+                .method("PUT")
                 .with(fields)
                 .withNullable("required_status_checks", statusChecks)
                 .withNullable("required_pull_request_reviews", prReviews)
                 .withNullable("restrictions", restrictions)
-                .withUrlPath(branch.getProtectionUrl().toString())
-                .fetch(GHBranchProtection.class);
+                .fetch(GHBranchProtection.class)
+                .wrap(branch);
     }
 
     /**
@@ -562,10 +563,6 @@ public class GHBranchProtectionBuilder {
             statusChecks = new StatusChecks();
         }
         return statusChecks;
-    }
-
-    private Requester requester() {
-        return branch.root().createRequest();
     }
 
     private static class Restrictions {

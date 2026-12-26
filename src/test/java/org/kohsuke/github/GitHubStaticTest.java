@@ -30,6 +30,10 @@ import static org.junit.Assert.assertThrows;
  */
 public class GitHubStaticTest extends AbstractGitHubWireMockTest {
 
+    private static String rawUrl(String url) {
+        return GitHub.offline().createRequest().setRawUrlPath(url).build().url().toString();
+    }
+
     /**
      * Format instant.
      *
@@ -396,6 +400,24 @@ public class GitHubStaticTest extends AbstractGitHubWireMockTest {
         } catch (IllegalStateException e) {
             assertThat(e.getMessage(), equalTo("Invalid URL: bogus"));
         }
+    }
+
+    /**
+     * GitHub returns URLs with square brackets in the path. Java accepts brackets only in the host and the query.
+     */
+    @Test
+    public void testRawUrlEncodesBracketsInPath() {
+        assertThat(rawUrl("https://api.github.com/contents/a%20[b]/c?ref=main"),
+                equalTo("https://api.github.com/contents/a%20%5Bb%5D/c?ref=main"));
+        assertThat(rawUrl("https://api.github.com/contents/[a][b]"),
+                equalTo("https://api.github.com/contents/%5Ba%5D%5Bb%5D"));
+
+        // no brackets in the path, so no change
+        assertThat(rawUrl("https://api.github.com/contents/a%20%5Bb%5D"),
+                equalTo("https://api.github.com/contents/a%20%5Bb%5D"));
+        assertThat(rawUrl("http://[::1]:8080/search?q[]=/a[b]"), equalTo("http://[::1]:8080/search?q[]=/a[b]"));
+        assertThat(rawUrl("http://[::1]:8080"), equalTo("http://[::1]:8080"));
+        assertThat(rawUrl("http://[::1]:8080?q=/[a]"), equalTo("http://[::1]:8080?q=/[a]"));
     }
 
     /**

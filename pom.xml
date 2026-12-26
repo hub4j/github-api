@@ -333,8 +333,8 @@
           <artifactId>maven-javadoc-plugin</artifactId>
           <version>3.12.0</version>
           <configuration>
-            <source>11</source>
-            <release>11</release>
+            <source>17</source>
+            <release>17</release>
             <failOnWarnings>true</failOnWarnings>
             <doclint>all</doclint>
           </configuration>
@@ -599,9 +599,9 @@
         <artifactId>maven-compiler-plugin</artifactId>
         <version>3.15.0</version>
         <configuration>
-          <source>11</source>
-          <target>11</target>
-          <release>11</release>
+          <source>17</source>
+          <target>17</target>
+          <release>17</release>
           <annotationProcessorPaths>
             <annotationProcessorPath>
               <groupId>org.jenkins-ci</groupId>

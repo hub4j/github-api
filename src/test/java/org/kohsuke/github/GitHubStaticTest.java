@@ -30,6 +30,10 @@ import static org.junit.Assert.assertThrows;
  */
 public class GitHubStaticTest extends AbstractGitHubWireMockTest {
 
+    private static String rawUrl(String url) {
+        return GitHub.offline().createRequest().setRawUrlPath(url).build().url().toString();
+    }
+
     /**
      * Format instant.
      *
@@ -283,13 +287,6 @@ public class GitHubStaticTest extends AbstractGitHubWireMockTest {
                 equalTo("ftp://whoa.github.com/endpoint"));
         assertThat(GitHubRequest.getApiURL(null, "ftp://api.test.github.com/endpoint").toString(),
                 equalTo("ftp://api.test.github.com/endpoint"));
-        assertThat(
-                GitHubRequest
-                        .getApiURL(null,
-                                "https://api.github.com/repositories/694641495/contents/Alfred.alfredpreferences/workflows/menubar-search%20[3rd-Party]/menu/Package.swift?ref=073e7b4493d088fdf1995a74cf5da201a5795181")
-                        .toString(),
-                equalTo(
-                        "https://api.github.com/repositories/694641495/contents/Alfred.alfredpreferences/workflows/menubar-search%20%5B3rd-Party%5D/menu/Package.swift?ref=073e7b4493d088fdf1995a74cf5da201a5795181"));
 
         GHException e;
         e = Assert.assertThrows(GHException.class,
@@ -403,6 +400,24 @@ public class GitHubStaticTest extends AbstractGitHubWireMockTest {
         } catch (IllegalStateException e) {
             assertThat(e.getMessage(), equalTo("Invalid URL: bogus"));
         }
+    }
+
+    /**
+     * GitHub returns URLs with square brackets in the path. Java accepts brackets only in the host and the query.
+     */
+    @Test
+    public void testRawUrlEncodesBracketsInPath() {
+        assertThat(rawUrl("https://api.github.com/contents/a%20[b]/c?ref=main"),
+                equalTo("https://api.github.com/contents/a%20%5Bb%5D/c?ref=main"));
+        assertThat(rawUrl("https://api.github.com/contents/[a][b]"),
+                equalTo("https://api.github.com/contents/%5Ba%5D%5Bb%5D"));
+
+        // no brackets in the path, so no change
+        assertThat(rawUrl("https://api.github.com/contents/a%20%5Bb%5D"),
+                equalTo("https://api.github.com/contents/a%20%5Bb%5D"));
+        assertThat(rawUrl("http://[::1]:8080/search?q[]=/a[b]"), equalTo("http://[::1]:8080/search?q[]=/a[b]"));
+        assertThat(rawUrl("http://[::1]:8080"), equalTo("http://[::1]:8080"));
+        assertThat(rawUrl("http://[::1]:8080?q=/[a]"), equalTo("http://[::1]:8080?q=/[a]"));
     }
 
     /**

@@ -550,13 +550,34 @@ public class GitHubRequest implements GitHubConnectorRequest {
             if (!rawUrlPath.startsWith("http")) {
                 throw new GHException("Raw URL must start with 'http'");
             }
-            this.urlPath = rawUrlPath;
+            this.urlPath = encodeBracketsInPath(rawUrlPath);
             return (B) this;
         }
     }
     private static final List<String> METHODS_WITHOUT_BODY = asList("GET", "DELETE");
     private static final Comparator<String> nullableCaseInsensitiveComparator = Comparator
             .nullsFirst(String.CASE_INSENSITIVE_ORDER);
+    /**
+     * Encode square brackets in the path of a full url.
+     * <p>
+     * GitHub encodes other special characters in the urls it returns, but not square brackets. {@link URI} rejects them
+     * in a path. It accepts them in the query and around an IPv6 host, so those stay as they are.
+     *
+     * @param url
+     *            the full url
+     * @return the url with encoded square brackets in the path
+     */
+    private static String encodeBracketsInPath(String url) {
+        int pathStart = url.indexOf('/', url.indexOf("://") + 3);
+        int queryStart = url.indexOf('?');
+        int pathEnd = queryStart < 0 ? url.length() : queryStart;
+        if (pathStart < 0 || pathStart > pathEnd) {
+            return url;
+        }
+        String path = url.substring(pathStart, pathEnd).replace("[", "%5B").replace("]", "%5D");
+        return url.substring(0, pathStart) + path + url.substring(pathEnd);
+    }
+
     /**
      * Encode the path to url safe string.
      *
@@ -591,15 +612,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
                 // backward compatibility
                 apiUrl = GitHubClient.GITHUB_URL;
             }
-
-            String fullApiUrl = apiUrl + tailApiUrl;
-            try {
-                return new URI(fullApiUrl).toURL();
-            } catch (URISyntaxException e) {
-                // Some API URL fields include unescaped square brackets in path segments.
-                // Keep existing escaping as-is while making the URL URI-safe for connectors.
-                return new URI(encodeSquareBrackets(fullApiUrl)).toURL();
-            }
+            return new URI(apiUrl + tailApiUrl).toURL();
         } catch (Exception e) {
             // The data going into constructing this URL should be controlled by the GitHub API framework,
             // so a malformed URL here is a framework runtime error.
@@ -607,35 +620,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
             // indicating the functionality should be moved to the common code path.
             throw new GHException("Unable to build GitHub API URL", e);
         }
-    }
-
-    @Nonnull
-    private static String encodeSquareBrackets(@Nonnull String url) {
-        URL parsedUrl;
-        try {
-            parsedUrl = new URL(url);
-        } catch (MalformedURLException e) {
-            // Preserve the original input when URL parsing fails so existing error behavior is unchanged.
-            return url;
-        }
-
-        String path = parsedUrl.getPath();
-        String query = parsedUrl.getQuery();
-        String ref = parsedUrl.getRef();
-
-        StringBuilder encodedUrl = new StringBuilder();
-        encodedUrl.append(parsedUrl.getProtocol()).append("://").append(parsedUrl.getAuthority());
-        if (path != null) {
-            encodedUrl.append(path.replace("[", "%5B").replace("]", "%5D"));
-        }
-        if (query != null) {
-            encodedUrl.append('?').append(query.replace("[", "%5B").replace("]", "%5D"));
-        }
-        if (ref != null) {
-            encodedUrl.append('#').append(ref.replace("[", "%5B").replace("]", "%5D"));
-        }
-
-        return encodedUrl.toString();
     }
     /**
      * Create a new {@link Builder}.

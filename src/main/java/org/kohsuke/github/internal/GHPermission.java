@@ -22,9 +22,12 @@
  * THE SOFTWARE.
  */
 
-package org.kohsuke.github;
+package org.kohsuke.github.internal;
 
-import org.kohsuke.github.internal.EnumUtils;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+
+import org.kohsuke.github.GHPermissionType;
+import org.kohsuke.github.GHUser;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -32,7 +35,8 @@ import org.kohsuke.github.internal.EnumUtils;
  *
  * @see <a href="https://developer.github.com/v3/repos/collaborators/#review-a-users-permission-level">API</a>
  */
-class GHPermission {
+@SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Internal class, pages are not copied")
+public class GHPermission {
 
     private String permission;
     private GHUser user;

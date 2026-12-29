@@ -1,4 +1,4 @@
-package org.kohsuke.github;
+package org.kohsuke.github.internal;
 
 import org.kohsuke.github.function.SupplierThrows;
 
@@ -9,7 +9,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 /**
  * GitHubSanityCachedValue limits queries for a particular value to once per second.
  */
-class GitHubSanityCachedValue<T> {
+public class GitHubSanityCachedValue<T> {
 
     private long lastQueriedAtEpochSeconds = 0;
     private T lastResult = null;
@@ -21,13 +21,15 @@ class GitHubSanityCachedValue<T> {
     /**
      * Gets the value from the cache or calls the supplier if the cache is empty or out of date.
      *
+     * @param <E>
+     *            the type of exception the supplier can throw
      * @param query
      *            a supplier the returns an updated value. Only called if the cache is empty or out of date.
      * @return the value from the cache or the value returned from the supplier.
      * @throws E
      *             the exception thrown by the supplier if it fails.
      */
-    <E extends Throwable> T get(SupplierThrows<T, E> query) throws E {
+    public <E extends Throwable> T get(SupplierThrows<T, E> query) throws E {
         readLock.lock();
         try {
             if (Instant.now().getEpochSecond() <= lastQueriedAtEpochSeconds) {

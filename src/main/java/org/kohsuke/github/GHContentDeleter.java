@@ -2,6 +2,8 @@ package org.kohsuke.github;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import org.kohsuke.github.internal.GitHubClient;
+import org.kohsuke.github.internal.Requester;
 
 import java.io.IOException;
 import java.time.Instant;

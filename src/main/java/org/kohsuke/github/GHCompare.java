@@ -2,6 +2,9 @@ package org.kohsuke.github;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.kohsuke.github.internal.GitHubClient;
+import org.kohsuke.github.internal.GitHubPage;
+import org.kohsuke.github.internal.PaginatedEndpoint;
 
 import java.io.IOException;
 import java.net.URL;

@@ -10,6 +10,7 @@ import org.junit.Test;
 import org.kohsuke.github.GHCheckRun.Conclusion;
 import org.kohsuke.github.GHOrganization.RepositoryRole;
 import org.kohsuke.github.GHRepository.Visibility;
+import org.kohsuke.github.internal.GHCheckRunsPage;
 
 import java.io.ByteArrayInputStream;
 import java.io.FileNotFoundException;

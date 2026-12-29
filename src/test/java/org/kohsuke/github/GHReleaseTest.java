@@ -2,6 +2,7 @@ package org.kohsuke.github;
 
 import org.junit.Test;
 import org.kohsuke.github.GHReleaseBuilder.MakeLatest;
+import org.kohsuke.github.internal.GitHubClient;
 
 import java.util.Date;
 

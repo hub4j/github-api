@@ -39,7 +39,7 @@ public class GHIssueSearchQuery extends GHQuery<GHIssueSearchQuery> {
     }
 
     /**
-     * Sets the sort direction.
+     * Sets the sort direction. GitHub ignores it without {@link #sort(Sort)}.
      *
      * @param direction
      *            the direction

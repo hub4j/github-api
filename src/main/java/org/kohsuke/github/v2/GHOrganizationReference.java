@@ -35,7 +35,7 @@ public class GHOrganizationReference extends GHReference {
     }
 
     /**
-     * Gets the groups of the identity provider that can be connected to teams. Only an enterprise with Enterprise
+     * Gets the groups of the identity provider that you can connect to teams. Only an enterprise with Enterprise
      * Managed Users has them. For any other, GitHub answers with status 400. Sends no request.
      *
      * @return the external groups

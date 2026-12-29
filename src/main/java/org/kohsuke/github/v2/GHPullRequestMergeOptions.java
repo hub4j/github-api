@@ -16,7 +16,7 @@ public class GHPullRequestMergeOptions extends GHOptions<GHPullRequestMergeOptio
      * Merges only if the head branch is still at this commit. Otherwise GitHub answers 409.
      *
      * @param sha
-     *            the SHA, usually from {@link GHPullRequestBranch#getSha()}
+     *            the SHA, for example from {@link GHPullRequestBranch#getSha()}
      * @return these options
      */
     public GHPullRequestMergeOptions expectedHeadSha(String sha) {

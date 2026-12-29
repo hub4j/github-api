@@ -29,7 +29,7 @@ types:
     fields:
       week: { doc: "Gets when the week starts, on a Sunday in UTC.", returns: "the time", type: Instant }
       total: { name: getCommitsCount, doc: "Gets the number of commits in the week.", returns: "the count" }
-      days: { doc: "Gets the number of commits on each day.", returns: "seven counts from Sunday to Saturday, in a list that cannot change" }
+      days: { doc: "Gets the number of commits on each day.", returns: "seven counts from Sunday to Saturday" }
   GHContributor:
     doc: "Someone who has commits in a repository. GitHub finds the user by the email address of the commits, for the first 500 addresses of a repository. The others are anonymous: they have a name and an email address and no user."
     schemas: [contributor]
@@ -49,7 +49,7 @@ types:
     fields:
       author: { doc: "Gets the user.", returns: "the user" }
       total: { name: getCommitsCount, doc: "Gets the number of commits in all weeks.", returns: "the count" }
-      weeks: { doc: "Gets every week since the first commit in the repository, also the ones without commits of this user.", returns: "the weeks, in a list that cannot change", type: GHContributorWeek }
+      weeks: { doc: "Gets every week since the first commit in the repository, also the ones without commits of this user.", returns: "the weeks", type: GHContributorWeek }
   GHContributorWeek:
     doc: "What one user did in one week. In a repository with 10,000 or more commits, GitHub sends zero for the lines."
     schemas: [contributor-activity/weeks]
@@ -88,7 +88,7 @@ types:
       name: { doc: "Gets the name of the service that receives the events.", returns: "{@code web}, or another name for an old service hook" }
       type: { doc: "Gets what the webhook belongs to.", returns: "the kind, for example {@code Repository} or {@code Organization}" }
       active: { doc: "Tells whether GitHub sends events.", returns: "true if it does" }
-      events: { doc: "Gets the names of the events that GitHub sends. The name {@code *} stands for every event.", returns: "the names, in a list that cannot change" }
+      events: { doc: "Gets the names of the events that GitHub sends. The name {@code *} stands for every event.", returns: "the names" }
       config:
         record: Config
         recordDoc: "Where and how GitHub sends the events."
@@ -103,8 +103,8 @@ types:
     schemas: [participation-stats]
     record: ParticipationRecord
     fields:
-      all: { name: getAllCommitCounts, doc: "Gets the number of commits of everyone, with the owner.", returns: "52 counts with the oldest week first, in a list that cannot change" }
-      owner: { name: getOwnerCommitCounts, doc: "Gets the number of commits of the owner of the repository.", returns: "52 counts with the oldest week first, in a list that cannot change" }
+      all: { name: getAllCommitCounts, doc: "Gets the number of commits of everyone, with the owner.", returns: "52 counts with the oldest week first" }
+      owner: { name: getOwnerCommitCounts, doc: "Gets the number of commits of the owner of the repository.", returns: "52 counts with the oldest week first" }
   GHPunchCardItem:
     doc: "The commits in one hour of the week, over all weeks. The hour is in the time zone of each commit."
     schemas: [code-frequency-stat]
@@ -121,7 +121,7 @@ types:
     fields:
       count: { doc: "Gets the number of clones.", returns: "the count" }
       uniques: { name: getUniquesCount, doc: "Gets the number of people who cloned the repository. This is less than the sum of the parts if someone comes back.", returns: "the count" }
-      clones: { doc: "Gets the numbers for each day or week.", returns: "the days or weeks, in a list that cannot change" }
+      clones: { doc: "Gets the numbers for each day or week.", returns: "the days or weeks" }
   GHRepositoryViewTraffic:
     doc: "How often someone looked at the pages of a repository in the last 14 days."
     schemas: [view-traffic]
@@ -129,7 +129,7 @@ types:
     fields:
       count: { doc: "Gets the number of views.", returns: "the count" }
       uniques: { name: getUniquesCount, doc: "Gets the number of visitors. This is less than the sum of the parts if someone comes back.", returns: "the count" }
-      views: { doc: "Gets the numbers for each day or week.", returns: "the days or weeks, in a list that cannot change" }
+      views: { doc: "Gets the numbers for each day or week.", returns: "the days or weeks" }
   GHTopics:
     doc: "The topics of a repository."
     schemas: [topic]
@@ -137,7 +137,7 @@ types:
     reference: GHTopicsReference
     address: "GHEndpoint.besideRequest(request, \"topics\")"
     fields:
-      names: { doc: "Gets the names.", returns: "the names, in a list that cannot change" }
+      names: { doc: "Gets the names.", returns: "the names" }
   GHTrafficCount:
     doc: "The views or the clones of one day or week."
     schemas: [traffic]

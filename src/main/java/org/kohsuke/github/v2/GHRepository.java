@@ -66,7 +66,7 @@ public class GHRepository extends GHRepositorySummary {
     }
 
     /**
-     * Gets the repository that this one was forked from.
+     * Gets the repository that this fork comes from.
      *
      * @return the parent, or null if this is not a fork
      */
@@ -120,7 +120,7 @@ public class GHRepository extends GHRepositorySummary {
     }
 
     /**
-     * Gets the repository that this one was created from.
+     * Gets the template that this repository comes from.
      *
      * @return the template, or null if there is none
      */

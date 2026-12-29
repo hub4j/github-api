@@ -64,7 +64,7 @@ public class GHInstallationRepositoriesPayload extends GHPayload {
      * Gets the new repositories. GitHub sends only their id, their name and whether they are private. For the rest,
      * call {@code read()}.
      *
-     * @return the repositories, or null if GitHub did not send it
+     * @return the repositories, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<GHRepositorySummary> getRepositoriesAdded() {
@@ -75,7 +75,7 @@ public class GHInstallationRepositoriesPayload extends GHPayload {
      * Gets the repositories that the app can no longer access. GitHub sends only their id, their name and whether they
      * are private.
      *
-     * @return the repositories, or null if GitHub did not send it
+     * @return the repositories, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<GHRepositorySummary> getRepositoriesRemoved() {

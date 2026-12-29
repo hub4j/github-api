@@ -64,11 +64,11 @@ types:
       title: { doc: "Gets the title.", returns: "the title" }
       description: { doc: "Gets the description.", returns: "the text", nullWhen: "there is none" }
       state: { doc: "Gets the state.", returns: "the state", enum: GHMilestoneState }
-      creator: { doc: "Gets who created it.", returns: "the user", nullWhen: "the account was deleted" }
+      creator: { doc: "Gets who created it.", returns: "the user", nullWhen: "the account no longer exists" }
       open_issues: { name: getOpenIssuesCount, doc: "Gets the number of open issues and pull requests.", returns: "the count" }
       closed_issues: { name: getClosedIssuesCount, doc: "Gets the number of closed issues and pull requests.", returns: "the count" }
       due_on: { doc: "Gets the due date. GitHub shows only the day.", returns: "the time", nullWhen: "there is none" }
-      created_at: { doc: "Gets when it was created.", returns: "the time" }
+      created_at: { doc: "Gets when someone created it.", returns: "the time" }
       updated_at: { doc: "Gets when it last changed.", returns: "the time" }
       closed_at: { doc: "Gets when someone closed it.", returns: "the time", nullWhen: "it is open" }
   GHReaction:
@@ -80,7 +80,7 @@ types:
     fields:
       id: { doc: "Gets the id.", returns: "the id" }
       node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
-      user: { doc: "Gets who reacted.", returns: "the user", nullWhen: "the account was deleted" }
+      user: { doc: "Gets who reacted.", returns: "the user", nullWhen: "the account no longer exists" }
       content: { doc: "Gets the kind.", returns: "the kind", enum: GHReactionContent }
       created_at: { doc: "Gets when the user reacted.", returns: "the time" }
   GHIssueEvent:
@@ -106,7 +106,7 @@ types:
       node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
       url: {}
       event: { doc: "Gets the kind, in GitHub's spelling, for example {@code labeled}. It is no enum, because GitHub has kinds that it does not document.", returns: "the kind" }
-      actor: { doc: "Gets the user of the event. For a {@link GHIssueAssignmentEvent} this is the assigned user, and {@link GHIssueAssignmentEvent#getAssigner()} is who did it.", returns: "the user", nullWhen: "the account was deleted" }
+      actor: { doc: "Gets the user of the event. For a {@link GHIssueAssignmentEvent} this is the assigned user, and {@link GHIssueAssignmentEvent#getAssigner()} is who did it.", returns: "the user", nullWhen: "the account no longer exists" }
       created_at: { doc: "Gets when it happened.", returns: "the time", type: Instant }
       performed_via_github_app: { doc: "Gets the app that acted for the user.", returns: "the app", nullWhen: "the user did it without an app", type: GHApp, name: getApp }
       commit_id: { doc: "Gets the commit that caused it, for example the one that closed the issue.", returns: "the SHA", nullWhen: "no commit did" }
@@ -211,7 +211,7 @@ types:
       node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
       pull_request_url: {}
       html_url: { doc: "Gets the address of the web page.", returns: "the address" }
-      user: { doc: "Gets the reviewer.", returns: "the user", nullWhen: "the account was deleted" }
+      user: { doc: "Gets the reviewer.", returns: "the user", nullWhen: "the account no longer exists" }
       author_association: { doc: "Gets how the reviewer relates to the repository.", returns: "the relation", enum: GHCommentAuthorAssociation }
       body: { doc: "Gets the text, in Markdown. It is empty if the reviewer wrote only comments on code.", returns: "the text" }
       state: { doc: "Gets the state.", returns: "the state", enum: GHPullRequestReviewState }
@@ -232,8 +232,8 @@ types:
       pull_request_url: {}
       html_url: { doc: "Gets the address of the web page.", returns: "the address" }
       body: { doc: "Gets the text, in Markdown.", returns: "the text" }
-      user: { doc: "Gets the author.", returns: "the author", nullWhen: "the account was deleted" }
-      created_at: { doc: "Gets when the comment was written.", returns: "the time" }
+      user: { doc: "Gets the author.", returns: "the author", nullWhen: "the account no longer exists" }
+      created_at: { doc: "Gets when the author wrote the comment.", returns: "the time" }
       updated_at: { doc: "Gets when the comment last changed.", returns: "the time" }
       author_association: { doc: "Gets how the author relates to the repository.", returns: "the relation", enum: GHCommentAuthorAssociation }
       pull_request_review_id: { doc: "Gets the id of the review that the comment belongs to.", returns: "the id" }
@@ -259,13 +259,13 @@ types:
       url: {}
       html_url: { doc: "Gets the address of the web page.", returns: "the address" }
       body: { doc: "Gets the text, in Markdown.", returns: "the text" }
-      user: { doc: "Gets the author.", returns: "the author", nullWhen: "the account was deleted" }
+      user: { doc: "Gets the author.", returns: "the author", nullWhen: "the account no longer exists" }
       author_association: { doc: "Gets how the author relates to the repository.", returns: "the relation", enum: GHCommentAuthorAssociation }
       commit_id: { doc: "Gets the commit.", returns: "the SHA" }
       path: { doc: "Gets the path of the file.", returns: "the path", nullWhen: "the comment is on the whole commit" }
       position: { doc: "Gets the place in the diff of the file. The line below the first {@code @@} is 1.", returns: "the place", nullWhen: "the comment is not on a line" }
       line: { doc: "Gets the line in the file.", returns: "the number", nullWhen: "GitHub does not know it, which is common" }
-      created_at: { doc: "Gets when the comment was written.", returns: "the time" }
+      created_at: { doc: "Gets when the author wrote the comment.", returns: "the time" }
       updated_at: { doc: "Gets when the comment last changed.", returns: "the time" }
       reactions: { doc: "Gets the number of reactions of each kind.", returns: "the counts", type: GHReactionCounts }
 
@@ -380,7 +380,7 @@ options:
     doc: "Optional values when you update the branch of a pull request."
     operations: [pulls/update-branch]
     values:
-      expected_head_sha: { doc: "Updates only if the head branch is still at this commit. Otherwise GitHub answers 422.", param: sha, value: "the SHA, usually from {@link GHPullRequestBranch#getSha()}" }
+      expected_head_sha: { doc: "Updates only if the head branch is still at this commit. Otherwise GitHub answers 422.", param: sha, value: "the SHA, for example from {@link GHPullRequestBranch#getSha()}" }
 
 references:
   GHRepositoryReference:
@@ -500,7 +500,7 @@ collections:
     noun: comments
     item: GHPullRequestReviewComment
     list: { operation: pulls/list-review-comments, total: true, options: GHPullRequestReviewCommentQuery }
-    create: { operation: pulls/create-review-comment, noun: a comment, type: GHPullRequestReviewComment, options: GHPullRequestReviewCommentCreateOptions, params: { commit_id: "the commit, usually the latest one of the pull request", path: "the path of the file", "int line": "the line in the file, or the last one if the comment is on several. The diff has to show it.", body: "the text, in Markdown" } }
+    create: { operation: pulls/create-review-comment, noun: a comment, type: GHPullRequestReviewComment, options: GHPullRequestReviewCommentCreateOptions, params: { commit_id: "the commit, for example the latest one of the pull request", path: "the path of the file", "int line": "the line in the file, or the last one if the comment is on several. The diff has to show it.", body: "the text, in Markdown" } }
   GHPullRequestReviewOwnComments:
     doc: "The comments on lines of code that belong to one review."
     noun: comments

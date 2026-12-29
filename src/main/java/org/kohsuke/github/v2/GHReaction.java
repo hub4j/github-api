@@ -70,7 +70,7 @@ public class GHReaction extends GHReference implements GHSnapshot {
     /**
      * Gets who reacted.
      *
-     * @return the user, or null if the account was deleted
+     * @return the user, or null if the account no longer exists
      */
     @CheckForNull
     public GHUserSummary getUser() {

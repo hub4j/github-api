@@ -57,7 +57,7 @@ public class GHCommitComment extends GHCommitCommentReference implements GHSnaps
     }
 
     /**
-     * Gets when the comment was written.
+     * Gets when the author wrote the comment.
      *
      * @return the time, or null if GitHub did not send it
      */
@@ -149,7 +149,7 @@ public class GHCommitComment extends GHCommitCommentReference implements GHSnaps
     /**
      * Gets the author.
      *
-     * @return the author, or null if the account was deleted
+     * @return the author, or null if the account no longer exists
      */
     @CheckForNull
     public GHUserSummary getUser() {

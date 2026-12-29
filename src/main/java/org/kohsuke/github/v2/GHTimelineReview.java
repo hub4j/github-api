@@ -101,7 +101,7 @@ public class GHTimelineReview extends GHTimelineItem {
     /**
      * Gets the reviewer.
      *
-     * @return the user, or null if the account is gone
+     * @return the user, or null if the account no longer exists
      */
     @CheckForNull
     public GHUserSummary getUser() {

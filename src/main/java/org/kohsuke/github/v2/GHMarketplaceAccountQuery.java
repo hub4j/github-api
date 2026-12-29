@@ -21,7 +21,7 @@ public class GHMarketplaceAccountQuery extends GHQuery<GHMarketplaceAccountQuery
     }
 
     /**
-     * Sets the direction. GitHub ignores it without {@code sort}.
+     * Sets the sort direction. GitHub ignores it without {@link #sort(Sort)}.
      *
      * @param direction
      *            the direction

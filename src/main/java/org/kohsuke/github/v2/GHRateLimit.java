@@ -8,7 +8,7 @@ import org.kohsuke.github.v2.internal.records.RateLimitRecord;
 import javax.annotation.CheckForNull;
 
 /**
- * How many requests are left. GitHub counts several kinds of request apart.
+ * How many requests remain. GitHub counts several kinds of request apart.
  */
 public class GHRateLimit extends GHRateLimitReference implements GHSnapshot {
 

@@ -16,8 +16,8 @@ public class GHTeamRepositoryAddOptions extends GHOptions<GHTeamRepositoryAddOpt
      * Sets what the team can do in the repository. Without it, GitHub uses {@link GHTeamSummary#getPermission()}.
      *
      * @param permission
-     *            {@code pull}, {@code triage}, {@code push}, {@code maintain}, {@code admin}, or a role that the
-     *            organization made
+     *            {@code pull}, {@code triage}, {@code moderate}, {@code push}, {@code maintain}, {@code admin}, or a
+     *            role that the organization made
      * @return these options
      */
     public GHTeamRepositoryAddOptions permission(String permission) {

@@ -93,8 +93,8 @@ repo.latestRelease().read();                        // GET releases/latest
 repo.releaseByTag("v1").read();                     // GET releases/tags/v1
 ```
 
-Most types need only the plural noun and the singular one. GitHub's description has 308 `GET` paths that return one object, and about a
-dozen kinds of object have a second selector:
+Most types need only the plural noun and the singular one. GitHub's description has hundreds of `GET` paths that return one object, and few
+kinds of object have a second selector:
 
 | Object | Own address for each | One address for all | In 2.x |
 |---|---|---|---|
@@ -265,8 +265,8 @@ boolean member = repo.collaborator("octocat").exists();
 repo.collaborators().remove("octocat");
 ```
 
-- GitHub has no object for one collaborator. It answers with status 204 or 404, so the reference has `exists()` and no `read()`. 14 `GET`
-  operations answer with a status only.
+- GitHub has no object for one collaborator. It answers with status 204 or 404, so the reference has `exists()` and no `read()`. Other `GET`
+  operations answer with a status only, too.
 - `add` returns what GitHub returns (rule 7): an `Optional` with the invitation, which is empty if the user needs none. A verb whose answer
   can be missing returns `Optional`, like `readOptional`. Getters return null instead, because most of their values can be missing.
 - The list gives a `GHCollaborator`, which holds a `GHUserSummary` and the permissions. It has no address, because GitHub's address in it is
@@ -304,7 +304,7 @@ protection.requiredReviews().update(r -> r.requiredApprovals(2));      // change
 protection.replace(protection.read().toOptions().allowDeletions(true));
 ```
 
-- About 65 operations of GitHub are named "set" or "replace". They get this verb.
+- Many operations of GitHub are named "set" or "replace". They get this verb.
 - GitHub reads and writes these settings in different forms. `toOptions()` converts them, by hand.
 - `toOptions()` copies only the settings that this version of the library knows. If GitHub adds one, `replace` turns it off. A request
   that merges in the library would have the same problem and hide it.
@@ -556,9 +556,9 @@ The base classes are public with package-private constructors. Public methods in
 
 ## What the POC covers
 
-Repository, pull request, issue, label, user, organization, commit and issue comment. Then the probes: file contents, releases with their
-assets, workflow runs with attempts, jobs and logs, branches with their protection, the timeline of an issue, collaborators, the searches for
-issues and code, and the payloads of 34 webhook events.
+The POC maps the operations that 1.x reaches, and the payloads of webhook events. It leaves out the lists of all users, of all
+organizations and of all public repositories, which take a cursor: `src/generator/uncovered.txt` names them. It also leaves out the
+operations that need no mapping, and `settled` in the mapping gives the reason for each.
 
 ## Probes
 
@@ -596,7 +596,7 @@ generator produce it.
 | Webhooks | A field can be in some actions only | A payload has the fields of all its actions. Null covers the rest |
 | Webhooks | Ids over 2,147,483,647, which the description does not mark as 64 bits | Every id is a `Long` |
 
-All eight probes are done. No probe broke the split into references, collections, summaries and full objects.
+All probes are done. No probe broke the split into references, collections, summaries and full objects.
 
 These came up and are not solved:
 
@@ -606,7 +606,7 @@ These came up and are not solved:
 - **`GHWorkflowRun` and `GHWorkflowRunAttempt` have no common type.** `GHIssueOrPullRequest` is the example if callers need one.
 - **The writes of branch protection ran only against a fake server.**
 - **An installation of an enterprise app** has an enterprise as its account. The library shows only its id and its web address.
-- **34 of GitHub's paged lists take a cursor or a last id and no page number.** `GET /repos/{owner}/{repo}/hooks/{hook_id}/deliveries` takes
+- **Some of GitHub's paged lists take a cursor or a last id and no page number.** `GET /repos/{owner}/{repo}/hooks/{hook_id}/deliveries` takes
   `cursor`, Dependabot alerts take `before` and `after`, and `/users` takes `since`. `items()`, `pages()` and `query(q)` would work, because
   they follow GitHub's links. `pages(from)` and `readPage(n)` cannot. So the lists of all users, of all organizations and of all public repositories are missing, and the generator refuses such lists.
   Set aside for now.
@@ -619,7 +619,7 @@ candidates before that can have both.
 
 ## Generation
 
-Every entity by hand is too much code: pull requests alone take 15 files and 1,121 lines. A generator is part of 2.0.
+Every entity by hand is too much code, so a generator is part of 2.0.
 [Its guide](generator.md) says how to use it.
 
 It writes every class except the shared base classes, `GitHub`, and the few that `GeneratedCodeTest.everyOtherPublicClassIsIntended` lists. It
@@ -630,7 +630,8 @@ avatar address of an organization.
 
 - **Input:** a pinned copy of GitHub's OpenAPI description, and a mapping file that we write. The mapping has what the description
   does not: type names, nouns, which schemas form a summary and its full type, and names to keep from 1.x.
-- **Output:** records, getters, options, enums, webhook payloads, native-image lists, and tests of fields and request parameters.
+- **Output:** records, getters, options, enums, references, collections, webhook payloads and native-image lists.
+  `GeneratedCodeTest` checks every field and request parameter from the mapping.
 - **By hand:** `GHEndpoint`, `GHReference`, `GHOptions`, `GHCollection`, `PagedIterable`, exceptions, and methods that do more than one request or
   need a rule of their own.
 - **We commit the output.** A GitHub change then arrives as a pull request with a diff that we review. Users and the build do not

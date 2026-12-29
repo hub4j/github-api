@@ -47,7 +47,7 @@ public class GHWorkflowJob extends GHWorkflowJobReference implements GHSnapshot 
     }
 
     /**
-     * Gets when the job was created.
+     * Gets when GitHub created the job.
      *
      * @return the time, or null if GitHub did not send it
      */

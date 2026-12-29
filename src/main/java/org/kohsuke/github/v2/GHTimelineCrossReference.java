@@ -25,7 +25,7 @@ public class GHTimelineCrossReference extends GHTimelineItem {
     /**
      * Gets who mentioned it.
      *
-     * @return the user, or null if the account is gone
+     * @return the user, or null if the account no longer exists
      */
     @CheckForNull
     public GHUserSummary getActor() {

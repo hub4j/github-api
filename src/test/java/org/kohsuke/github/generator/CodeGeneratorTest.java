@@ -176,6 +176,20 @@ public class CodeGeneratorTest {
                 containsString("size is no text, so emptyText cannot remove it"));
     }
 
+    /** The generator says it, so no text in the mapping can forget it. It comes before what null means. */
+    @Test
+    public void collectionGettersSayThatTheyCannotChange() throws IOException {
+        String tail = " that cannot change, or null if GitHub did not send it";
+        String code = flat(thing("      topics: " + DOC
+                + "      parts: { doc: \"Gets it.\", returns: \"it\", type: map }\n" + "      id: " + DOC));
+        assertThat(code, containsString(flat("@return it, in a list" + tail)));
+        assertThat(code, containsString(flat("@return it, in a map" + tail)));
+        assertThat(code, containsString(flat("@return it, or null if GitHub did not send it")));
+        String twice = "      topics: { doc: \"Gets it.\", returns: \"it, in a list that cannot change\" }\n";
+        assertThat(assertThrows(IllegalStateException.class, () -> thing(twice)).getMessage(),
+                containsString("GHThing: the generator says that it cannot change, so leave that out of: it"));
+    }
+
     /**
      * Fails when someone edits a generated file, or changes the mapping without running the generator.
      *

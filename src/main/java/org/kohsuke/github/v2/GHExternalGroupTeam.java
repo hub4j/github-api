@@ -6,7 +6,7 @@ import org.kohsuke.github.v2.internal.records.ExternalGroupTeamRecord;
 import javax.annotation.CheckForNull;
 
 /**
- * A team that an external group is connected to. GitHub sends no slug, so it has no verbs.
+ * A team with a connection to an external group. GitHub sends no slug, so it has no verbs.
  */
 public class GHExternalGroupTeam {
 

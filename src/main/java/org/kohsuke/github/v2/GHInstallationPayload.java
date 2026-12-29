@@ -70,7 +70,7 @@ public class GHInstallationPayload extends GHPayload {
      * Gets the repositories that the app can access. GitHub sends only their id, their name and whether they are
      * private.
      *
-     * @return the repositories, or null if GitHub did not send it
+     * @return the repositories, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<GHRepositorySummary> getRepositories() {

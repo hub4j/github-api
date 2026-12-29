@@ -202,9 +202,9 @@ final class CodeGenerator {
             String client = json || !needsClient(type(field.type())) ? "" : root;
             String getter = getterName(key, field, "Map");
             source.put(getter,
-                    javadoc(field.doc(), "@return " + field.returnText()) + "@CheckForNull\npublic "
-                            + (json ? "String" : "Map<String, " + field.type() + ">") + " " + getter + "() {\nreturn "
-                            + prefix
+                    javadoc(field.doc(), "@return " + (json ? field.returnText() : collectionText(field, "map")))
+                            + "@CheckForNull\npublic " + (json ? "String" : "Map<String, " + field.type() + ">") + " "
+                            + getter + "() {\nreturn " + prefix
                             + (json
                                     ? "toJson(" + expression + ")"
                                     : "mapValues(" + expression + ", value -> new " + field.type() + "(" + client
@@ -232,11 +232,12 @@ final class CodeGenerator {
             }
             if (field.doc() != null) {
                 String getter = getterName(key, field, path.list() ? "List" : value.result());
+                String kind = path.list() ? "list" : value.result().startsWith("Map<") ? "map" : null;
+                String returns = kind == null ? field.returnText() : collectionText(field, kind);
                 source.put(getter,
-                        javadoc(field.doc(), "@return " + field.returnText()) + "@CheckForNull\n"
-                                + (override ? "@Override\n" : "") + "public "
-                                + (path.list() ? "List<" + value.result() + ">" : value.result()) + " " + getter
-                                + "() {\nreturn " + value.expression() + ";\n}\n");
+                        javadoc(field.doc(), "@return " + returns) + "@CheckForNull\n" + (override ? "@Override\n" : "")
+                                + "public " + (path.list() ? "List<" + value.result() + ">" : value.result()) + " "
+                                + getter + "() {\nreturn " + value.expression() + ";\n}\n");
             }
             return value.stored();
         }
@@ -275,6 +276,15 @@ final class CodeGenerator {
             if (field.doc() != null && key.endsWith("_at") && "String".equals(stored)) {
                 throw problem(name, key + " has no format, so it needs type Instant or String");
             }
+        }
+
+        /** The text of a getter of a list or a map. The record makes each of them read-only. */
+        private String collectionText(Mapping.Field field, String kind) {
+            if (field.returns().contains("cannot change")) {
+                throw problem(name,
+                        "the generator says that it cannot change, so leave that out of: " + field.returns());
+            }
+            return field.returnText(", in a " + kind + " that cannot change");
         }
 
         private Conversion convert(String key, Mapping.Field field, JsonNode schema, Expression path) {

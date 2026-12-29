@@ -240,7 +240,7 @@ public class GHOrganization extends GHOrganizationSummary {
     }
 
     /**
-     * Gets when the organization was created.
+     * Gets when someone created the organization.
      *
      * @return the time, or null if GitHub did not send it
      */

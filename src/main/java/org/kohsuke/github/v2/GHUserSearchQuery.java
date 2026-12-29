@@ -23,7 +23,7 @@ public class GHUserSearchQuery extends GHQuery<GHUserSearchQuery> {
     }
 
     /**
-     * Sets the sort direction. GitHub ignores it without a sort order.
+     * Sets the sort direction. GitHub ignores it without {@link #sort(Sort)}.
      *
      * @param direction
      *            the direction

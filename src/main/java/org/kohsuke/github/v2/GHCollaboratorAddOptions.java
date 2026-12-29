@@ -16,8 +16,8 @@ public class GHCollaboratorAddOptions extends GHOptions<GHCollaboratorAddOptions
      * Sets what the user can do. Without it, the user can push. GitHub ignores it for repositories of a user.
      *
      * @param permission
-     *            {@code pull}, {@code triage}, {@code push}, {@code maintain}, {@code admin}, or a role that the
-     *            organization made
+     *            {@code pull}, {@code triage}, {@code moderate}, {@code push}, {@code maintain}, {@code admin}, or a
+     *            role that the organization made
      * @return these options
      */
     public GHCollaboratorAddOptions permission(String permission) {

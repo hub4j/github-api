@@ -139,7 +139,7 @@ public class GHRepositoryDiscussionComment extends GHReference implements GHSnap
     /**
      * Gets the author.
      *
-     * @return the author, or null if the account was deleted
+     * @return the author, or null if the account no longer exists
      */
     @CheckForNull
     public GHUserSummary getUser() {

@@ -79,7 +79,7 @@ final class GHEndpoint {
     /** The start of an address in a repository or in an organization. */
     private static final Pattern PARENT_PATH = Pattern.compile("/repos/[^/?#]+/[^/?#]+|/orgs/[^/?#]+");
 
-    /** The only address that GitHub answers when no request is left. */
+    /** The only address that GitHub answers when no request remains. */
     private static final String RATE_LIMIT = "/rate_limit";
 
     /** The owner and name segments, wherever the server puts the API. GitHub Enterprise adds a prefix. */

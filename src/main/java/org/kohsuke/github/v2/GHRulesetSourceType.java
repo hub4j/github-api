@@ -2,7 +2,7 @@
 package org.kohsuke.github.v2;
 
 /**
- * Where a ruleset is defined.
+ * The place that defines a ruleset.
  */
 public enum GHRulesetSourceType {
     /** In the organization. */

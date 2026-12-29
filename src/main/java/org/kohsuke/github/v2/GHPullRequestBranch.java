@@ -61,7 +61,7 @@ public class GHPullRequestBranch {
     /**
      * Gets the owner of the repository of the branch.
      *
-     * @return the user, or null if the account was deleted
+     * @return the user, or null if the account no longer exists
      */
     @CheckForNull
     public GHUserSummary getUser() {

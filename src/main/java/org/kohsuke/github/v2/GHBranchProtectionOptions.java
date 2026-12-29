@@ -29,7 +29,7 @@ public class GHBranchProtectionOptions extends GHOptions<GHBranchProtectionOptio
     }
 
     /**
-     * Sets whether force pushes are allowed.
+     * Sets whether the branch allows force pushes.
      *
      * @param allowForcePushes
      *            true to allow them

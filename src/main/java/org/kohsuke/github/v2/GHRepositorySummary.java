@@ -36,7 +36,7 @@ public class GHRepositorySummary extends GHRepositoryReference implements GHSnap
     }
 
     /**
-     * Gets when the repository was created.
+     * Gets when someone created the repository.
      *
      * @return the time, or null if GitHub did not send it
      */

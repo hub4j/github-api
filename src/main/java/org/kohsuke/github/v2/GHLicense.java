@@ -36,7 +36,7 @@ public class GHLicense extends GHLicenseSummary {
     /**
      * Gets what users of the software have to do, for example {@code include-copyright}.
      *
-     * @return the conditions, or null if GitHub did not send it
+     * @return the conditions, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getConditions() {
@@ -76,7 +76,7 @@ public class GHLicense extends GHLicenseSummary {
     /**
      * Gets what the license does not give, for example {@code warranty}.
      *
-     * @return the limitations, or null if GitHub did not send it
+     * @return the limitations, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getLimitations() {
@@ -86,7 +86,7 @@ public class GHLicense extends GHLicenseSummary {
     /**
      * Gets what users of the software can do, for example {@code commercial-use}.
      *
-     * @return the permissions, or null if GitHub did not send it
+     * @return the permissions, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getPermissions() {

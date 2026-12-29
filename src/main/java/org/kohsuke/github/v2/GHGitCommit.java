@@ -56,7 +56,7 @@ public class GHGitCommit extends GHCommitReference implements GHSnapshot {
     }
 
     /**
-     * Gets when the commit was last applied, for example by a rebase.
+     * Gets when the committer last applied the commit, for example with a rebase.
      *
      * @return the time, or null if GitHub did not send it
      */
@@ -118,7 +118,7 @@ public class GHGitCommit extends GHCommitReference implements GHSnapshot {
     /**
      * Gets the SHAs of the parents. Most commits have one, and a merge has several.
      *
-     * @return the SHAs, or null if GitHub did not send it
+     * @return the SHAs, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getParentShas() {

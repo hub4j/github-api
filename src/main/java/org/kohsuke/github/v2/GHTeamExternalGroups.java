@@ -39,9 +39,9 @@ public class GHTeamExternalGroups {
     }
 
     /**
-     * Gets the external group that the team is connected to. The list is empty if there is none, and never has more
-     * than one. GitHub answers with status 400 for a team that has members of its own. Sends no request: the only
-     * request goes out when you reach the first item.
+     * Gets the external group of the team. The list is empty if there is none, and never has more than one. GitHub
+     * answers with status 400 for a team that has members of its own. Sends no request: the only request goes out when
+     * you reach the first item.
      *
      * @return the external groups
      * @see <a href=

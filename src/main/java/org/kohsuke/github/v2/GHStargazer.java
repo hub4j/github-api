@@ -35,7 +35,7 @@ public class GHStargazer extends GHReference implements GHSnapshot {
     /**
      * Gets the user.
      *
-     * @return the user, or null if the account is gone
+     * @return the user, or null if the account no longer exists
      */
     @CheckForNull
     public GHUserSummary getUser() {

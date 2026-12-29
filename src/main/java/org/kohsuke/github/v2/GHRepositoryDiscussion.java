@@ -224,7 +224,7 @@ public class GHRepositoryDiscussion extends GHReference implements GHSnapshot {
     /**
      * Gets who started the discussion.
      *
-     * @return the user, or null if the account was deleted
+     * @return the user, or null if the account no longer exists
      */
     @CheckForNull
     public GHUserSummary getUser() {

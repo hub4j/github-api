@@ -59,7 +59,7 @@ public class GHWorkflowRunAttempt extends GHWorkflowRunAttemptReference implemen
     }
 
     /**
-     * Gets when the run was created.
+     * Gets when GitHub created the run.
      *
      * @return the time, or null if GitHub did not send it
      */

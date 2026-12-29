@@ -36,7 +36,7 @@ public class GHInstallationToken {
     /**
      * Gets what the token can do: the name of each permission, with {@code read}, {@code write} or {@code admin}.
      *
-     * @return the permissions, or null if GitHub did not send it
+     * @return the permissions, in a map that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public Map<String, String> getPermissions() {
@@ -46,7 +46,7 @@ public class GHInstallationToken {
     /**
      * Gets the repositories that the token can access.
      *
-     * @return the repositories, or null if the request named none
+     * @return the repositories, in a list that cannot change, or null if the request named none
      */
     @CheckForNull
     public List<GHRepositorySummary> getRepositories() {

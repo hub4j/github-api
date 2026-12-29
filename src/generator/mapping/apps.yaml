@@ -222,7 +222,7 @@ types:
       storage: { doc: "Gets the hosts that store files.", returns: "the names" }
       website: { doc: "Gets the hosts of the website.", returns: "the names" }
   GHRateLimit:
-    doc: "How many requests are left. GitHub counts several kinds of request apart."
+    doc: "How many requests remain. GitHub counts several kinds of request apart."
     schemas: [rate-limit-overview]
     record: RateLimitRecord
     reference: GHRateLimitReference
@@ -250,7 +250,7 @@ types:
     record: RateLimitResourceRecord
     fields:
       limit: { doc: "Gets how many requests GitHub allows in one period.", returns: "the number" }
-      remaining: { doc: "Gets how many requests are left in this period.", returns: "the number" }
+      remaining: { doc: "Gets how many requests remain in this period.", returns: "the number" }
       reset: { name: getResetAt, doc: "Gets when the next period starts, by the clock of GitHub.", returns: "the time", type: Instant }
       used: { doc: "Gets how many requests GitHub counted in this period.", returns: "the number" }
   GHSbomReport:
@@ -278,9 +278,9 @@ types:
         recordDoc: "Who made the document, and when."
         fields:
           created: { name: getCreatedAt, doc: "Gets when GitHub made the document.", returns: "the time", type: Instant }
-          creators: { doc: "Gets the tools that made the document.", returns: "the names, in a list that cannot change" }
-      packages: { doc: "Gets the repository and its dependencies.", returns: "the packages, in a list that cannot change", type: GHSbomPackage }
-      relationships: { doc: "Gets which package depends on which.", returns: "the relationships, in a list that cannot change", type: GHSbomRelationship }
+          creators: { doc: "Gets the tools that made the document.", returns: "the names" }
+      packages: { doc: "Gets the repository and its dependencies.", returns: "the packages", type: GHSbomPackage }
+      relationships: { doc: "Gets which package depends on which.", returns: "the relationships", type: GHSbomRelationship }
   GHSbomPackage:
     doc: "One package in a {@link GHSbom}: the repository itself, or something that it depends on."
     schemas: [dependency-graph-spdx-sbom/sbom/packages]
@@ -295,7 +295,7 @@ types:
       licenseDeclared: { doc: "Gets the license that the author declared.", returns: "the license or {@code NOASSERTION}" }
       supplier: { doc: "Gets who distributes the package.", returns: "the supplier or {@code NOASSERTION}" }
       copyrightText: { doc: "Gets the copyright notices.", returns: "the text" }
-      externalRefs: { name: getExternalReferences, doc: "Gets the names of the package elsewhere, such as its package URL.", returns: "the references, in a list that cannot change", type: GHSbomExternalReference }
+      externalRefs: { name: getExternalReferences, doc: "Gets the names of the package elsewhere, such as its package URL.", returns: "the references", type: GHSbomExternalReference }
   GHSbomExternalReference:
     doc: "The name of a {@link GHSbomPackage} in another system."
     schemas: [dependency-graph-spdx-sbom/sbom/packages/externalRefs]
@@ -354,7 +354,7 @@ options:
           CREATED: "By the time of the purchase."
           UPDATED: "By the time of the last change."
     values:
-      direction: { doc: "Sets the direction. GitHub ignores it without {@code sort}.", value: "the direction", enum: GHDirection }
+      direction: { doc: "Sets the sort direction. GitHub ignores it without {@link #sort(Sort)}.", value: "the direction", enum: GHDirection }
       sort: { doc: "Sets the order.", value: "the order", enum: Sort }
 
 references:

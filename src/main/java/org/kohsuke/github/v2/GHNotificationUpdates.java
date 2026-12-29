@@ -65,15 +65,15 @@ public final class GHNotificationUpdates {
     /**
      * Gets the notifications, with the oldest change first.
      *
-     * @return the notifications, at least one
+     * @return the notifications, at least one, in a list that cannot change
      */
     public List<GHNotification> getNotifications() {
         return notifications;
     }
 
     /**
-     * Prepares the search for what comes after these. Sends no request. GitHub wants a pause between two requests,
-     * usually a minute, and {@code await} respects that. {@code next().await()} waits until something new arrives,
+     * Prepares the search for what comes after these. Sends no request. GitHub names a pause between two requests, for
+     * example a minute, and {@code await} respects that. {@code next().await()} waits until something new arrives,
      * without a time limit. If you set a limit, use more than a minute.
      *
      * @return the next notifications, which are ready when there is at least one

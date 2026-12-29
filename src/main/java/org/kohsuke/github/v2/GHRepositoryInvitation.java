@@ -61,7 +61,7 @@ public class GHRepositoryInvitation extends GHRepositoryInvitationReference impl
     }
 
     /**
-     * Gets who is invited.
+     * Gets the invited user.
      *
      * @return the user, or null if GitHub did not send it
      */

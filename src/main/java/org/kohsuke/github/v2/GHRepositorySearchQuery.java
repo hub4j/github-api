@@ -25,7 +25,7 @@ public class GHRepositorySearchQuery extends GHQuery<GHRepositorySearchQuery> {
     }
 
     /**
-     * Sets the sort direction. GitHub ignores it without a sort order.
+     * Sets the sort direction. GitHub ignores it without {@link #sort(Sort)}.
      *
      * @param direction
      *            the direction

@@ -31,7 +31,7 @@ public class GHBranchProtection extends GHBranchProtectionReference implements G
     }
 
     /**
-     * Tells whether force pushes are allowed.
+     * Tells whether the branch allows force pushes.
      *
      * @return true if they are, or null if GitHub did not send it
      */

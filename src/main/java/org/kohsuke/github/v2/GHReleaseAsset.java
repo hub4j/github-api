@@ -147,7 +147,7 @@ public class GHReleaseAsset extends GHReleaseAssetReference implements GHSnapsho
     /**
      * Gets who uploaded the file.
      *
-     * @return the user, or null if the account was deleted
+     * @return the user, or null if the account no longer exists
      */
     @CheckForNull
     public GHUserSummary getUploader() {

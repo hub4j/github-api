@@ -10,7 +10,7 @@ import java.util.List;
 import javax.annotation.CheckForNull;
 
 /**
- * A group of the identity provider, with its members and the teams that it is connected to.
+ * A group of the identity provider, with its members and its teams.
  */
 public class GHExternalGroup extends GHExternalGroupSummary {
 
@@ -35,7 +35,7 @@ public class GHExternalGroup extends GHExternalGroupSummary {
     }
 
     /**
-     * Gets the teams that the group is connected to.
+     * Gets the teams with a connection to the group.
      *
      * @return the teams, in a list that cannot change, or null if GitHub did not send it
      */

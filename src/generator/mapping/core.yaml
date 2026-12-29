@@ -214,21 +214,21 @@ enums:
 groups:
   issueOrPullRequest:
     body: { doc: "Gets the text, in Markdown.", returns: "the text", nullWhen: "there is none" }
-    closed_at: { doc: "Gets when it was closed.", returns: "the time", nullWhen: "it is open" }
-    created_at: { doc: "Gets when it was opened.", returns: "the time" }
+    closed_at: { doc: "Gets when it closed.", returns: "the time", nullWhen: "it is open" }
+    created_at: { doc: "Gets when the author opened it.", returns: "the time" }
     html_url: { doc: "Gets the address of the web page.", returns: "the address" }
     id: { doc: "Gets the id. This is not the number, and an issue and its pull request have different ids.", returns: "the id" }
-    labels: { doc: "Gets the labels.", returns: "the labels, in a list that cannot change", type: "GHLabel" }
+    labels: { doc: "Gets the labels.", returns: "the labels", type: "GHLabel" }
     node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
     number: { doc: "Gets the number.", returns: "the number" }
     state: { doc: "Gets the state.", returns: "the state", enum: "GHIssueState" }
     title: { doc: "Gets the title.", returns: "the title" }
     active_lock_reason: { doc: "Gets why someone locked the conversation, for example {@code off-topic}.", returns: "the reason", name: "getLockReason", nullWhen: "there is none" }
-    assignees: { doc: "Gets the assigned users.", returns: "the users, in a list that cannot change", type: "GHUserSummary" }
+    assignees: { doc: "Gets the assigned users.", returns: "the users", type: "GHUserSummary" }
     author_association: { doc: "Gets how the author relates to the repository.", returns: "the relation", enum: "GHCommentAuthorAssociation" }
     locked: { doc: "Tells whether only collaborators can comment.", returns: "true if only collaborators can comment" }
     updated_at: { doc: "Gets when it last changed.", returns: "the time" }
-    user: { doc: "Gets the author.", returns: "the author", nullWhen: "the account was deleted" }
+    user: { doc: "Gets the author.", returns: "the author", nullWhen: "the account no longer exists" }
 
   workflowRun:
     id: { doc: "Gets the id.", returns: "the id" }
@@ -246,7 +246,7 @@ groups:
     head_sha: { doc: "Gets the commit.", returns: "the SHA" }
     url: {}
     html_url: { doc: "Gets the address of the web page.", returns: "the address", type: "URI" }
-    created_at: { doc: "Gets when the run was created.", returns: "the time" }
+    created_at: { doc: "Gets when GitHub created the run.", returns: "the time" }
     updated_at: { doc: "Gets when the run last changed.", returns: "the time" }
     run_started_at: { doc: "Gets when this attempt started.", returns: "the time", name: "getStartedAt" }
     actor: { doc: "Gets who started the first attempt.", returns: "the user" }
@@ -323,7 +323,7 @@ types:
       email: { doc: "Gets the public email address.", returns: "the address", nullWhen: "it is not public" }
       html_url: { doc: "Gets the address of the profile page.", returns: "the address" }
       public_repos: { name: "getPublicReposCount", doc: "Gets the number of public repositories.", returns: "the count" }
-      created_at: { doc: "Gets when the organization was created.", returns: "the time" }
+      created_at: { doc: "Gets when someone created the organization.", returns: "the time" }
       archived_at: { doc: "Gets when an owner archived the organization.", returns: "the time", nullWhen: "it is not archived" }
       billing_email: { doc: "Gets the email address for bills.", returns: "the address", nullWhen: "the credentials do not belong to an owner" }
       collaborators: { doc: "Gets the number of collaborators on private repositories.", returns: "the count", name: "getCollaboratorsCount", nullWhen: "the credentials do not belong to an owner" }
@@ -385,7 +385,7 @@ types:
       archived: { doc: "Tells whether the repository is archived.", returns: "true if it is archived" }
       allow_forking: { doc: "Tells whether people can fork a private repository.", returns: "true if people can fork a private repository" }
       clone_url: { doc: "Gets the HTTPS address for Git.", returns: "the address", type: "String" }
-      created_at: { doc: "Gets when the repository was created.", returns: "the time" }
+      created_at: { doc: "Gets when someone created the repository.", returns: "the time" }
       delete_branch_on_merge: { doc: "Tells whether GitHub deletes the head branch after a merge.", returns: "true if GitHub deletes the head branch after a merge" }
       disabled: { doc: "Tells whether GitHub disabled the repository.", returns: "true if GitHub disabled the repository" }
       forks_count: { doc: "Gets the number of forks.", returns: "the count" }
@@ -408,7 +408,7 @@ types:
       size: { doc: "Gets the size in kilobytes. GitHub updates it every hour.", returns: "the size" }
       ssh_url: { doc: "Gets the SSH address for Git.", returns: "the address", type: "String" }
       stargazers_count: { doc: "Gets the number of stars.", returns: "the count" }
-      topics: { doc: "Gets the topics.", returns: "the topics, in a list that cannot change" }
+      topics: { doc: "Gets the topics.", returns: "the topics" }
       updated_at: { doc: "Gets when the repository last changed. A push changes {@link #getPushedAt()} instead.", returns: "the time" }
       visibility: { doc: "Gets who can see the repository.", returns: "the visibility", enum: "GHVisibility" }
       web_commit_signoff_required: { doc: "Tells whether contributors must sign off commits that they make on the website.", returns: "true if contributors must sign off commits that they make on the website", name: "isWebCommitSignoffRequired" }
@@ -418,7 +418,7 @@ types:
     record: RepositoryRecord
     summary: GHRepositorySummary
     fields:
-      parent: { doc: "Gets the repository that this one was forked from.", returns: "the parent", nullWhen: "this is not a fork" }
+      parent: { doc: "Gets the repository that this fork comes from.", returns: "the parent", nullWhen: "this is not a fork" }
       source: { doc: "Gets the first repository in the chain of forks.", returns: "the source", nullWhen: "this is not a fork" }
       subscribers_count: { doc: "Gets the number of users who watch the repository.", returns: "the count" }
       network_count: { doc: "Gets the number of repositories in the network of forks.", returns: "the count" }
@@ -433,7 +433,7 @@ types:
       merge_commit_title: { doc: "Gets what GitHub proposes as the title of merge commits.", returns: "the setting", enum: "GHMergeCommitTitle", nullWhen: "the credentials do not allow pushing" }
       squash_merge_commit_message: { doc: "Gets what GitHub proposes as the text of squashed commits.", returns: "the setting", enum: "GHSquashMergeCommitMessage", nullWhen: "the credentials do not allow pushing" }
       squash_merge_commit_title: { doc: "Gets what GitHub proposes as the title of squashed commits.", returns: "the setting", enum: "GHSquashMergeCommitTitle", nullWhen: "the credentials do not allow pushing" }
-      template_repository: { doc: "Gets the repository that this one was created from.", returns: "the template", nullWhen: "there is none", type: "GHRepositorySummary" }
+      template_repository: { doc: "Gets the template that this repository comes from.", returns: "the template", nullWhen: "there is none", type: "GHRepositorySummary" }
   GHLabel:
     doc: "A label. Lists return every field, so labels have no summary type."
     schemas: ["label"]
@@ -464,8 +464,8 @@ types:
       url: {}
       html_url: { doc: "Gets the address of the web page.", returns: "the address" }
       body: { doc: "Gets the text, in Markdown.", returns: "the text" }
-      user: { doc: "Gets the author.", returns: "the author", nullWhen: "the account was deleted" }
-      created_at: { doc: "Gets when the comment was written.", returns: "the time" }
+      user: { doc: "Gets the author.", returns: "the author", nullWhen: "the account no longer exists" }
+      created_at: { doc: "Gets when the author wrote the comment.", returns: "the time" }
       updated_at: { doc: "Gets when the comment last changed.", returns: "the time" }
       author_association: { doc: "Gets how the author relates to the repository.", returns: "the relation", enum: "GHCommentAuthorAssociation" }
       issue_url: {}
@@ -492,7 +492,7 @@ types:
         recordDoc: "Present only when the issue is a pull request."
         present: { name: isPullRequest, doc: "Tells whether this is a pull request. GitHub returns both kinds in lists of issues.", returns: "true for a pull request" }
         fields:
-          merged_at: { name: getPullRequestMergedAt, doc: "Gets when the pull request was merged.", returns: "the time", nullWhen: "this is not a merged pull request" }
+          merged_at: { name: getPullRequestMergedAt, doc: "Gets the time of the merge.", returns: "the time", nullWhen: "this is not a merged pull request" }
           url: {}
       closed_by: { doc: "Gets who closed it.", returns: "the user", nullWhen: "it is open or GitHub did not send it" }
       draft: { doc: "Tells whether the pull request is a draft.", returns: "true if the pull request is a draft" }
@@ -513,12 +513,12 @@ types:
       draft: { doc: "Tells whether this is a draft.", returns: "true for a draft" }
       head: { doc: "Gets the branch that has the changes.", returns: "the branch", type: "GHPullRequestBranch" }
       base: { doc: "Gets the branch that receives the changes.", returns: "the branch", type: "GHPullRequestBranch" }
-      merged_at: { doc: "Gets when it was merged.", returns: "the time", nullWhen: "it is not merged" }
+      merged_at: { doc: "Gets the time of the merge.", returns: "the time", nullWhen: "it is not merged" }
       auto_merge: { doc: "Gets the settings of auto-merge.", returns: "the settings", nullWhen: "it is off" }
       diff_url: { doc: "Gets the address of the changes as a diff.", returns: "the address" }
       merge_commit_sha: { doc: "Gets the merge commit. Before the merge, this is a commit that GitHub made to test it.", returns: "the SHA" }
       patch_url: { doc: "Gets the address of the changes as a patch.", returns: "the address" }
-      requested_reviewers: { doc: "Gets the users whose review is still missing.", returns: "the users, in a list that cannot change" }
+      requested_reviewers: { doc: "Gets the users whose review is still missing.", returns: "the users" }
   GHPullRequest:
     doc: "A pull request with all fields."
     schemas: ["pull-request"]
@@ -567,7 +567,7 @@ types:
             fields:
               name: { name: "getCommitterName", doc: "Gets the committer's name from Git.", returns: "the name" }
               email: { name: "getCommitterEmail", doc: "Gets the committer's email address from Git.", returns: "the address" }
-              date: { name: "getCommittedAt", doc: "Gets when the commit was last applied, for example by a rebase.", returns: "the time" }
+              date: { name: "getCommittedAt", doc: "Gets when the committer last applied the commit, for example with a rebase.", returns: "the time" }
           comment_count: { doc: "Gets the number of comments on the commit.", returns: "the count", name: "getCommentsCount" }
           tree:
             record: Tree
@@ -596,7 +596,7 @@ types:
           additions: { name: "getAdditions", doc: "Gets the number of added lines.", returns: "the count" }
           deletions: { name: "getDeletions", doc: "Gets the number of deleted lines.", returns: "the count" }
           total: {}
-      files: { doc: "Gets the changed files. GitHub includes at most 300.", returns: "the files, in a list that cannot change", type: "GHCommitFile" }
+      files: { doc: "Gets the changed files. GitHub includes at most 300.", returns: "the files", type: "GHCommitFile" }
   GHPullRequestBranch:
     doc: "One side of a pull request."
     schemas: [pull-request-simple/head, pull-request/head]
@@ -607,7 +607,7 @@ types:
       sha: { doc: "Gets the commit at the tip of the branch.", returns: "the SHA" }
       label: { doc: "Gets the owner and the branch, for example {@code hub4j:main}.", returns: "the label" }
       repo: { name: getRepository, doc: "Gets the repository of the branch.", returns: "the repository", nullWhen: "someone deleted the fork" }
-      user: { doc: "Gets the owner of the repository of the branch.", returns: "the user", nullWhen: "the account was deleted" }
+      user: { doc: "Gets the owner of the repository of the branch.", returns: "the user", nullWhen: "the account no longer exists" }
   GHPullRequestMergeResult:
     doc: "What GitHub answered to a merge."
     schemas: [pull-request-merge-result]
@@ -681,7 +681,7 @@ types:
     recordDoc: "Mirrors GitHub's {@code issue-type} schema."
     fields:
       color: { doc: "Gets the color.", returns: "the color", nullWhen: "there is none", enum: GHIssueTypeColor }
-      created_at: { doc: "Gets when the type was created.", returns: "the time" }
+      created_at: { doc: "Gets when someone created the type.", returns: "the time" }
       description: { doc: "Gets the description.", returns: "the description", nullWhen: "there is none" }
       id: { doc: "Gets the id.", returns: "the id" }
       is_enabled: { doc: "Tells whether people can use the type.", returns: "true if people can use the type" }
@@ -815,7 +815,7 @@ types:
       prerelease: { doc: "Tells whether the release is a prerelease.", returns: "true for a prerelease" }
       immutable: { doc: "Tells whether nobody can change the release and its tag.", returns: "true if nobody can change it" }
       author: { doc: "Gets who created the release.", returns: "the user" }
-      assets: { doc: "Gets the files that belonged to the release when GitHub sent it. To read them again, use {@link #assets()}.", returns: "the files, in a list that cannot change" }
+      assets: { doc: "Gets the files that belonged to the release when GitHub sent it. To read them again, use {@link #assets()}.", returns: "the files" }
       created_at: { doc: "Gets the time of the commit that the release points to.", returns: "the time" }
       published_at: { doc: "Gets when someone published the release.", returns: "the time", nullWhen: "it is a draft" }
       updated_at: { doc: "Gets when the release last changed.", returns: "the time" }
@@ -844,7 +844,7 @@ types:
       download_count: { doc: "Gets the number of downloads.", returns: "the count" }
       created_at: { doc: "Gets when someone uploaded the file.", returns: "the time" }
       updated_at: { doc: "Gets when the file last changed.", returns: "the time" }
-      uploader: { doc: "Gets who uploaded the file.", returns: "the user", nullWhen: "the account was deleted" }
+      uploader: { doc: "Gets who uploaded the file.", returns: "the user", nullWhen: "the account no longer exists" }
   GHWorkflow:
     doc: "A workflow: a file that says what GitHub Actions runs."
     schemas: ["workflow"]
@@ -860,7 +860,7 @@ types:
       state: { doc: "Gets whether the workflow can run.", returns: "the state", enum: "GHWorkflowState" }
       html_url: { doc: "Gets the address of the file on the website.", returns: "the address", type: "URI" }
       badge_url: { doc: "Gets the address of an image that shows the last result.", returns: "the address", type: "URI" }
-      created_at: { doc: "Gets when the workflow was created.", returns: "the time" }
+      created_at: { doc: "Gets when GitHub created the workflow.", returns: "the time" }
       updated_at: { doc: "Gets when the workflow last changed.", returns: "the time" }
       deleted_at: { doc: "Gets when someone deleted the workflow.", returns: "the time", nullWhen: "it is there" }
   GHWorkflowRun:
@@ -903,11 +903,11 @@ types:
       head_sha: { doc: "Gets the commit.", returns: "the SHA" }
       status: { doc: "Gets how far the job got.", returns: "the status", enum: "GHRunStatus" }
       conclusion: { doc: "Gets how the job ended.", returns: "the conclusion", nullWhen: "it has not ended", enum: "GHWorkflowConclusion" }
-      created_at: { doc: "Gets when the job was created.", returns: "the time" }
+      created_at: { doc: "Gets when GitHub created the job.", returns: "the time" }
       started_at: { doc: "Gets when the job started.", returns: "the time" }
       completed_at: { doc: "Gets when the job ended.", returns: "the time", nullWhen: "it has not ended" }
-      steps: { doc: "Gets the steps.", returns: "the steps, in a list that cannot change", type: "GHWorkflowStep" }
-      labels: { doc: "Gets the labels that the runner must have.", returns: "the labels, in a list that cannot change" }
+      steps: { doc: "Gets the steps.", returns: "the steps", type: "GHWorkflowStep" }
+      labels: { doc: "Gets the labels that the runner must have.", returns: "the labels" }
       runner_id: { doc: "Gets the id of the runner.", returns: "the id", nullWhen: "it has no runner yet" }
       runner_name: { doc: "Gets the name of the runner.", returns: "the name", nullWhen: "it has no runner yet" }
       runner_group_id: { doc: "Gets the id of the group of the runner.", returns: "the id", nullWhen: "it has no runner yet" }
@@ -955,7 +955,7 @@ types:
     summary: GHTimelineItem
     fields:
       id: { doc: "Gets the id.", returns: "the id" }
-      actor: { doc: "Gets who caused it.", returns: "the user", nullWhen: "the account is gone" }
+      actor: { doc: "Gets who caused it.", returns: "the user", nullWhen: "the account no longer exists" }
       created_at: { doc: "Gets when it happened.", returns: "the time", type: Instant }
       commit_id: { doc: "Gets the commit that caused it, for example the one that closed the issue.", returns: "the SHA", nullWhen: "no commit did" }
   GHTimelineAssignment:
@@ -1001,7 +1001,7 @@ types:
     record: TimelineCrossReferenceRecord
     summary: GHTimelineItem
     fields:
-      actor: { doc: "Gets who mentioned it.", returns: "the user", nullWhen: "the account is gone" }
+      actor: { doc: "Gets who mentioned it.", returns: "the user", nullWhen: "the account no longer exists" }
       created_at: { doc: "Gets when it happened.", returns: "the time", type: Instant }
       source:
         record: Source
@@ -1051,7 +1051,7 @@ types:
     summary: GHTimelineItem
     fields:
       id: { doc: "Gets the id of the review.", returns: "the id" }
-      user: { doc: "Gets the reviewer.", returns: "the user", nullWhen: "the account is gone" }
+      user: { doc: "Gets the reviewer.", returns: "the user", nullWhen: "the account no longer exists" }
       author_association: { doc: "Gets how the reviewer relates to the repository.", returns: "the relation", enum: GHCommentAuthorAssociation }
       body: { doc: "Gets the text, in Markdown.", returns: "the text" }
       state: { doc: "Gets the result.", returns: "the result", enum: GHPullRequestReviewState }
@@ -1078,9 +1078,9 @@ types:
     schemas: [branch-restriction-policy, protected-branch-pull-request-review/dismissal_restrictions, protected-branch-pull-request-review/bypass_pull_request_allowances]
     record: ActorsRecord
     fields:
-      users: { doc: "Gets the users.", returns: "the users, in a list that cannot change", type: GHUserSummary }
-      teams: { doc: "Gets the teams.", returns: "the teams, in a list that cannot change", type: GHTeamSummary }
-      apps: { doc: "Gets the apps.", returns: "the apps, in a list that cannot change", type: GHApp }
+      users: { doc: "Gets the users.", returns: "the users", type: GHUserSummary }
+      teams: { doc: "Gets the teams.", returns: "the teams", type: GHTeamSummary }
+      apps: { doc: "Gets the apps.", returns: "the apps", type: GHApp }
   GHBranch:
     doc: "A branch. A single read returns more about its commit and its protection: read those instead."
     schemas: [short-branch, branch-with-protection]
@@ -1110,7 +1110,7 @@ types:
       enforce_admins: { record: Switch, recordDoc: "A setting that is on or off.", fields: { enabled: { name: isEnforcedForAdmins, doc: "Tells whether the rules are for administrators too.", returns: "true if they are" } } }
       required_signatures: { record: Switch, recordDoc: "A setting that is on or off.", fields: { enabled: { name: isSignatureRequired, doc: "Tells whether commits need a signature.", returns: "true if they do" } } }
       required_linear_history: { record: Switch, recordDoc: "A setting that is on or off.", fields: { enabled: { name: isLinearHistoryRequired, doc: "Tells whether the branch refuses merge commits.", returns: "true if it does" } } }
-      allow_force_pushes: { record: Switch, recordDoc: "A setting that is on or off.", fields: { enabled: { name: canForcePush, doc: "Tells whether force pushes are allowed.", returns: "true if they are" } } }
+      allow_force_pushes: { record: Switch, recordDoc: "A setting that is on or off.", fields: { enabled: { name: canForcePush, doc: "Tells whether the branch allows force pushes.", returns: "true if they are" } } }
       allow_deletions: { record: Switch, recordDoc: "A setting that is on or off.", fields: { enabled: { name: canDeleteBranch, doc: "Tells whether users with write access can delete the branch.", returns: "true if they can" } } }
       block_creations: { record: Switch, recordDoc: "A setting that is on or off.", fields: { enabled: { name: isCreationBlocked, doc: "Tells whether the restrictions also stop the creation of matching branches.", returns: "true if they do" } } }
       required_conversation_resolution: { record: Switch, recordDoc: "A setting that is on or off.", fields: { enabled: { name: isConversationResolutionRequired, doc: "Tells whether someone has to resolve all conversations before a merge.", returns: "true if someone has to" } } }
@@ -1157,7 +1157,7 @@ types:
     fields:
       url: {}
       strict: { doc: "Tells whether the branch has to be up to date before a merge.", returns: "true if it has to" }
-      checks: { doc: "Gets the checks.", returns: "the checks, in a list that cannot change", type: GHStatusCheck }
+      checks: { doc: "Gets the checks.", returns: "the checks", type: GHStatusCheck }
   GHCodeSearchResult:
     doc: "A file that a search for code found."
     schemas: [code-search-result-item]
@@ -1197,7 +1197,7 @@ types:
       id: { doc: "Gets the id.", returns: "the id" }
       node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
       repository: { doc: "Gets the repository.", returns: "the repository" }
-      invitee: { doc: "Gets who is invited.", returns: "the user" }
+      invitee: { doc: "Gets the invited user.", returns: "the user" }
       inviter: { doc: "Gets who sent it.", returns: "the user" }
       permissions: { name: getPermission, doc: "Gets what the user will be able to do.", returns: "the permission", enum: GHInvitationPermission }
       created_at: { doc: "Gets when someone sent it.", returns: "the time" }
@@ -1483,7 +1483,7 @@ options:
     doc: "Optional values for a merge."
     operations: ["pulls/merge"]
     values:
-      sha: { name: "expectedHeadSha", doc: "Merges only if the head branch is still at this commit. Otherwise GitHub answers 409.", param: "sha", value: "the SHA, usually from {@link GHPullRequestBranch#getSha()}" }
+      sha: { name: "expectedHeadSha", doc: "Merges only if the head branch is still at this commit. Otherwise GitHub answers 409.", param: "sha", value: "the SHA, for example from {@link GHPullRequestBranch#getSha()}" }
       commit_message: { name: "message", doc: "Sets the text below the title of the merge commit.", value: "the text" }
       merge_method: { name: "method", doc: "Sets how to merge.", value: "the method", enum: "GHMergeMethod" }
       commit_title: { name: "title", doc: "Sets the title of the merge commit.", value: "the title" }
@@ -1695,7 +1695,7 @@ options:
     operations: [repos/update-branch-protection]
     values:
       allow_deletions: { doc: "Sets whether users with write access can delete the branch.", value: "true to allow it" }
-      allow_force_pushes: { doc: "Sets whether force pushes are allowed.", value: "true to allow them" }
+      allow_force_pushes: { doc: "Sets whether the branch allows force pushes.", value: "true to allow them" }
       allow_fork_syncing: { doc: "Sets whether users can pull changes from upstream while the branch is locked.", value: "true to allow it" }
       block_creations: { doc: "Sets whether the restrictions also stop the creation of matching branches.", value: "true to stop it" }
       enforce_admins: { doc: "Sets whether the rules are for administrators too.", value: "true to include them" }
@@ -1735,7 +1735,7 @@ options:
     doc: "Optional values for a new collaborator."
     operations: [repos/add-collaborator]
     values:
-      permission: { doc: "Sets what the user can do. Without it, the user can push. GitHub ignores it for repositories of a user.", value: "{@code pull}, {@code triage}, {@code push}, {@code maintain}, {@code admin}, or a role that the organization made" }
+      permission: { doc: "Sets what the user can do. Without it, the user can push. GitHub ignores it for repositories of a user.", value: "{@code pull}, {@code triage}, {@code moderate}, {@code push}, {@code maintain}, {@code admin}, or a role that the organization made" }
   GHCollaboratorQuery:
     doc: "Filters for collaborators."
     operations: [repos/list-collaborators]
@@ -1778,7 +1778,7 @@ options:
           UPDATED: "By the time of the last change."
     required: [q]
     values:
-      order: { name: direction, doc: "Sets the sort direction.", value: "the direction", enum: GHDirection }
+      order: { name: direction, doc: "Sets the sort direction. GitHub ignores it without {@link #sort(Sort)}.", value: "the direction", enum: GHDirection }
       sort: { doc: "Sets the sort order.", value: "the order", enum: Sort }
   GHRepositoryInvitationUpdateOptions:
     doc: "Values to change on an invitation."

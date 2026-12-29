@@ -29,7 +29,7 @@ public class GHRateLimitResource {
     }
 
     /**
-     * Gets how many requests are left in this period.
+     * Gets how many requests remain in this period.
      *
      * @return the number, or null if GitHub did not send it
      */

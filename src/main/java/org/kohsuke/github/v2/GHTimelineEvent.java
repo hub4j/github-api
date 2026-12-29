@@ -26,7 +26,7 @@ public class GHTimelineEvent extends GHTimelineItem {
     /**
      * Gets who caused it.
      *
-     * @return the user, or null if the account is gone
+     * @return the user, or null if the account no longer exists
      */
     @CheckForNull
     public GHUserSummary getActor() {

@@ -28,7 +28,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the IP addresses of the runners of GitHub Actions.
      *
-     * @return the ranges, or null if GitHub did not send it
+     * @return the ranges, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getActions() {
@@ -38,7 +38,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the IP addresses of the macOS runners of GitHub Actions.
      *
-     * @return the ranges, or null if GitHub did not send it
+     * @return the ranges, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getActionsMacos() {
@@ -48,7 +48,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the IP addresses of the API.
      *
-     * @return the ranges, or null if GitHub did not send it
+     * @return the ranges, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getApi() {
@@ -58,7 +58,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the IP addresses of codespaces.
      *
-     * @return the ranges, or null if GitHub did not send it
+     * @return the ranges, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getCodespaces() {
@@ -68,7 +68,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the public keys for commits that someone made on the website. They have the format of GPG.
      *
-     * @return the keys, or null if GitHub did not send it
+     * @return the keys, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getCommitSigningKeys() {
@@ -78,7 +78,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the IP addresses of Copilot.
      *
-     * @return the ranges, or null if GitHub did not send it
+     * @return the ranges, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getCopilot() {
@@ -88,7 +88,8 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the IP addresses of Dependabot.
      *
-     * @return the ranges, or null if GitHub did not send them. It has stopped on github.com
+     * @return the ranges, in a list that cannot change, or null if GitHub did not send them. It has stopped on
+     *         github.com
      */
     @CheckForNull
     public List<String> getDependabot() {
@@ -108,7 +109,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the IP addresses for Git.
      *
-     * @return the ranges, or null if GitHub did not send it
+     * @return the ranges, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getGit() {
@@ -118,7 +119,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the IP addresses of GitHub Enterprise Importer.
      *
-     * @return the ranges, or null if GitHub did not send it
+     * @return the ranges, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getGithubEnterpriseImporter() {
@@ -128,7 +129,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the IP addresses that send webhooks.
      *
-     * @return the ranges, or null if GitHub did not send it
+     * @return the ranges, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getHooks() {
@@ -138,7 +139,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the IP addresses of the source importer.
      *
-     * @return the ranges, or null if GitHub did not send it
+     * @return the ranges, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getImporter() {
@@ -148,7 +149,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the IP addresses of GitHub Packages.
      *
-     * @return the ranges, or null if GitHub did not send it
+     * @return the ranges, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getPackages() {
@@ -158,7 +159,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the IP addresses of GitHub Pages.
      *
-     * @return the ranges, or null if GitHub did not send it
+     * @return the ranges, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getPages() {
@@ -169,7 +170,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
      * Gets the IP addresses that several services of GitHub share for requests from outside. GitHub sends nothing from
      * them.
      *
-     * @return the ranges, or null if GitHub did not send it
+     * @return the ranges, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getSharedIngress() {
@@ -179,7 +180,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the fingerprint of each SSH host key. The names are such as {@code SHA256_ED25519}.
      *
-     * @return the fingerprints, or null if GitHub did not send it
+     * @return the fingerprints, in a map that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public Map<String, String> getSshKeyFingerprints() {
@@ -189,7 +190,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the SSH host keys, as {@code known_hosts} has them after the name of the host.
      *
-     * @return the keys, or null if GitHub did not send it
+     * @return the keys, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getSshKeys() {
@@ -199,7 +200,7 @@ public class GHMeta extends GHMetaReference implements GHSnapshot {
     /**
      * Gets the IP addresses of the website.
      *
-     * @return the ranges, or null if GitHub did not send it
+     * @return the ranges, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getWeb() {

@@ -44,7 +44,7 @@ enums:
       SUCCESS: "It worked."
       UNKNOWN: "A state that this version of the library does not know. You cannot send it."
   GHRulesetSourceType:
-    doc: "Where a ruleset is defined."
+    doc: "The place that defines a ruleset."
     values:
       ORGANIZATION: "In the organization."
       REPOSITORY: "In the repository."
@@ -132,7 +132,7 @@ types:
         fields:
           name: { name: getCommitterName, doc: "Gets the committer's name.", returns: "the name" }
           email: { name: getCommitterEmail, doc: "Gets the committer's email address.", returns: "the address" }
-          date: { name: getCommittedAt, doc: "Gets when the commit was last applied, for example by a rebase.", returns: "the time" }
+          date: { name: getCommittedAt, doc: "Gets when the committer last applied the commit, for example with a rebase.", returns: "the time" }
       tree: { record: Tree, recordDoc: "The files at the commit.", fields: { sha: { name: getTreeSha, doc: "Gets the tree, which holds the files at the commit.", returns: "the SHA" } } }
       parents: { record: Parent, recordDoc: "A parent commit.", fields: { sha: { name: getParentShas, doc: "Gets the SHAs of the parents. Most commits have one, and a merge has several.", returns: "the SHAs" } } }
       verification: { doc: "Gets what GitHub found when it checked the signature.", returns: "the result", type: GHCommitVerification }
@@ -146,7 +146,7 @@ types:
       sha: { doc: "Gets the SHA. If you read the tree by the name of a branch, GitHub sends the SHA of the commit here.", returns: "the SHA" }
       url: {}
       truncated: { doc: "Tells whether GitHub left entries out, because there are more than 100,000 or they take more than 7 MB. Then read the directories one by one.", returns: "true if entries are missing" }
-      tree: { name: getEntries, doc: "Gets the files and directories.", returns: "the entries, in a list that cannot change", type: GHTreeEntry }
+      tree: { name: getEntries, doc: "Gets the files and directories.", returns: "the entries", type: GHTreeEntry }
   GHTreeEntry:
     doc: "A file, a directory, a link or a submodule in a tree."
     schemas: [git-tree/tree]
@@ -236,8 +236,8 @@ types:
       total_commits: { name: getCommitsCount, doc: "Gets the number of commits in the comparison, also those that {@link #getCommits()} lacks.", returns: "the count" }
       base_commit: { doc: "Gets the commit of the base.", returns: "the commit", type: GHCommitSummary }
       merge_base_commit: { doc: "Gets the latest commit that both have.", returns: "the commit", type: GHCommitSummary }
-      commits: { doc: "Gets the commits that the base lacks, the oldest first. GitHub includes only the latest 250. For all of them, use {@link #commits()}.", returns: "the commits, in a list that cannot change", type: GHCommitSummary }
-      files: { doc: "Gets the changed files. GitHub includes at most 300.", returns: "the files, in a list that cannot change" }
+      commits: { doc: "Gets the commits that the base lacks, the oldest first. GitHub includes only the latest 250. For all of them, use {@link #commits()}.", returns: "the commits", type: GHCommitSummary }
+      files: { doc: "Gets the changed files. GitHub includes at most 300.", returns: "the files" }
   GHBranchSync:
     doc: "What GitHub did to bring a fork up to date."
     schemas: [merged-upstream]
@@ -306,7 +306,7 @@ types:
       environment_url: { doc: "Gets the address where the deployed software runs. It is empty if there is none.", returns: "the address" }
       log_url: { doc: "Gets the address of the log. It is empty if there is none.", returns: "the address" }
       creator: { doc: "Gets who reported it.", returns: "the user" }
-      created_at: { doc: "Gets when it was reported.", returns: "the time" }
+      created_at: { doc: "Gets when the service reported it.", returns: "the time" }
       updated_at: { doc: "Gets when it last changed.", returns: "the time" }
       performed_via_github_app: { name: getApp, doc: "Gets the app that reported it for the user.", returns: "the app", nullWhen: "the user did it without an app", type: GHApp }
   GHCodeownersError:
@@ -346,7 +346,7 @@ types:
     fields:
       type: { doc: "Gets the kind, in GitHub's spelling, for example {@code non_fast_forward}. It is no enum, because GitHub adds kinds.", returns: "the kind" }
       ruleset_id: { doc: "Gets the ruleset that has the rule.", returns: "the id" }
-      ruleset_source: { doc: "Gets where the ruleset is defined.", returns: "the name of the repository with its owner, or the login of the organization" }
+      ruleset_source: { doc: "Gets which repository or organization defines the ruleset.", returns: "the name of the repository with its owner, or the login of the organization" }
       ruleset_source_type: { doc: "Gets whether a repository or an organization has the ruleset.", returns: "the type", enum: GHRulesetSourceType }
   GHCodeScanningRule:
     doc: "Tools have to scan the code before a change."
@@ -354,7 +354,7 @@ types:
     record: CodeScanningRuleRecord
     summary: GHRepositoryRule
     fields:
-      parameters: { record: Parameters, recordDoc: "The settings of the rule.", fields: { code_scanning_tools: { name: getTools, doc: "Gets the tools.", returns: "the tools, in a list that cannot change" } } }
+      parameters: { record: Parameters, recordDoc: "The settings of the rule.", fields: { code_scanning_tools: { name: getTools, doc: "Gets the tools.", returns: "the tools" } } }
   GHCodeScanningRuleTool:
     doc: "A tool that has to scan the code."
     schemas: [repository-rule-params-code-scanning-tool]
@@ -369,7 +369,7 @@ types:
     record: DeploymentRuleRecord
     summary: GHRepositoryRule
     fields:
-      parameters: { record: Parameters, recordDoc: "The settings of the rule.", fields: { required_deployment_environments: { name: getEnvironments, doc: "Gets the environments.", returns: "their names, in a list that cannot change" } } }
+      parameters: { record: Parameters, recordDoc: "The settings of the rule.", fields: { required_deployment_environments: { name: getEnvironments, doc: "Gets the environments.", returns: "their names" } } }
   GHMergeQueueRule:
     doc: "A merge has to go through a merge queue."
     schemas: [repository-rule-merge-queue+repository-rule-ruleset-info]
@@ -417,7 +417,7 @@ types:
         record: Parameters
         recordDoc: "The settings of the rule."
         fields:
-          allowed_merge_methods: { doc: "Gets how someone can merge.", returns: "the methods, in a list that cannot change", enum: GHMergeMethod }
+          allowed_merge_methods: { doc: "Gets how someone can merge.", returns: "the methods", enum: GHMergeMethod }
           dismiss_stale_reviews_on_push: { name: isStaleReviewDismissed, doc: "Tells whether a push dismisses the approvals before it.", returns: "true if it does" }
           require_code_owner_review: { name: isCodeOwnerReviewRequired, doc: "Tells whether a code owner has to approve.", returns: "true if one has to" }
           require_extra_approval_for_unattributed_changes: { name: isExtraApprovalRequired, doc: "Tells whether a pull request by Copilot needs one more approval if no human worked on it.", returns: "true if it does" }
@@ -427,9 +427,9 @@ types:
             record: DismissalRestriction
             recordDoc: "Who can dismiss a review."
             fields:
-              allowed_actors: { name: getDismissalActors, doc: "Gets who can dismiss a review if {@link #isDismissalRestricted()}.", returns: "the users, teams, apps and roles, in a list that cannot change", type: GHPullRequestRuleActor }
+              allowed_actors: { name: getDismissalActors, doc: "Gets who can dismiss a review if {@link #isDismissalRestricted()}.", returns: "the users, teams, apps and roles", type: GHPullRequestRuleActor }
               enabled: { name: isDismissalRestricted, doc: "Tells whether only some can dismiss a review.", returns: "true if only {@link #getDismissalActors()} can" }
-          required_reviewers: { doc: "Gets the teams that have to review some files.", returns: "the teams, in a list that cannot change", type: GHPullRequestRuleReviewer }
+          required_reviewers: { doc: "Gets the teams that have to review some files.", returns: "the teams", type: GHPullRequestRuleReviewer }
           required_review_thread_resolution: { name: isConversationResolutionRequired, doc: "Tells whether someone has to resolve all conversations before a merge.", returns: "true if someone has to" }
   GHPullRequestRuleActor:
     doc: "Who can dismiss a review. GitHub sends only an id."
@@ -443,7 +443,7 @@ types:
     schemas: [repository-rule-params-required-reviewer-configuration]
     record: PullRequestRuleReviewerRecord
     fields:
-      file_patterns: { doc: "Gets the patterns for the files, in the syntax of {@code fnmatch}.", returns: "the patterns, in a list that cannot change" }
+      file_patterns: { doc: "Gets the patterns for the files, in the syntax of {@code fnmatch}.", returns: "the patterns" }
       minimum_approvals: { doc: "Gets how many members of the team have to approve. If it is 0, GitHub asks the team for a review, and a merge needs none.", returns: "the count" }
       reviewer:
         record: Reviewer
@@ -462,7 +462,7 @@ types:
         recordDoc: "The settings of the rule."
         fields:
           do_not_enforce_on_create: { name: isCreationAllowed, doc: "Tells whether someone can create a branch without the checks.", returns: "true if someone can" }
-          required_status_checks: { name: getChecks, doc: "Gets the checks.", returns: "the checks, in a list that cannot change" }
+          required_status_checks: { name: getChecks, doc: "Gets the checks.", returns: "the checks" }
           strict_required_status_checks_policy: { name: isStrict, doc: "Tells whether the branch has to be up to date before a merge.", returns: "true if it has to" }
   GHStatusCheckRuleCheck:
     doc: "A check that has to pass."
@@ -489,7 +489,7 @@ types:
         recordDoc: "The settings of the rule."
         fields:
           do_not_enforce_on_create: { name: isCreationAllowed, doc: "Tells whether someone can create a branch without the workflows.", returns: "true if someone can" }
-          workflows: { doc: "Gets the workflows.", returns: "the workflows, in a list that cannot change" }
+          workflows: { doc: "Gets the workflows.", returns: "the workflows" }
   GHWorkflowRuleFile:
     doc: "A workflow that has to pass. It can be in another repository."
     schemas: [repository-rule-params-workflow-file-reference]

@@ -35,12 +35,12 @@ enums:
 groups:
   workflowRun:
     head_commit: { doc: "Gets the commit with its message and its author. For the rest, read {@link #getHeadSha()} from {@link #getHeadRepository()}.", returns: "the commit", type: GHHeadCommit }
-    pull_requests: { doc: "Gets the open pull requests with the same commit or the same branch. They need not be what started the run. GitHub sends only their ids, their numbers and their branches: for the rest, call {@code read()}. It sends none for a branch of a fork.", returns: "the pull requests, in a list that cannot change", type: GHPullRequestSummary }
+    pull_requests: { doc: "Gets the open pull requests with the same commit or the same branch. They need not be what started the run. GitHub sends only their ids, their numbers and their branches: for the rest, call {@code read()}. It sends none for a branch of a fork.", returns: "the pull requests", type: GHPullRequestSummary }
 
 types:
   GHCheckRun:
     fields:
-      pull_requests: { doc: "Gets the open pull requests with the same commit and the same branch. GitHub sends only their ids, their numbers and their branches: for the rest, call {@code read()}. It sends none for a branch of a fork.", returns: "the pull requests, in a list that cannot change", type: GHPullRequestSummary }
+      pull_requests: { doc: "Gets the open pull requests with the same commit and the same branch. GitHub sends only their ids, their numbers and their branches: for the rest, call {@code read()}. It sends none for a branch of a fork.", returns: "the pull requests", type: GHPullRequestSummary }
 
   # Objects that exist only in payloads, or that lack too much there to be the ones that the API reads
 
@@ -61,7 +61,7 @@ types:
       head_commit: { doc: "Gets the commit with its message and its author.", returns: "the commit", type: GHHeadCommit }
       before: { doc: "Gets the commit that the branch had before the push.", returns: "the SHA" }
       after: { doc: "Gets the commit that the branch had after the push.", returns: "the SHA" }
-      pull_requests: { doc: "Gets the pull requests with the same commit and the same branch. GitHub sends only their ids, their numbers and their branches: for the rest, call {@code read()}. It sends none for a branch of a fork.", returns: "the pull requests, in a list that cannot change", type: GHPullRequestSummary }
+      pull_requests: { doc: "Gets the pull requests with the same commit and the same branch. GitHub sends only their ids, their numbers and their branches: for the rest, call {@code read()}. It sends none for a branch of a fork.", returns: "the pull requests", type: GHPullRequestSummary }
       latest_check_runs_count: { doc: "Gets the number of runs. If a check ran more than once, only the latest run counts.", returns: "the count" }
       rerequestable: { doc: "Tells whether someone can ask for the whole suite again.", returns: "true if someone can" }
       runs_rerequestable: { name: canRerequestRuns, doc: "Tells whether someone can ask for single runs again.", returns: "true if someone can" }
@@ -99,9 +99,9 @@ types:
       timestamp: { name: getCommittedAt, doc: "Gets when someone made the commit.", returns: "the time" }
       url: { name: getHtmlUrl, doc: "Gets the address of the web page.", returns: "the address", type: URI }
       distinct: { doc: "Tells whether no earlier push had the commit.", returns: "true if the commit is new" }
-      added: { doc: "Gets the files that the commit adds. GitHub names at most 3,000 changed files for each commit.", returns: "the paths, in a list that cannot change" }
-      modified: { doc: "Gets the files that the commit changes. GitHub names at most 3,000 changed files for each commit.", returns: "the paths, in a list that cannot change" }
-      removed: { doc: "Gets the files that the commit removes. GitHub names at most 3,000 changed files for each commit.", returns: "the paths, in a list that cannot change" }
+      added: { doc: "Gets the files that the commit adds. GitHub names at most 3,000 changed files for each commit.", returns: "the paths" }
+      modified: { doc: "Gets the files that the commit changes. GitHub names at most 3,000 changed files for each commit.", returns: "the paths" }
+      removed: { doc: "Gets the files that the commit removes. GitHub names at most 3,000 changed files for each commit.", returns: "the paths" }
       author:
         record: Signature
         recordDoc: "Who did something."
@@ -129,10 +129,10 @@ types:
       html_url: { doc: "Gets the address of the web page.", returns: "the address", type: URI }
       title: { doc: "Gets the title.", returns: "the title" }
       body: { doc: "Gets the text, in Markdown.", returns: "the text" }
-      user: { doc: "Gets who started the discussion.", returns: "the user", nullWhen: "the account was deleted", type: GHUserSummary }
+      user: { doc: "Gets who started the discussion.", returns: "the user", nullWhen: "the account no longer exists", type: GHUserSummary }
       author_association: { doc: "Gets how the author relates to the repository.", returns: "the relation", enum: GHCommentAuthorAssociation }
       category: { doc: "Gets the category.", returns: "the category", type: GHRepositoryDiscussionCategory }
-      labels: { doc: "Gets the labels.", returns: "the labels, in a list that cannot change", type: GHLabel }
+      labels: { doc: "Gets the labels.", returns: "the labels", type: GHLabel }
       state: { doc: "Gets the state.", returns: "the state", enum: GHRepositoryDiscussionState }
       state_reason: { doc: "Gets why someone closed or opened it.", returns: "the reason", nullWhen: "nobody did", enum: GHRepositoryDiscussionStateReason }
       locked: { doc: "Tells whether only people with write access can comment.", returns: "true if it is locked" }
@@ -173,7 +173,7 @@ types:
       child_comment_count: { name: getChildCommentsCount, doc: "Gets the number of comments that answer this one.", returns: "the count" }
       html_url: { doc: "Gets the address of the web page.", returns: "the address", type: URI }
       body: { doc: "Gets the text, in Markdown.", returns: "the text" }
-      user: { doc: "Gets the author.", returns: "the author", nullWhen: "the account was deleted", type: GHUserSummary }
+      user: { doc: "Gets the author.", returns: "the author", nullWhen: "the account no longer exists", type: GHUserSummary }
       author_association: { doc: "Gets how the author relates to the repository.", returns: "the relation", enum: GHCommentAuthorAssociation }
       reactions: { doc: "Gets the numbers of reactions.", returns: "the counts", type: GHReactionCounts }
       created_at: { doc: "Gets when the user wrote the comment.", returns: "the time", type: Instant }
@@ -670,7 +670,7 @@ types:
       deleted: { doc: "Tells whether the push deleted the branch or the tag.", returns: "true if it did" }
       forced: { doc: "Tells whether this was a force push.", returns: "true if it was" }
       compare: { name: getCompareUrl, doc: "Gets the address of the web page that shows the changes.", returns: "the address", type: URI }
-      commits: { doc: "Gets the commits that the push added. GitHub sends at most 2,048. For more, use {@link GHRepositoryReference#comparison(String, String)}.", returns: "the commits, in a list that cannot change", type: GHPushCommit }
+      commits: { doc: "Gets the commits that the push added. GitHub sends at most 2,048. For more, use {@link GHRepositoryReference#comparison(String, String)}.", returns: "the commits", type: GHPushCommit }
       head_commit: { doc: "Gets the last commit after the push.", returns: "the commit", nullWhen: "the push deleted the branch or the tag", type: GHPushCommit }
       pusher:
         record: Pusher
@@ -728,7 +728,7 @@ types:
           default_branch: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldDefaultBranch, doc: "Gets the name of the default branch before the change.", returns: "the name", nullWhen: "nobody changed it" } } }
           description: *oldDescription
           homepage: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldHomepage, doc: "Gets the home page before the change.", returns: "the text", nullWhen: "there was none or nobody changed it" } } }
-          topics: { record: OldTopics, recordDoc: "The topics before the change.", fields: { from: { name: getOldTopics, doc: "Gets the topics before the change.", returns: "the topics, in a list that cannot change", nullWhen: "there were none or nobody changed them" } } }
+          topics: { record: OldTopics, recordDoc: "The topics before the change.", fields: { from: { name: getOldTopics, doc: "Gets the topics before the change.", returns: "the topics", nullWhen: "there were none or nobody changed them" } } }
           repository:
             record: OldRepository
             recordDoc: "The repository before the change."
@@ -770,7 +770,7 @@ types:
       context: { doc: "Gets the name of the check, for example {@code ci/build}.", returns: "the name" }
       description: { doc: "Gets the description.", returns: "the text", nullWhen: "there is none" }
       target_url: { doc: "Gets the address of the details, for example of a build.", returns: "the address", nullWhen: "there is none", type: URI }
-      branches: { doc: "Gets branches that have the commit. It need not be their last one. GitHub sends at most 10.", returns: "the branches, in a list that cannot change", type: GHBranch }
+      branches: { doc: "Gets branches that have the commit. It need not be their last one. GitHub sends at most 10.", returns: "the branches", type: GHBranch }
       created_at: { doc: "Gets when the service reported it.", returns: "the time", type: Instant }
       updated_at: { doc: "Gets when it last changed.", returns: "the time", type: Instant }
   GHTeamPayload:
@@ -818,7 +818,7 @@ types:
     fields:
       ref: { doc: "Gets the branch or the tag, for example {@code refs/heads/main}.", returns: "the full name" }
       workflow: { name: getWorkflowPath, doc: "Gets the path of the workflow file.", returns: "the path" }
-      inputs: { doc: "Gets the inputs. The workflow file decides which ones there are. A number or a boolean is there as text.", returns: "the values by name, in a map that cannot change", nullWhen: "the workflow has none", type: map }
+      inputs: { doc: "Gets the inputs. The workflow file decides which ones there are. A number or a boolean is there as text.", returns: "the values by name", nullWhen: "the workflow has none", type: map }
   GHWorkflowJobPayload:
     doc: "Something happened to a job of a workflow run."
     schemas: [webhook-workflow-job-completed, webhook-workflow-job-in-progress, webhook-workflow-job-queued, webhook-workflow-job-waiting]

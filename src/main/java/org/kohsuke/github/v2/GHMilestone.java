@@ -45,7 +45,7 @@ public class GHMilestone extends GHMilestoneReference implements GHSnapshot {
     }
 
     /**
-     * Gets when it was created.
+     * Gets when someone created it.
      *
      * @return the time, or null if GitHub did not send it
      */
@@ -57,7 +57,7 @@ public class GHMilestone extends GHMilestoneReference implements GHSnapshot {
     /**
      * Gets who created it.
      *
-     * @return the user, or null if the account was deleted
+     * @return the user, or null if the account no longer exists
      */
     @CheckForNull
     public GHUserSummary getCreator() {

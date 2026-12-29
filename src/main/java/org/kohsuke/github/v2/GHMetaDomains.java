@@ -21,7 +21,7 @@ public class GHMetaDomains {
     /**
      * Gets the hosts of GitHub Actions.
      *
-     * @return the names, or null if GitHub did not send it
+     * @return the names, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getActions() {
@@ -31,7 +31,7 @@ public class GHMetaDomains {
     /**
      * Gets the hosts that a runner has to reach, with their whole names.
      *
-     * @return the names, or null if GitHub did not send it
+     * @return the names, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getActionsInboundFullDomains() {
@@ -41,7 +41,7 @@ public class GHMetaDomains {
     /**
      * Gets the hosts that a runner has to reach, as names that start with {@code *}.
      *
-     * @return the names, or null if GitHub did not send it
+     * @return the names, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getActionsInboundWildcardDomains() {
@@ -51,7 +51,7 @@ public class GHMetaDomains {
     /**
      * Gets the hosts that sign and check attestations.
      *
-     * @return the names, or null if GitHub did not send it
+     * @return the names, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getArtifactAttestationsServices() {
@@ -71,7 +71,7 @@ public class GHMetaDomains {
     /**
      * Gets the hosts of codespaces.
      *
-     * @return the names, or null if GitHub did not send it
+     * @return the names, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getCodespaces() {
@@ -81,7 +81,7 @@ public class GHMetaDomains {
     /**
      * Gets the hosts of Copilot.
      *
-     * @return the names, or null if GitHub did not send it
+     * @return the names, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getCopilot() {
@@ -91,7 +91,7 @@ public class GHMetaDomains {
     /**
      * Gets the hosts of GitHub Packages.
      *
-     * @return the names, or null if GitHub did not send it
+     * @return the names, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getPackages() {
@@ -101,7 +101,7 @@ public class GHMetaDomains {
     /**
      * Gets the hosts that store files.
      *
-     * @return the names, or null if GitHub did not send it
+     * @return the names, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getStorage() {
@@ -111,7 +111,7 @@ public class GHMetaDomains {
     /**
      * Gets the hosts of the website.
      *
-     * @return the names, or null if GitHub did not send it
+     * @return the names, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getWebsite() {

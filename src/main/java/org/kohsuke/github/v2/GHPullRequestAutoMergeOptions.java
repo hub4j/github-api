@@ -26,7 +26,7 @@ public class GHPullRequestAutoMergeOptions extends GHOptions<GHPullRequestAutoMe
      * Enables auto-merge only if the head branch is still at this commit. Otherwise GitHub refuses.
      *
      * @param sha
-     *            the SHA, usually from {@link GHPullRequestBranch#getSha()}
+     *            the SHA, for example from {@link GHPullRequestBranch#getSha()}
      * @return these options
      */
     public GHPullRequestAutoMergeOptions expectedHeadSha(String sha) {

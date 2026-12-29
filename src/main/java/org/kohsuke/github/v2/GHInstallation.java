@@ -70,7 +70,7 @@ public class GHInstallation extends GHInstallationReference implements GHSnapsho
     /**
      * Gets the events that the app receives.
      *
-     * @return the names, or null if GitHub did not send it
+     * @return the names, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getEvents() {
@@ -101,7 +101,7 @@ public class GHInstallation extends GHInstallationReference implements GHSnapsho
      * Gets what the app can do: the name of each permission, for example {@code contents}, with {@code read},
      * {@code write} or {@code admin}.
      *
-     * @return the permissions, or null if GitHub did not send it
+     * @return the permissions, in a map that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public Map<String, String> getPermissions() {

@@ -20,7 +20,7 @@ public class GHPullRequestReviewComments extends GHCountedCollection<GHPullReque
      * Creates a comment. Sends one request.
      *
      * @param commitId
-     *            the commit, usually the latest one of the pull request
+     *            the commit, for example the latest one of the pull request
      * @param path
      *            the path of the file
      * @param line
@@ -40,7 +40,7 @@ public class GHPullRequestReviewComments extends GHCountedCollection<GHPullReque
      * Creates a comment. Sends one request.
      *
      * @param commitId
-     *            the commit, usually the latest one of the pull request
+     *            the commit, for example the latest one of the pull request
      * @param path
      *            the path of the file
      * @param line

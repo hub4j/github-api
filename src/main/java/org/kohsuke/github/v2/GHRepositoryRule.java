@@ -51,7 +51,7 @@ public class GHRepositoryRule extends GHReference implements GHSnapshot {
     }
 
     /**
-     * Gets where the ruleset is defined.
+     * Gets which repository or organization defines the ruleset.
      *
      * @return the name of the repository with its owner, or the login of the organization, or null if GitHub did not
      *         send it

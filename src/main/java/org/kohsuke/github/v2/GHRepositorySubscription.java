@@ -33,7 +33,7 @@ public class GHRepositorySubscription extends GHRepositorySubscriptionReference 
     }
 
     /**
-     * Gets why you are subscribed.
+     * Gets why you get notifications.
      *
      * @return the reason, or null if GitHub names none
      */

@@ -59,7 +59,7 @@ public class GHApp extends GHAppReference implements GHSnapshot {
      * Gets the events that the app receives. GitHub leaves out {@code installation_target}, {@code meta} and
      * {@code security_advisory}.
      *
-     * @return the names, or null if GitHub did not send it
+     * @return the names, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getEvents() {
@@ -142,7 +142,7 @@ public class GHApp extends GHAppReference implements GHSnapshot {
      * {@code write} or {@code admin}. Someone who installed the app can have agreed to less: see
      * {@link GHInstallation#getPermissions()}.
      *
-     * @return the permissions, or null if GitHub did not send it
+     * @return the permissions, in a map that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public Map<String, String> getPermissions() {

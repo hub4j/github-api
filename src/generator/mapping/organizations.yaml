@@ -105,7 +105,7 @@ types:
       organization: { doc: "Gets the organization.", returns: "the organization" }
       user: { doc: "Gets the user.", returns: "the user" }
       direct_membership: { name: isDirect, doc: "Tells whether the user belongs to the organization itself, and not only to a team of the enterprise that has access to it.", returns: "true if the user belongs to the organization itself" }
-      enterprise_teams_providing_indirect_membership: { name: getEnterpriseTeamSlugs, doc: "Gets the teams of the enterprise that make the user a member. GitHub sends at most 100.", returns: "their names in addresses, in a list that cannot change" }
+      enterprise_teams_providing_indirect_membership: { name: getEnterpriseTeamSlugs, doc: "Gets the teams of the enterprise that make the user a member. GitHub sends at most 100.", returns: "their names in addresses" }
       permissions:
         record: Permissions
         recordDoc: "What the user can do in the organization."
@@ -154,7 +154,7 @@ types:
     address: "null"
   GHPullRequestSummary:
     fields:
-      requested_teams: { doc: "Gets the teams that should review.", returns: "the teams, in a list that cannot change", type: GHTeamSummary }
+      requested_teams: { doc: "Gets the teams that should review.", returns: "the teams", type: GHTeamSummary }
 
 options:
   GHOrganizationUpdateOptions:
@@ -296,7 +296,7 @@ options:
     doc: "Optional values for a repository of a team."
     operations: [teams/add-or-update-repo-permissions-in-org]
     values:
-      permission: { doc: "Sets what the team can do in the repository. Without it, GitHub uses {@link GHTeamSummary#getPermission()}.", value: "{@code pull}, {@code triage}, {@code push}, {@code maintain}, {@code admin}, or a role that the organization made" }
+      permission: { doc: "Sets what the team can do in the repository. Without it, GitHub uses {@link GHTeamSummary#getPermission()}.", value: "{@code pull}, {@code triage}, {@code moderate}, {@code push}, {@code maintain}, {@code admin}, or a role that the organization made" }
   GHMyMembershipQuery:
     doc: "Filters for the memberships of the authenticated user."
     operations: [orgs/list-memberships-for-authenticated-user]

@@ -37,6 +37,7 @@ locked: { doc: "Tells whether only collaborators can comment.", returns: "true i
   `canMembersFork`. `name` overrides it.
 - `nullWhen` says what null means. Without it, the Javadoc says "or null if GitHub did not send it".
 - `{}` puts the field in the record without a getter.
+- For a list or a map, the generator adds to `returns` that the caller cannot change it. Do not write that.
 
 - `type: map` is for an object whose keys can change. The getter returns a `Map<String, String>`.
 - `secret: true` is for a token or a key. The record then prints no values. The field cannot be in a nested record.

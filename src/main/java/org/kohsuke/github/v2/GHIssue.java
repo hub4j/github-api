@@ -71,7 +71,7 @@ public class GHIssue extends GHIssueReference implements GHIssueOrPullRequest {
     }
 
     /**
-     * Gets when it was closed.
+     * Gets when it closed.
      *
      * @return the time, or null if it is open
      */
@@ -102,7 +102,7 @@ public class GHIssue extends GHIssueReference implements GHIssueOrPullRequest {
     }
 
     /**
-     * Gets when it was opened.
+     * Gets when the author opened it.
      *
      * @return the time, or null if GitHub did not send it
      */
@@ -200,7 +200,7 @@ public class GHIssue extends GHIssueReference implements GHIssueOrPullRequest {
     }
 
     /**
-     * Gets when the pull request was merged.
+     * Gets the time of the merge.
      *
      * @return the time, or null if this is not a merged pull request
      */
@@ -286,7 +286,7 @@ public class GHIssue extends GHIssueReference implements GHIssueOrPullRequest {
     /**
      * Gets the author.
      *
-     * @return the author, or null if the account was deleted
+     * @return the author, or null if the account no longer exists
      */
     @CheckForNull
     @Override

@@ -35,7 +35,7 @@ public class GHDeploymentStatus extends GHReference implements GHSnapshot {
     }
 
     /**
-     * Gets when it was reported.
+     * Gets when the service reported it.
      *
      * @return the time, or null if GitHub did not send it
      */

@@ -59,7 +59,7 @@ types:
       url: {}
       subscribed: &subscribed { doc: "Tells whether you get notifications.", returns: "true if you do" }
       ignored: &ignored { doc: "Tells whether you blocked all notifications.", returns: "true if you did" }
-      reason: &reason { doc: "Gets why you are subscribed.", returns: "the reason", nullWhen: "GitHub names none" }
+      reason: &reason { doc: "Gets why you get notifications.", returns: "the reason", nullWhen: "GitHub names none" }
       created_at: &created { doc: "Gets when you subscribed.", returns: "the time" }
   GHRepositorySubscription:
     doc: "Whether you watch a repository."
@@ -81,7 +81,7 @@ types:
     address: "null"
     fields:
       starred_at: { doc: "Gets when the user starred it.", returns: "the time" }
-      user: { doc: "Gets the user.", returns: "the user", nullWhen: "the account is gone", type: GHUserSummary }
+      user: { doc: "Gets the user.", returns: "the user", nullWhen: "the account no longer exists", type: GHUserSummary }
   GHGistSummary:
     doc: "The part of a gist that GitHub includes in lists. The files have no content here: call {@link #read()}."
     schemas: [base-gist, gist-simple]
@@ -95,7 +95,7 @@ types:
       git_pull_url: { doc: "Gets the address for a Git clone.", returns: "the address", type: String }
       git_push_url: { doc: "Gets the address for a Git push.", returns: "the address", type: String }
       description: { doc: "Gets the description.", returns: "the description", nullWhen: "there is none" }
-      files: { doc: "Gets the files by name. GitHub sends at most 300: see {@link #isTruncated()}.", returns: "the files, in a map that cannot change", type: GHGistFile }
+      files: { doc: "Gets the files by name. GitHub sends at most 300: see {@link #isTruncated()}.", returns: "the files", type: GHGistFile }
       public: { doc: "Tells whether the gist is in public lists. If not, everyone who knows the address can still read it.", returns: "true if it is" }
       truncated: { doc: "Tells whether GitHub left out files.", returns: "true if there are more than the ones here" }
       comments: { name: getCommentsCount, doc: "Gets the number of comments.", returns: "the count" }
@@ -209,7 +209,7 @@ options:
           AUTHOR_DATE: "By the time when the author wrote them."
           COMMITTER_DATE: "By the time when someone last applied them."
     values:
-      order: { name: direction, doc: "Sets the sort direction. GitHub ignores it without a sort order.", value: "the direction", enum: GHDirection }
+      order: { name: direction, doc: "Sets the sort direction. GitHub ignores it without {@link #sort(Sort)}.", value: "the direction", enum: GHDirection }
       sort: { doc: "Sets the sort order.", value: "the order", enum: Sort }
   GHRepositorySearchQuery:
     doc: "The order of repositories in a search. Without it, the best match is first."
@@ -224,7 +224,7 @@ options:
           STARS: "By the number of stars."
           UPDATED: "By the time of the last change."
     values:
-      order: { name: direction, doc: "Sets the sort direction. GitHub ignores it without a sort order.", value: "the direction", enum: GHDirection }
+      order: { name: direction, doc: "Sets the sort direction. GitHub ignores it without {@link #sort(Sort)}.", value: "the direction", enum: GHDirection }
       sort: { doc: "Sets the sort order.", value: "the order", enum: Sort }
   GHUserSearchQuery:
     doc: "The order of users and organizations in a search. Without it, the best match is first."
@@ -238,7 +238,7 @@ options:
           JOINED: "By the time when they joined."
           REPOSITORIES: "By the number of repositories."
     values:
-      order: { name: direction, doc: "Sets the sort direction. GitHub ignores it without a sort order.", value: "the direction", enum: GHDirection }
+      order: { name: direction, doc: "Sets the sort direction. GitHub ignores it without {@link #sort(Sort)}.", value: "the direction", enum: GHDirection }
       sort: { doc: "Sets the sort order.", value: "the order", enum: Sort }
 
 references:

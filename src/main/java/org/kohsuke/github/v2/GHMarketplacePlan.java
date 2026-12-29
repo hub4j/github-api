@@ -26,7 +26,7 @@ public class GHMarketplacePlan extends GHMarketplacePlanReference implements GHS
     /**
      * Gets the features that the listing shows.
      *
-     * @return the texts, or null if GitHub did not send it
+     * @return the texts, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getBullets() {

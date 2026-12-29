@@ -26,7 +26,8 @@ stale.delete();
 
 - **Plural nouns**, such as `labels()`, have `items`, `pages`, `query` and `create`.
 - **Singular nouns with a key**, such as `label("stale")`, have `read`, `readOptional`, `update` and `delete`.
-- **Nouns, `get...()` and `is...()` never send a request.** Verbs do. `items`, `pages` and `query` send theirs when you loop.
+- **Nouns and getters never send a request.** A getter starts with `get`, `is`, `has` or `can`. Verbs do. `items`, `pages` and
+  `query` send theirs when you loop.
 - **A few actions have their own verb:** `merge`, `close` and `cancel`, and `add` and `remove` for the labels on an issue.
 
 You need no read before a change. This sends one request:

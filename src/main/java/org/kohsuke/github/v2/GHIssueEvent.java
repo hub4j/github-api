@@ -45,7 +45,7 @@ public class GHIssueEvent extends GHIssueEventReference implements GHSnapshot {
      * Gets the user of the event. For a {@link GHIssueAssignmentEvent} this is the assigned user, and
      * {@link GHIssueAssignmentEvent#getAssigner()} is who did it.
      *
-     * @return the user, or null if the account was deleted
+     * @return the user, or null if the account no longer exists
      */
     @CheckForNull
     public GHUserSummary getActor() {

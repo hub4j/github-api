@@ -347,7 +347,7 @@ public final class GitHub {
     }
 
     /**
-     * Gets how many requests are left. Sends no request.
+     * Gets how many requests remain. Sends no request.
      *
      * @return the reference
      */

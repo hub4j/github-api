@@ -34,7 +34,7 @@ public class GHIssueType extends GHReference implements GHSnapshot {
     }
 
     /**
-     * Gets when the type was created.
+     * Gets when someone created the type.
      *
      * @return the time, or null if GitHub did not send it
      */

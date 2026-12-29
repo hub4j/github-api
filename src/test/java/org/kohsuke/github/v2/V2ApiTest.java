@@ -5,7 +5,10 @@ import com.fasterxml.jackson.databind.ObjectWriter;
 import org.apache.commons.io.IOUtils;
 import org.junit.Assert;
 import org.junit.Test;
+import org.kohsuke.github.GHRateLimit;
 import org.kohsuke.github.GitHubBuilder;
+import org.kohsuke.github.RateLimitChecker;
+import org.kohsuke.github.RateLimitTarget;
 import org.kohsuke.github.connector.GitHubConnectorRequest;
 import org.kohsuke.github.function.InputStreamFunction;
 
@@ -1315,6 +1318,38 @@ public class V2ApiTest extends V2TestBase {
         RequestValues values = RequestValues.copyOf(new GHIssueUpdateOptions().clearBody()).orNull("body", "x");
         assertThat(values.toString(), is("RequestValues{body=null, x=null}"));
         assertThat(values.matches(v -> v.clear("body").clear("x")), is(true));
+    }
+
+    /** A search asks for the search rate limit, as the 1.x API does, and not for the core one. */
+    @Test
+    public void searchAsksForItsRateLimit() throws IOException {
+        List<Integer> asked = new ArrayList<>();
+        RateLimitChecker recording = new RateLimitChecker() {
+            @Override
+            protected boolean checkRateLimit(GHRateLimit.Record record, long count) {
+                asked.add(record.getLimit());
+                return false;
+            }
+        };
+        String core = "{\"limit\":60,\"used\":1,\"remaining\":59,\"reset\":4000000000}";
+        String search = "{\"limit\":30,\"used\":1,\"remaining\":29,\"reset\":4000000000}";
+        GitHubBuilder builder = new GitHubBuilder().withConnector(request -> {
+            String body = request.url().getPath().endsWith("/rate_limit")
+                    ? "{\"rate\":" + core + ",\"resources\":{\"core\":" + core + ",\"search\":" + search
+                            + ",\"graphql\":" + core + ",\"integration_manifest\":" + core + "}}"
+                    : "{\"total_count\":0,\"incomplete_results\":false,\"items\":[]}";
+            return new Response(request, 200, body, Map.of());
+        })
+                .withRateLimitChecker(recording, RateLimitTarget.CORE)
+                .withRateLimitChecker(recording, RateLimitTarget.SEARCH);
+        GitHub.of(builder.build()).search().issues().query("is:open").toList();
+        assertThat("the v2 search asks for the search limit", asked, hasItem(30));
+        assertThat("the v2 search does not ask for the core limit", asked, not(hasItem(60)));
+
+        asked.clear();
+        builder.build().searchIssues().q("is:open").list().iterator().hasNext();
+        assertThat("the 1.x search still asks for the search limit", asked, hasItem(30));
+        assertThat("the 1.x search does not ask for the core limit", asked, not(hasItem(60)));
     }
 
     /** A result for code is a file in a repository. The file has an address, and the result has none. */

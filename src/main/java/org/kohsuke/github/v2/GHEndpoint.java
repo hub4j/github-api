@@ -444,6 +444,8 @@ final class GHEndpoint {
         }
         if (path.equals(RATE_LIMIT)) {
             requester.rateLimit(RateLimitTarget.NONE);
+        } else if (path.startsWith("/search/")) {
+            requester.rateLimit(RateLimitTarget.SEARCH);
         }
         if (ref != null) {
             requester.with(method.equals("GET") ? "ref" : "branch", ref);

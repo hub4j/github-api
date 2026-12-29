@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.kohsuke</groupId>
   <artifactId>${github-api.artifactId}</artifactId>
-  <version>2.0-rc.7</version>
+  <version>2.0-rc.8</version>
   <name>GitHub API for Java</name>
   <description>GitHub API for Java</description>
   <url>https://hub4j.github.io/github-api/</url>
@@ -89,7 +89,7 @@
       <dependency>
         <groupId>com.fasterxml.jackson</groupId>
         <artifactId>jackson-bom</artifactId>
-        <version>2.21.2</version>
+        <version>2.21.10</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>

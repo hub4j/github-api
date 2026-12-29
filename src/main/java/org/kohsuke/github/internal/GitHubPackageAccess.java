@@ -132,7 +132,8 @@ public interface GitHubPackageAccess {
             throws IOException;
 
     /**
-     * Reports whether a response has an error status that is not a rate or abuse limit.
+     * Reports whether a response has status 400 or greater. The client calls this after the checks for rate and abuse
+     * limits.
      *
      * @param connectorResponse
      *            the response

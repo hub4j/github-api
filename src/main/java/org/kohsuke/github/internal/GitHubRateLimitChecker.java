@@ -8,7 +8,6 @@ import org.kohsuke.github.RateLimitTarget;
 import java.io.IOException;
 import java.io.InterruptedIOException;
 import java.util.Objects;
-import java.util.logging.Logger;
 
 import javax.annotation.Nonnull;
 
@@ -36,8 +35,6 @@ import javax.annotation.Nonnull;
  * @author Liam Newman
  */
 public final class GitHubRateLimitChecker {
-
-    private static final Logger LOGGER = Logger.getLogger("org.kohsuke.github.GitHubRateLimitChecker");
 
     @Nonnull
     private final RateLimitChecker core;

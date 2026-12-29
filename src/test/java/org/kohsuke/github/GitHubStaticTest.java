@@ -3,6 +3,7 @@ package org.kohsuke.github;
 import org.junit.Assert;
 import org.junit.Test;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
+import org.kohsuke.github.internal.GitHubClient;
 
 import java.io.IOException;
 import java.net.MalformedURLException;

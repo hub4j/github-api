@@ -1,5 +1,7 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.internal.SearchResult;
+
 import javax.annotation.Nonnull;
 
 // TODO: Auto-generated Javadoc
@@ -14,7 +16,7 @@ public class GHAuthenticatedAppInstallation extends GitHubInteractiveObject {
         private GHRepository[] repositories;
 
         @Override
-        GHRepository[] getItems(GitHub root) {
+        public GHRepository[] getItems(GitHub root) {
             return repositories;
         }
     }

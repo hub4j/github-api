@@ -1,6 +1,7 @@
 package org.kohsuke.github;
 
 import org.kohsuke.github.internal.EnumUtils;
+import org.kohsuke.github.internal.GitHubClient;
 
 import java.net.URL;
 

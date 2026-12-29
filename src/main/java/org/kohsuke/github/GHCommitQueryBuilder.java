@@ -1,5 +1,8 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.internal.GitHubClient;
+import org.kohsuke.github.internal.Requester;
+
 import java.time.Instant;
 import java.util.Date;
 

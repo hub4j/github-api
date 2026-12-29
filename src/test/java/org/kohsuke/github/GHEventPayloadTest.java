@@ -7,6 +7,7 @@ import org.kohsuke.github.GHCheckRun.Status;
 import org.kohsuke.github.GHProjectsV2Item.ContentType;
 import org.kohsuke.github.GHProjectsV2ItemChanges.FieldType;
 import org.kohsuke.github.GHTeam.Privacy;
+import org.kohsuke.github.internal.GitHubClient;
 
 import java.io.IOException;
 import java.util.Collections;

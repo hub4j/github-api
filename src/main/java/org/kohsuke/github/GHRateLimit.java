@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
+import org.kohsuke.github.internal.GitHubClient;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -386,7 +387,7 @@ public class GHRateLimit {
         }
     }
 
-    private static final Logger LOGGER = Logger.getLogger(Requester.class.getName());
+    private static final Logger LOGGER = Logger.getLogger("org.kohsuke.github.Requester");
 
     /**
      * The default GHRateLimit provided to new {@link GitHubClient}s.

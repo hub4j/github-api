@@ -67,7 +67,7 @@ public class GHBranch extends GitHubInteractiveObject {
      *             if disabling protection fails
      */
     public void disableProtection() throws IOException {
-<span class="fc" id="L70">        root().createRequest().method(&quot;DELETE&quot;).setRawUrlPath(protectionUrl).send();</span>
+<span class="fc" id="L70">        protectionRequest(GHBranchProtection.PATH).method(&quot;DELETE&quot;).send();</span>
 <span class="fc" id="L71">    }</span>
 
     /**
@@ -107,7 +107,7 @@ public class GHBranch extends GitHubInteractiveObject {
      *             the io exception
      */
     public GHBranchProtection getProtection() throws IOException {
-<span class="fc" id="L110">        return root().createRequest().setRawUrlPath(protectionUrl).fetch(GHBranchProtection.class);</span>
+<span class="fc" id="L110">        return protectionRequest(GHBranchProtection.PATH).fetch(GHBranchProtection.class).wrap(this);</span>
     }
 
     /**
@@ -116,7 +116,7 @@ public class GHBranch extends GitHubInteractiveObject {
      * @return API URL that deals with the protection of this branch.
      */
     public URL getProtectionUrl() {
-<span class="fc" id="L119">        return GitHubClient.parseURL(protectionUrl);</span>
+<span class="nc" id="L119">        return GitHubClient.parseURL(protectionUrl);</span>
     }
 
     /**
@@ -211,6 +211,14 @@ public class GHBranch extends GitHubInteractiveObject {
     }
 
     /**
+     * Starts a request to the protection of this branch. GitHub does not escape the branch name in
+     * {@code protection_url}, so that address can lead to another branch.
+     */
+    Requester protectionRequest(String path) {
+<span class="fc" id="L218">        return root().createRequest().withUrlPath(owner.getApiTailUrl(&quot;branches&quot;), name, path);</span>
+    }
+
+    /**
      * Wrap.
      *
      * @param repo
@@ -218,8 +226,8 @@ public class GHBranch extends GitHubInteractiveObject {
      * @return the GH branch
      */
     GHBranch wrap(GHRepository repo) {
-<span class="fc" id="L221">        this.owner = repo;</span>
-<span class="fc" id="L222">        return this;</span>
+<span class="fc" id="L229">        this.owner = repo;</span>
+<span class="fc" id="L230">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

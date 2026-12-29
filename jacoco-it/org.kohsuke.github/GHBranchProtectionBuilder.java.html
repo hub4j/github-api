@@ -193,13 +193,14 @@ public class GHBranchProtectionBuilder {
      *             the io exception
      */
     public GHBranchProtection enable() throws IOException {
-<span class="fc" id="L196">        return requester().method(&quot;PUT&quot;)</span>
-<span class="fc" id="L197">                .with(fields)</span>
-<span class="fc" id="L198">                .withNullable(&quot;required_status_checks&quot;, statusChecks)</span>
-<span class="fc" id="L199">                .withNullable(&quot;required_pull_request_reviews&quot;, prReviews)</span>
-<span class="fc" id="L200">                .withNullable(&quot;restrictions&quot;, restrictions)</span>
-<span class="fc" id="L201">                .withUrlPath(branch.getProtectionUrl().toString())</span>
-<span class="fc" id="L202">                .fetch(GHBranchProtection.class);</span>
+<span class="fc" id="L196">        return branch.protectionRequest(GHBranchProtection.PATH)</span>
+<span class="fc" id="L197">                .method(&quot;PUT&quot;)</span>
+<span class="fc" id="L198">                .with(fields)</span>
+<span class="fc" id="L199">                .withNullable(&quot;required_status_checks&quot;, statusChecks)</span>
+<span class="fc" id="L200">                .withNullable(&quot;required_pull_request_reviews&quot;, prReviews)</span>
+<span class="fc" id="L201">                .withNullable(&quot;restrictions&quot;, restrictions)</span>
+<span class="fc" id="L202">                .fetch(GHBranchProtection.class)</span>
+<span class="fc" id="L203">                .wrap(branch);</span>
     }
 
     /**
@@ -208,7 +209,7 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder includeAdmins() {
-<span class="fc" id="L211">        return includeAdmins(true);</span>
+<span class="fc" id="L212">        return includeAdmins(true);</span>
     }
 
     /**
@@ -219,8 +220,8 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder includeAdmins(boolean v) {
-<span class="fc" id="L222">        fields.put(&quot;enforce_admins&quot;, v);</span>
-<span class="fc" id="L223">        return this;</span>
+<span class="fc" id="L223">        fields.put(&quot;enforce_admins&quot;, v);</span>
+<span class="fc" id="L224">        return this;</span>
     }
 
     /**
@@ -229,7 +230,7 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder lockBranch() {
-<span class="fc" id="L232">        return lockBranch(true);</span>
+<span class="fc" id="L233">        return lockBranch(true);</span>
     }
 
     /**
@@ -241,8 +242,8 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder lockBranch(boolean v) {
-<span class="fc" id="L244">        fields.put(&quot;lock_branch&quot;, v);</span>
-<span class="fc" id="L245">        return this;</span>
+<span class="fc" id="L245">        fields.put(&quot;lock_branch&quot;, v);</span>
+<span class="fc" id="L246">        return this;</span>
     }
 
     /**
@@ -251,7 +252,7 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder requireBranchIsUpToDate() {
-<span class="fc" id="L254">        return requireBranchIsUpToDate(true);</span>
+<span class="fc" id="L255">        return requireBranchIsUpToDate(true);</span>
     }
 
     /**
@@ -262,8 +263,8 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder requireBranchIsUpToDate(boolean v) {
-<span class="fc" id="L265">        getStatusChecks().strict = v;</span>
-<span class="fc" id="L266">        return this;</span>
+<span class="fc" id="L266">        getStatusChecks().strict = v;</span>
+<span class="fc" id="L267">        return this;</span>
     }
 
     /**
@@ -272,7 +273,7 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder requireCodeOwnReviews() {
-<span class="fc" id="L275">        return requireCodeOwnReviews(true);</span>
+<span class="fc" id="L276">        return requireCodeOwnReviews(true);</span>
     }
 
     /**
@@ -283,8 +284,8 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder requireCodeOwnReviews(boolean v) {
-<span class="fc" id="L286">        getPrReviews().put(&quot;require_code_owner_reviews&quot;, v);</span>
-<span class="fc" id="L287">        return this;</span>
+<span class="fc" id="L287">        getPrReviews().put(&quot;require_code_owner_reviews&quot;, v);</span>
+<span class="fc" id="L288">        return this;</span>
     }
 
     /**
@@ -293,7 +294,7 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder requireLastPushApproval() {
-<span class="fc" id="L296">        return requireLastPushApproval(true);</span>
+<span class="fc" id="L297">        return requireLastPushApproval(true);</span>
     }
 
     /**
@@ -304,8 +305,8 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder requireLastPushApproval(boolean v) {
-<span class="fc" id="L307">        getPrReviews().put(&quot;require_last_push_approval&quot;, v);</span>
-<span class="fc" id="L308">        return this;</span>
+<span class="fc" id="L308">        getPrReviews().put(&quot;require_last_push_approval&quot;, v);</span>
+<span class="fc" id="L309">        return this;</span>
     }
 
     /**
@@ -314,8 +315,8 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder requireReviews() {
-<span class="fc" id="L317">        getPrReviews();</span>
-<span class="fc" id="L318">        return this;</span>
+<span class="fc" id="L318">        getPrReviews();</span>
+<span class="fc" id="L319">        return this;</span>
     }
 
     /**
@@ -325,7 +326,7 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder requiredConversationResolution() {
-<span class="fc" id="L328">        return requiredConversationResolution(true);</span>
+<span class="fc" id="L329">        return requiredConversationResolution(true);</span>
     }
 
     /**
@@ -337,8 +338,8 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder requiredConversationResolution(boolean v) {
-<span class="fc" id="L340">        fields.put(&quot;required_conversation_resolution&quot;, v);</span>
-<span class="fc" id="L341">        return this;</span>
+<span class="fc" id="L341">        fields.put(&quot;required_conversation_resolution&quot;, v);</span>
+<span class="fc" id="L342">        return this;</span>
     }
 
     /**
@@ -347,7 +348,7 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder requiredLinearHistory() {
-<span class="fc" id="L350">        return requiredLinearHistory(true);</span>
+<span class="fc" id="L351">        return requiredLinearHistory(true);</span>
     }
 
     /**
@@ -360,8 +361,8 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder requiredLinearHistory(boolean v) {
-<span class="fc" id="L363">        fields.put(&quot;required_linear_history&quot;, v);</span>
-<span class="fc" id="L364">        return this;</span>
+<span class="fc" id="L364">        fields.put(&quot;required_linear_history&quot;, v);</span>
+<span class="fc" id="L365">        return this;</span>
     }
 
     /**
@@ -372,8 +373,8 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder requiredReviewers(int v) {
-<span class="fc" id="L375">        getPrReviews().put(&quot;required_approving_review_count&quot;, v);</span>
-<span class="fc" id="L376">        return this;</span>
+<span class="fc" id="L376">        getPrReviews().put(&quot;required_approving_review_count&quot;, v);</span>
+<span class="fc" id="L377">        return this;</span>
     }
 
     /**
@@ -382,8 +383,8 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder restrictPushAccess() {
-<span class="nc" id="L385">        getRestrictions();</span>
-<span class="nc" id="L386">        return this;</span>
+<span class="nc" id="L386">        getRestrictions();</span>
+<span class="nc" id="L387">        return this;</span>
     }
 
     /**
@@ -392,13 +393,13 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder restrictReviewDismissals() {
-<span class="nc" id="L395">        getPrReviews();</span>
+<span class="nc" id="L396">        getPrReviews();</span>
 
-<span class="nc bnc" id="L397" title="All 2 branches missed.">        if (!prReviews.containsKey(&quot;dismissal_restrictions&quot;)) {</span>
-<span class="nc" id="L398">            prReviews.put(&quot;dismissal_restrictions&quot;, new Restrictions());</span>
+<span class="nc bnc" id="L398" title="All 2 branches missed.">        if (!prReviews.containsKey(&quot;dismissal_restrictions&quot;)) {</span>
+<span class="nc" id="L399">            prReviews.put(&quot;dismissal_restrictions&quot;, new Restrictions());</span>
         }
 
-<span class="nc" id="L401">        return this;</span>
+<span class="nc" id="L402">        return this;</span>
     }
 
     /**
@@ -409,10 +410,10 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder teamPushAccess(Collection&lt;GHTeam&gt; teams) {
-<span class="nc bnc" id="L412" title="All 2 branches missed.">        for (GHTeam team : teams) {</span>
-<span class="nc" id="L413">            teamPushAccess(team);</span>
-<span class="nc" id="L414">        }</span>
-<span class="nc" id="L415">        return this;</span>
+<span class="nc bnc" id="L413" title="All 2 branches missed.">        for (GHTeam team : teams) {</span>
+<span class="nc" id="L414">            teamPushAccess(team);</span>
+<span class="nc" id="L415">        }</span>
+<span class="nc" id="L416">        return this;</span>
     }
 
     /**
@@ -423,10 +424,10 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder teamPushAccess(GHTeam... teams) {
-<span class="nc bnc" id="L426" title="All 2 branches missed.">        for (GHTeam team : teams) {</span>
-<span class="nc" id="L427">            getRestrictions().teams.add(team.getSlug());</span>
+<span class="nc bnc" id="L427" title="All 2 branches missed.">        for (GHTeam team : teams) {</span>
+<span class="nc" id="L428">            getRestrictions().teams.add(team.getSlug());</span>
         }
-<span class="nc" id="L429">        return this;</span>
+<span class="nc" id="L430">        return this;</span>
     }
 
     /**
@@ -437,10 +438,10 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder teamReviewDismissals(Collection&lt;GHTeam&gt; teams) {
-<span class="nc bnc" id="L440" title="All 2 branches missed.">        for (GHTeam team : teams) {</span>
-<span class="nc" id="L441">            teamReviewDismissals(team);</span>
-<span class="nc" id="L442">        }</span>
-<span class="nc" id="L443">        return this;</span>
+<span class="nc bnc" id="L441" title="All 2 branches missed.">        for (GHTeam team : teams) {</span>
+<span class="nc" id="L442">            teamReviewDismissals(team);</span>
+<span class="nc" id="L443">        }</span>
+<span class="nc" id="L444">        return this;</span>
     }
 
     /**
@@ -451,10 +452,10 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder teamReviewDismissals(GHTeam... teams) {
-<span class="nc bnc" id="L454" title="All 2 branches missed.">        for (GHTeam team : teams) {</span>
-<span class="nc" id="L455">            addReviewRestriction(team.getSlug(), true);</span>
+<span class="nc bnc" id="L455" title="All 2 branches missed.">        for (GHTeam team : teams) {</span>
+<span class="nc" id="L456">            addReviewRestriction(team.getSlug(), true);</span>
         }
-<span class="nc" id="L457">        return this;</span>
+<span class="nc" id="L458">        return this;</span>
     }
 
     /**
@@ -465,10 +466,10 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder userPushAccess(Collection&lt;GHUser&gt; users) {
-<span class="nc bnc" id="L468" title="All 2 branches missed.">        for (GHUser user : users) {</span>
-<span class="nc" id="L469">            userPushAccess(user);</span>
-<span class="nc" id="L470">        }</span>
-<span class="nc" id="L471">        return this;</span>
+<span class="nc bnc" id="L469" title="All 2 branches missed.">        for (GHUser user : users) {</span>
+<span class="nc" id="L470">            userPushAccess(user);</span>
+<span class="nc" id="L471">        }</span>
+<span class="nc" id="L472">        return this;</span>
     }
 
     /**
@@ -479,10 +480,10 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder userPushAccess(GHUser... users) {
-<span class="nc bnc" id="L482" title="All 2 branches missed.">        for (GHUser user : users) {</span>
-<span class="nc" id="L483">            getRestrictions().users.add(user.getLogin());</span>
+<span class="nc bnc" id="L483" title="All 2 branches missed.">        for (GHUser user : users) {</span>
+<span class="nc" id="L484">            getRestrictions().users.add(user.getLogin());</span>
         }
-<span class="nc" id="L485">        return this;</span>
+<span class="nc" id="L486">        return this;</span>
     }
 
     /**
@@ -493,10 +494,10 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder userReviewDismissals(Collection&lt;GHUser&gt; users) {
-<span class="nc bnc" id="L496" title="All 2 branches missed.">        for (GHUser team : users) {</span>
-<span class="nc" id="L497">            userReviewDismissals(team);</span>
-<span class="nc" id="L498">        }</span>
-<span class="nc" id="L499">        return this;</span>
+<span class="nc bnc" id="L497" title="All 2 branches missed.">        for (GHUser team : users) {</span>
+<span class="nc" id="L498">            userReviewDismissals(team);</span>
+<span class="nc" id="L499">        }</span>
+<span class="nc" id="L500">        return this;</span>
     }
 
     /**
@@ -507,46 +508,42 @@ public class GHBranchProtectionBuilder {
      * @return the gh branch protection builder
      */
     public GHBranchProtectionBuilder userReviewDismissals(GHUser... users) {
-<span class="nc bnc" id="L510" title="All 2 branches missed.">        for (GHUser user : users) {</span>
-<span class="nc" id="L511">            addReviewRestriction(user.getLogin(), false);</span>
+<span class="nc bnc" id="L511" title="All 2 branches missed.">        for (GHUser user : users) {</span>
+<span class="nc" id="L512">            addReviewRestriction(user.getLogin(), false);</span>
         }
-<span class="nc" id="L513">        return this;</span>
+<span class="nc" id="L514">        return this;</span>
     }
 
     private void addReviewRestriction(String restriction, boolean isTeam) {
-<span class="nc" id="L517">        restrictReviewDismissals();</span>
-<span class="nc" id="L518">        Restrictions restrictions = (Restrictions) prReviews.get(&quot;dismissal_restrictions&quot;);</span>
+<span class="nc" id="L518">        restrictReviewDismissals();</span>
+<span class="nc" id="L519">        Restrictions restrictions = (Restrictions) prReviews.get(&quot;dismissal_restrictions&quot;);</span>
 
-<span class="nc bnc" id="L520" title="All 2 branches missed.">        if (isTeam) {</span>
-<span class="nc" id="L521">            restrictions.teams.add(restriction);</span>
+<span class="nc bnc" id="L521" title="All 2 branches missed.">        if (isTeam) {</span>
+<span class="nc" id="L522">            restrictions.teams.add(restriction);</span>
         } else {
-<span class="nc" id="L523">            restrictions.users.add(restriction);</span>
+<span class="nc" id="L524">            restrictions.users.add(restriction);</span>
         }
-<span class="nc" id="L525">    }</span>
+<span class="nc" id="L526">    }</span>
 
     private Map&lt;String, Object&gt; getPrReviews() {
-<span class="fc bfc" id="L528" title="All 2 branches covered.">        if (prReviews == null) {</span>
-<span class="fc" id="L529">            prReviews = new HashMap&lt;String, Object&gt;();</span>
+<span class="fc bfc" id="L529" title="All 2 branches covered.">        if (prReviews == null) {</span>
+<span class="fc" id="L530">            prReviews = new HashMap&lt;String, Object&gt;();</span>
         }
-<span class="fc" id="L531">        return prReviews;</span>
+<span class="fc" id="L532">        return prReviews;</span>
     }
 
     private Restrictions getRestrictions() {
-<span class="nc bnc" id="L535" title="All 2 branches missed.">        if (restrictions == null) {</span>
-<span class="nc" id="L536">            restrictions = new Restrictions();</span>
+<span class="nc bnc" id="L536" title="All 2 branches missed.">        if (restrictions == null) {</span>
+<span class="nc" id="L537">            restrictions = new Restrictions();</span>
         }
-<span class="nc" id="L538">        return restrictions;</span>
+<span class="nc" id="L539">        return restrictions;</span>
     }
 
     private StatusChecks getStatusChecks() {
-<span class="fc bfc" id="L542" title="All 2 branches covered.">        if (statusChecks == null) {</span>
-<span class="fc" id="L543">            statusChecks = new StatusChecks();</span>
+<span class="fc bfc" id="L543" title="All 2 branches covered.">        if (statusChecks == null) {</span>
+<span class="fc" id="L544">            statusChecks = new StatusChecks();</span>
         }
-<span class="fc" id="L545">        return statusChecks;</span>
-    }
-
-    private Requester requester() {
-<span class="fc" id="L549">        return branch.root().createRequest();</span>
+<span class="fc" id="L546">        return statusChecks;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

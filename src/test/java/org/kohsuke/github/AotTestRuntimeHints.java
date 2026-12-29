@@ -45,6 +45,10 @@ public class AotTestRuntimeHints implements RuntimeHintsRegistrar {
                     if (!resourceUriString.contains(CLASSPATH_IDENTIFIER)) {
                         return;
                     }
+                    // package documentation compiles to a class file, but it is not a type
+                    if (resourceUriString.endsWith("/package-info.class")) {
+                        return;
+                    }
                     String substring = resourceUriString.substring(
                             resourceUriString.indexOf(CLASSPATH_IDENTIFIER) + CLASSPATH_IDENTIFIER.length() + 1);
                     String githubApiClassName = substring.replace('/', '.');

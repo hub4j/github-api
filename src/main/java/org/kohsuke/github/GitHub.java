@@ -169,6 +169,10 @@ public class GitHub {
     }
     private static final Logger LOGGER = Logger.getLogger(GitHub.class.getName());
 
+    static {
+        Requester.setFactory(GitHub::createRequest);
+    }
+
     /**
      * Obtains the credential from "~/.github" or from the System Environment Properties.
      *

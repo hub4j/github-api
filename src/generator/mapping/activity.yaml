@@ -1,0 +1,378 @@
+# Events, notifications, subscriptions, stars, watched repositories, gists, and the searches for commits, repositories and users.
+
+types:
+  GHEventInfo:
+    doc: "Something that happened, from one of the lists of events. The payload depends on the type: see {@link #parsePayload(Class)}. GitHub cannot read one event, so an event has no address and equals only itself."
+    schemas: [event]
+    record: EventInfoRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id", type: Long }
+      type: { doc: "Gets the type, for example {@code PushEvent}. A webhook has another name for the same event, such as {@code push}. It is no enum, because GitHub does not list the types.", returns: "the type" }
+      actor: { doc: "Gets who caused the event. GitHub sends only the id, the login and the address of the avatar.", returns: "the user", type: GHUserSummary }
+      repo:
+        record: Repository
+        recordDoc: "The repository. Its name has the owner, unlike the name in other answers."
+        fields:
+          id: { name: getRepositoryId, doc: "Gets the id of the repository.", returns: "the id" }
+          name: { name: getRepositoryFullName, doc: "Gets the owner and the name of the repository, for example {@code hub4j/github-api}.", returns: "the full name" }
+      org: { name: getOrganization, doc: "Gets the organization that owns the repository. GitHub sends only the id, the login and the address of the avatar.", returns: "the organization", nullWhen: "a user owns the repository", type: GHOrganizationSummary }
+      payload: { name: getPayloadJson, doc: "Gets the details as JSON.", returns: "the JSON", type: JSON }
+      public: { doc: "Tells whether everyone can see the event.", returns: "true if everyone can" }
+      created_at: { doc: "Gets when it happened.", returns: "the time" }
+    actions:
+      parsePayload: { doc: "Reads the details into a type of your choice. A type for the payload of a webhook, such as {@link GHPullRequestReviewCommentPayload}, fits the event of the same kind. But GitHub leaves out some fields here: the repository, the organization and the sender are only in the event itself.", expression: "get(getPayloadJson(), json -> root().parse(json, type))", type: "<T> T", returns: "the details, or null if GitHub did not send them", params: { "Class<T> type": "a type of this library, or your own with types of this library inside" } }
+      repository: { doc: "Gets the repository.", expression: "get(getRepositoryFullName(), name -> root().repository(name))", type: GHRepositoryReference, returns: "the reference, or null if GitHub did not send the name" }
+  GHThread:
+    doc: "A notification. GitHub has one for each issue, pull request or other subject, and updates it when something new happens there."
+    schemas: [thread]
+    record: ThreadRecord
+    reference: GHThreadReference
+    address: "get({id}, id -> new GHEndpoint(root, \"/notifications/threads\").child(id))"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id", type: Long }
+      repository: { doc: "Gets the repository.", returns: "the repository" }
+      subject:
+        record: Subject
+        recordDoc: "What the notification is about."
+        fields:
+          title: { name: getTitle, doc: "Gets the title of the subject.", returns: "the title" }
+          type: { name: getSubjectType, doc: "Gets the kind of the subject, for example {@code Issue}, {@code PullRequest}, {@code Commit} or {@code Release}. It is no enum, because GitHub does not list the kinds.", returns: "the kind" }
+          url: { name: getSubjectUrl, doc: "Gets the address of the subject in the API. For a reference, use {@link #issue()}, {@link #pullRequest()} or {@link #commit()}.", returns: "the address", type: URI, nullWhen: "the API has none for this kind" }
+          latest_comment_url: { name: getLatestCommentUrl, doc: "Gets the address of the latest comment in the API. It can be the address of the subject.", returns: "the address", type: URI, nullWhen: "GitHub names none" }
+      reason: { doc: "Gets why you got it, for example {@code mention} or {@code review_requested}. It is no enum, because GitHub adds reasons.", returns: "the reason" }
+      unread: { doc: "Tells whether it is unread.", returns: "true if it is unread" }
+      updated_at: { doc: "Gets when something last happened.", returns: "the time", type: Instant }
+      last_read_at: { doc: "Gets when you last read it.", returns: "the time", type: Instant, nullWhen: "you never did" }
+    actions:
+      commit: { doc: "Gets the commit that this is about.", expression: "GHEndpoint.ofSubject(root(), \"Commit\".equals(getSubjectType()), getSubjectUrl()).map(address -> new GHCommitReference(root(), address))", type: GHCommitReference, returns: "the reference", emptyWhen: "it is about something else" }
+      issue: { doc: "Gets the issue that this is about.", expression: "GHEndpoint.ofSubject(root(), \"Issue\".equals(getSubjectType()), getSubjectUrl()).map(address -> new GHIssueReference(root(), address))", type: GHIssueReference, returns: "the reference", emptyWhen: "it is about something else. A pull request is not an issue here: see {@link #pullRequest()}" }
+      pullRequest: { doc: "Gets the pull request that this is about.", expression: "GHEndpoint.ofSubject(root(), \"PullRequest\".equals(getSubjectType()), getSubjectUrl()).map(address -> new GHPullRequestReference(root(), address))", type: GHPullRequestReference, returns: "the reference", emptyWhen: "it is about something else" }
+  GHThreadSubscription:
+    doc: "Whether you get notifications for one thread."
+    schemas: [thread-subscription]
+    record: ThreadSubscriptionRecord
+    reference: GHThreadSubscriptionReference
+    address: "GHEndpoint.ofThreadSubscription(root, {url})"
+    fields:
+      url: {}
+      subscribed: &subscribed { doc: "Tells whether you get notifications.", returns: "true if you do" }
+      ignored: &ignored { doc: "Tells whether you blocked all notifications.", returns: "true if you did" }
+      reason: &reason { doc: "Gets why you are subscribed.", returns: "the reason", nullWhen: "GitHub names none" }
+      created_at: &created { doc: "Gets when you subscribed.", returns: "the time" }
+  GHRepositorySubscription:
+    doc: "Whether you watch a repository."
+    schemas: [repository-subscription]
+    record: RepositorySubscriptionRecord
+    reference: GHRepositorySubscriptionReference
+    address: "GHEndpoint.inRepository(root, {url}, \"subscription\")"
+    fields:
+      url: {}
+      subscribed: *subscribed
+      ignored: *ignored
+      reason: *reason
+      created_at: *created
+  GHStargazer:
+    doc: "A user who starred a repository."
+    schemas: [stargazer]
+    record: StargazerRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      starred_at: { doc: "Gets when the user starred it.", returns: "the time" }
+      user: { doc: "Gets the user.", returns: "the user", nullWhen: "the account is gone", type: GHUserSummary }
+  GHGistSummary:
+    doc: "The part of a gist that GitHub includes in lists. The files have no content here: call {@link #read()}."
+    schemas: [base-gist, gist-simple]
+    record: GistSummaryRecord
+    reference: GHGistReference
+    address: "get({id}, id -> new GHEndpoint(root, \"/gists\").child(id))"
+    fields:
+      id: { doc: "Gets the id. It is text, unlike the ids of most objects.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      html_url: { doc: "Gets the address of the web page.", returns: "the address" }
+      git_pull_url: { doc: "Gets the address for a Git clone.", returns: "the address", type: String }
+      git_push_url: { doc: "Gets the address for a Git push.", returns: "the address", type: String }
+      description: { doc: "Gets the description.", returns: "the description", nullWhen: "there is none" }
+      files: { doc: "Gets the files by name. GitHub sends at most 300: see {@link #isTruncated()}.", returns: "the files, in a map that cannot change", type: GHGistFile }
+      public: { doc: "Tells whether the gist is in public lists. If not, everyone who knows the address can still read it.", returns: "true if it is" }
+      truncated: { doc: "Tells whether GitHub left out files.", returns: "true if there are more than the ones here" }
+      comments: { name: getCommentsCount, doc: "Gets the number of comments.", returns: "the count" }
+      comments_enabled: { doc: "Tells whether people can comment.", returns: "true if they can" }
+      owner: { doc: "Gets who created the gist.", returns: "the user", nullWhen: "it is anonymous", type: GHUserSummary }
+      created_at: { doc: "Gets when someone created the gist.", returns: "the time" }
+      updated_at: { doc: "Gets when the gist last changed.", returns: "the time" }
+  GHGist:
+    doc: "A gist with the content of its files."
+    schemas: [gist-simple]
+    record: GistRecord
+    summary: GHGistSummary
+    fields:
+      fork_of: { doc: "Gets the gist that this one is a fork of.", returns: "the gist", nullWhen: "it is no fork", type: GHGistSummary }
+  GHGistFile:
+    doc: "A file of a gist."
+    schemas: [gist-simple/files]
+    record: GistFileRecord
+    fields:
+      filename: { name: getFileName, doc: "Gets the name.", returns: "the name" }
+      type: { doc: "Gets the media type, for example {@code text/plain}.", returns: "the type" }
+      language: { doc: "Gets the programming language.", returns: "the language", nullWhen: "GitHub recognizes none" }
+      raw_url: { doc: "Gets the address of the content, on another host than the API.", returns: "the address", type: URI }
+      size: { doc: "Gets the size in bytes.", returns: "the size" }
+      content: { doc: "Gets the content. {@link #getEncoding()} says how to read it.", returns: "the content", nullWhen: "the gist comes from a list. Then read the gist" }
+      encoding: { doc: "Gets the form of the content: {@code utf-8} for plain text, or {@code base64}.", returns: "the form", nullWhen: "the gist comes from a list" }
+      truncated: { doc: "Tells whether the content is only the first part of the file, which is so above 1 MB. {@link #getRawUrl()} has all of it.", returns: "true if there is more", nullWhen: "the gist comes from a list" }
+  GHCommitSearchResult:
+    doc: "A commit that a search found, with its repository."
+    schemas: [commit-search-result-item]
+    record: CommitSearchResultRecord
+    reference: GHReference
+    address: "null"
+    wraps:
+      found: { type: GHCommitSummary, name: getCommit, doc: "Gets the commit.", returns: "the commit" }
+    fields:
+      repository: { doc: "Gets the repository of the commit.", returns: "the repository" }
+
+options:
+  GHNotificationQuery:
+    doc: "Filters for notifications."
+    operations: [activity/list-notifications-for-authenticated-user, activity/list-repo-notifications-for-authenticated-user]
+    values:
+      all: { doc: "Sets whether to include the ones that you read.", value: "true to include them" }
+      is_done: { name: done, doc: "Selects by whether you marked them as done. It works only together with {@code all(true)}.", value: "true for the ones that are done, false for the others" }
+      participating: { doc: "Sets whether to leave out threads that you do not take part in and that do not mention you.", value: "true to leave them out" }
+      since: { doc: "Selects notifications that changed after a time.", param: time, value: "the time" }
+      before: { doc: "Selects notifications that changed before a time.", param: time, value: "the time" }
+  GHNotificationMarkAsReadOptions:
+    doc: "Optional values when you mark notifications as read."
+    operations: [activity/mark-notifications-as-read, activity/mark-repo-notifications-as-read]
+    values:
+      last_read_at: { doc: "Leaves notifications unread that changed after a time. Use the time when you last read the list, so that you miss none.", param: time, value: "the time" }
+  GHThreadSubscriptionOptions:
+    doc: "The settings of a subscription to a thread."
+    operations: [activity/set-thread-subscription]
+    values:
+      ignored: { doc: "Sets whether to block all notifications.", value: "true to block them" }
+  GHRepositorySubscriptionOptions:
+    doc: "The settings of a subscription to a repository."
+    operations: [activity/set-repo-subscription]
+    values:
+      ignored: { doc: "Sets whether to block all notifications.", value: "true to block them" }
+      subscribed: { doc: "Sets whether to get notifications.", value: "true to get them" }
+  GHStarredRepositoryQuery:
+    doc: "The order of starred repositories."
+    operations: [activity/list-repos-starred-by-user]
+    enums:
+      Sort:
+        doc: "Sort orders."
+        values:
+          CREATED: "By the time when the user starred them."
+          UPDATED: "By the time of the last push."
+    values:
+      direction: { doc: "Sets the sort direction.", value: "the direction", enum: GHDirection }
+      sort: { doc: "Sets the sort order.", value: "the order", enum: Sort }
+  GHGistQuery:
+    doc: "Filters for gists."
+    operations: [gists/list, gists/list-for-user]
+    values:
+      since: { doc: "Selects gists that changed after a time.", param: time, value: "the time" }
+  GHGistCreateOptions:
+    doc: "Optional values for a new gist."
+    operations: [gists/create]
+    required: [files]
+    values:
+      description: { doc: "Sets the description.", value: "the description" }
+      public: { name: publicGist, doc: "Sets whether the gist is in public lists. Without it, it is not, but everyone who knows the address can read it.", value: "true for a public gist", type: boolean }
+  GHGistUpdateOptions:
+    doc: "Values to change on a gist. Files that you do not name stay as they are."
+    operations: [gists/update]
+    values:
+      description: { doc: "Sets the description.", value: "the description" }
+      files:
+        name: file
+        doc: "Sets the content of a file. If the gist has no such file, GitHub creates it."
+        map: true
+        param: name
+        parts: { key: "the name", content: "the new content" }
+        more:
+          deleteFile: { doc: "Deletes a file.", map: true, param: name, parts: { key: "the name" } }
+          renameFile: { doc: "Renames a file. To change its content too, call {@link #file(String, String)} with the old name.", map: true, param: name, parts: { key: "the old name", filename: "the new name" } }
+  GHCommitSearchQuery:
+    doc: "The order of commits in a search. Without it, the best match is first."
+    operations: [search/commits]
+    required: [q]
+    enums:
+      Sort:
+        doc: "Sort orders."
+        values:
+          AUTHOR_DATE: "By the time when the author wrote them."
+          COMMITTER_DATE: "By the time when someone last applied them."
+    values:
+      order: { name: direction, doc: "Sets the sort direction. GitHub ignores it without a sort order.", value: "the direction", enum: GHDirection }
+      sort: { doc: "Sets the sort order.", value: "the order", enum: Sort }
+  GHRepositorySearchQuery:
+    doc: "The order of repositories in a search. Without it, the best match is first."
+    operations: [search/repos]
+    required: [q]
+    enums:
+      Sort:
+        doc: "Sort orders."
+        values:
+          FORKS: "By the number of forks."
+          HELP_WANTED_ISSUES: "By the number of issues that ask for help."
+          STARS: "By the number of stars."
+          UPDATED: "By the time of the last change."
+    values:
+      order: { name: direction, doc: "Sets the sort direction. GitHub ignores it without a sort order.", value: "the direction", enum: GHDirection }
+      sort: { doc: "Sets the sort order.", value: "the order", enum: Sort }
+  GHUserSearchQuery:
+    doc: "The order of users and organizations in a search. Without it, the best match is first."
+    operations: [search/users]
+    required: [q]
+    enums:
+      Sort:
+        doc: "Sort orders."
+        values:
+          FOLLOWERS: "By the number of followers."
+          JOINED: "By the time when they joined."
+          REPOSITORIES: "By the number of repositories."
+    values:
+      order: { name: direction, doc: "Sets the sort direction. GitHub ignores it without a sort order.", value: "the direction", enum: GHDirection }
+      sort: { doc: "Sets the sort order.", value: "the order", enum: Sort }
+
+references:
+  GHThreadReference:
+    doc: "The address of a notification."
+    noun: notification
+    type: GHThread
+    read: activity/get-thread
+    nouns:
+      subscription: { to: GHThreadSubscriptionReference, doc: "Gets your subscription to the thread." }
+    actions:
+      markAsRead: { doc: "Marks the notification as read.", operation: activity/mark-thread-as-read }
+  GHThreadSubscriptionReference:
+    doc: "The address of your subscription to a thread. It exists only if you subscribed to the thread itself. Watching the repository does not count."
+    noun: subscription
+    type: GHThreadSubscription
+    read: activity/get-thread-subscription-for-authenticated-user
+    delete: activity/delete-thread-subscription
+    actions:
+      replace: { doc: "Subscribes you to the thread, or blocks its notifications.", operation: activity/set-thread-subscription, options: GHThreadSubscriptionOptions, type: GHThreadSubscription, returns: "the new subscription" }
+  GHRepositorySubscriptionReference:
+    doc: "The address of your subscription to a repository. It exists only if you watch the repository or block its notifications."
+    noun: subscription
+    type: GHRepositorySubscription
+    read: activity/get-repo-subscription
+    delete: activity/delete-repo-subscription
+    actions:
+      replace: { doc: "Sets whether you watch the repository or block its notifications. To stop both, call {@link #delete()}.", operation: activity/set-repo-subscription, options: GHRepositorySubscriptionOptions, type: GHRepositorySubscription, returns: "the new subscription" }
+  GHGistReference:
+    doc: "The address of a gist."
+    noun: gist
+    type: GHGist
+    read: gists/get
+    update: gists/update
+    updateOptions: GHGistUpdateOptions
+    delete: gists/delete
+    nouns:
+      forks: { to: GHGistForks, doc: "Gets the forks." }
+    actions:
+      checkStarred: { doc: "Asks whether you starred the gist.", operation: gists/check-is-starred, type: boolean, returns: "true if you did, false if you did not or the credentials do not allow access" }
+      fork: { doc: "Copies the gist to your account.", operation: gists/fork, type: GHGistSummary, returns: "the new gist, without the content of its files" }
+      star: { doc: "Stars the gist.", operation: gists/star }
+      unstar: { doc: "Takes your star away.", operation: gists/unstar }
+  GHMyselfReference:
+    nouns:
+      gists: { to: GHMyGists, doc: "Gets the gists of this user, including secret ones.", endpoint: "new GHEndpoint(root(), \"/gists\")" }
+  GHOrganizationReference:
+    nouns:
+      events: { to: GHEvents, doc: "Gets what happened in the public repositories of the organization.", operation: activity/list-public-org-events }
+  GHRepositoryReference:
+    nouns:
+      events: { to: GHEvents, doc: "Gets what happened in the repository.", operation: activity/list-repo-events }
+      notifications: { to: GHNotifications, doc: "Gets your notifications from this repository.", operation: activity/list-repo-notifications-for-authenticated-user }
+      stargazers: { to: GHStargazers, doc: "Gets who starred the repository." }
+      subscribers: { to: GHSubscribers, doc: "Gets who watches the repository." }
+      subscription: { to: GHRepositorySubscriptionReference, doc: "Gets your own subscription, to watch the repository or to block its notifications." }
+    actions:
+      star: { doc: "Stars the repository.", operation: activity/star-repo-for-authenticated-user, endpoint: "endpoint().starred()" }
+      unstar: { doc: "Takes your star away.", operation: activity/unstar-repo-for-authenticated-user, endpoint: "endpoint().starred()" }
+  GHUserReference:
+    nouns:
+      events: { to: GHEvents, doc: "Gets what the user did. If the user is yours, private events are there too.", operation: activity/list-events-for-authenticated-user }
+      gists: { to: GHUserGists, doc: "Gets the public gists of the user." }
+      publicEvents: { to: GHEvents, doc: "Gets what the user did in public, also if the user is yours.", operation: activity/list-public-events-for-user }
+      starredRepositories: { to: GHStarredRepositories, doc: "Gets the repositories that the user starred." }
+      watchedRepositories: { to: GHWatchedRepositories, doc: "Gets the repositories that the user watches." }
+
+collections:
+  GHEvents:
+    doc: "Events: everywhere, in one repository or organization, or of one user."
+    noun: events
+    item: GHEventInfo
+    list: { operation: activity/list-public-events, total: true, doc: "Gets the events, with the latest first. GitHub keeps at most 300, and an event can be up to six hours late." }
+  GHNotifications:
+    doc: "The notifications of the user that the credentials belong to, from everywhere or from one repository."
+    noun: notifications
+    item: GHThread
+    list: { operation: activity/list-notifications-for-authenticated-user, total: true, options: GHNotificationQuery, doc: "Gets the unread notifications, with the latest change first. For the others too, use {@code query(q -> q.all(true))}." }
+    actions:
+      markAsRead: { doc: "Marks the notifications as read. If there are many, GitHub does it later and gives no sign of it.", operation: activity/mark-notifications-as-read, options: GHNotificationMarkAsReadOptions }
+  GHStargazers:
+    doc: "The users who starred one repository."
+    noun: stargazers
+    item: GHStargazer
+    list: { operation: activity/list-stargazers-for-repo, total: true, accept: application/vnd.github.star+json, doc: "Gets the users, each with the time of the star. The oldest star is first." }
+  GHSubscribers:
+    doc: "The users who watch one repository."
+    noun: subscribers
+    item: GHUserSummary
+    list: { operation: activity/list-watchers-for-repo, total: true }
+  GHStarredRepositories:
+    doc: "The repositories that one user starred."
+    noun: repositories
+    item: GHRepositorySummary
+    list: { operation: activity/list-repos-starred-by-user, total: true, options: GHStarredRepositoryQuery, doc: "Gets the repositories. The list is empty if the user has a private profile." }
+  GHWatchedRepositories:
+    doc: "The repositories that one user watches."
+    noun: repositories
+    item: GHRepositorySummary
+    list: { operation: activity/list-repos-watched-by-user, total: false }
+  GHUserGists:
+    doc: "The public gists of one user."
+    noun: gists
+    item: GHGistSummary
+    list: { operation: gists/list-for-user, total: true, options: GHGistQuery }
+  GHMyGists:
+    doc: "The gists of the user that the credentials belong to."
+    noun: gists
+    item: GHGistSummary
+    list: { operation: gists/list, total: true, options: GHGistQuery, doc: "Gets all gists of the user. Without credentials, GitHub lists the public gists of everyone." }
+    create: { operation: gists/create, noun: a gist, type: GHGist, options: GHGistCreateOptions, params: { "Map<String, String> files": "the content of each file, by name. A gist needs at least one." }, sends: { files: "GHOptions.wrapEach(\"content\", files)" } }
+  GHGistForks:
+    doc: "The forks of one gist."
+    noun: forks
+    item: GHGistSummary
+    list: { operation: gists/list-forks, total: true }
+  GHCommitSearch:
+    doc: "The search for commits."
+    noun: results
+    item: GHCommitSearchResult
+    list: { operation: search/commits, options: GHCommitSearchQuery, doc: "Searches for commits by message, author or date. GitHub searches only default branches.", params: { q: "the search terms, for example {@code repo:hub4j/github-api author:octocat fix}" } }
+  GHRepositorySearch:
+    doc: "The search for repositories."
+    noun: results
+    item: GHRepositorySummary
+    list: { operation: search/repos, schema: repo-search-result-item, options: GHRepositorySearchQuery, doc: "Searches for repositories.", params: { q: "the search terms, for example {@code language:java stars:>100}" } }
+  GHUserSearch:
+    doc: "The search for users and organizations."
+    noun: results
+    item: GHUserSummary
+    list: { operation: search/users, schema: user-search-result-item, options: GHUserSearchQuery, doc: "Searches for users and organizations. For the counts and the profile, call {@code read()} on a result.", params: { q: "the search terms, for example {@code type:org location:berlin}" } }
+
+omitted:
+  "GHGist*.user": "The same as owner. GitHub sends null."
+  "GHGist*.forks": "The list at forks() has them, with more fields."
+  "GHGist*.history": "Later: needs a type for a revision."
+  "GHCommitSearchResult.*": "Only with a media type that the library does not request, or a score that means nothing outside the search."

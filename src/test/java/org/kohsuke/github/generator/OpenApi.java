@@ -22,7 +22,7 @@ final class OpenApi {
 
     /**
      * What an operation does. Some lists are inside an object, under the items key, and some schemas are arrays. A
-     * search also tells whether GitHub found everything.
+     * search also tells whether GitHub found everything. Numbers are an object with keys that GitHub does not list.
      */
     record Operation(
         String method,
@@ -30,10 +30,36 @@ final class OpenApi {
         String documentation,
         boolean list,
         boolean search,
+        boolean numbers,
+        boolean text,
         String paging,
         String itemsKey,
         List<String> schemas,
         List<String> arrays) {
+
+        /** The name in the path of the thing that this reads or lists, such as {@code hooks}. */
+        String thing() {
+            return path.replaceFirst("(/\\{\\w+})*$", "").replaceFirst(".*/", "");
+        }
+
+        /** The path of the repository, the comment or the other object that has the thing. */
+        String parent(String thing) {
+            return path.substring(0, path.length() - below(thing).length());
+        }
+
+        /** What the operation does below the parent, such as {@code delete /hooks/{hook_id}} for {@code hooks}. */
+        String task(String thing) {
+            return method + " " + below(thing);
+        }
+
+        private String below(String thing) {
+            return path.replaceFirst("^.*(?=/\\Q" + thing + "\\E(/|$))", "");
+        }
+
+        /** Tells whether the answer says nothing that a caller would miss. */
+        boolean isSilent() {
+            return !list && !numbers && !text && arrays.isEmpty() && Set.of("empty-object").containsAll(schemas);
+        }
 
         /** Tells whether the answer can be one of the schemas, or a list of them. */
         boolean returns(List<String> expected, boolean asList) {
@@ -42,17 +68,17 @@ final class OpenApi {
         }
     }
 
+    private static final String JSON = "/application~1json/schema";
+
     private static final Set<String> PAGING = Set.of("page", "per_page");
 
     /** Names the schemas that an operation returns. */
-    private static void addResponse(JsonNode full, JsonNode responses, ObjectNode result) {
-        JsonNode response = toMap(responses).entrySet()
-                .stream()
-                .filter(e -> e.getKey().startsWith("2"))
-                .map(Map.Entry::getValue)
-                .findFirst()
-                .orElse(MissingNode.getInstance());
-        JsonNode schema = resolve(full, response).at("/content/application~1json/schema");
+    private static void addResponse(JsonNode full, JsonNode operation, ObjectNode result) {
+        JsonNode content = content(full, operation);
+        JsonNode schema = content.at(JSON);
+        if (schema.isMissingNode() && content.has("text/html")) {
+            result.put("text", true);
+        }
         List<String> lists = toMap(schema.path("properties")).entrySet()
                 .stream()
                 .filter(e -> e.getValue().has("items"))
@@ -66,6 +92,9 @@ final class OpenApi {
             }
             schema = schema.path("properties").get(itemsKey);
         }
+        if (resolve(full, schema).at("/additionalProperties/type").asText().equals("integer")) {
+            result.put("numbers", true);
+        }
         result.put("list", schema.has("items"));
         ArrayNode names = result.putArray("schemas");
         JsonNode item = schema.has("items") ? schema.get("items") : schema;
@@ -74,6 +103,10 @@ final class OpenApi {
             item.path(combination).forEach(candidates::add);
         }
         List<String> arrays = new ArrayList<>();
+        // the answer can be one of several lists, by media type
+        candidates.stream()
+                .filter(candidate -> candidate != item && candidate.path("items").has("$ref"))
+                .forEach(candidate -> arrays.add(candidate.at("/items/$ref").asText().replaceAll(".*/", "")));
         candidates.stream().filter(candidate -> candidate.has("$ref")).forEach(candidate -> {
             String name = candidate.get("$ref").asText().replaceAll(".*/", "");
             if (resolve(full, candidate).has("items")) {
@@ -111,6 +144,30 @@ final class OpenApi {
         }
     }
 
+    /** Finds the fields of an answer whose schema has no name. */
+    private static ObjectNode answer(JsonNode full, String id) {
+        return properties(full,
+                full.path("paths")
+                        .findParents("operationId")
+                        .stream()
+                        .filter(operation -> id.equals(operation.get("operationId").asText()))
+                        .map(operation -> content(full, operation).at(JSON))
+                        .findFirst()
+                        .orElseThrow(() -> new IllegalStateException("GitHub has no operation " + id)));
+    }
+
+    /** Gets what an operation sends if it works, by media type. */
+    private static JsonNode content(JsonNode full, JsonNode operation) {
+        JsonNode response = toMap(operation.path("responses")).entrySet()
+                .stream()
+                .filter(e -> e.getKey().startsWith("2"))
+                .findFirst()
+                .filter(e -> !e.getKey().equals("202")) // the engine drops the body of this one
+                .map(Map.Entry::getValue)
+                .orElse(MissingNode.getInstance());
+        return resolve(full, response).path("content");
+    }
+
     /**
      * Drops the inside of an object. Each variant of an event repeats whole pull requests, and other types map them.
      */
@@ -137,15 +194,25 @@ final class OpenApi {
         });
     }
 
+    private static boolean isObject(JsonNode schema) {
+        return schema.has("properties") || schema.has("allOf") || schema.has("anyOf");
+    }
+
+    /** Gets what a list holds, and anything else as it is. */
+    private static JsonNode item(JsonNode schema) {
+        return schema.path("items").isObject() ? schema.get("items") : schema;
+    }
+
     private static JsonNode operation(JsonNode full, String id) {
         for (Map.Entry<String, JsonNode> path : toMap(full.path("paths")).entrySet()) {
             for (Map.Entry<String, JsonNode> method : toMap(path.getValue()).entrySet()) {
                 if (id.equals(method.getValue().path("operationId").asText())) {
                     ObjectNode result = new ObjectMapper().createObjectNode();
                     result.put("method", method.getKey());
-                    result.put("path", path.getKey());
+                    // GitHub has other names for the same repository when it is a template
+                    result.put("path", path.getKey().replace("{template_", "{"));
                     result.put("documentation", method.getValue().at("/externalDocs/url").asText());
-                    addResponse(full, method.getValue().path("responses"), result);
+                    addResponse(full, method.getValue(), result);
                     addValues(full, method.getValue(), result);
                     return result;
                 }
@@ -154,18 +221,37 @@ final class OpenApi {
         throw new IllegalStateException("GitHub has no operation " + id);
     }
 
+    /** Names the operations of actions. Some actions send nothing or are an update. */
+    private static List<String> operations(Map<String, Mapping.Action> actions) {
+        return actions.values().stream().map(Mapping.Action::operation).filter(Objects::nonNull).toList();
+    }
+
+    /** Splits {@code rule+source}, for an object that GitHub describes in two schemas. */
+    private static Stream<String> parts(String schema) {
+        return Stream.of(schema.split("\\+"));
+    }
+
     private static ObjectNode properties(JsonNode full, JsonNode schema) {
         JsonNode resolved = resolve(full, schema);
         ObjectNode result = new ObjectMapper().createObjectNode();
         resolved.path("properties").fields().forEachRemaining(p -> {
             // An enum or a simple type has no Java type of its own, so its definition moves to the field
             JsonNode target = resolve(full, p.getValue());
-            boolean object = target.has("properties") || target.has("allOf") || target.has("anyOf");
-            result.set(p.getKey(), (object ? p.getValue() : target).deepCopy());
+            JsonNode field = (isObject(target) ? p.getValue() : target).deepCopy();
+            if (field.get("properties") instanceof ObjectNode inner) {
+                inner.fields().forEachRemaining(child -> {
+                    JsonNode definition = resolve(full, child.getValue());
+                    child.setValue(isObject(definition) ? child.getValue() : definition.deepCopy());
+                });
+            }
+            result.set(p.getKey(), field);
         });
+        // A variant can repeat a value with fewer choices, so the object itself decides
+        ObjectNode own = result.deepCopy();
         for (String combination : List.of("allOf", "oneOf", "anyOf")) {
             resolved.path(combination).forEach(part -> result.setAll(properties(full, part)));
         }
+        result.setAll(own);
         return result;
     }
 
@@ -202,10 +288,17 @@ final class OpenApi {
         result.put("version", full.at("/info/version").asText());
         ObjectNode schemas = result.putObject("schemas");
         Set<String> names = new TreeSet<>();
-        mapping.types().values().forEach(t -> t.schemas().forEach(s -> names.add(s.split("/")[0])));
+        mapping.types()
+                .values()
+                .stream()
+                .filter(t -> t.answer() == null)
+                .forEach(t -> t.schemas().stream().flatMap(OpenApi::parts).forEach(s -> names.add(s.split("/")[0])));
         names.forEach(name -> {
             JsonNode schema = require(full.at("/components/schemas/" + name), name);
             ObjectNode properties = properties(full, schema.has("items") ? schema.get("items") : schema);
+            if (properties.isEmpty() && schema.has("items")) {
+                properties.set("items", schema.get("items").deepCopy()); // a row of values without names
+            }
             if (name.startsWith("webhook-")) {
                 properties.forEach(OpenApi::hollow);
             }
@@ -213,35 +306,34 @@ final class OpenApi {
         });
         mapping.types()
                 .values()
+                .stream()
+                .filter(t -> t.answer() != null)
+                .forEach(t -> schemas.set(t.schemas().get(0), answer(full, t.answer())));
+        mapping.types()
+                .values()
                 .forEach(t -> t.schemas()
                         .stream()
+                        .flatMap(OpenApi::parts)
                         .filter(schema -> !schema.contains("/"))
                         .forEach(schema -> inline(full, (ObjectNode) schemas.get(schema), t.fields())));
         ObjectNode operations = result.putObject("operations");
         Set<String> ids = new TreeSet<>();
         mapping.options().values().forEach(o -> ids.addAll(o.operations()));
         mapping.references().values().forEach(r -> {
-            ids.addAll(Stream.of(r.reader(), r.exists(), r.update(), r.delete()).filter(Objects::nonNull).toList());
-            if (r.raw() != null) {
-                ids.add(r.raw().operation());
-            }
-            r.actions().values().stream().map(Mapping.Action::operation).filter(Objects::nonNull).forEach(ids::add);
+            ids.addAll(r.operations());
+            ids.addAll(r.also());
         });
-        mapping.types()
-                .values()
-                .forEach(t -> t.actions()
-                        .values()
-                        .stream()
-                        .map(Mapping.Action::operation)
-                        .filter(Objects::nonNull)
-                        .forEach(ids::add));
+        mapping.types().values().forEach(t -> ids.addAll(operations(t.actions())));
         mapping.collections().values().forEach(c -> {
-            ids.add(c.list().operation());
-            Stream.of(c.add(), c.remove()).filter(Objects::nonNull).forEach(change -> ids.add(change.operation()));
-            if (c.create() != null) {
-                ids.add(c.create().operation());
-            }
+            ids.addAll(c.operations());
+            ids.addAll(c.also());
         });
+        Stream.concat(mapping.references().values().stream().map(Mapping.Reference::nouns),
+                mapping.collections().values().stream().map(Mapping.Collection::nouns))
+                .flatMap(nouns -> nouns.values().stream())
+                .map(Mapping.Noun::operation)
+                .filter(Objects::nonNull)
+                .forEach(ids::add);
         ids.forEach(id -> operations.set(id, operation(full, id)));
         removeExamples(result);
         return result;
@@ -259,15 +351,42 @@ final class OpenApi {
         this.data = extract;
     }
 
-    /** Gets the fields of a schema, or of an object inside it: {@code pull-request/head}. */
-    Map<String, JsonNode> fields(String schema) {
+    private Map<String, JsonNode> fieldsOfPart(String schema) {
         String[] path = schema.split("/");
         JsonNode fields = require(data.path("schemas").path(path[0]), schema);
         for (int i = 1; i < path.length; i++) {
             JsonNode field = fields.path(path[i]);
-            fields = require((field.has("items") ? field.get("items") : field).path("properties"), schema);
+            JsonNode object = field.has("items") ? field.get("items") : field.path("additionalProperties");
+            fields = require((object.has("properties") ? object : field).path("properties"), schema);
         }
         return toMap(fields);
+    }
+
+    /** Gets the fields of one schema of a type. A row has no names, so each field of the type has the same values. */
+    Map<String, JsonNode> fields(Mapping.Type type, String schema) {
+        if (!type.row()) {
+            return fields(schema);
+        }
+        JsonNode value = require(fields(schema).getOrDefault("items", MissingNode.getInstance()),
+                schema + " with rows of values");
+        Map<String, JsonNode> fields = new TreeMap<>();
+        type.fields().keySet().forEach(field -> fields.put(field, value));
+        return fields;
+    }
+
+    /**
+     * Gets the fields of a schema, of an object inside it, or of two schemas together: {@code pull-request/head},
+     * {@code rule+source}.
+     */
+    Map<String, JsonNode> fields(String schema) {
+        Map<String, JsonNode> fields = new TreeMap<>();
+        parts(schema).forEach(part -> fields.putAll(fieldsOfPart(part)));
+        return fields;
+    }
+
+    /** Tells whether the mapping uses an operation. */
+    boolean has(String operation) {
+        return data.path("operations").has(operation);
     }
 
     Operation operation(String id) {
@@ -285,6 +404,8 @@ final class OpenApi {
                 operation.get("documentation").asText(),
                 operation.get("list").asBoolean(),
                 operation.path("search").asBoolean(),
+                operation.path("numbers").asBoolean(),
+                operation.path("text").asBoolean(),
                 operation.path("paging").asText(null),
                 operation.path("itemsKey").asText(null),
                 schemas,
@@ -298,7 +419,7 @@ final class OpenApi {
     Set<String> required(String operation, List<String> path) {
         JsonNode object = data.path("operations").path(operation);
         for (int i = 0; i < path.size(); i++) {
-            object = object.path(i == 0 ? "values" : "properties").path(path.get(i));
+            object = item(object.path(i == 0 ? "values" : "properties").path(path.get(i)));
         }
         Set<String> names = new TreeSet<>();
         JsonNode properties = object.path("properties");
@@ -314,11 +435,11 @@ final class OpenApi {
         return toMap(data.path("operations").path(operation).path("values"));
     }
 
-    /** Gets the values of an object inside the body. */
+    /** Gets the values of an object inside the body, or of the objects in a list there. */
     Map<String, JsonNode> values(String operation, List<String> path) {
         Map<String, JsonNode> values = values(operation);
         for (String step : path) {
-            values = toMap(require(values.getOrDefault(step, MissingNode.getInstance()), operation + "/" + step)
+            values = toMap(item(require(values.getOrDefault(step, MissingNode.getInstance()), operation + "/" + step))
                     .path("properties"));
         }
         return values;

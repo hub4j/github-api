@@ -1,0 +1,91 @@
+# Events, notifications, stars and gists
+
+## Events
+
+| 1.x | 2.x |
+|---|---|
+| `gitHub.getEvents()` | `github.events().items()` |
+| `gitHub.getUserPublicEvents(login)` | `github.user(login).publicEvents().items()` |
+| `user.listEvents()` | `user.events().items()` |
+| `repo.listEvents()`, `org.listEvents()` | `repo.events().items()`, `org.events().items()` |
+| `event.getPayload(type)` | `event.parsePayload(type)`, or `event.getPayloadJson()` for the text |
+| `event.getType() == GHEvent.PUSH` | `event.getType().equals("PushEvent")` |
+
+GitHub writes the type as text and does not list the values, so the library returns the text.
+
+```java
+for (GHEventInfo event : repo.events().items()) {
+    if ("PullRequestReviewCommentEvent".equals(event.getType())) {
+        var payload = event.parsePayload(GHPullRequestReviewCommentPayload.class);
+        System.out.println(event.getActor().getLogin() + " " + payload.getComment().getBody());
+    }
+}
+```
+
+The payload has no repository, organization or sender. The event has them: `event.repository()`, `getOrganization()` and `getActor()`.
+If the library has no type for a payload, pass your own class or record.
+
+## Notifications
+
+`gitHub.listNotifications()` was an iterator that never ended: it waited and asked again. In 2.x a list ends, and you decide when to ask again.
+
+```java
+Instant start = Instant.now();
+for (GHThread thread : github.notifications().query(q -> q.participating(true))) {
+    System.out.println(thread.getReason() + " " + thread.getTitle());
+    thread.pullRequest().ifPresent(pull -> System.out.println(pull.read().getState()));
+}
+github.notifications().markAsRead(o -> o.lastReadAt(start));    // leaves newer ones unread
+```
+
+- Wait at least a minute between two requests. GitHub asks for that.
+- `repo.notifications()` has only those of one repository.
+- `read(true)` is now `all(true)`. `thread.isRead()` is `!thread.isUnread()`.
+- `getBoundIssue()` read the issue. `thread.issue()` sends nothing and gives a reference, or empty if the notification is about something else.
+  For a pull request, use `thread.pullRequest()`.
+- `markAsRead()` on the stream did nothing in 1.x, because it sent the wrong request. Now it works.
+
+## Subscriptions, stars and watchers
+
+| 1.x | 2.x |
+|---|---|
+| `repo.subscribe(true, false)` | `repo.subscription().replace(o -> o.subscribed(true))` |
+| `repo.getSubscription()`, which can be null | `repo.subscription().readOptional()` |
+| `thread.subscribe(true, true)` | `thread.subscription().replace(o -> o.ignored(true))` |
+| `repo.star()`, `repo.unstar()` | the same |
+| `repo.listStargazers2()` | `repo.stargazers().items()`, with the time of each star |
+| `repo.listStargazers()` | the same list: take `getUser()` |
+| `repo.listSubscribers()` | `repo.subscribers().items()` |
+| `user.listStarredRepositories()` | `user.starredRepositories().items()` |
+| `user.listSubscriptions()` | `user.watchedRepositories().items()` |
+
+## Gists
+
+```java
+GHGist gist = github.myself().gists().create(Map.of("hello.txt", "Hello"), o -> o.description("A greeting").publicGist(true));
+gist.update(o -> o.file("hello.txt", "Hello again").renameFile("hello.txt", "greeting.txt").deleteFile("old.txt"));
+gist.star();
+boolean starred = gist.checkStarred();                          // one request
+
+for (GHGistSummary found : github.user("octocat").gists().items()) {
+    found.read().getFiles().forEach((name, file) -> System.out.println(name + ": " + file.getContent()));
+}
+```
+
+- A list has the names and the sizes of the files, but no content. Call `read()` for that.
+- `updateFile(name, newName, content)` is now `file(name, content).renameFile(name, newName)`.
+- `gist.fork()` returns a `GHGistSummary`, because GitHub leaves out the content there too.
+
+## Searches
+
+The builders with a method for each qualifier are gone. Write the terms as you do on the web page:
+
+```java
+for (GHRepositorySummary found : github.search().repositories().query("language:java stars:>100", q -> q.sort(GHRepositorySearchQuery.Sort.STARS))) {
+    System.out.println(found.getFullName());
+}
+for (GHCommitSearchResult found : github.search().commits().query("repo:hub4j/github-api author:octocat")) {
+    System.out.println(found.getRepository().getFullName() + " " + found.getCommit().getSha());
+}
+long people = github.search().users().query("type:user location:berlin").readTotalCount();
+```

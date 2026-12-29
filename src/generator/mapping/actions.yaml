@@ -1,0 +1,293 @@
+# GitHub Actions and checks: artifacts, secrets, variables, check runs, and the rest of workflows and runs.
+
+enums:
+  GHCheckRunAnnotationLevel:
+    doc: "How serious an annotation is."
+    values:
+      FAILURE: "An error."
+      NOTICE: "Information."
+      UNKNOWN: "A level that this version of the library does not know. You cannot send it."
+      WARNING: "A warning."
+  GHCheckRunConclusion:
+    doc: "How a check run ended."
+    values:
+      ACTION_REQUIRED: "Someone has to act on the site of the app."
+      CANCELLED: "Someone or something cancelled it."
+      FAILURE: "It failed."
+      NEUTRAL: "It neither failed nor succeeded."
+      SKIPPED: "It did not run."
+      STALE: "GitHub gave up on it, because it took too long. Only GitHub sets this."
+      SUCCESS: "It succeeded."
+      TIMED_OUT: "It took longer than its limit."
+      UNKNOWN: "A conclusion that this version of the library does not know. You cannot send it."
+  GHCheckRunStatus:
+    doc: "How far a check run got."
+    values:
+      COMPLETED: "It ended. See its conclusion."
+      IN_PROGRESS: "It is running."
+      PENDING: "It waits for another run. Only GitHub Actions sets this."
+      QUEUED: "It has not started."
+      REQUESTED: "GitHub received it, and has not queued it yet. Only GitHub Actions sets this."
+      UNKNOWN: "A status that this version of the library does not know. You cannot send it."
+      WAITING: "It waits for a rule of its environment. Only GitHub Actions sets this."
+
+types:
+  GHArtifact:
+    doc: "Files that a workflow run saved, in one zip file."
+    schemas: [artifact]
+    record: ArtifactRecord
+    reference: GHArtifactReference
+    address: "GHEndpoint.inRepository(root, {url}, \"actions\", \"artifacts\", {id})"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      url: {}
+      name: { doc: "Gets the name. Artifacts of different runs can have the same name.", returns: "the name" }
+      size_in_bytes: { doc: "Gets the size in bytes.", returns: "the size", type: Long }
+      digest: { doc: "Gets the hash of the zip file, for example {@code sha256:} and 64 digits.", returns: "the hash", nullWhen: "version 3 or older of upload-artifact made the artifact" }
+      expired: { doc: "Tells whether GitHub deleted the content because of its age.", returns: "true if the content is gone" }
+      created_at: { doc: "Gets when the run saved the artifact.", returns: "the time" }
+      updated_at: { doc: "Gets when the artifact last changed.", returns: "the time" }
+      expires_at: { doc: "Gets when GitHub deletes the content.", returns: "the time" }
+      workflow_run:
+        record: Run
+        recordDoc: "The run that saved the artifact."
+        fields:
+          id: { name: getWorkflowRunId, doc: "Gets the id of the run that saved the artifact, for {@link GHRepositoryReference#workflowRun(long)}.", returns: "the id" }
+          head_branch: { doc: "Gets the branch of the run.", returns: "the name" }
+          head_sha: { doc: "Gets the commit of the run.", returns: "the SHA" }
+          repository_id: { doc: "Gets the id of the repository of the workflow.", returns: "the id" }
+          head_repository_id: { doc: "Gets the id of the repository of the commit. If it is not the one of {@link #getRepositoryId()}, the code came from a fork, so do not trust the content.", returns: "the id" }
+  GHCheckRun:
+    doc: "The result of one check of a commit, which a GitHub App reports."
+    schemas: [check-run]
+    record: CheckRunRecord
+    reference: GHCheckRunReference
+    address: "GHEndpoint.inRepository(root, {url}, \"check-runs\", {id})"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      url: {}
+      name: { doc: "Gets the name of the check.", returns: "the name" }
+      app: { doc: "Gets the app that made the run.", returns: "the app", type: GHApp }
+      head_sha: { doc: "Gets the commit.", returns: "the SHA" }
+      external_id: { doc: "Gets the id that the app gave to the run.", returns: "the id" }
+      html_url: { doc: "Gets the address of the web page.", returns: "the address", type: "URI" }
+      details_url: { doc: "Gets the address of the details on the site of the app.", returns: "the address", type: "URI" }
+      status: { doc: "Gets how far the run got.", returns: "the status", enum: "GHCheckRunStatus" }
+      conclusion: { doc: "Gets how the run ended.", returns: "the conclusion", nullWhen: "it has not ended", enum: "GHCheckRunConclusion" }
+      started_at: { doc: "Gets when the run started.", returns: "the time", nullWhen: "it has not started" }
+      completed_at: { doc: "Gets when the run ended.", returns: "the time", nullWhen: "it has not ended" }
+      deployment: { doc: "Gets the deployment that the run belongs to.", returns: "the deployment", nullWhen: "the job of the run has no environment", type: GHDeploymentSummary }
+      output:
+        record: Output
+        recordDoc: "What the web page of the run shows."
+        fields:
+          title: { name: getOutputTitle, doc: "Gets the title of the output.", returns: "the title", nullWhen: "the app gave none" }
+          summary: { name: getOutputSummary, doc: "Gets the summary of the output, in Markdown.", returns: "the summary", nullWhen: "the app gave none" }
+          text: { name: getOutputText, doc: "Gets the details of the output, in Markdown.", returns: "the details", nullWhen: "the app gave none" }
+          annotations_count: { doc: "Gets how many annotations the run has.", returns: "the number" }
+          annotations_url: { doc: "Gets the address of the annotations in the API.", returns: "the address" }
+      check_suite:
+        record: Suite
+        recordDoc: "The suite that the run belongs to."
+        fields:
+          id: { name: getCheckSuiteId, doc: "Gets the id of the check suite.", returns: "the id" }
+  GHRepositoryPublicKey:
+    doc: "The key that encrypts the secrets of a repository for GitHub Actions. Encrypt with a sealed box of libsodium. The library does not encrypt."
+    schemas: [actions-public-key]
+    record: RepositoryPublicKeyRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      key: { doc: "Gets the key.", returns: "the key, in Base64" }
+      key_id: { doc: "Gets the id of the key. GitHub wants it back with each secret.", returns: "the id" }
+  GHRepositorySecret:
+    doc: "A secret of a repository for GitHub Actions. GitHub never sends the value, and it does not say in which repository the secret is. For the verbs, use {@link GHRepositoryReference#secret(String)}."
+    schemas: [actions-secret]
+    record: RepositorySecretRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      name: { doc: "Gets the name.", returns: "the name" }
+      created_at: { doc: "Gets when someone created the secret.", returns: "the time" }
+      updated_at: { doc: "Gets when the value last changed.", returns: "the time" }
+  GHRepositoryVariable:
+    doc: "A variable of a repository for GitHub Actions. GitHub does not say in which repository it is. For the verbs, use {@link GHRepositoryReference#variable(String)}."
+    schemas: [actions-variable]
+    record: RepositoryVariableRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      name: { doc: "Gets the name. GitHub writes it in upper case.", returns: "the name" }
+      value: { doc: "Gets the value.", returns: "the value" }
+      created_at: { doc: "Gets when someone created the variable.", returns: "the time" }
+      updated_at: { doc: "Gets when the variable last changed.", returns: "the time" }
+
+  GHPullRequestSummary:
+    actions:
+      convertToDraft: { doc: "Turns the pull request into a draft. Call {@link #read()} for the new state.", mutation: convertPullRequestToDraft, sends: { pullRequestId: summary.nodeId() } }
+      markReadyForReview: { doc: "Turns a draft into a pull request that is ready for review. Call {@link #read()} for the new state.", mutation: markPullRequestReadyForReview, sends: { pullRequestId: summary.nodeId() } }
+      enableAutoMerge: { doc: "Asks GitHub to merge the pull request as soon as all requirements are met. The repository has to allow it, and GitHub refuses if nothing holds the merge back. For a merge now, use {@link #merge()}.", mutation: enablePullRequestAutoMerge, sends: { pullRequestId: summary.nodeId() }, options: GHPullRequestAutoMergeOptions }
+
+options:
+  GHArtifactQuery:
+    doc: "Filters for artifacts."
+    operations: [actions/list-artifacts-for-repo, actions/list-workflow-run-artifacts]
+    values:
+      name: { doc: "Selects by name.", value: "the whole name" }
+  GHCheckRunAnnotationOptions:
+    doc: "Optional values for an annotation."
+    operations: [checks/create, checks/update]
+    path: [output, annotations]
+    required: [path, start_line, end_line, annotation_level, message]
+    values:
+      title: { doc: "Sets the title.", value: "the title, up to 255 characters" }
+      raw_details: { doc: "Sets the details.", param: details, value: "the details, up to 64 KB" }
+      start_column: { doc: "Sets the first column. GitHub accepts columns only if the annotation is on one line.", param: column, value: "the column, starting at 1" }
+      end_column: { doc: "Sets the last column. GitHub accepts columns only if the annotation is on one line.", param: column, value: "the column, starting at 1" }
+  GHCheckRunOutputOptions:
+    doc: "Optional values for the output of a check run."
+    operations: [checks/create, checks/update]
+    path: [output]
+    required: [title, summary]
+    values:
+      text: { doc: "Sets the details.", value: "the details, in Markdown, up to 65,535 characters" }
+      annotations: { name: annotation, doc: "Adds a remark on lines of a file. GitHub accepts 50 in one request. To add more, call {@link GHCheckRunReference#update} again: GitHub keeps the ones that it has.", append: true, options: GHCheckRunAnnotationOptions, parts: { path: "the path of the file", "int start_line": "the first line, starting at 1", "int end_line": "the last line", "GHCheckRunAnnotationLevel annotation_level": "how serious it is", message: "the text, up to 64 KB" } }
+      images: { name: image, doc: "Adds an image.", append: true, optional: caption, parts: { alt: "the text for people who cannot see the image", image_url: "the address of the image", caption: "a short description" } }
+  GHCheckRunCreateOptions:
+    doc: "Optional values for a new check run."
+    operations: [checks/create]
+    required: [name, head_sha]
+    values: &checkRun
+      status: { doc: "Sets how far the run got. GitHub needs a conclusion for {@code COMPLETED}.", value: "{@code QUEUED}, {@code IN_PROGRESS} or {@code COMPLETED}", enum: GHCheckRunStatus }
+      conclusion: { doc: "Sets how the run ended. This also sets the status to {@code COMPLETED}.", value: "the conclusion", enum: GHCheckRunConclusion }
+      started_at: { doc: "Sets when the run started.", param: time, value: "the time" }
+      completed_at: { doc: "Sets when the run ended. GitHub needs a conclusion with it.", param: time, value: "the time" }
+      details_url: { doc: "Sets the address of the details on your site. Without it, GitHub uses the home page of the app.", param: url, value: "the address" }
+      external_id: { doc: "Sets your own id for the run.", param: id, value: "the id", type: String }
+      output: { doc: "Sets what the web page of the run shows.", options: GHCheckRunOutputOptions, parts: { title: "the title", summary: "the summary, in Markdown, up to 65,535 characters" } }
+      actions: { name: action, doc: "Adds a button to the web page. GitHub accepts three. If someone clicks one, GitHub sends its identifier to your app.", append: true, parts: { label: "the text of the button, up to 20 characters", description: "what it does, up to 40 characters", identifier: "your name for the action, up to 20 characters" } }
+  GHCheckRunUpdateOptions:
+    doc: "Values to change on a check run."
+    operations: [checks/update]
+    values:
+      <<: *checkRun
+      name: { doc: "Renames the check.", value: "the new name" }
+  GHCheckRunQuery:
+    doc: "Filters for check runs."
+    operations: [checks/list-for-ref]
+    enums:
+      Filter:
+        doc: "Which runs of the same check count."
+        values:
+          ALL: "All of them."
+          LATEST: "The latest one."
+      Status:
+        doc: "Statuses to select."
+        values:
+          COMPLETED: "It ended."
+          IN_PROGRESS: "It is running."
+          QUEUED: "It has not started."
+    values:
+      app_id: { doc: "Selects by the GitHub App that made the run.", param: id, value: "the id of the app" }
+      check_name: { name: name, doc: "Selects by the name of the check.", value: "the whole name" }
+      filter: { doc: "Selects among runs of the same check. Without this, GitHub returns the latest one.", value: "which runs", enum: Filter }
+      status: { doc: "Selects by status.", value: "the status", enum: Status }
+  GHRepositoryVariableUpdateOptions:
+    doc: "Values to change on a variable."
+    operations: [actions/update-repo-variable]
+    values:
+      name: { doc: "Renames the variable. The reference that you call this on then leads nowhere.", value: "the new name" }
+      value: { doc: "Sets the value.", value: "the value" }
+
+references:
+  GHRepositoryReference:
+    nouns:
+      artifact: { to: GHArtifactReference, doc: "Gets one artifact.", key: "long id", value: "the id" }
+      artifacts: { to: GHArtifacts, doc: "Gets the artifacts of all workflow runs." }
+      checkRun: { to: GHCheckRunReference, doc: "Gets one check run.", key: "long id", value: "the id" }
+      checkRuns: { to: GHCheckRuns, doc: "Gets the check runs, to create one. For a list, use {@link GHCommitReference#checkRuns()}." }
+      publicKey: { to: GHRepositoryPublicKeyReference, doc: "Gets the key that encrypts secrets for GitHub Actions." }
+      secret: { to: GHRepositorySecretReference, doc: "Gets one secret for GitHub Actions.", key: "String name", value: "the name" }
+      variable: { to: GHRepositoryVariableReference, doc: "Gets one variable for GitHub Actions.", key: "String name", value: "the name" }
+      variables: { to: GHRepositoryVariables, doc: "Gets the variables for GitHub Actions." }
+  GHCommitReference:
+    nouns:
+      checkRuns: { to: GHCommitCheckRuns, doc: "Gets the check runs of the commit." }
+  GHWorkflowReference:
+    actions:
+      disable: { doc: "Stops new runs of the workflow. Runs that started go on.", operation: actions/disable-workflow }
+      enable: { doc: "Lets the workflow run again.", operation: actions/enable-workflow }
+  GHWorkflowRunReference:
+    nouns:
+      artifacts: { to: GHArtifacts, doc: "Gets the artifacts of this run.", endpoint: "endpoint().child(\"artifacts\")" }
+    actions:
+      approve: { doc: "Lets a run start that waits because its pull request comes from a new contributor.", operation: actions/approve-workflow-run }
+      forceCancel: { doc: "Cancels the run even if its jobs have conditions such as {@code always()} that keep it going. Use {@link #cancel()} first.", operation: actions/force-cancel-workflow-run }
+      rerunFailedJobs: { doc: "Asks GitHub to run the failed jobs and the jobs that depend on them again, as a new attempt.", operation: actions/re-run-workflow-failed-jobs, options: GHWorkflowRunRerunOptions }
+  GHArtifactReference:
+    doc: "The address of an artifact."
+    noun: artifact
+    type: GHArtifact
+    read: actions/get-artifact
+    raw: { operation: actions/download-artifact, child: zip, doc: "Reads the content as a zip file. GitHub answers 410 if the artifact has expired, which throws a {@link GHNotFoundException}." }
+    delete: actions/delete-artifact
+  GHCheckRunReference:
+    doc: "The address of a check run."
+    noun: check run
+    type: GHCheckRun
+    read: checks/get
+    update: checks/update
+    updateOptions: GHCheckRunUpdateOptions
+  GHRepositoryPublicKeyReference:
+    doc: "The address of the key that encrypts the secrets of a repository."
+    noun: key
+    type: GHRepositoryPublicKey
+    read: actions/get-repo-public-key
+  GHRepositorySecretReference:
+    doc: "The address of a secret of a repository."
+    noun: secret
+    type: GHRepositorySecret
+    read: actions/get-repo-secret
+    delete: actions/delete-repo-secret
+    actions:
+      replace: { doc: "Sets the value, and creates the secret if it does not exist. Encrypt the value first, with {@link GHRepositoryReference#publicKey()}. The library sends it as it is.", operation: actions/create-or-update-repo-secret, params: { encrypted_value: "the encrypted value, in Base64", key_id: "the id of the key, from {@link GHRepositoryPublicKey#getKeyId()}" } }
+  GHRepositoryVariableReference:
+    doc: "The address of a variable of a repository."
+    noun: variable
+    type: GHRepositoryVariable
+    read: actions/get-repo-variable
+    update: actions/update-repo-variable
+    updateOptions: GHRepositoryVariableUpdateOptions
+    delete: actions/delete-repo-variable
+
+collections:
+  GHArtifacts:
+    doc: "The artifacts of one workflow run, or of all runs in a repository."
+    noun: artifacts
+    item: GHArtifact
+    list: { operation: actions/list-artifacts-for-repo, options: GHArtifactQuery }
+  GHCheckRuns:
+    doc: "The check runs of one repository. GitHub does not list them all."
+    noun: check runs
+    create: { operation: checks/create, noun: a check run, type: GHCheckRun, options: GHCheckRunCreateOptions, doc: "Creates a check run. Only a GitHub App can do this.", params: { name: "the name of the check", head_sha: "the SHA of the commit" } }
+  GHCommitCheckRuns:
+    doc: "The check runs of one commit."
+    noun: check runs
+    item: GHCheckRun
+    list: { operation: checks/list-for-ref, options: GHCheckRunQuery, doc: "Gets the latest run of each check. For the earlier ones too, use {@code query(q -> q.filter(GHCheckRunQuery.Filter.ALL))}." }
+  GHRepositoryVariables:
+    doc: "The variables of one repository for GitHub Actions. GitHub sends at most 30 on each page."
+    noun: variables
+    item: GHRepositoryVariable
+    list: { operation: actions/list-repo-variables }
+    create: { operation: actions/create-repo-variable, noun: a variable, params: { name: "the name", value: "the value" } }
+
+omitted:
+  GHArtifact.archive_download_url: "It needs the credentials. Use readRaw."
+  GHCheckRun.pull_requests: "Later: needs a type for a pull request with only five fields."
+  GHRepositoryPublicKey.created_at: "GitHub sends it for deploy keys only."
+  GHRepositoryPublicKey.id: "The same."
+  GHRepositoryPublicKey.title: "The same."
+  GHRepositoryPublicKey.url: "The same."

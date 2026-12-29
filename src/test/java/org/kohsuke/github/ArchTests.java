@@ -24,6 +24,7 @@ import org.junit.Test;
 import org.kohsuke.github.GHDiscussion.Creator;
 import org.kohsuke.github.GHPullRequestCommitDetail.Commit;
 import org.kohsuke.github.GHPullRequestCommitDetail.CommitPointer;
+import org.kohsuke.github.function.InputStreamFunction;
 import org.kohsuke.github.internal.EnumUtils;
 
 import java.io.Closeable;
@@ -34,6 +35,7 @@ import java.lang.reflect.Field;
 import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.Locale;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -234,34 +236,6 @@ public class ArchTests {
     }
 
     /**
-     * Records hold the data and are not part of the API, so a change to a record must not be able to break callers.
-     */
-    @Test
-    public void testRecordsAreNotInTheApi() {
-        ArchCondition<JavaMember> exposeNoRecord = new ArchCondition<>("expose no internal record") {
-            @Override
-            public void check(JavaMember member, ConditionEvents events) {
-                Stream<JavaType> types = member instanceof JavaCodeUnit unit
-                        ? Stream.concat(Stream.of(unit.getReturnType()), unit.getParameterTypes().stream())
-                        : Stream.of(((JavaField) member).getType());
-                types.flatMap(type -> type.getAllInvolvedRawTypes().stream())
-                        .filter(type -> type.getPackageName().equals("org.kohsuke.github.internal.records"))
-                        .forEach(type -> events.add(SimpleConditionEvent.violated(member,
-                                member.getFullName() + " exposes " + type.getSimpleName())));
-            }
-        };
-        members().that()
-                .arePublic()
-                .or()
-                .areProtected()
-                .and()
-                .areDeclaredInClassesThat()
-                .resideOutsideOfPackage("org.kohsuke.github.internal..")
-                .should(exposeNoRecord)
-                .check(classFiles);
-    }
-
-    /**
      * Test naming conventions
      */
     @Test
@@ -335,7 +309,7 @@ public class ArchTests {
                 .doNotHaveFullyQualifiedName(GitHubBuilder.class.getName())
                 .and()
                 // compares the names of owners and repositories, not enums
-                .doNotHaveFullyQualifiedName(GHEndpoint.class.getName())
+                .doNotHaveFullyQualifiedName("org.kohsuke.github.v2.GHEndpoint")
                 .should(notUse(caseConversion))
                 .because("EnumUtils converts between enums and the values GitHub uses.");
 
@@ -417,6 +391,43 @@ public class ArchTests {
                         "Commons methods must be manually verified to be compatible with commons-io:2.4 or earlier and commons-lang3:3.9 or earlier.");
 
         onlyApprovedApacheCommonsMethods.check(classFiles);
+    }
+
+    /**
+     * The 2.x API shows only its own types, so a change to an internal class, a record or the old API cannot break its
+     * callers. One method takes the connection from the old API.
+     */
+    @Test
+    public void testV2ApiShowsOnlyItsOwnTypes() {
+        String api = "org.kohsuke.github.v2";
+        Set<String> shared = Set.of(InputStreamFunction.class.getName());
+        ArchCondition<JavaMember> showOnlyOwnTypes = new ArchCondition<>("show only types of the 2.x API") {
+            @Override
+            public void check(JavaMember member, ConditionEvents events) {
+                Stream<JavaType> types = member instanceof JavaCodeUnit unit
+                        ? Stream.concat(Stream.of(unit.getReturnType()), unit.getParameterTypes().stream())
+                        : Stream.of(((JavaField) member).getType());
+                types.flatMap(type -> type.getAllInvolvedRawTypes().stream())
+                        .filter(type -> type.getPackageName().startsWith("org.kohsuke.github"))
+                        .filter(type -> !type.getPackageName().equals(api) && !shared.contains(type.getName()))
+                        .forEach(type -> events.add(SimpleConditionEvent.violated(member,
+                                member.getFullName() + " shows " + type.getName())));
+            }
+        };
+        members().that()
+                .areDeclaredInClassesThat()
+                .resideInAPackage(api)
+                .and(new DescribedPredicate<JavaMember>("are public or protected") {
+                    @Override
+                    public boolean test(JavaMember member) {
+                        return member.getOwner().getModifiers().contains(JavaModifier.PUBLIC)
+                                && (member.getModifiers().contains(JavaModifier.PUBLIC)
+                                        || member.getModifiers().contains(JavaModifier.PROTECTED))
+                                && !member.getFullName().equals(api + ".GitHub.of(org.kohsuke.github.GitHub)");
+                    }
+                })
+                .should(showOnlyOwnTypes)
+                .check(classFiles);
     }
 
     /**

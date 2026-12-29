@@ -189,15 +189,15 @@ long total = repo.branches().readTotalCount();                                 /
 
 ### Pages
 
-The page size is part of the query. A query without one gets the default of the connection:
+The page size is part of the query. A query without one gets the default of the `GitHub`, which never changes:
 
 ```java
-new GitHubBuilder().build();                                 // 100, the most that GitHub allows
-new GitHubBuilder().withDefaultPageSize(50).build();
-new GitHubBuilder().withoutDefaultPageSize().build();        // the library sends no size, and GitHub uses 30
+GitHub.of(connection);                                       // 100, the most that GitHub allows
+GitHub small = github.withDefaultPageSize(50);               // a copy
+GitHub plain = github.withoutDefaultPageSize();              // the library sends no size, and GitHub uses 30
 ```
 
-`github.getDefaultPageSize()` returns an `Optional<Integer>`. The setting has no effect on the methods from 1.x.
+`github.getDefaultPageSize()` returns an `Optional<Integer>`.
 
 Lists without filters take a `GHPageQuery`, which has only the page size.
 
@@ -368,7 +368,7 @@ add methods.
 
 ## Records inside
 
-Each class wraps a record from `org.kohsuke.github.internal.records`. The record has the fields of GitHub's schema that the mapping
+Each class wraps a record from `org.kohsuke.github.v2.internal.records`. The record has the fields of GitHub's schema that the mapping
 uses. It is `public` because Java requires that across packages, but it is not part of the API:
 
 ```java
@@ -404,6 +404,18 @@ A name that is empty, `.` or `..`, or has such a part, throws before any request
 - `PagedIterable.of(items)`, `PagedQuery.of(items)`, `GHSearchResults.of(items)`, and public constructors for pages and exceptions
 - `options.matches(...)`, which accepts a lambda or an instance: `argThat(closed::matches)`
 
+## Beside the old API
+
+The new API is in `org.kohsuke.github.v2`, and no class of the old API changed for it. `GitHub.of(connection)` is the way in. It takes the old
+`GitHub`, so both APIs share the credentials, the rate limit checks and the HTTP client. A Jenkins plugin that gets a `GitHub` from another plugin can
+move to the new API by itself.
+
+- **Two packages.** `org.kohsuke.github.v2` has what callers use. `org.kohsuke.github.v2.internal.records` has the data.
+- **The engine is shared.** `GHEndpoint` calls `org.kohsuke.github.internal`, and no other class of the new API sends requests.
+- **Helpers have no `public`.** They stay in the package of the API, because a move to an internal package would make them public.
+- **Tests guard this.** One fails if a public method shows a type from another package of this library. `GitHub.of` and `InputStreamFunction` are the
+  exceptions. Another fails if a class becomes public and neither the mapping nor the list in the test names it.
+
 ## How the code fits together
 
 | Class | Job |
@@ -424,9 +436,7 @@ The base classes are public with package-private constructors. Public methods in
 
 Repository, pull request, issue, label, user, organization, commit and issue comment. Then the probes: file contents, releases with their
 assets, workflow runs with attempts, jobs and logs, branches with their protection, the timeline of an issue, collaborators, the searches for
-issues and code, and two webhook payloads. It sits beside the old API in `org.kohsuke.github`.
-
-New types whose final name is taken have a temporary `V2` suffix, such as `GHPullRequestV2`. The documents use the final names.
+issues and code, and two webhook payloads.
 
 ## Probes
 
@@ -472,7 +482,6 @@ These came up and are not solved:
   repository when you create a fork. It breaks rule 7. The code is shared with the old API.
 - **An upload loads the whole file into memory.** This also comes from shared code.
 - **`GHWorkflowRun` and `GHWorkflowRunAttempt` have no common type.** `GHIssueOrPullRequest` is the example if callers need one.
-- **Teams and apps are only names** in a protection and in a timeline, until they have types.
 - **The writes of branch protection ran only against a fake server.**
 - **`check_suite`, `pull_requests` and `head_commit` of a run** need types for objects with a few fields or no address.
 - **An installation of an enterprise app** has an enterprise as its account. The library shows only its id and its web address.
@@ -521,7 +530,6 @@ This follows rc.9, which has the package move, Java 17 and unchecked exceptions.
 ## Open questions
 
 1. **Should ids be `String`?** They are `Long` now. No caller calculates with them. This must be final before 2.0.
-2. **Must 1.x and 2.x share one connection?** Jenkins plugins pass a `GitHub` to each other.
 
 ## What changed after the critique
 

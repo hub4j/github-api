@@ -1,24 +1,26 @@
 package org.kohsuke.github.generator;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.Test;
-import org.kohsuke.github.GHLabel;
-import org.kohsuke.github.GHPageQuery;
-import org.kohsuke.github.GHQuery;
-import org.kohsuke.github.GHSnapshot;
-import org.kohsuke.github.GHTimelineItem;
-import org.kohsuke.github.GitHub;
 import org.kohsuke.github.GitHubBuilder;
-import org.kohsuke.github.PagedIterableV2;
 import org.kohsuke.github.connector.GitHubConnectorRequest;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
 import org.kohsuke.github.function.InputStreamFunction;
+import org.kohsuke.github.v2.GHLabel;
+import org.kohsuke.github.v2.GHPageQuery;
+import org.kohsuke.github.v2.GHQuery;
+import org.kohsuke.github.v2.GHSnapshot;
+import org.kohsuke.github.v2.GitHub;
+import org.kohsuke.github.v2.PagedIterable;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -37,12 +39,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -69,16 +74,31 @@ public class GeneratedCodeTest {
         }
     }
 
+    /** Marks a class that we call again below another parent. */
+    private static final String ELSEWHERE = " elsewhere ";
+
     private static final Instant TIME = Instant.parse("2026-01-02T03:04:05Z");
 
-    /** Every login is "o", every repository is "r", and other keys have the value that {@link #argument} gives. */
+    /**
+     * The first name in an address is "o", and its repository is "r". Other keys have the value that {@link #argument}
+     * gives, also if one key is an owner with a repository.
+     */
     private static String address(String template) {
-        return template.replace("collaborators/{username}", "collaborators/text")
-                .replaceAll("\\{(owner|org|username)}", "o")
-                .replace("{repo}", "r")
+        return template.replaceFirst("^/(users|orgs)/\\{\\w+}", "/$1/o")
+                .replaceFirst("^/(repos|user/starred)/\\{owner}/\\{repo}", "/$1/o/r")
+                .replace("{owner}/{repo}", "text")
+                .replace("{basehead}", "text...text")
                 .replace("{workflow_id}", "text") // a file name or an id, and the file name comes first
+                .replace("{gist_id}", "text") // the only id that is no number
                 .replaceAll("\\{\\w+_(number|id)}", "7")
                 .replaceAll("\\{\\w+}", "text");
+    }
+
+    /** Gets the operations that do the same below another parent. */
+    private static List<String> also(Mapping mapping, String type) {
+        return mapping.references().containsKey(type)
+                ? mapping.references().get(type).also()
+                : mapping.collections().get(type).also();
     }
 
     private static Object argument(Class<?> type) {
@@ -95,9 +115,12 @@ public class GeneratedCodeTest {
         arguments.put(byte[].class, text);
         arguments.put(int.class, 7);
         arguments.put(long.class, 7L);
+        arguments.put(long[].class, new long[]{ 7 });
         arguments.put(InputStream.class, new ByteArrayInputStream(text));
         arguments.put(InputStreamFunction.class, reader);
         arguments.put(Instant.class, TIME);
+        arguments.put(Object.class, "text");
+        arguments.put(Map.class, Map.of("text", "text"));
         arguments.put(String.class, "text");
         arguments.put(String[].class, new String[]{ "a", "b" });
         return arguments.get(type);
@@ -164,8 +187,14 @@ public class GeneratedCodeTest {
                     UnsupportedOperationException.class,
                     list::clear);
             checkValue(getter, list.iterator().next(), sent);
+        } else if (value instanceof Boolean && sent.contains("1")) {
+            assertThat(getter, value, is(true));
+        } else if (value instanceof Map<?, ?> map) {
+            assertThrows(getter + " returns a map that cannot change", UnsupportedOperationException.class, map::clear);
+            checkValue(getter, map.get("key"), sent);
         } else if (value instanceof Enum<?> constant) {
-            assertThat(getter, constant.name(), anyOf(equalTo("UNKNOWN"), in(sent)));
+            boolean undocumented = sent.stream().anyMatch(text -> text.startsWith("TEXT_"));
+            assertThat(getter, constant.name(), undocumented ? equalTo("UNKNOWN") : in(sent));
         } else if (!value.getClass().getPackageName().equals(GHLabel.class.getPackageName())) {
             assertThat(getter, value.toString().toUpperCase(Locale.ROOT).replace('-', '_'), in(sent));
         }
@@ -173,7 +202,7 @@ public class GeneratedCodeTest {
 
     private static void collect(JsonNode node, List<String> values) {
         if (node.isValueNode()) {
-            values.add(node.asText().toUpperCase(Locale.ROOT).replace('-', '_'));
+            values.add(node.asText().replace("+1", "plus_one").toUpperCase(Locale.ROOT).replace('-', '_'));
         }
         node.forEach(child -> collect(child, values));
     }
@@ -182,7 +211,7 @@ public class GeneratedCodeTest {
         return mapping.collections()
                 .entrySet()
                 .stream()
-                .filter(entry -> simpleName(mapping, entry.getKey()).equals(simpleName))
+                .filter(entry -> entry.getKey().equals(simpleName))
                 .map(Map.Entry::getValue)
                 .findFirst()
                 .orElse(null);
@@ -196,7 +225,7 @@ public class GeneratedCodeTest {
             Map<String, JsonNode> expected) {
         JsonNode item = schema.has("items") ? schema.get("items") : schema;
         if (field.doc() != null) {
-            boolean yesOrNo = schema.path("type").asText().equals("boolean");
+            boolean yesOrNo = "Boolean".equals(field.type()) || schema.path("type").asText().equals("boolean");
             expected.put(CodeGenerator.getterName(key, field, yesOrNo ? "Boolean" : ""), value);
         }
         if (field.present() != null) {
@@ -228,15 +257,20 @@ public class GeneratedCodeTest {
     private static boolean isNoun(Mapping mapping, Method method) {
         String type = method.getReturnType().getSimpleName();
         return Stream.concat(mapping.references().keySet().stream(), mapping.collections().keySet().stream())
-                .anyMatch(name -> simpleName(mapping, name).equals(type));
+                .anyMatch(name -> name.equals(type));
     }
 
-    private static Class<?> javaClass(Mapping mapping, String name) throws ClassNotFoundException {
-        return Class.forName(GHLabel.class.getPackageName() + "." + mapping.temporaryNames().getOrDefault(name, name));
+    /** Tells whether a list holds several types, and Jackson chooses one by a value that each has to have. */
+    private static boolean isOneOfSeveral(Class<?> type) {
+        return type != null && (type.isAnnotationPresent(JsonTypeInfo.class) || isOneOfSeveral(type.getSuperclass()));
+    }
+
+    private static Class<?> javaClass(String name) throws ClassNotFoundException {
+        return Class.forName(GHLabel.class.getPackageName() + "." + name);
     }
 
     private static Mapping mapping() throws Exception {
-        return Mapping.parse(Files.readString(Path.of("src/generator/mapping.yaml")));
+        return Mapping.read(CodeGenerator.MAPPING);
     }
 
     /** Compares options the way that a caller's Mockito matcher does. */
@@ -250,7 +284,7 @@ public class GeneratedCodeTest {
 
     private static Map<String, String> operations(Mapping.Collection spec, boolean paged, boolean search) {
         Map<String, String> operations = new TreeMap<>();
-        if (!search) {
+        if (spec.list() != null && !search) {
             operations.put("items", spec.list().operation());
         }
         if (paged) {
@@ -265,6 +299,7 @@ public class GeneratedCodeTest {
         if (spec.remove() != null) {
             operations.put("remove", spec.remove().operation());
         }
+        spec.actions().forEach((name, action) -> operations.put(name, action.operation()));
         return operations;
     }
 
@@ -299,18 +334,28 @@ public class GeneratedCodeTest {
                 .toList();
     }
 
-    /** Parts and items of a timeline need more than their own JSON, so they are made from their record. */
+    /**
+     * Parts and items of a list with several types need more than their own JSON, so they are made from their record.
+     */
     private static Object read(Class<?> type, Mapping.Type spec, JsonNode json) throws Exception {
-        if (!spec.isPart() && !GHTimelineItem.class.isAssignableFrom(type)) {
-            return GitHub.getMappingObjectReader().forType(type).readValue(json.toString());
+        if (!spec.isPart() && !isOneOfSeveral(type)) {
+            return GitHub.getMappingObjectReader(ObjectReader.class).forType(type).readValue(json.toString());
         }
         Class<?> record = Class.forName(CodeGenerator.RECORDS + "." + spec.record());
-        Object data = GitHub.getMappingObjectReader().forType(record).readValue(json.toString());
+        JsonNode sent = spec.row() ? row(spec, json) : json;
+        Object data = GitHub.getMappingObjectReader(ObjectReader.class).forType(record).readValue(sent.toString());
         var constructor = type.getDeclaredConstructors()[0];
         constructor.setAccessible(true);
         return constructor.getParameterCount() == 1
                 ? constructor.newInstance(data)
                 : constructor.newInstance(GitHub.offline(), data);
+    }
+
+    /** GitHub sends some objects as a list of values. */
+    private static JsonNode row(Mapping.Type type, JsonNode json) {
+        ArrayNode row = JsonNodeFactory.instance.arrayNode();
+        type.fields().keySet().stream().filter(json::has).forEach(field -> row.add(json.get(field)));
+        return row;
     }
 
     /** Makes a value for a field. References to other schemas become an empty object. */
@@ -326,11 +371,26 @@ public class GeneratedCodeTest {
                             sample(name + "-" + key, schema.path("properties").get(key), child)));
             return object;
         }
+        if ("map".equals(field.type())) {
+            return json.objectNode().put("key", "value");
+        }
+        if (schema.path("additionalProperties").isObject() || "JSON".equals(field.type())) {
+            return json.objectNode().set("key", json.objectNode());
+        }
+        if ("Long".equals(field.type())) {
+            return json.textNode("7"); // GitHub writes some ids as text
+        }
         if ("encoding".equals(name)) {
             return json.textNode("base64");
         }
+        if ("Boolean".equals(field.type())) {
+            return json.textNode("1");
+        }
         if ("bytes".equals(field.type())) {
             return json.binaryNode("bytes".getBytes(StandardCharsets.UTF_8));
+        }
+        if ("Object".equals(field.type())) {
+            return json.textNode("text-" + name);
         }
         if (field.type() != null && field.type().startsWith("GH")) {
             return json.objectNode();
@@ -339,7 +399,10 @@ public class GeneratedCodeTest {
             return json.textNode(TIME.toString());
         }
         if (schema.has("enum")) {
-            return schema.get("enum").get(0);
+            return StreamSupport.stream(schema.get("enum").spliterator(), false)
+                    .filter(value -> value.asText().matches(".*[a-z]-[a-z].*"))
+                    .findFirst()
+                    .orElse(schema.get("enum").get(0));
         }
         return switch (schema.path("type").asText()) {
             case "boolean" -> json.booleanNode(true);
@@ -351,13 +414,75 @@ public class GeneratedCodeTest {
         };
     }
 
+    /** Gets the JSON for the value that {@link #argument} gives. */
+    private static String sentValue(Mapping mapping, String type) {
+        return switch (type) {
+            case "", "String" -> "\"text\"";
+            case "byte[]" -> "\"dGV4dA==\"";
+            case "int", "long" -> "7";
+            default ->
+                "\"" + new TreeSet<>(mapping.enums().get(type).values().keySet()).first().toLowerCase(Locale.ROOT)
+                        + "\"";
+        };
+    }
+
     /** Calls a setter for one value, for a key and a value, or for the parts of an object. */
     private static void set(Object options, Method setter) {
         call(options, setter, Arrays.stream(setter.getParameterTypes()).map(type -> argument(type)).toArray());
     }
 
-    private static String simpleName(Mapping mapping, String name) {
-        return mapping.temporaryNames().getOrDefault(name, name);
+    /** Gets the name that the thing has in each address, such as {@code hooks}. */
+    private static String thing(Mapping mapping, OpenApi openApi, String type) {
+        List<String> operations = mapping.references().containsKey(type)
+                ? mapping.references().get(type).operations()
+                : mapping.collections().get(type).operations();
+        return openApi.operation(operations.get(0)).thing();
+    }
+
+    /**
+     * A public class is a promise to callers. The mapping lists the generated ones, and this test lists the others. If
+     * it fails, the new class belongs in the API and in this list, or it should not be public.
+     *
+     * @throws IOException
+     *             if a source file cannot be read
+     */
+    @Test
+    public void everyOtherPublicClassIsIntended() throws IOException {
+        List<String> written = new ArrayList<>();
+        try (Stream<Path> files = Files.list(CodeGenerator.SOURCES)) {
+            for (Path file : files.filter(Files::isRegularFile).sorted().toList()) {
+                String name = file.getFileName().toString();
+                String source = Files.readString(file);
+                if (!source.startsWith("// Generated") && Pattern.compile("(?m)^public ").matcher(source).find()) {
+                    written.add(name.replace(".java", ""));
+                }
+            }
+        }
+        assertThat(written,
+                containsInAnyOrder("CountedQuery",
+                        "GHCollection",
+                        "GHCounted",
+                        "GHCountedCollection",
+                        "GHException",
+                        "GHIssueOrPullRequest",
+                        "GHNotFoundException",
+                        "GHOptions",
+                        "GHPage",
+                        "GHPageQuery",
+                        "GHPages",
+                        "GHPullRequestAutoMergeOptions",
+                        "GHQuery",
+                        "GHReference",
+                        "GHSearch",
+                        "GHSearchPage",
+                        "GHSearchPages",
+                        "GHSearchResults",
+                        "GHSnapshot",
+                        "GHWebhookDelivery",
+                        "GitHub",
+                        "HttpException",
+                        "PagedIterable",
+                        "PagedQuery"));
     }
 
     /**
@@ -371,8 +496,8 @@ public class GeneratedCodeTest {
         Mapping mapping = mapping();
         OpenApi openApi = openApi();
         for (Map.Entry<String, Mapping.Type> entry : mapping.types().entrySet()) {
-            Class<?> type = javaClass(mapping, entry.getKey());
-            Map<String, JsonNode> schema = openApi.fields(entry.getValue().schemas().get(0));
+            Class<?> type = javaClass(entry.getKey());
+            Map<String, JsonNode> schema = openApi.fields(entry.getValue(), entry.getValue().schemas().get(0));
             Map<String, Mapping.Field> fields = fields(mapping, entry.getValue());
             ObjectNode json = JsonNodeFactory.instance.objectNode();
             fields.forEach((key, field) -> json.set(key, sample(key, schema.get(key), field)));
@@ -409,7 +534,11 @@ public class GeneratedCodeTest {
             for (Method getter : getters) {
                 List<String> sent = new ArrayList<>();
                 collect(expected.get(getter.getName()), sent);
-                checkValue(getter.toString(), call(full, getter), sent);
+                Object value = call(full, getter);
+                if (value instanceof String && expected.get(getter.getName()).isObject()) {
+                    sent.add(expected.get(getter.getName()).toString().toUpperCase(Locale.ROOT)); // the JSON itself
+                }
+                checkValue(getter.toString(), value, sent);
                 if (wrapped.contains(getter.getName())) {
                     continue; // its own fields are missing, and it is there
                 }
@@ -431,7 +560,7 @@ public class GeneratedCodeTest {
         Mapping mapping = mapping();
         OpenApi openApi = openApi();
         for (Map.Entry<String, Mapping.Options> entry : mapping.options().entrySet()) {
-            Class<?> type = javaClass(mapping, entry.getKey());
+            Class<?> type = javaClass(entry.getKey());
             Map<String, JsonNode> values = openApi.values(entry.getValue().operations().get(0),
                     entry.getValue().path());
             List<String> sent = new ArrayList<>();
@@ -447,6 +576,10 @@ public class GeneratedCodeTest {
                 String text = options.toString();
                 String name = text.substring(text.indexOf('{') + 1, text.indexOf('='));
                 assertThat(method.toString(), values, hasKey(name));
+                String inside = text.replaceFirst("^\\w+\\{(\\w+)=\\{(\\w+)=.*", "$1.$2");
+                if (entry.getValue().values().containsKey(inside)) {
+                    name = inside;
+                }
                 assertThat(method.toString(), text.endsWith("=null}"), is(clear));
                 sent.add(name);
                 Class<?> parameter = clear ? void.class : method.getParameterTypes()[0];
@@ -474,25 +607,51 @@ public class GeneratedCodeTest {
         List<GitHubConnectorRequest> requests = new ArrayList<>();
         List<String> bodies = new ArrayList<>();
         String[] answer = { "" };
-        GitHub gitHub = new GitHubBuilder().withConnector((GitHubConnectorRequest request) -> {
+        GitHub gitHub = GitHub.of(new GitHubBuilder().withConnector((GitHubConnectorRequest request) -> {
             requests.add(request);
             bodies.add(request.hasBody() ? new String(request.body().readAllBytes(), StandardCharsets.UTF_8) : "");
             return new Answer(request, answer[0]);
-        }).build();
+        }).build());
 
         Map<String, Object> targets = new TreeMap<>();
-        Deque<Object> open = new ArrayDeque<>(List.of(gitHub.user("o"),
+        Deque<Object> open = new ArrayDeque<>(List.of(gitHub.app(),
+                gitHub.app("text"),
+                gitHub.appManifest("text"),
+                gitHub.installation(),
+                gitHub.license("text"),
+                gitHub.licenses(),
+                gitHub.markdown(),
+                gitHub.marketplace(),
+                gitHub.meta(),
+                gitHub.rateLimit(),
+                gitHub.user("o"),
                 gitHub.myself(),
                 gitHub.organization("o"),
                 gitHub.repository("o/r"),
+                gitHub.events(),
+                gitHub.gist("text"),
+                gitHub.notification(7),
+                gitHub.notifications(),
                 gitHub.search().code(),
-                gitHub.search().issues()));
+                gitHub.search().commits(),
+                gitHub.search().issues(),
+                gitHub.search().repositories(),
+                gitHub.search().users()));
         while (!open.isEmpty()) {
             Object target = open.pop();
-            if (targets.putIfAbsent(target.getClass().getSimpleName(), target) != null) {
-                continue;
+            String tested = target.getClass().getSimpleName();
+            if (targets.containsKey(tested)) {
+                if (also(mapping, tested).isEmpty()) {
+                    continue;
+                }
+                tested += ELSEWHERE + targets.size();
             }
-            for (Method noun : publicMethods(target.getClass())) {
+            targets.put(tested, target);
+            // a noun without a key can have the address of a default, which GitHub does not list
+            List<Method> withKeyFirst = publicMethods(target.getClass()).stream()
+                    .sorted(Comparator.comparing(Method::getParameterCount).reversed())
+                    .toList();
+            for (Method noun : withKeyFirst) {
                 if (isNoun(mapping, noun)) {
                     open.add(call(target,
                             noun,
@@ -503,49 +662,73 @@ public class GeneratedCodeTest {
         assertThat("nouns send no request", requests, empty());
 
         Map<String, Map<String, String>> operations = new TreeMap<>();
-        mapping.references().forEach((name, spec) -> operations.put(simpleName(mapping, name), operations(spec)));
+        mapping.references().forEach((name, spec) -> operations.put(name, operations(spec)));
         mapping.collections().forEach((name, spec) -> {
-            OpenApi.Operation list = openApi.operation(spec.list().operation());
-            operations.put(simpleName(mapping, name), operations(spec, list.paging() != null, list.search()));
+            OpenApi.Operation list = openApi.operation(spec.operation());
+            operations.put(name, operations(spec, list.paging() != null, list.search()));
         });
-        assertThat("every reference and collection can be reached", targets.keySet(), equalTo(operations.keySet()));
+        assertThat("every reference and collection can be reached",
+                targets.keySet().stream().filter(name -> !name.contains(ELSEWHERE)).collect(Collectors.toSet()),
+                equalTo(operations.keySet()));
 
+        Set<String> elsewhere = new TreeSet<>();
         for (Map.Entry<String, Object> target : targets.entrySet()) {
+            String tested = target.getKey().replaceFirst(ELSEWHERE + ".*", "");
             Set<String> called = new TreeSet<>();
             for (Method verb : publicMethods(target.getValue().getClass())) {
                 if (isNoun(mapping, verb)) {
                     continue;
                 }
-                String id = operations.get(target.getKey()).get(verb.getName());
+                String id = operations.get(tested).get(verb.getName());
                 assertThat(verb + " is in the mapping", id, notNullValue());
                 OpenApi.Operation operation = openApi.operation(id);
                 requests.clear();
                 bodies.clear();
                 boolean list = operation.list() || List.of("items", "query").contains(verb.getName());
-                answer[0] = verb.getReturnType() == void.class
-                        ? ""
-                        : operation.itemsKey() != null
-                                ? "{\"total_count\":0,\"" + operation.itemsKey() + "\":[]}"
-                                : list ? "[]" : "{}";
+                Mapping.Collection collection = collection(mapping, tested);
+                Mapping.Within within = collection == null || collection.list() == null
+                        ? null
+                        : collection.list().within();
+                answer[0] = within != null
+                        ? "{\"" + within.items() + "\":[]}"
+                        : verb.getReturnType() == void.class
+                                ? ""
+                                : operation.itemsKey() != null
+                                        ? "{\"total_count\":0,\"" + operation.itemsKey() + "\":[]}"
+                                        : list ? "[]" : "{}";
 
                 List<String> keys = new ArrayList<>();
                 Object result = call(target.getValue(), verb, arguments(verb, keys));
-                if (result instanceof PagedIterableV2<?>) {
+                if (result instanceof PagedIterable<?>) {
                     Iterable<?> items = (Iterable<?>) result;
                     assertThat(verb + " waits for the first item", requests, empty());
                     assertThat(items.iterator().hasNext(), is(false));
                 }
 
                 assertThat(verb.toString(), requests, hasSize(1));
-                Mapping.Collection collection = collection(mapping, target.getKey());
                 Mapping.Create create = collection != null && collection.create() != null
                         && collection.create().verb().equals(verb.getName()) ? collection.create() : null;
-                String path = create != null && create.key() != null
-                        ? address(openApi.operation(collection.list().operation()).path()) + "/text"
-                        : address(operation.path());
-                assertThat(verb.toString(),
-                        requests.get(0).method().toLowerCase(Locale.ROOT) + " " + requests.get(0).url().getPath(),
-                        equalTo(operation.method() + " " + path));
+                String path = address(operation.path());
+                if (create != null && openApi.operation(collection.operation()).path().equals(operation.path())
+                        && create.key() != null) {
+                    path += "/text"; // the new object is below the target, and GitHub has one name for both
+                }
+                Mapping.Reference reference = mapping.references().get(target.getKey());
+                if (verb.getName().equals("readRaw") && reference.raw().child() != null) {
+                    path = path.replaceFirst("text$", reference.raw().child());
+                }
+                String line = requests.get(0).method().toLowerCase(Locale.ROOT) + " " + requests.get(0).url().getPath();
+                Optional<String> other = also(mapping, tested).stream()
+                        .filter(also -> openApi.operation(also)
+                                .task(thing(mapping, openApi, tested))
+                                .equals(operation.task(thing(mapping, openApi, tested)))
+                                && line.equals(operation.method() + " " + address(openApi.operation(also).path())))
+                        .findFirst();
+                if (other.isPresent()) {
+                    elsewhere.add(other.get());
+                } else {
+                    assertThat(verb.toString(), line, equalTo(operation.method() + " " + path));
+                }
                 String sent = requests.get(0).url().getQuery() + bodies.get(0);
                 if (List.of(verb.getParameterTypes()).contains(Consumer.class)) {
                     assertThat(verb + " uses the options", keys, not(empty()));
@@ -553,19 +736,30 @@ public class GeneratedCodeTest {
                 keys.forEach(key -> assertThat(verb.toString(), sent, containsString(key)));
                 if (create != null) {
                     for (String param : create.params().keySet()) {
-                        String name = param.substring(param.indexOf(' ') + 1);
-                        String value = param.startsWith("byte[] ") ? "dGV4dA==" : "text";
+                        String name = param.replaceFirst(".*[ .]", "");
+                        if (create.sends().containsKey(name)) {
+                            assertThat(verb.toString(), sent, containsString("\"" + name + "\":"));
+                            continue; // its form differs from the argument
+                        }
+                        String value = sentValue(mapping, param.substring(0, param.lastIndexOf(' ') + 1).strip());
                         assertThat(verb.toString(),
                                 sent,
-                                containsString(
-                                        create.upload() ? name + "=" + value : "\"" + name + "\":\"" + value + "\""));
+                                containsString(create.upload()
+                                        ? name + "=" + value.replace("\"", "")
+                                        : "\"" + name + "\":" + value));
                     }
                 } else if (verb.getName().equals("add")) {
                     assertThat(sent, containsString("\"" + collection.add().key() + "\":[\"a\",\"b\"]"));
                 }
                 called.add(verb.getName());
             }
-            assertThat(target.getKey(), called, equalTo(operations.get(target.getKey()).keySet()));
+            assertThat(target.getKey(), called, equalTo(operations.get(tested).keySet()));
         }
+        assertThat("every verb works below each parent",
+                elsewhere,
+                equalTo(operations.keySet()
+                        .stream()
+                        .flatMap(name -> also(mapping, name).stream())
+                        .collect(Collectors.toCollection(TreeSet::new))));
     }
 }

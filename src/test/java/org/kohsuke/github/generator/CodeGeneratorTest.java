@@ -37,9 +37,17 @@ public class CodeGeneratorTest {
                 "is_template": {"type": "boolean"},
                 "members_can_fork": {"type": "boolean"},
                 "+1": {"type": "integer"},
+                "reaction": {"type": "string", "enum": ["+1", "-1", "long-one", "heart"]},
                 "level": {"$ref": "#/components/schemas/level"},
+                "levels": {"type": "array", "items": {"type": "string", "enum": ["LOW", "HIGH"]}},
+                "marks": {"type": "array", "items": {"type": "string", "enum": ["+1", "TeamLead"]}},
+                "parts": {"type": "object", "additionalProperties": {"type": "object",
+                  "properties": {"note": {"type": "string"}}}},
+                "payload": {"oneOf": [{"type": "object"}, {"type": "string"}]},
+                "number": {"type": "string"},
                 "secret": {"type": "string"}}},
               "level": {"type": "string", "enum": ["LOW", "HIGH"]},
+              "week": {"type": "array", "items": {"type": "integer"}},
               "detail": {"type": "object", "properties": {"note": {"type": "string"}, "extra": {"type": "string"}}},
               "nullable-person": {"properties": {"login": {"type": "string"}}},
               "person": {"properties": {"login": {"type": "string", "example": "x"}}}}},
@@ -49,6 +57,7 @@ public class CodeGeneratorTest {
                  {"name": "since", "in": "query", "schema": {"type": "string", "format": "date-time"}},
                  {"name": "page", "in": "query", "schema": {"type": "integer"}}]},
                "post": {"operationId": "things/create", "requestBody": {"content": {"application/json": {"schema": {
+                 "oneOf": [{"properties": {"policy": {"enum": ["all"]}}}],
                  "required": ["name"], "properties": {
                    "name": {"type": "string"},
                    "note": {"type": "string"},
@@ -57,6 +66,9 @@ public class CodeGeneratorTest {
                    "number": {"oneOf": [{"type": "string"}, {"type": "integer"}]},
                    "title": {"type": "string", "enum": ["PR_TITLE", "BLANK"]},
                    "policy": {"type": "string", "enum": ["all", "members_only"]},
+                   "side": {"type": "string", "enum": ["LEFT", "RIGHT", "side"]},
+                   "ids": {"type": "array", "items": {"type": "integer"}},
+                   "level": {"type": "string", "enum": ["all", "2fa_off"]},
                    "tags": {"type": "array", "items": {"type": "string"}}}}}}}}}}}
             """;
 
@@ -97,7 +109,16 @@ public class CodeGeneratorTest {
 
     private static String thing(String fields, String file) throws IOException {
         return generate(PERSON + "  GHThing:\n    doc: \"A thing.\"\n    schemas: [thing]\n    record: ThingRecord\n"
-                + "    fields:\n" + fields + "enums:\n  GHIssueStateReason: { external: true }\n").get(file);
+                + "    fields:\n" + fields
+                + "enums:\n  GHLevel: { doc: \"A level.\", values: { LOW: \"Low.\", NOT_PLANNED: \"No.\" } }\n"
+                + "  GHMark: { doc: \"x\", values: { HEART: \"x\", LONG_ONE: \"x\", MINUS_ONE: \"x\", PLUS_ONE: \"x\" } }\n")
+                .get(file);
+    }
+
+    private static String uncovered(String yaml, List<String> oldApi) throws IOException {
+        Mapping mapping = Mapping.parse(yaml);
+        return new CodeGenerator(new OpenApi(OpenApi.extract(new ObjectMapper().readTree(DESCRIPTION), mapping)),
+                mapping).uncovered(oldApi);
     }
 
     private static String unmapped(String yaml) throws IOException {
@@ -153,6 +174,9 @@ public class CodeGeneratorTest {
         assertThat("unmapped.txt is out of date",
                 read(CodeGenerator.UNMAPPED),
                 equalTo(CodeGenerator.fromRepository().unmapped()));
+        assertThat("uncovered.txt is out of date",
+                read(CodeGenerator.UNCOVERED),
+                equalTo(CodeGenerator.fromRepository().uncovered(Files.readAllLines(CodeGenerator.OLD_API))));
     }
 
     /** Some JSON names are not Java names. */
@@ -171,6 +195,50 @@ public class CodeGeneratorTest {
         assertThat(code, not(containsString("getSize")));
     }
 
+    /** Every topic has its own mapping file. They can add to the same entry, but not decide the same value. */
+    @Test
+    public void filesFormOneMapping() {
+        String issues = "references: { GHThing: { doc: A, nouns: { issues: { to: B } } } }";
+        String labels = "references: { GHThing: { nouns: { labels: { to: C } } } }";
+        assertThat(Mapping.parse(issues, labels).references().get("GHThing").nouns().keySet(),
+                contains("issues", "labels"));
+        assertThat(assertThrows(IllegalArgumentException.class, () -> Mapping.parse(issues, issues)).getMessage(),
+                is("Two mapping files decide references.GHThing.doc"));
+    }
+
+    /** GitHub does not say which numbers can be larger than an int. */
+    @Test
+    public void largeNumbers() throws IOException {
+        String code = thing("      size: { doc: \"Gets it.\", returns: \"it\", type: Long }\n");
+        assertThat(code, containsString("record ThingRecord(Long size)"));
+        assertThat(code, containsString("public Long getSize()"));
+    }
+
+    /** An enum in a list is converted item by item. */
+    @Test
+    public void listOfEnums() throws IOException {
+        String field = "      levels: { doc: \"Gets them.\", returns: \"them\", enum: GHLevel }\n";
+        String code = generate(
+                "types:\n  GHThing:\n    doc: \"x\"\n    schemas: [thing]\n    record: ThingRecord\n    fields:\n"
+                        + field
+                        + "enums:\n  GHLevel: { doc: \"x\", values: { LOW: \"x\", HIGH: \"x\", UNKNOWN: \"x\" } }\n")
+                .get("GHThing");
+        assertThat(code, containsString("public List<GHLevel> getLevels()"));
+        assertThat(code,
+                containsString(
+                        "GHReference.map(data.levels(), value -> EnumUtils.getNullableEnumOrDefault(GHLevel.class, "
+                                + "value, GHLevel.UNKNOWN))"));
+        String marks = "      marks: { doc: \"Gets them.\", returns: \"them\", enum: GHMark }\n";
+        assertThat("some values have another spelling than their constants",
+                generate(
+                        "types:\n  GHThing:\n    doc: \"x\"\n    schemas: [thing]\n    record: ThingRecord\n    fields:\n"
+                                + marks
+                                + "enums:\n  GHMark: { doc: \"x\", values: { PLUS_ONE: \"x\", TEAM_LEAD: \"x\", UNKNOWN: \"x\" } }\n")
+                        .get("GHThing"),
+                containsString("GHReference.map(GHReference.map(data.marks(), value -> Map.of(\"+1\", \"PLUS_ONE\", "
+                        + "\"TeamLead\", \"TEAM_LEAD\").getOrDefault(value, value)), value -> EnumUtils"));
+    }
+
     /** Nobody can change the lists in a record. */
     @Test
     public void listsAreReadOnly() throws IOException {
@@ -181,14 +249,24 @@ public class CodeGeneratorTest {
         assertThat(thing("      size: " + DOC, "ThingRecord"), not(containsString("public ThingRecord {")));
     }
 
-    /** A value that GitHub added to an enum stops the generator, also for an enum written by hand. */
+    /** Some objects have names that change, such as the permissions of an app. */
+    @Test
+    public void mapFields() throws IOException {
+        String field = "      detail: { doc: \"Gets it.\", returns: \"it\", type: map }\n";
+        assertThat(thing(field), containsString("public Map<String, String> getDetail()"));
+        assertThat(thing(field, "ThingRecord"),
+                allOf(containsString("record ThingRecord(Map<String, String> detail)"),
+                        containsString("detail = detail == null ? null : Collections.unmodifiableMap(detail);")));
+    }
+
+    /** A value that GitHub added to an enum stops the generator */
     @Test
     public void missingEnumValueFails() {
         assertThat(
                 assertThrows(IllegalStateException.class,
-                        () -> thing("      state: { doc: \"Gets it.\", returns: \"it\", enum: GHIssueStateReason }\n"))
+                        () -> thing("      state: { doc: \"Gets it.\", returns: \"it\", enum: GHLevel }\n"))
                         .getMessage(),
-                containsString("GHIssueStateReason has no value for open"));
+                containsString("GHLevel has no value for open"));
     }
 
     /** GitHub defines some enums by name. */
@@ -196,9 +274,9 @@ public class CodeGeneratorTest {
     public void namedEnumIsChecked() {
         assertThat(
                 assertThrows(IllegalStateException.class,
-                        () -> thing("      level: { doc: \"Gets it.\", returns: \"it\", enum: GHIssueStateReason }\n"))
+                        () -> thing("      level: { doc: \"Gets it.\", returns: \"it\", enum: GHLevel }\n"))
                         .getMessage(),
-                containsString("GHIssueStateReason has no value for HIGH"));
+                containsString("GHLevel has no value for HIGH"));
     }
 
     /** A getter can reach into a nested object, and a missing object gives null. */
@@ -210,6 +288,23 @@ public class CodeGeneratorTest {
         assertThat(code, containsString("return GHReference.get(data.detail(), ThingRecord.Detail::note);"));
     }
 
+    /** GitHub writes some ids as text. An id is a number everywhere else. */
+    @Test
+    public void numberAsText() throws IOException {
+        assertThat(thing("      number: { doc: \"Gets it.\", returns: \"it\", type: Long }\n"),
+                allOf(containsString("record ThingRecord(Long number)"), containsString("public Long getNumber()")));
+    }
+
+    /** Some values are no names in Java, and the constants for them have other names. */
+    @Test
+    public void oddEnumValues() throws IOException {
+        String field = "{ doc: \"Gets it.\", returns: \"it\", enum: GHMark }\n";
+        assertThat(thing("      reaction: " + field, "GHThing").replaceAll("\\s+", " "),
+                containsString("EnumUtils.getNullableEnumOrDefault(GHMark.class, GHReference.get(data.reaction(), "
+                        + "value -> Map.of(\"+1\", \"PLUS_ONE\", \"-1\", \"MINUS_ONE\", \"long-one\", \"LONG_ONE\")"
+                        + ".getOrDefault(value, value)), GHMark.UNKNOWN)"));
+    }
+
     /** A field that we leave out needs a reason, and a reason needs a field. */
     @Test
     public void omittedFields() throws IOException {
@@ -217,11 +312,28 @@ public class CodeGeneratorTest {
                 + "    fields: { detail: { record: Detail, recordDoc: \"x\", fields: { note: {} } } }\nomitted:\n"
                 + "  \"*e*\": \"Has an e.\"\n  GHThing.id: \"Not needed.\"\n";
         assertThat(unmapped(mapping),
-                equalTo("GHThing: +1\nGHThing: has_wiki\nGHThing: html_url\nGHThing: icon_url\nGHThing: topics\nGHThing: total\n"));
+                equalTo("GHThing: +1\nGHThing: has_wiki\nGHThing: html_url\nGHThing: icon_url\nGHThing: marks\nGHThing: parts\nGHThing: payload\nGHThing: topics\nGHThing: total\n"));
         assertThat(
                 assertThrows(IllegalStateException.class, () -> unmapped(mapping + "  GHThing.idd: \"x\"\n"))
                         .getMessage(),
                 containsString("omitted: no field matches GHThing.idd"));
+    }
+
+    /** An object can have keys that nobody knows in advance, or a shape that depends on something else. */
+    @Test
+    public void openObjects() throws IOException {
+        String code = thing("      parts: { doc: \"Gets them.\", returns: \"them\", type: GHPerson2 }\n"
+                + "      payload: { doc: \"Gets it.\", returns: \"it\", type: JSON }\n");
+        assertThat(code, containsString("record ThingRecord(Map<String, PersonRecord> parts, Object payload)"));
+        assertThat(code, containsString("parts = parts == null ? null : Collections.unmodifiableMap(parts);"));
+        assertThat(code, containsString("public Map<String, GHPerson2> getParts()"));
+        assertThat(code, containsString("return GHReference.mapValues(data.parts(), value -> new GHPerson2(value));"));
+        assertThat(code, containsString("public String getPayload()"));
+        assertThat(code, containsString("return GHReference.toJson(data.payload());"));
+        assertThat(
+                generate("types:\n  GHPart: { doc: \"x\", schemas: [thing/parts], record: PartRecord, fields: { note: "
+                        + DOC.strip() + " } }\n").get("GHPart"),
+                containsString("public String getNote()"));
     }
 
     /** Setters take their types from the operation. */
@@ -230,7 +342,10 @@ public class CodeGeneratorTest {
         String code = options("    operations: [things/create]\n    required: [name]\n    values:\n"
                 + "      note: { doc: \"Sets it.\", value: \"it\", clear: \"Removes it.\" }\n"
                 + "      size: { doc: \"Sets it.\", value: \"it\" }\n"
+                + "      ids: { doc: \"Sets them.\", value: \"them\" }\n"
                 + "      tags: { doc: \"Sets them.\", value: \"them\" }\n");
+        assertThat(code, containsString("ids(long... ids)"));
+        assertThat(code, containsString("return put(\"ids\", LongStream.of(ids).boxed().toList());"));
         assertThat(code, containsString("public GHThingOptions note(String note)"));
         assertThat(code, containsString("return clear(\"note\");"));
         assertThat(code, containsString("public GHThingOptions size(int size)"));
@@ -238,20 +353,43 @@ public class CodeGeneratorTest {
         assertThat(code, containsString("return put(\"tags\", List.of(tags));"));
     }
 
-    /** GitHub spells enum values in several ways, and ids are long. */
+    /**
+     * GitHub spells enum values in several ways, and ids are long. A variant of the body can repeat a value with fewer
+     * choices, and the body itself has all of them.
+     */
     @Test
     public void optionSpellings() throws IOException {
         String code = options("    operations: [things/create]\n    required: [name]\n    enums:\n"
+                + "      Level: { doc: \"x\", values: { ALL: \"x\", TWO_FACTOR_OFF: \"x\" } }\n"
                 + "      Policy: { doc: \"x\", values: { ALL: \"x\", MEMBERS_ONLY: \"x\" } }\n"
                 + "      Title: { doc: \"x\", values: { BLANK: \"x\", PR_TITLE: \"x\" } }\n    values:\n"
                 + "      number: { doc: \"x\", value: \"x\", type: int }\n"
+                + "      level: { doc: \"x\", value: \"x\", enum: Level }\n"
                 + "      policy: { doc: \"x\", value: \"x\", enum: Policy }\n"
                 + "      team_id: { doc: \"x\", value: \"x\" }\n"
                 + "      title: { doc: \"x\", value: \"x\", enum: Title }\n");
         assertThat(code, containsString("number(int number)"));
+        assertThat(code,
+                containsString("put(\"level\", level == Level.TWO_FACTOR_OFF ? \"2fa_off\" : toSnakeCase(level))"));
         assertThat(code, containsString("put(\"policy\", toSnakeCase(policy))"));
         assertThat(code, containsString("teamId(long teamId)"));
         assertThat(code, containsString("put(\"title\", toUpperCase(title))"));
+    }
+
+    /** GitHub's description lists a value that GitHub does not mean. The mapping has to follow when that is fixed. */
+    @Test
+    public void optionWithMistake() throws IOException {
+        String body = "    operations: [things/create]\n    required: [name]\n    enums:\n"
+                + "      Side: { doc: \"x\", values: { LEFT: \"x\", RIGHT: \"x\" } }\n    values:\n"
+                + "      side: { doc: \"x\", value: \"x\", enum: Side, mistakes: [side] }\n";
+        assertThat(options(body), containsString("put(\"side\", toUpperCase(side))"));
+        assertThat(
+                assertThrows(IllegalStateException.class, () -> options(body.replace("[side]", "[none]"))).getMessage(),
+                containsString("side accepts only [LEFT, RIGHT, side], so remove the mistakes from the mapping"));
+        assertThat(
+                assertThrows(IllegalStateException.class, () -> options(body.replace(", mistakes: [side]", "")))
+                        .getMessage(),
+                containsString("Side has no value for side"));
     }
 
     /** A query sends times as text. */
@@ -271,14 +409,85 @@ public class CodeGeneratorTest {
         String detail = "      detail: { record: Detail, recordDoc: \"x\", fields: { note: " + DOC.strip() + " } }\n";
         String owner = "      owner: " + DOC;
         assertThat(thing(detail + owner, "ThingRecord"),
-                allOf(containsString("package org.kohsuke.github.internal.records;"),
+                allOf(containsString("package org.kohsuke.github.v2.internal.records;"),
                         containsString("public record ThingRecord("),
                         containsString("public record Detail("),
                         not(containsString("import org.kohsuke"))));
         assertThat(thing(detail + owner, "GHThing"),
-                allOf(containsString("package org.kohsuke.github;"),
-                        containsString("import org.kohsuke.github.internal.records.ThingRecord;"),
-                        not(containsString("import org.kohsuke.github.internal.records.PersonRecord;"))));
+                allOf(containsString("package org.kohsuke.github.v2;"),
+                        containsString("import org.kohsuke.github.v2.internal.records.ThingRecord;"),
+                        not(containsString("import org.kohsuke.github.v2.internal.records.PersonRecord;"))));
+    }
+
+    /** GitHub sends some objects as a list of values. The mapping has their names, in order. */
+    @Test
+    public void rows() throws IOException {
+        String yaml = "types:\n  GHWeek:\n    doc: \"x\"\n    schemas: [week]\n    record: WeekRecord\n    row: true\n"
+                + "    fields:\n      week: { doc: \"Gets it.\", returns: \"it\", type: Instant }\n      added: " + DOC;
+        assertThat(generate(yaml).get("WeekRecord"),
+                containsString("@JsonFormat(shape = JsonFormat.Shape.ARRAY)\n"
+                        + "@JsonPropertyOrder({\"week\", \"added\"})\npublic record WeekRecord(Instant week, Integer added)"));
+        assertThat(generate(yaml).get("GHWeek"), containsString("public Integer getAdded()"));
+        assertThat(unmapped(yaml), is(""));
+        assertThat(
+                assertThrows(IllegalStateException.class, () -> generate(yaml.replace("[week]", "[person]")))
+                        .getMessage(),
+                containsString("GitHub has no schema person with rows of values"));
+    }
+
+    /** GitHub describes some objects in two parts, without a name for the whole. */
+    @Test
+    public void schemasInTwoParts() throws IOException {
+        String yaml = "types:\n  GHThing:\n    doc: \"x\"\n    schemas: [person+detail]\n    record: ThingRecord\n"
+                + "    fields: { login: " + DOC.strip() + ", note: " + DOC.strip() + " }\n";
+        assertThat(generate(yaml).get("ThingRecord"),
+                containsString("/** The fields of GitHub's {@code person} and {@code detail} schemas. */"));
+        assertThat(generate(yaml).get("ThingRecord"), containsString("record ThingRecord(String login, String note)"));
+        assertThat(unmapped(yaml), equalTo("GHThing: extra\n"));
+        assertThat("a nested object in one of them",
+                generate("types:\n  GHThing:\n    doc: \"x\"\n    schemas: [person+thing]\n    record: ThingRecord\n"
+                        + "    fields: { detail: { record: Detail, recordDoc: \"x\", fields: { note: " + DOC.strip()
+                        + " } } }\n").get("ThingRecord"),
+                containsString("record Detail(String note)"));
+    }
+
+    /** A record prints its values, and a token must not end up in logs. */
+    @Test
+    public void secretsAreNotPrinted() throws IOException {
+        String secret = "      secret: { doc: \"Gets it.\", returns: \"it\", secret: true }\n      size: {}\n";
+        assertThat(thing(secret, "ThingRecord").replaceAll("\\s+", " "),
+                containsString("public String toString() { return \"ThingRecord(secret)\"; }"));
+        assertThat(thing("      size: {}\n", "ThingRecord"), not(containsString("toString")));
+        String nested = "      detail: { record: Detail, recordDoc: \"x\", fields: { note: { secret: true } } }\n";
+        assertThat(assertThrows(IllegalStateException.class, () -> thing(nested)).getMessage(),
+                containsString("GHThing: Detail cannot hold a secret"));
+    }
+
+    /**
+     * An operation of the old API can need no mapping. That takes a reason, and the reason goes when a mapping comes.
+     */
+    @Test
+    public void settledOperations() throws IOException {
+        String mapping = "options: { GHThingOptions: { doc: x, operations: [things/list] } }\n";
+        List<String> old = List.of("things/list,a", "things/get,a", "things/old,b");
+        assertThat(uncovered(mapping, old), equalTo("a: things/get\nb: things/old\n"));
+        assertThat(uncovered(mapping + "settled: { things/old: \"GitHub closed it.\" }", old),
+                equalTo("a: things/get\n"));
+        for (String wrong : List.of("things/list", "things/other")) {
+            assertThat(
+                    assertThrows(IllegalStateException.class,
+                            () -> uncovered(mapping + "settled: { " + wrong + ": \"x\" }", old)).getMessage(),
+                    equalTo("settled: " + wrong + " is no operation that the old API has and the mapping lacks"));
+        }
+    }
+
+    /** GitHub writes some booleans as the texts 1 and 0. */
+    @Test
+    public void textAsBoolean() throws IOException {
+        String code = thing("      secret: { doc: \"Tells it.\", returns: \"it\", type: Boolean }\n");
+        assertThat(code, containsString("String secret"));
+        assertThat(code,
+                containsString("public Boolean isSecret() {\nreturn GHReference.get(data.secret(), \"1\"::equals);"));
     }
 
     /** Types come from the description, and every one can hold null. */

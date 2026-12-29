@@ -1,13 +1,17 @@
 # github-api 2.x user guide
 
-This guide uses the final 2.x names. In the proof of concept, add `V2` to `GHRepository`, `GHPullRequest`, `GHIssue`,
-`GHIssueComment`, `GHIssueState`, `GHLabel`, `GHUser`, `GHCommit`, `GHBranch`, `GHBranchProtection`, `GHRelease`, `GHWorkflow`, `GHWorkflowRun`, `GHWorkflowJob`,
-`PagedIterable` and `HttpException`.
+The classes are in the package `org.kohsuke.github.v2`. It has its own `GitHub`, which uses a connection from the 1.x `GitHubBuilder`.
+One program can use both APIs, and they share the credentials and the rate limit checks:
+
+```java
+org.kohsuke.github.GitHub connection = new org.kohsuke.github.GitHubBuilder().withOAuthToken("token").build();
+GitHub both = GitHub.of(connection);
+```
 
 ## The pattern
 
 ```java
-GitHub github = GitHub.connect();
+GitHub github = GitHub.of(org.kohsuke.github.GitHub.connect());
 GHRepositoryReference repo = github.repository("hub4j/github-api");           // no request
 
 for (GHLabel label : repo.labels().items()) {                                 // plural: items, query, create
@@ -76,7 +80,7 @@ long branches = repo.branches().readTotalCount();                             //
 
 - `pages(3)` starts at the third page, and `pages(3, 5)` also stops after the fifth. Pages start at 1.
 - `pageSize` sets how many items each request loads, up to 100. Without it, each request loads 100.
-  `new GitHubBuilder().withDefaultPageSize(50)` changes that for a connection, and `withoutDefaultPageSize()` leaves it to GitHub.
+  `github.withDefaultPageSize(50)` returns a copy with another default, and `github.withoutDefaultPageSize()` one that leaves it to GitHub.
 - `readPage(2)` is empty after the last page.
 - `repo.issues()` has no `readTotalCount()`, because GitHub never tells how many there are. Use
   `github.search().issues().query("repo:o/r is:issue is:open").readTotalCount()`. Every list with a total is a `GHCounted`.
@@ -463,7 +467,7 @@ still compiles and never runs. The same is true for `catch (FileNotFoundExceptio
 | `repo.getLatestRelease()` | `repo.latestRelease().readOptional()` |
 | `release.uploadAsset(name, stream, type)` | `release.assets().create(name, type, stream)` |
 | `branch.enableProtection()...enable()` | `repo.branch("main").protection().replace(p -> ...)` |
-| `issue.listEvents()` | `issue.timeline().items()` |
+| `issue.listEvents()` | `issue.events().items()`. `issue.timeline().items()` has the comments and the commits too. |
 | `run.downloadLogs(...)` | `run.logs().readRaw(...)` |
 | a call that returned `null` for a missing object | `readOptional()` |
 | `catch (IOException e)` | `catch (GHException e)` |

@@ -37,7 +37,6 @@ import org.kohsuke.github.internal.Requester;
 
 import java.io.*;
 import java.util.*;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.function.Supplier;
@@ -295,22 +294,6 @@ public class GitHub {
     }
 
     /**
-     * Gets a reader for library objects, in the type of the Jackson version you use.
-     *
-     * @param <T>
-     *            the reader type
-     * @param readerType
-     *            {@code com.fasterxml.jackson.databind.ObjectReader} from Jackson 2
-     * @return the reader
-     * @throws IllegalArgumentException
-     *             for any other type
-     */
-    @Nonnull
-    public static <T> T getMappingObjectReader(@Nonnull Class<T> readerType) {
-        return jacksonType(readerType, "com.fasterxml.jackson.databind.ObjectReader", GitHub::getMappingObjectReader);
-    }
-
-    /**
      * Gets an {@link ObjectWriter} that can be used to convert data objects in this library to JSON.
      *
      * If you must convert data object in this library to JSON, the {@link ObjectWriter} returned by this method is the
@@ -325,22 +308,6 @@ public class GitHub {
     @Nonnull
     public static ObjectWriter getMappingObjectWriter() {
         return GitHubClient.getMappingObjectWriter();
-    }
-
-    /**
-     * Gets a writer for library objects, in the type of the Jackson version you use.
-     *
-     * @param <T>
-     *            the writer type
-     * @param writerType
-     *            {@code com.fasterxml.jackson.databind.ObjectWriter} from Jackson 2
-     * @return the writer
-     * @throws IllegalArgumentException
-     *             for any other type
-     */
-    @Nonnull
-    public static <T> T getMappingObjectWriter(@Nonnull Class<T> writerType) {
-        return jacksonType(writerType, "com.fasterxml.jackson.databind.ObjectWriter", GitHub::getMappingObjectWriter);
     }
 
     /**
@@ -360,19 +327,8 @@ public class GitHub {
         }
     }
 
-    /** Compares names, so that it never loads a Jackson version that the application does not have. */
-    private static <T> T jacksonType(Class<T> requested, String supported, Supplier<?> supplier) {
-        if (!requested.getName().equals(supported)) {
-            throw new IllegalArgumentException("Unsupported type " + requested.getName() + ". Supported: " + supported);
-        }
-        return requested.cast(supplier.get());
-    }
-
     @Nonnull
     private final GitHubClient client;
-
-    @CheckForNull
-    private final Integer defaultPageSize;
 
     @CheckForNull
     private GHMyself myself;
@@ -388,7 +344,6 @@ public class GitHub {
         users = new ConcurrentHashMap<>();
         orgs = new ConcurrentHashMap<>();
         this.client = client;
-        this.defaultPageSize = GHQuery.MAX_PAGE_SIZE;
     }
 
     /**
@@ -432,8 +387,6 @@ public class GitHub {
      *            rateLimitChecker
      * @param authorizationProvider
      *            a authorization provider
-     * @param defaultPageSize
-     *            the page size for lists without one, or null to leave it to GitHub
      * @throws IOException
      *             Signals that an I/O exception has occurred.
      */
@@ -443,9 +396,7 @@ public class GitHub {
             GitHubRateLimitHandler rateLimitHandler,
             GitHubAbuseLimitHandler abuseLimitHandler,
             GitHubRateLimitChecker rateLimitChecker,
-            AuthorizationProvider authorizationProvider,
-            @CheckForNull Integer defaultPageSize) throws IOException {
-        this.defaultPageSize = defaultPageSize;
+            AuthorizationProvider authorizationProvider) throws IOException {
         if (authorizationProvider instanceof DependentAuthorizationProvider) {
             ((DependentAuthorizationProvider) authorizationProvider).bind(this);
         } else if (authorizationProvider instanceof ImmutableAuthorizationProvider
@@ -691,17 +642,6 @@ public class GitHub {
      */
     public GHApp getApp(@Nonnull String slug) throws IOException {
         return createRequest().withUrlPath("/apps/" + slug).fetch(GHApp.class);
-    }
-
-    /**
-     * Gets how many items each request for a list loads, unless the query says otherwise.
-     *
-     * @return the page size, or empty if GitHub decides
-     * @see GitHubBuilder#withDefaultPageSize(int)
-     */
-    @Nonnull
-    public Optional<Integer> getDefaultPageSize() {
-        return Optional.ofNullable(defaultPageSize);
     }
 
     /**
@@ -1177,56 +1117,6 @@ public class GitHub {
     }
 
     /**
-     * Gets the user that the credentials belong to, for the 2.x API. Sends no request.
-     *
-     * @return the reference
-     */
-    public GHMyselfReference myself() {
-        return new GHMyselfReference(this, new GHEndpoint(this, "/user"));
-    }
-
-    /**
-     * Gets one organization, for the 2.x API. Sends no request.
-     *
-     * @param login
-     *            the login
-     * @return the reference
-     */
-    public GHOrganizationReference organization(String login) {
-        return new GHOrganizationReference(this, GHEndpoint.ofOrganization(this, login));
-    }
-
-    /**
-     * Reads JSON that GitHub sent, such as a webhook payload, or an object that you stored. The objects use this client
-     * for their requests. Sends no request.
-     *
-     * @param <T>
-     *            the type
-     * @param json
-     *            the JSON
-     * @param type
-     *            a type of this library, or your own with types of this library inside
-     * @return the object
-     * @throws GHException
-     *             if the JSON does not fit the type
-     */
-    @Nonnull
-    public <T> T parse(@Nonnull String json, @Nonnull Class<T> type) {
-        try {
-            T result = GitHubClient.getMappingObjectReader(this).forType(type).readValue(json);
-            if (result == null) {
-                throw new GHException("The JSON is null, not a " + type.getSimpleName());
-            }
-            if (result instanceof GHWebhookDelivery delivery) {
-                delivery.keep(json);
-            }
-            return result;
-        } catch (IOException e) {
-            throw new GHException("This is not the JSON of a " + type.getSimpleName() + ": " + e.getMessage(), e);
-        }
-    }
-
-    /**
      * Parses the GitHub event object.
      * <p>
      * This is primarily intended for receiving a POST HTTP call from a hook. Unfortunately, hook script payloads aren't
@@ -1296,17 +1186,6 @@ public class GitHub {
     }
 
     /**
-     * Gets one repository, for the 2.x API. Sends no request.
-     *
-     * @param fullName
-     *            the owner and the name, for example {@code hub4j/github-api}
-     * @return the reference
-     */
-    public GHRepositoryReference repository(String fullName) {
-        return new GHRepositoryReference(this, GHEndpoint.ofRepository(this, fullName));
-    }
-
-    /**
      * Reset auth gh authorization.
      *
      * @param clientId
@@ -1323,15 +1202,6 @@ public class GitHub {
         return createRequest().method("POST")
                 .withUrlPath("/applications/" + clientId + "/tokens/" + accessToken)
                 .fetch(GHAuthorization.class);
-    }
-
-    /**
-     * Gets the searches, for the 2.x API. Sends no request.
-     *
-     * @return the searches
-     */
-    public GHSearch search() {
-        return new GHSearch(this);
     }
 
     /**
@@ -1386,17 +1256,6 @@ public class GitHub {
      */
     public GHUserSearchBuilder searchUsers() {
         return new GHUserSearchBuilder(this);
-    }
-
-    /**
-     * Gets one user, for the 2.x API. Sends no request.
-     *
-     * @param login
-     *            the login of a user, an organization or a bot
-     * @return the reference
-     */
-    public GHUserReference user(String login) {
-        return new GHUserReference(this, GHEndpoint.ofUser(this, login));
     }
 
     private GHMyself setMyself() throws IOException {

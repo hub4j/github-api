@@ -1,0 +1,107 @@
+# Apps, licenses and GitHub itself
+
+## GitHub Apps
+
+An app signs in with a JWT, finds an installation, and creates a token for it. The token needs a connection of its own:
+
+```java
+GHInstallation installation = github.organization("o").installation().read();      // or user("x"), or repository("o/r")
+GHInstallationToken token = installation.createToken(t -> t.permission("contents", "read").repositories("r"));
+
+GitHub asInstallation = GitHub.of(new org.kohsuke.github.GitHubBuilder().withAppInstallationToken(token.getToken()).build());
+for (GHRepositorySummary accessible : asInstallation.installation().repositories().items()) {
+    System.out.println(accessible.getFullName());
+}
+```
+
+- A token works for one hour. For a program that runs longer, the `AppInstallationAuthorizationProvider` of 1.x creates a new one in time. Pass
+  it to the `GitHubBuilder`.
+- `createToken()` without options gives the token everything that the installation can do.
+- A webhook has the id of the installation, so `payload.getInstallation().createToken()` needs no read.
+- `github.app()` is the app of the credentials. Only it has `installations()`, `installation(id)` and `installationRequests()`.
+  `github.app("dependabot")` can only read, and needs no JWT.
+- Permissions are a `Map<String, String>`, because GitHub adds some without notice.
+- `github.appManifest(code).createApp()` returns the private key and the secrets of a new app. GitHub sends them once.
+- `toString()` shows neither tokens nor keys. The JSON of an object has them. The connection writes answers to its log at the level `FINEST`, with tokens.
+
+## Marketplace
+
+```java
+for (GHMarketplacePlan plan : github.marketplace().plans().items()) {
+    for (GHMarketplaceAccountPlan customer : plan.accounts().items()) {
+        System.out.println(customer.getLogin() + " pays next at " + customer.getPurchase().getNextBillingDate());
+    }
+}
+boolean pays = github.marketplace().account(4).readOptional().isPresent();         // the id of a user or an organization
+```
+
+`github.myself().marketplacePurchases()` has what the user bought. Neither 1.x nor 2.x has methods for the test data of GitHub, which is at
+`marketplace_listing/stubbed`.
+
+## Licenses
+
+```java
+String text = github.license("mit").read().getBody();
+GHLicenseFile file = repo.license().read();
+System.out.println(file.getPath() + " has " + file.getLicense().getSpdxId());
+```
+
+If GitHub does not know the license, its key is `other` and `read()` on it throws. `repo.license().readOptional()` is empty if the repository has no
+license file.
+
+## Markdown
+
+```java
+String html = github.markdown().render("**Hello**");
+String comment = github.markdown().render("See #42", m -> m.mode(GHMarkdownOptions.Mode.GFM).context("o/r"));
+```
+
+1.x returned a `Reader`. 2.x returns the text.
+
+## Dependencies
+
+GitHub announced the end of the request behind `getSBOM()`. Now it makes a report, and you ask until the report is ready:
+
+```java
+GHSbomReport report = repo.generateSbomReport();
+Path spdx = Path.of("sbom.json");
+while (report.readRaw(in -> Files.copy(in, spdx, StandardCopyOption.REPLACE_EXISTING)).isEmpty()) {
+    Thread.sleep(5000);
+}
+```
+
+The file has the SPDX format, which has libraries of its own, so 2.x has no classes for it.
+
+## The server
+
+```java
+github.checkApiUrlValidity();                                                      // throws if this is no GitHub API
+List<String> firewall = github.meta().read().getHooks();
+int left = github.rateLimit().read().getCore().getRemaining();
+```
+
+- `github.rateLimit().readOptional()` is empty on a server without limits. 1.x returned invented numbers.
+- `getResetAt()` is by the clock of GitHub. 1.x corrected it for a wrong clock on your side.
+- To wait when few requests are left, set a `RateLimitChecker` on the `GitHubBuilder`, as before.
+
+## From 1.x
+
+| 1.x | 2.x |
+|---|---|
+| `github.getApp()`, `getApp(slug)` | `github.app().read()`, `github.app(slug).read()` |
+| `app.getInstallationById(id)` | `github.app().installation(id).read()` |
+| `app.getInstallationByOrganization(o)`, `ByUser(x)`, `ByRepository(o, r)` | `github.organization(o).installation().read()`, the same on `user` and `repository` |
+| `app.listInstallations(since)` | `github.app().installations().query(q -> q.since(time))` |
+| `installation.createToken(permissions).create()` | `installation.createToken(t -> t.permission(name, value))` |
+| `installation.deleteInstallation()` | `installation.delete()` |
+| `installation.getMarketplaceAccount()` | `github.marketplace().account(installation.getAccount().getId()).read()` |
+| `github.getInstallation().listRepositories()` | `github.installation().repositories()` |
+| `github.getMyself().getAppInstallations()` | `github.myself().installations()` |
+| `github.createAppFromManifest(code)` | `github.appManifest(code).createApp()` |
+| `github.listMarketplacePlans()`, `getMyMarketplacePurchases()` | `github.marketplace().plans()`, `github.myself().marketplacePurchases()` |
+| `github.listLicenses()`, `getLicense(key)` | `github.licenses()`, `github.license(key).read()` |
+| `license.getPermitted()`, `getRequired()`, `getForbidden()` | `getPermissions()`, `getConditions()`, `getLimitations()` |
+| `repo.getLicenseContent()` | `repo.license().read()` |
+| `github.renderMarkdown(text)`, `repo.renderMarkdown(text, mode)` | `github.markdown().render(text, options)` |
+| `repo.getSBOM()` | `repo.generateSbomReport()` |
+| `github.getMeta()`, `getRateLimit()` | `github.meta().read()`, `github.rateLimit().read()` |

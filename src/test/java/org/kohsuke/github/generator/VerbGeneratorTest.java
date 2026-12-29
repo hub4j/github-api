@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -19,10 +20,14 @@ public class VerbGeneratorTest {
             {"components": {"schemas": {
               "box": {"properties": {"id": {"type": "integer"}}},
               "lid": {"properties": {"id": {"type": "integer"}}},
+              "shelf": {"properties": {"count": {"type": "integer"},
+                "boxes": {"type": "array", "items": {"$ref": "#/components/schemas/box"}},
+                "tags": {"type": "array", "items": {"properties": {"id": {"type": "integer"}}}}}},
               "webhook-box-closed": {"properties": {"action": {"type": "string", "enum": ["closed"]},
                 "box": {"type": "object", "properties": {"id": {"type": "integer"}}}}},
               "webhook-box-opened": {"properties": {"action": {"type": "string", "enum": ["opened"]},
                 "key": {"type": "string"}}},
+              "color": {"type": "object", "additionalProperties": {"type": "integer"}},
               "weight": {"properties": {"grams": {"type": "integer"}}}}},
              "paths": {
               "/boxes": {
@@ -38,21 +43,81 @@ public class VerbGeneratorTest {
                 "get": {"operationId": "boxes/get",
                   "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/box"}}}}}},
                 "delete": {"operationId": "boxes/delete", "responses": {"204": {}}}},
+              "/notes": {
+                "get": {"operationId": "notes/list", "responses": {"200": {"content": {"application/json": {"schema":
+                  {"type": "array", "items": {"$ref": "#/components/schemas/lid"}}}}}}},
+                "post": {"operationId": "notes/create", "requestBody": {"content": {"application/json": {"schema": {
+                    "required": ["text"], "properties": {"text": {"type": "string"}, "size": {"type": "integer"}}}}}},
+                  "responses": {"201": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/empty-object"}}}}}}},
+              "/notes/{id}": {
+                "get": {"operationId": "notes/get",
+                  "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/lid"}}}}}},
+                "patch": {"operationId": "notes/update", "requestBody": {"content": {"application/json": {"schema": {
+                    "properties": {"text": {"type": "string"}, "size": {"type": "integer"}}}}}}, "responses": {"204": {}}}},
               "/boxes/{id}/lid": {
                 "get": {"operationId": "lids/get",
                   "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/lid"}}}}}},
                 "delete": {"operationId": "lids/delete", "responses": {"204": {}}}},
               "/boxes/{id}/photo": {
                 "get": {"operationId": "boxes/photo", "responses": {"302": {}}}},
+              "/boxes/{id}/{format}": {
+                "get": {"operationId": "boxes/convert", "responses": {"302": {}}}},
+              "/boxes/{id}/describe": {
+                "post": {"operationId": "boxes/describe", "requestBody": {"content": {"application/json": {"schema": {
+                    "required": ["style"], "properties": {"style": {"type": "string"}}}}}},
+                  "responses": {"200": {"content": {"text/html": {"schema": {"type": "string"}}}}}}},
+              "/boxes/{id}/seal": {
+                "post": {"operationId": "boxes/seal", "responses": {"201": {"content": {"application/json": {"schema": {
+                    "allOf": [{"$ref": "#/components/schemas/box"}, {"properties": {"code": {"type": "string"}}}]}}}}}}},
               "/boxes/{id}/open": {
                 "post": {"operationId": "boxes/open", "responses": {"202": {}}}},
+              "/boxes/{id}/hide": {
+                "put": {"operationId": "boxes/hide", "responses": {"204": {}}}},
+              "/boxes/{id}/copy": {
+                "post": {"operationId": "boxes/copy", "responses": {"202": {"content": {"application/json": {"schema":
+                  {"$ref": "#/components/schemas/box"}}}}}}},
+              "/bags/{id}": {
+                "get": {"operationId": "bags/get",
+                  "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/box"}}}}}}},
+              "/bags/{id}/lid": {
+                "get": {"operationId": "bags/get-lid",
+                  "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/lid"}}}}}},
+                "delete": {"operationId": "bags/delete-lid", "responses": {"204": {}}}},
+              "/copies": {
+                "get": {"operationId": "copies/list", "responses": {"200": {"content": {"application/json": {"schema":
+                  {"type": "array", "items": {"$ref": "#/components/schemas/box"}}}}}}},
+                "post": {"operationId": "copies/create", "requestBody": {"content": {"application/json": {"schema": {
+                    "required": ["kind"], "properties": {"kind": {"type": "string"}, "size": {"type": "integer"}}}}}},
+                  "responses": {"202": {}}}},
+              "/boxes/{id}/log/weights": {
+                "get": {"operationId": "weights/list", "parameters": [PAGING], "responses": {"200": {"content": {"application/json": {"schema":
+                  {"type": "array", "items": {"$ref": "#/components/schemas/weight"}}}}}}}},
+              "/boxes/{id}/log/lids": {
+                "get": {"operationId": "log/lids", "responses": {"200": {"content": {"application/json": {"schema":
+                  {"type": "array", "items": {"$ref": "#/components/schemas/lid"}}}}}}}},
+              "/boxes/{id}/log/colors": {
+                "get": {"operationId": "log/colors", "responses": {"200": {"content": {"application/json": {"schema":
+                  {"$ref": "#/components/schemas/color"}}}}}}},
+              "/boxes/{id}/mark": {
+                "get": {"operationId": "boxes/is-marked", "responses": {"204": {}}}},
+              "/marked/{id}": {
+                "put": {"operationId": "boxes/mark", "responses": {"204": {}}}},
+              "/shelves/{id}/boxes": {
+                "get": {"operationId": "shelves/list", "parameters": [{"name": "page", "in": "query"}],
+                  "responses": {"200": {"content": {"application/json": {"schema": {"anyOf": [
+                    {"type": "array", "items": {"$ref": "#/components/schemas/lid"}},
+                    {"type": "array", "items": {"$ref": "#/components/schemas/box"}}]}}}}}}},
               "/boxes/{id}/weigh": {
                 "post": {"operationId": "boxes/weigh", "requestBody": {"content": {"application/json": {"schema": {
                     "required": ["scale_name"], "properties": {"scale_name": {"type": "string"},
-                      "detailed": {"type": "boolean"}, "labels": {"type": "object"},
+                      "detailed": {"type": "boolean"},
+                      "mark": {"type": "string", "enum": ["+1", "-1", "too heavy", "plain"]},
+                      "grade": {"type": "string", "enum": ["GOOD", "BAD"]}, "labels": {"type": "object"},
                       "owner": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"},
                         "email": {"type": "string"}}},
-                      "marks": {"type": "array", "items": {"type": "object"}}}}}}},
+                      "marks": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {
+                        "name": {"type": "string"}, "email": {"type": "string"}, "app_id": {"type": "integer"},
+                        "kind": {"type": "string", "enum": ["very_big", "small"]}, "note": {"type": "string"}}}}}}}}},
                   "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/weight"}}}}}}},
               "/boxes/{id}/keepers": {
                 "get": {"operationId": "keepers/list", "parameters": [PAGING], "responses": {"200": {"content": {"application/json": {"schema":
@@ -62,6 +127,32 @@ public class VerbGeneratorTest {
                 "put": {"operationId": "keepers/add",
                   "responses": {"201": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/box"}}}}}},
                 "delete": {"operationId": "keepers/remove", "responses": {"204": {}}}},
+              "/repos/{owner}/{repo}/git/mark/{mark}": {
+                "get": {"operationId": "marks/get",
+                  "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/box"}}}}}}},
+              "/repos/{owner}/{repo}/git/marks/{mark}": {
+                "delete": {"operationId": "marks/delete", "responses": {"204": {}}}},
+              "/repos/{owner}/{repo}/git/marks": {
+                "post": {"operationId": "marks/create", "requestBody": {"content": {"application/json": {"schema": {
+                    "required": ["parts"], "properties": {"parts": {"type": "array", "items": {"type": "string"}},
+                      "code": {"type": "string"}, "state": {"type": "string", "enum": ["in_progress", "done"]}}}}}},
+                  "responses": {"201": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/box"}}}}}}},
+              "/repos/{owner}/{repo}/marks/{mark}/notes": {
+                "get": {"operationId": "memos/list", "responses": {"200": {"content": {"application/json": {"schema":
+                  {"type": "array", "items": {"$ref": "#/components/schemas/box"}}}}}}}},
+              "/repos/{owner}/{repo}/notes/{sha}": {
+                "post": {"operationId": "memos/create",
+                  "responses": {"201": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/box"}}}}}}},
+              "/shelf": {
+                "get": {"operationId": "shelf/get", "parameters": [PAGED], "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/shelf"}}}}}}},
+              "/boxes/{id}/keepers/{owner}/{name}": {
+                "put": {"operationId": "shared-keepers/add", "requestBody": {"content": {"application/json": {"schema": {
+                    "properties": {"role": {"type": "string"}}}}}}, "responses": {"204": {}}},
+                "delete": {"operationId": "shared-keepers/remove", "responses": {"204": {}}}},
+              "/boxes/{id}/keeperships/{login}": {
+                "put": {"operationId": "keeperships/set",
+                  "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/box"}}}}}},
+                "delete": {"operationId": "keeperships/remove", "responses": {"204": {}}}},
               "/search/boxes": {
                 "get": {"operationId": "search/boxes", "parameters": [{"name": "page", "in": "query"},
                     {"name": "q", "in": "query", "required": true, "schema": {"type": "string"}},
@@ -82,6 +173,8 @@ public class VerbGeneratorTest {
             """;
 
     private static final String BASE = """
+            enums:
+              GHKind: { doc: "x", values: { SMALL: "x", UNKNOWN: "x", VERY_BIG: "x" } }
             types:
               GHBox: { doc: "x", schemas: [box], record: BoxRecord, reference: GHBoxReference, address: "a" }
               GHLid: { doc: "x", schemas: [lid], record: LidRecord, reference: GHLidReference, address: "a" }
@@ -97,13 +190,21 @@ public class VerbGeneratorTest {
                 operations: [boxes/weigh]
                 path: [owner]
                 values: { name: { doc: "x", value: "x" }, email: { doc: "x", value: "x" } }
+              GHMarkOptions:
+                doc: "x"
+                operations: [boxes/weigh]
+                path: [marks]
+                required: [name, kind]
+                values: { note: { doc: "x", value: "x" } }
               GHBoxSearchQuery:
                 doc: "x"
                 operations: [search/boxes]
                 required: [q]
                 enums: { Sort: { doc: "x", values: { BEST_MATCH: "x", VOTES_PLUS_ONE: "x", VOTES_LONG_NAME: "x" } } }
                 values: { sort: { doc: "x", value: "x", enum: Sort } }
+              GHCopyOptions: { doc: "x", operations: [copies/create], required: [kind], values: { size: { doc: "x", value: "x" } } }
               GHBoxCreateOptions: { doc: "x", operations: [boxes/create], required: [name] }
+              GHNoteOptions: { doc: "x", operations: [notes/create, notes/update], required: [text], values: { size: { doc: "x", value: "x" } } }
             collections:
               GHBoxes:
                 doc: "Boxes."
@@ -111,6 +212,12 @@ public class VerbGeneratorTest {
                 item: GHBox
                 list: { operation: boxes/list, TOTAL }
                 create: { operation: boxes/create, noun: a box, type: GHBox, params: { PARAMS }
+              GHCopies:
+                doc: "Copies."
+                noun: copies
+                item: GHBox
+                list: { operation: copies/list }
+                create: { operation: copies/create, noun: a copy, options: GHCopyOptions, sends: { kind: "\\"web\\"" } }
               GHKeepers:
                 doc: "Keepers."
                 noun: keepers
@@ -118,6 +225,13 @@ public class VerbGeneratorTest {
                 list: { operation: keepers/list }
                 create: { verb: add, operation: keepers/add, noun: a keeper, type: GHBox, key: login, keyDoc: "the login", doc: "Adds one.", returns: "the box", emptyWhen: "it has one" }
                 remove: { operation: keepers/remove, param: login, value: "the login", doc: "Removes one." }
+              GHNotes:
+                doc: "Notes."
+                noun: notes
+                item: GHLid
+                list: { operation: notes/list }
+                create: { operation: notes/create, noun: a note, options: GHNoteOptions, params: { text: "the text" } }
+              GHNewNotes: { doc: "New notes.", noun: notes, create: { operation: notes/create, noun: a note, params: { text: "the text" } } }
               GHBoxSearch:
                 doc: "Search."
                 noun: results
@@ -131,8 +245,11 @@ public class VerbGeneratorTest {
                 create: { operation: lids/put, noun: a lid, type: GHLid, LID }
             references:
               GHKeeper: { doc: "x", noun: a keeper, exists: keepers/check }
+              GHLog: { doc: "x", noun: log, path: "/boxes/{id}/log", actions: { colors: { doc: "x", operation: log/colors, returns: "x" } } }
+              GHShelf: { doc: "x", noun: shelf, path: "/boxes/{id}/shelves/{shelf_id}", nouns: { lids: { to: GHLids, doc: "x", endpoint: 'endpoint().child("lids")' } } }
               GHPhoto: { doc: "x", noun: photo, raw: { operation: boxes/photo, doc: "Reads the photo." } }
               GHLidReference: { doc: "x", noun: lid, type: GHLid, read: lids/get }
+              GHNoteReference: { doc: "x", noun: note, type: GHLid, read: notes/get, update: notes/update, updateOptions: GHNoteOptions }
               GHBoxReference: { doc: "A box.", noun: box, type: GHBox, READ }
             """
             .replace("LID }", "key: path, params: { color: \"the color\" } }");
@@ -153,9 +270,13 @@ public class VerbGeneratorTest {
     }
 
     private static void checkDescriptionFails(String old, String replacement, String message) {
+        checkDescriptionFails(READ, old, replacement, message);
+    }
+
+    private static void checkDescriptionFails(String read, String old, String replacement, String message) {
         assertThat(
                 assertThrows(IllegalStateException.class,
-                        () -> generate(READ, "name: \"x\"", SEARCH, "GHBoxes", DESCRIPTION.replace(old, replacement)))
+                        () -> generate(read, "name: \"x\"", SEARCH, "GHBoxes", DESCRIPTION.replace(old, replacement)))
                         .getMessage(),
                 containsString(message));
     }
@@ -196,6 +317,21 @@ public class VerbGeneratorTest {
         return new CodeGenerator(openApi, mapping).generate().get(file);
     }
 
+    /** Generates a list of keepers with other verbs. */
+    private static String keepers(String options, String verbs) throws IOException {
+        return types(
+                """
+                        types: { GHBox: { doc: "x", schemas: [box], record: BoxRecord, reference: GHReference, address: "null" } }
+                        options: { OPTIONS }
+                        collections:
+                          GHKeepers: { doc: "x", noun: keepers, item: GHBox, list: { operation: keepers/list }, VERBS }
+                        """
+                        .replace("OPTIONS", options)
+                        .replace("VERBS", verbs))
+                .get("GHKeepers")
+                .replaceAll("\\s+", " ");
+    }
+
     private static String options(String option) throws IOException {
         Mapping mapping = Mapping.parse(BASE.replace("OPTION", option)
                 .replace("TOTAL", "total: true")
@@ -208,13 +344,100 @@ public class VerbGeneratorTest {
 
     /** Fills in what the tests do not care about. */
     private static String plain(String description) {
-        return description.replace("PAGING", "").replace("DEFAULT", "all");
+        return description.replace("PAGING", "").replace("PAGED", "").replace("DEFAULT", "all");
     }
 
     private static Map<String, String> types(String yaml) throws IOException {
+        return types(yaml, DESCRIPTION);
+    }
+
+    private static Map<String, String> types(String yaml, String description) throws IOException {
         Mapping mapping = Mapping.parse(yaml);
-        return new CodeGenerator(new OpenApi(OpenApi.extract(new ObjectMapper().readTree(plain(DESCRIPTION)), mapping)),
+        return new CodeGenerator(new OpenApi(OpenApi.extract(new ObjectMapper().readTree(plain(description)), mapping)),
                 mapping).generate();
+    }
+
+    /** Some actions have an address of their own, and some only ask for a status. */
+    @Test
+    public void actionElsewhere() throws IOException {
+        String mark = "mark: { doc: \"Marks it.\", operation: boxes/mark";
+        assertThat(action(mark + ", endpoint: endpoint().marked() }", "GHBoxReference"),
+                containsString("public void mark() { endpoint().marked().put(new RequestValues()); }"));
+        checkActionFails(mark + " }", "boxes/mark has path /marked/{id}, which is not an action of /boxes/{id}");
+        assertThat(action(
+                "checkMarked: { doc: \"x\", operation: boxes/is-marked, type: boolean, returns: \"true if it is\" }",
+                "GHBoxReference"),
+                containsString("public boolean checkMarked() { return endpoint().child(\"mark\").exists(); }"));
+    }
+
+    /** GitHub cannot read some objects at all, so the mapping gives the address. */
+    @Test
+    public void actionsOnly() throws IOException {
+        String yaml = """
+                references:
+                  GHKeeper: { doc: "x", noun: a keeper, path: "/boxes/{id}/keepers/{owner}/{name}", actions: {
+                    share: { doc: "x", operation: shared-keepers/add }, drop: { doc: "x", operation: shared-keepers/remove } } }
+                """;
+        String code = types(yaml).get("GHKeeper").replaceAll("\\s+", " ");
+        assertThat(code, containsString("public void share() { endpoint().put(new RequestValues()); }"));
+        assertThat(code, containsString("public void drop() { endpoint().delete(); }"));
+        assertThat(code, not(containsString(" read()")));
+    }
+
+    /** Some actions do nothing without options. */
+    @Test
+    public void actionThatNeedsOptions() throws IOException {
+        String code = action(
+                "weigh: { doc: \"x\", operation: boxes/weigh, type: GHWeight, returns: \"x\", "
+                        + "sends: { scale_name: \"null\" }, options: GHWeighOptions, needsOptions: true }",
+                "GHBoxReference");
+        assertThat(code, containsString("public GHWeight weigh(Consumer<GHWeighOptions> options) {"));
+        assertThat(code, containsString("the values, as a lambda or as {@link GHWeighOptions}"));
+        assertThat(code, not(containsString("weigh()")));
+    }
+
+    /** A method that sends nothing can take values, and its result can be missing. */
+    @Test
+    public void actionWithExpression() throws IOException {
+        String code = action(
+                "lid: { doc: \"Gets it.\", expression: \"find(color)\", type: GHLid, returns: \"it\", "
+                        + "emptyWhen: \"it has none\", params: { color: \"the color\" } }",
+                "GHBoxReference");
+        assertThat(code, containsString("@param color * the color * @return it, or empty if it has none"));
+        assertThat(code, containsString("public Optional<GHLid> lid(String color) { return find(color); }"));
+        code = action(
+                "open: { doc: \"x\", expression: \"open(type)\", type: \"<T> T\", returns: \"it\", "
+                        + "params: { \"Class<T> type\": \"the type\" } }",
+                "GHBoxReference");
+        assertThat(code, containsString("@param <T> * the type of the result * @param type * the type"));
+        assertThat(code, containsString("public <T> T open(Class<T> type) { return open(type); }"));
+    }
+
+    /** GitHub does not split some lists into pages, and has no list at all for a time. */
+    @Test
+    public void actionWithList() throws IOException {
+        String weights = "weights: { doc: \"x\", operation: weights/list, type: GHWeight, returns: \"them\"";
+        String lids = "lids: { doc: \"x\", operation: log/lids, type: GHLid, returns: \"them\"";
+        String code = action(weights + " }, " + lids + " }", "GHBoxReference");
+        assertThat(code,
+                containsString("public List<GHWeight> weights() { return map(List.of(endpoint().child(\"log\", "
+                        + "\"weights\").read(WeightRecord[].class, new RequestValues())), value -> new GHWeight(value));"));
+        assertThat(code,
+                containsString("public List<GHLid> lids() { return List.of(endpoint().child(\"log\", \"lids\")"
+                        + ".read(GHLid[].class, new RequestValues()));"));
+
+        String empty = ", emptyWhen: \"it is busy\" }";
+        code = action(weights + empty + ", " + lids + empty, "GHBoxReference");
+        assertThat(code, containsString("@return them, or empty if it is busy"));
+        assertThat(code,
+                containsString("public Optional<List<GHWeight>> weights() { return Optional.ofNullable(endpoint()"));
+        assertThat(code, containsString(").map(values -> map(List.of(values), value -> new GHWeight(value)));"));
+        assertThat(code, containsString(").map(values -> List.of(values));"));
+
+        checkDescriptionFails(READ + ", actions: { " + weights + " } }",
+                "PAGING",
+                "{\"name\": \"page\", \"in\": \"query\"}",
+                "weights/list has pages, so it needs a collection and not an action");
     }
 
     /** GitHub requires some values that it also accepts as null. The library sends those, and the caller need not. */
@@ -224,13 +447,42 @@ public class VerbGeneratorTest {
         assertThat(action(weigh, "GHBoxReference"), containsString("new RequestValues().orNull(\"scale_name\")"));
     }
 
+    /** Some objects have keys that GitHub does not list. */
+    @Test
+    public void actionWithNumbers() throws IOException {
+        assertThat(
+                action("colors: { doc: \"x\", operation: log/colors, returns: \"the number of each\" }",
+                        "GHBoxReference"),
+                containsString("public Map<String, Long> colors() { return endpoint().child(\"log\", \"colors\")"
+                        + ".readNumbers(); }"));
+    }
+
     /** Without a type, an action returns nothing. The answer has to be empty, or the caller would miss it. */
     @Test
     public void actionWithoutAnswer() throws IOException {
         assertThat(action("open: { doc: \"Opens it.\", operation: boxes/open }", "GHBoxReference"),
                 containsString("public void open() { endpoint().child(\"open\").post(new RequestValues()); }"));
+        String code = action("hide: { doc: \"x\", operation: boxes/hide }", "GHBoxReference");
+        assertThat(code, containsString("public void hide() { endpoint().child(\"hide\").put(new RequestValues()); }"));
         checkActionFails("weigh: { doc: \"x\", operation: boxes/weigh }",
                 "boxes/weigh returns [weight], so weigh needs a type");
+        String copy = "copy: { doc: \"x\", operation: boxes/copy";
+        assertThat("the library cannot read an answer with status 202",
+                action(copy + " }", "GHBoxReference"),
+                containsString("public void copy()"));
+        checkActionFails(copy + ", type: GHBox, returns: \"x\" }", "boxes/copy returns [], not GHBox");
+    }
+
+    /** GitHub answers some requests with text in place of JSON. */
+    @Test
+    public void actionWithText() throws IOException {
+        String describe = "describe: { doc: \"x\", operation: boxes/describe, params: { style: \"x\" }, returns: \"x\"";
+        assertThat(action(describe + ", type: String }", "GHBoxReference"),
+                containsString("public String describe(String style) { return endpoint().child(\"describe\")"
+                        + ".postText(new RequestValues().put(\"style\", style)); }"));
+        checkActionFails(describe + " }", "boxes/describe answers with text, so describe needs the type String");
+        checkActionFails("open: { doc: \"x\", operation: boxes/open, returns: \"x\", type: String }",
+                "boxes/open does not answer with text, so open cannot have the type String");
     }
 
     /** The caller gives some required values and the library sends the others. Null needs an explanation. */
@@ -250,9 +502,90 @@ public class VerbGeneratorTest {
         assertThat(action(weigh + params + " }", "GHBoxReference"),
                 containsString("return new GHWeight(endpoint().child(\"weigh\").post(WeightRecord.class, "));
 
+        assertThat(action(weigh + ", params: { \"String... scale_name\": \"the scales\" } }", "GHBoxReference"),
+                allOf(containsString("weigh(String... scaleName)"),
+                        containsString(".put(\"scale_name\", List.of(scaleName))")));
+
         checkActionFails(weigh + " }", "boxes/weigh requires [scale_name]");
         checkActionFails("lid: { doc: \"x\", operation: lids/put }",
                 "lids/put has path /boxes/{id}/lids/{path}, which is not an action of /boxes/{id}");
+    }
+
+    /** Two kinds of object can have the same thing at the same place below them. One class serves both. */
+    @Test
+    public void alsoBelowAnotherParent() throws IOException {
+        String noun = ", nouns: { seal: { to: GHSeal, doc: \"x\" } }";
+        String other = noun.replace("doc", "operation: bags/get-lid, doc");
+        String seal = READ + noun + " }\n  GHBag: { doc: \"x\", noun: bag, type: GHBox, read: bags/get" + other
+                + " }\n  GHSeal: { doc: \"x\", noun: seal, type: GHLid, read: lids/get, delete: lids/delete, also: ";
+        String both = seal + "[bags/get-lid, bags/delete-lid]";
+        for (String parent : new String[]{ "GHBag", "GHBoxReference" }) {
+            assertThat(generate(both, "name: \"x\"", parent),
+                    containsString("return new GHSeal(root(), endpoint().child(\"lid\"));"));
+        }
+        checkFails(seal + "[bags/get-lid]",
+                "name: \"x\"",
+                "the verbs do [delete /lid, get /lid object], but below /bags/{id} there is [get /lid object]");
+    }
+
+    /** An issue and a comment on it are in one repository, and both have reactions. */
+    @Test
+    public void alsoInsideOneRepository() {
+        String reactions = "/repos/{owner}/{repo}/issues/comments/{comment_id}/reactions";
+        OpenApi.Operation delete = new OpenApi.Operation("delete",
+                reactions + "/{reaction_id}",
+                "",
+                false,
+                false,
+                false,
+                false,
+                null,
+                null,
+                List.of(),
+                List.of());
+        assertThat(delete.thing(), is("reactions"));
+        assertThat(delete.task("reactions"), is("delete /reactions/{reaction_id}"));
+        assertThat(delete.parent("reactions"), is("/repos/{owner}/{repo}/issues/comments/{comment_id}"));
+    }
+
+    /** GitHub gives some answers no name. The operation then stands for the schema. */
+    @Test
+    public void answerWithoutName() throws IOException {
+        String yaml = """
+                types:
+                  GHBox: { doc: "x", schemas: [box], record: BoxRecord, reference: GHBoxReference, address: "a", fields: { id: {} } }
+                  GHSeal: { doc: "x", answer: ANSWER, record: SealRecord, recordDoc: "x", summary: GHBox, fields: { code: { doc: "Gets it.", returns: "it" } } }
+                references:
+                  GHBoxReference:
+                    { doc: "x", noun: box, type: GHBox, read: boxes/get,
+                      actions: { seal: { doc: "x", operation: boxes/seal, type: GHSeal, returns: "x" } } }
+                """;
+        Map<String, String> files = types(yaml.replace("ANSWER", "boxes/seal"));
+        assertThat(files.get("SealRecord"), containsString("@JsonUnwrapped BoxRecord summary, String code"));
+        assertThat(files.get("GHBoxReference"), containsString("child(\"seal\").post(GHSeal.class, "));
+        assertThat(
+                assertThrows(IllegalStateException.class, () -> types(yaml.replace("ANSWER", "boxes/open")))
+                        .getMessage(),
+                containsString("answer of boxes:open has no field"));
+        assertThat(
+                assertThrows(IllegalStateException.class, () -> types(yaml.replace("ANSWER", "boxes/shut")))
+                        .getMessage(),
+                containsString("GitHub has no operation boxes/shut"));
+    }
+
+    /** The objects of one list can have several forms, and each has a method. */
+    @Test
+    public void appendingForms() throws IOException {
+        String code = options("marks: { name: ink, append: true, doc: \"Adds ink.\", parts: { text: \"t\" }, "
+                + "sends: { mode: \"\\\"1\\\"\" }, more: { "
+                + "erase: { append: true, doc: \"Erases one.\", parts: { text: \"t\" }, nulls: [sha] } } }");
+        assertThat(code,
+                containsString("/** * Adds ink. * * @param text * t * @return these options */ "
+                        + "public GHWeighOptions ink(String text) { return add(\"marks\", Map.of(\"text\", text, "
+                        + "\"mode\", \"1\")); }"));
+        assertThat(code,
+                containsString("erase(String text) { return add(\"marks\", new RequestValues().put(\"text\", text)"
+                        + ".orNull(\"sha\").snapshot()); }"));
     }
 
     /** Each call adds one object to a list. */
@@ -264,15 +597,66 @@ public class VerbGeneratorTest {
         assertThat(code,
                 containsString("mark(String text, long appId) { return add(\"marks\", Map.of(\"text\", text, "
                         + "\"app_id\", appId)); }"));
+        assertThat(options("marks: { name: mark, doc: \"x\", append: true, parts: { text: \"t\" } }"),
+                containsString("mark(String text) { return add(\"marks\", Map.of(\"text\", text)); }"));
+    }
+
+    /** The objects of a list can have options of their own, besides the values that each needs. */
+    @Test
+    public void appendingOptionWithOptions() throws IOException {
+        String marks = "marks: { name: mark, doc: \"Adds one.\", append: true, options: GHOwnerOptions, parts: { ";
+        String code = options(marks + "name: \"n\", \"int app_id\": \"a\" } }");
+        assertThat(code, containsString("mark(String name, int appId) { return add(\"marks\", Map.of("));
+        assertThat(code,
+                containsString("mark(String name, int appId, Consumer<GHOwnerOptions> options) { return add(\"marks\", "
+                        + "RequestValues.copyOf(GHOptions.fill(new GHOwnerOptions(), options))"
+                        + ".put(\"name\", name).put(\"app_id\", appId).snapshot()); }"));
+        checkOptionFails(marks + "email: \"e\" } }", "requires [name], which does not fit [email]");
+        checkOptionFails(marks + "name: \"n\", nam: \"n\" } }", "which does not fit [nam");
+    }
+
+    /** GitHub says nothing about some changes, so the caller gets nothing. */
+    @Test
+    public void changesWithoutAnswer() throws IOException {
+        String note = generate(READ, "name: \"x\"", "GHNoteReference").replaceAll("\\s+", " ");
+        assertThat(note,
+                containsString("public void update(Consumer<GHNoteOptions> options) { "
+                        + "endpoint().patch(GHOptions.fill(new GHNoteOptions(), options)); }"));
+        assertThat(note, not(containsString("@return the note after")));
+
+        String notes = generate(READ, "name: \"x\"", "GHNotes").replaceAll("\\s+", " ");
+        assertThat(notes, containsString("public void create(String text) { create(text, options -> { }); }"));
+        assertThat(notes, containsString("options) { endpoint.post(RequestValues.copyOf("));
+        assertThat(notes, not(containsString("@return the new note")));
+        checkDescriptionFails("empty-object", "box", "notes/create returns [box], so create needs a type");
     }
 
     /** Verbs come from operations, and link to GitHub's documentation. */
     @Test
     public void collection() throws IOException {
         String code = generate(READ, "name: \"the name\"", "GHBoxes");
-        assertThat(code, containsString("public PagedIterableV2<GHBox> items()"));
+        assertThat(code, containsString("public PagedIterable<GHBox> items()"));
         assertThat(code, containsString("public GHBox create(String name)"));
         assertThat(code, containsString("@see <a href=\"https://docs.example.com/list\">"));
+    }
+
+    /** An action can be for everything in a collection. */
+    @Test
+    public void collectionActions() throws IOException {
+        String create = "name: \"x\" } }\n    actions: { ";
+        assertThat(
+                generate(READ,
+                        create + "open: { doc: \"x\", operation: boxes/create, type: GHBox, returns: \"x\", "
+                                + "sends: { name: n } }",
+                        "GHBoxes"),
+                containsString(
+                        "public GHBox open() {\nreturn endpoint.post(GHBox.class, new RequestValues().put(\"name\", n));"));
+        // a part can need the client, so the collection holds it
+        assertThat(
+                generate(READ,
+                        create + "weigh: { doc: \"x\", expression: \"e\", type: GHWeight, returns: \"x\" }",
+                        "GHBoxes"),
+                containsString("GHBoxes(GitHub root, GHEndpoint endpoint)"));
     }
 
     /** With a key, the caller chooses the address of the new object. */
@@ -281,6 +665,137 @@ public class VerbGeneratorTest {
         String code = generate(READ, "name: \"x\"", "GHLids");
         assertThat(code, containsString("public GHLid create(String path, String color)"));
         assertThat(code, containsString("endpoint.child(path).put(GHLid.class, "));
+    }
+
+    /** A value that GitHub requires can be an option. Then nobody can leave out the options. */
+    @Test
+    public void createNeedsOptions() throws IOException {
+        String yaml = """
+                enums:
+                  GHState: { doc: "x", values: { DONE: "x", IN_PROGRESS: "x" } }
+                types:
+                  GHMark: { doc: "x", schemas: [box], record: MarkRecord, reference: GHReference, address: "a" }
+                options:
+                  GHMarkOptions: { doc: "x", operations: [marks/create], required: [REQUIRED], values: { parts: { doc: "x", value: "x" } } }
+                collections:
+                  GHMarks:
+                    { doc: "Marks.", create: { operation: marks/create, noun: a mark, type: GHMark, options: GHMarkOptions,
+                      PARAMS sends: { code: "\\"x\\"" } } }
+                """;
+        String code = types(yaml.replace("REQUIRED", "code").replace("PARAMS", "")).get("GHMarks")
+                .replaceAll("\\s+", " ");
+        assertThat(code, containsString("public class GHMarks { private final GHEndpoint endpoint;"));
+        assertThat(code, not(containsString("items()")));
+        assertThat("a call without options cannot work", code, not(containsString("create()")));
+        assertThat(code,
+                containsString(
+                        "public GHMark create(Consumer<GHMarkOptions> options) { return endpoint.post(GHMark.class, "
+                                + "RequestValues.copyOf(GHOptions.fill(new GHMarkOptions(), options)).put(\"code\", \"x\")); }"));
+
+        String withState = yaml.replace("REQUIRED", "code, state")
+                .replace("PARAMS", "params: { GHState state: \"x\" },");
+        assertThat(types(withState).get("GHMarks"),
+                allOf(containsString("create(GHState state, Consumer<GHMarkOptions> options)"),
+                        containsString(".put(\"state\", GHOptions.toSnakeCase(state))")));
+        assertThat(
+                assertThrows(IllegalStateException.class, () -> types(withState.replace("DONE: \"x\", ", "")))
+                        .getMessage(),
+                containsString("GHState has no value for done"));
+    }
+
+    /** GitHub cannot list everything that it can create. */
+    @Test
+    public void createOnly() throws IOException {
+        String code = generate(READ, "name: \"x\"", "GHNewNotes");
+        assertThat(code, containsString("public class GHNewNotes {"));
+        assertThat(code, containsString("public void create(String text)"));
+        assertThat(code, not(containsString("items()")));
+    }
+
+    /** The caller can give a value in a form that is easier than the one GitHub needs. */
+    @Test
+    public void createWithConversion() throws IOException {
+        String code = generate(READ,
+                "\"Map<String, String> name\": \"x\" }, sends: { name: convert(name) }",
+                "GHBoxes");
+        assertThat(code, containsString("public GHBox create(Map<String, String> name)"));
+        assertThat(code, containsString("new RequestValues().put(\"name\", convert(name)));"));
+    }
+
+    /** GitHub creates some objects later, and then it says nothing about them. The other values are optional. */
+    @Test
+    public void createWithoutAnswer() throws IOException {
+        String code = generate(READ, "name: \"x\"", "GHCopies").replaceAll("\\s+", " ");
+        assertThat(code, containsString("public void create() { create(options -> { }); }"));
+        assertThat(code,
+                containsString("public void create(Consumer<GHCopyOptions> options) { "
+                        + "endpoint.post(RequestValues.copyOf(GHOptions.fill(new GHCopyOptions(), options))"
+                        + ".put(\"kind\", \"web\")); }"));
+        assertThat(code, not(containsString("@return the new")));
+        checkDescriptionFails("\"responses\": {\"202\": {}}}},",
+                "\"responses\": {\"201\": {\"content\": {\"application/json\": {\"schema\": "
+                        + "{\"$ref\": \"#/components/schemas/box\"}}}}}}},",
+                "copies/create returns [box], so create needs a type");
+    }
+
+    /** GitHub has a second address for some objects and lists. The generator derives one from the other. */
+    @Test
+    public void elsewhere() throws IOException {
+        String yaml = """
+                types:
+                  GHMark: { doc: "x", schemas: [box], record: MarkRecord, reference: GHMarkReference, address: "a" }
+                references:
+                  GHMarkReference: { doc: "x", noun: mark, type: GHMark, address: marks/delete, read: marks/get, delete: marks/delete }
+                collections:
+                  GHMarks: { doc: "x", noun: marks, item: GHMark, list: { operation: memos/list }, create: { operation: marks/create, WHERE noun: a mark, type: GHMark, params: { parts: "x" } } }
+                  GHNotes: { doc: "x", noun: notes, item: GHMark, list: { operation: memos/list }, create: { operation: memos/create, elsewhere: true, noun: a note, type: GHMark } }
+                """;
+        Map<String, String> files = types(yaml.replace("WHERE", "elsewhere: true,"));
+        assertThat(files.get("GHMarkReference"),
+                allOf(containsString("return endpoint().moved(\"git/marks/{}\", \"git/mark/{}\").read(GHMark.class);"),
+                        containsString(
+                                "endpoint().moved(\"git/marks/{}\", \"git/mark/{}\").readOptional(GHMark.class);"),
+                        containsString("endpoint().delete();")));
+        assertThat(files.get("GHMarks"),
+                containsString("return endpoint.repository().child(\"git\", \"marks\").post(GHMark.class, "));
+        assertThat(files.get("GHNotes"),
+                containsString("return endpoint.moved(\"marks/{}/notes\", \"notes/{}\").post(GHMark.class, "));
+
+        assertThat(assertThrows(IllegalStateException.class, () -> types(yaml.replace("WHERE", ""))).getMessage(),
+                containsString("marks/create has path /repos/{owner}/{repo}/git/marks, not /repos/"));
+        assertThat(
+                assertThrows(IllegalStateException.class,
+                        () -> types(yaml.replace("WHERE", "elsewhere: true,").replace("marks/create", "boxes/create")))
+                        .getMessage(),
+                containsString("/boxes is not in a repository, so the library cannot derive it"));
+    }
+
+    /** A required value can be an enum. The operation decides how to spell it. */
+    @Test
+    public void enumParameter() throws IOException {
+        String yaml = """
+                enums:
+                  GHGrade: { doc: "x", values: { BAD: "x", GOOD: "x" } }
+                  GHMark: { doc: "x", values: { MINUS_ONE: "x", PLAIN: "x", PLUS_ONE: "x", TOO_HEAVY: "x" } }
+                types:
+                  GHBox: { doc: "x", schemas: [box], record: BoxRecord, reference: GHBoxReference, address: "a" }
+                  GHWeight: { doc: "x", schemas: [weight], record: WeightRecord }
+                references:
+                  GHBoxReference:
+                    { doc: "x", noun: box, type: GHBox, read: boxes/get, actions: { weigh: { doc: "x",
+                      operation: boxes/weigh, type: GHWeight, returns: "x", sends: { scale_name: "null" },
+                      params: { GHMark mark: "the mark", GHGrade grade: "the grade" } } } }
+                """;
+        String code = types(yaml).get("GHBoxReference").replaceAll("\\s+", " ");
+        assertThat(code, containsString("weigh(GHMark mark, GHGrade grade)"));
+        assertThat(code,
+                containsString(".put(\"mark\", mark == GHMark.PLUS_ONE ? \"+1\" : mark == GHMark.MINUS_ONE ? \"-1\" "
+                        + ": mark == GHMark.TOO_HEAVY ? \"too heavy\" : mark)"));
+        assertThat(code, containsString(".put(\"grade\", GHOptions.toUpperCase(grade))"));
+        assertThat(
+                assertThrows(IllegalStateException.class, () -> types(yaml.replace("GHMark mark", "GHMark detailed")))
+                        .getMessage(),
+                containsString("GitHub lists no values for detailed, so it cannot be a GHMark"));
     }
 
     /** GitHub answers some questions with a status only. */
@@ -300,6 +815,74 @@ public class VerbGeneratorTest {
         assertThat(generate(READ, name, "GHLidPage"), containsString("@JsonProperty(\"lids\") GHLid[] items"));
     }
 
+    /** Some objects have a list in them, under any name, and GitHub splits a few of those into pages. */
+    @Test
+    public void listInOtherObject() throws IOException {
+        String yaml = """
+                types:
+                  GHBox: { doc: "x", schemas: [box], record: BoxRecord, reference: GHReference, address: "a" }
+                  GHShelf: { doc: "x", schemas: [shelf], record: ShelfRecord }
+                  GHTag: { doc: "x", schemas: [shelf/tags], record: TagRecord, reference: GHReference, address: "null" }
+                collections:
+                  GHTags: { doc: "x", noun: tags, item: GHTag, list: { operation: shelf/get, within: { items: tags } } }
+                """;
+        Map<String, String> files = types(yaml);
+        assertThat(files.get("GHTags"), containsString("return endpoint.listAll(GHTagsPage.class, GHTag.class);"));
+        assertThat(files.get("GHTagsPage").replaceAll("\\s+", " "),
+                containsString("GHTagsPage(@JsonProperty(\"tags\") GHTag[] items) { super(0, items); }"));
+
+        String paged = DESCRIPTION.replace("PAGED", "{\"name\": \"page\", \"in\": \"query\"}");
+        String boxes = yaml.replace("item: GHTag", "item: GHBox").replace("items: tags", "items: boxes, total: count");
+        files = types(boxes, paged);
+        assertThat(files.get("GHTags"),
+                allOf(containsString("class GHTags extends GHCountedCollection<GHBox> {"),
+                        containsString(
+                                "super(endpoint.listCounted(GHTagsPage.class, GHBox.class, new RequestValues()));")));
+        assertThat(files.get("GHTagsPage"),
+                containsString("(@JsonProperty(\"count\") long totalCount, @JsonProperty(\"boxes\") GHBox[] items)"));
+
+        assertThat(assertThrows(IllegalStateException.class, () -> types(yaml, paged)).getMessage(),
+                containsString("shelf/get has pages, so within needs the total"));
+        assertThat(
+                assertThrows(IllegalStateException.class, () -> types(yaml.replace("item: GHTag", "item: GHBox")))
+                        .getMessage(),
+                containsString("shelf/get has no list of GHBox in tags"));
+        assertThat(
+                assertThrows(IllegalStateException.class, () -> types(yaml.replace("items: tags", "items: lids")))
+                        .getMessage(),
+                containsString("shelf/get has no list of GHTag in lids"));
+    }
+
+    /** Jackson cannot create a part, because only the object around it can. */
+    @Test
+    public void listOfPartsFails() {
+        String yaml = """
+                types: { GHBox: { doc: "x", schemas: [box], record: BoxRecord } }
+                collections:
+                  GHBoxes: { doc: "x", noun: boxes, item: GHBox, list: { operation: boxes/list, total: true } }
+                """;
+        assertThat(assertThrows(IllegalStateException.class, () -> types(yaml)).getMessage(),
+                containsString("GHBox is a part of another object, so it cannot be an item without a reference"));
+    }
+
+    /** GitHub sends more with some media types, and then the answer has two forms. */
+    @Test
+    public void listWithMediaType() throws IOException {
+        Map<String, String> files = types("""
+                types:
+                  GHBox: { doc: "x", schemas: [box], record: BoxRecord, reference: GHReference, address: "null" }
+                collections:
+                  GHShelf:
+                    doc: "x"
+                    noun: boxes
+                    item: GHBox
+                    list: { operation: shelves/list, total: false, accept: application/x }
+                """);
+        String code = files.get("GHShelf");
+        assertThat(code, containsString("super(endpoint.accepting(\"application/x\").list(GHBox[].class, "));
+        assertThat(code, containsString("return endpoint.accepting(\"application/x\").list(GHBox[].class, "));
+    }
+
     /** Membership has its own verbs. GitHub can have nothing to say about a change. */
     @Test
     public void members() throws IOException {
@@ -308,6 +891,58 @@ public class VerbGeneratorTest {
         assertThat(code, containsString("@return the box, or empty if it has one"));
         assertThat(code, containsString("public Optional<GHBox> add(String login) {\nreturn Optional.ofNullable("));
         assertThat(code, containsString("public void remove(String login) {\nendpoint.child(login).delete();"));
+        String byId = types("""
+                types:
+                  GHBox: { doc: "x", schemas: [box], record: BoxRecord, reference: GHReference, address: "null" }
+                collections:
+                  GHKeepers:
+                    { doc: "x", noun: keepers, item: GHBox, list: { operation: keepers/list },
+                      remove: { operation: keepers/remove, param: long box_id, value: "the id", doc: "x" } }
+                """).get("GHKeepers");
+        assertThat(byId, containsString("public void remove(long boxId) {\nendpoint.child(boxId).delete();"));
+    }
+
+    /** GitHub lists some members at one address and changes them at another. */
+    @Test
+    public void membersAtTwoAddresses() throws IOException {
+        String add = "create: { verb: add, operation: OPERATION, noun: a keeper, type: GHBox, key: login, keyDoc: x, doc: x }";
+        String code = keepers("",
+                add.replace("OPERATION", "keeperships/set")
+                        + ", remove: { operation: keeperships/remove, param: login, value: x, doc: x }");
+        assertThat(code, containsString("return endpoint.sibling(\"keeperships\", login).put(GHBox.class, "));
+        assertThat(code, containsString("endpoint.sibling(\"keeperships\", login).delete();"));
+        assertThat(
+                assertThrows(IllegalStateException.class, () -> keepers("", add.replace("OPERATION", "lids/put")))
+                        .getMessage(),
+                containsString("lids/put returns [lid], not GHBox"));
+        assertThat(
+                assertThrows(IllegalStateException.class,
+                        () -> keepers("", "remove: { operation: boxes/delete, param: id, value: x, doc: x }"))
+                        .getMessage(),
+                containsString(
+                        "boxes/delete has path /boxes/{id}, which is not an item of /boxes/{id}/keepers or beside it"));
+    }
+
+    /** GitHub can say nothing about a new member, and two values can name one member. */
+    @Test
+    public void membersWithoutAnswer() throws IOException {
+        String code = keepers(
+                "GHAddOptions: { doc: \"x\", operations: [shared-keepers/add], values: { role: { doc: \"x\", value: \"x\" } } }",
+                "create: { verb: add, operation: shared-keepers/add, noun: a keeper, options: GHAddOptions, "
+                        + "key: fullName, keyDoc: \"the name\", doc: \"Adds one.\" }, "
+                        + "remove: { operation: shared-keepers/remove, param: fullName, value: \"x\", doc: \"x\" }");
+        assertThat(code, containsString("public void add(String fullName) { add(fullName, options -> { }); }"));
+        assertThat(code,
+                containsString(
+                        "public void add(String fullName, Consumer<GHAddOptions> options) { endpoint.child(fullName)"
+                                + ".put(RequestValues.copyOf(GHOptions.fill(new GHAddOptions(), options))); }"));
+        assertThat(code, containsString("public void remove(String fullName) { endpoint.child(fullName).delete(); }"));
+        assertThat(code, containsString("Adds one. Sends one request. * * @param fullName * the name * @see"));
+        assertThat(code, not(containsString("root")));
+        assertThat(assertThrows(IllegalStateException.class,
+                () -> keepers("",
+                        "create: { verb: add, operation: keepers/add, noun: a keeper, key: login, keyDoc: x, doc: x }"))
+                .getMessage(), containsString("keepers/add returns [box], so add needs a type"));
     }
 
     /** A mapping that does not fit GitHub's description stops the generator. */
@@ -331,6 +966,37 @@ public class VerbGeneratorTest {
                 "create has [size], but GHBoxCreateOptions requires [name]");
     }
 
+    /** GraphQL needs the id that only an object has, so the verb is on the type. */
+    @Test
+    public void mutations() throws IOException {
+        String yaml = """
+                types:
+                  GHBox:
+                    doc: "x"
+                    schemas: [box]
+                    record: BoxRecord
+                    reference: GHBoxReference
+                    address: "a"
+                    actions:
+                      seal: { doc: "Seals it.", mutation: sealBox, sends: { boxId: getNodeId() } }
+                      wrap: { doc: "Wraps it.", mutation: wrapBox, sends: { boxId: getNodeId() }, options: GHWrapOptions }
+                references:
+                  GHBoxReference: { doc: "x", noun: box, type: GHBox, read: boxes/get }
+                """;
+        String code = types(yaml).get("GHBox").replaceAll("\\s+", " ");
+        assertThat(code,
+                containsString("Seals it. Sends one request. * * @see <a href=\""
+                        + "https://docs.github.com/graphql/reference/mutations#sealbox\">GitHub's documentation</a>"));
+        assertThat(code,
+                containsString("public void seal() { endpoint().mutate(\"sealBox\", "
+                        + "new RequestValues().put(\"boxId\", getNodeId())); }"));
+        assertThat(code, containsString("public void wrap() { wrap(options -> { }); }"));
+        assertThat(code,
+                containsString("public void wrap(Consumer<GHWrapOptions> options) { endpoint().mutate(\"wrapBox\", "
+                        + "RequestValues.copyOf(GHOptions.fill(new GHWrapOptions(), options))"
+                        + ".put(\"boxId\", getNodeId())); }"));
+    }
+
     /** The address of a noun comes from the two paths. */
     @Test
     public void nounAddress() throws IOException {
@@ -339,6 +1005,21 @@ public class VerbGeneratorTest {
                 "GHBoxReference");
         assertThat(code, containsString("return new GHLidReference(root(), endpoint().child(\"lid\"));"));
         assertThat(code, containsString("public void delete()"));
+        String otherKey = generate(READ + ", nouns: { lid: { to: GHLidReference, doc: \"x\" } }",
+                "name: \"x\"",
+                SEARCH,
+                "GHBoxReference",
+                DESCRIPTION.replace("/boxes/{id}/lid\"", "/boxes/{box_id}/lid\""));
+        assertThat("another name for the key", otherKey, containsString("endpoint().child(\"lid\"));"));
+    }
+
+    /** One collection can be at several addresses. The noun names the operation, which has to list the same items. */
+    @Test
+    public void nounOfOperation() throws IOException {
+        String noun = "nouns: { keepers: { to: GHBoxes, doc: \"x\", operation: ";
+        String code = generate(READ + ", " + noun + "keepers/list } }", "name: \"x\"", "GHBoxReference");
+        assertThat(code, containsString("return new GHBoxes(endpoint().child(\"keepers\"));"));
+        checkFails(READ + ", " + noun + "lids/list } }", "name: \"x\"", "lids/list returns a list of [lid], not GHBox");
     }
 
     /** A second noun with the same name differs in the type of its key. */
@@ -351,6 +1032,17 @@ public class VerbGeneratorTest {
         assertThat(code, containsString("GHLidReference lid(long id)"));
     }
 
+    /** The key of some addresses has two parts. */
+    @Test
+    public void nounWithTwoParts() throws IOException {
+        String code = generate(READ
+                + ", nouns: { lid: { to: GHLidReference, doc: \"x\", params: { base: \"b\", \"int size\": \"s\" }, endpoint: \"e\" } }",
+                "name: \"x\"",
+                "GHBoxReference");
+        assertThat(code, containsString("public GHLidReference lid(String base, int size) {"));
+        assertThat(code, containsString("@param size\n *            s"));
+    }
+
     /** Some options are objects: with keys that the caller chooses, or with the names that GitHub sets. */
     @Test
     public void objectOptions() throws IOException {
@@ -359,10 +1051,26 @@ public class VerbGeneratorTest {
         assertThat(options("owner: { doc: \"Sets it.\", parts: { name: \"n\", email: \"e\" } }"),
                 containsString("owner(String name, String email) { return put(\"owner\", Map.of(\"name\", name, "
                         + "\"email\", email)); }"));
+        String withDate = options(
+                "owner: { doc: \"x\", optional: date, parts: { name: \"n\", \"Instant date\": \"d\" } }");
+        assertThat(withDate, containsString("owner(String name) { return put(\"owner\", Map.of(\"name\", name)); }"));
+        assertThat(withDate,
+                containsString("owner(String name, Instant date) { return put(\"owner\", Map.of(\"name\", name, "
+                        + "\"date\", GitHubClient.printInstant(date))); }"));
         assertThat(
                 assertThrows(IllegalStateException.class,
-                        () -> options("labels: { doc: \"x\", map: true, parts: { key: \"k\" } }")).getMessage(),
-                containsString("labels needs texts for key and value"));
+                        () -> options("labels: { doc: \"x\", map: true, parts: { value: \"k\" } }")).getMessage(),
+                containsString("labels needs a text for key"));
+
+        // GitHub changes, renames and deletes files with one value, and each change needs a method
+        String files = options(
+                "labels: { name: label, doc: \"x\", map: true, param: name, parts: { key: \"k\", color: \"c\" }, "
+                        + "more: { deleteLabel: { doc: \"x\", map: true, param: name, parts: { key: \"k\" } } } }");
+        assertThat(files,
+                containsString(
+                        "label(String name, String color) { return putInto(\"labels\", name, Map.of(\"color\", color)); }"));
+        assertThat(files, containsString("deleteLabel(String name) { return clearIn(\"labels\", name); }"));
+        assertThat(files, containsString("@param name * k"));
     }
 
     /** An object in the body has options of its own. What GitHub requires in it needs a default. */
@@ -376,6 +1084,27 @@ public class VerbGeneratorTest {
         checkOptionFails("owner: { doc: \"x\", options: GHNothing }", "the mapping has no options GHNothing");
         checkOptionFails("labels: { doc: \"x\", options: GHOwnerOptions }",
                 "labels has only [], which does not fit GHOwnerOptions");
+    }
+
+    /** What GitHub requires in an object are parameters, and the options have the rest. */
+    @Test
+    public void optionsWithParts() throws IOException {
+        String mark = "marks: { name: mark, doc: \"x\", append: true, options: GHMarkOptions, parts: { name: \"n\"";
+        String code = options(mark + ", \"GHKind kind\": \"k\" } }");
+        assertThat(code,
+                containsString("mark(String name, GHKind kind) { return add(\"marks\", new RequestValues()"
+                        + ".put(\"name\", name).put(\"kind\", GHOptions.toSnakeCase(kind)).snapshot()); }"));
+        assertThat(code,
+                containsString(
+                        "mark(String name, GHKind kind, Consumer<GHMarkOptions> options) { return add(\"marks\", "
+                                + "RequestValues.copyOf(GHOptions.fill(new GHMarkOptions(), options))"
+                                + ".put(\"name\", name).put(\"kind\", GHOptions.toSnakeCase(kind)).snapshot()); }"));
+        assertThat(options("owner: { doc: \"x\", options: GHOwnerOptions, parts: { name: \"n\" } }"),
+                containsString("owner(String name) { return put(\"owner\", Map.of(\"name\", name)); }"));
+
+        checkOptionFails(mark.replace("name: \"n\"", "note: \"n\"") + " } }",
+                "requires [name], which does not fit [note]");
+        checkOptionFails(mark + ", \"GHKind note\": \"k\" } }", "GitHub lists no values for note");
     }
 
     /** GitHub splits some lists by a cursor and does not split others. Only a page number gives the caller pages. */
@@ -400,6 +1129,18 @@ public class VerbGeneratorTest {
         checkDescriptionFails("\"DEFAULT\"",
                 "\"big\"",
                 "boxes/list hides items unless the query sets size, so the list needs a doc");
+    }
+
+    /** Some addresses have nothing but nouns and actions, so no operation gives their path. */
+    @Test
+    public void pathOnly() throws IOException {
+        String keeper = "nouns: { shelf: { to: GHShelf, doc: \"Gets it.\", key: \"long id\", value: \"x\" } }";
+        assertThat(generate(READ + ", " + keeper, "name: \"x\"", "GHBoxReference"),
+                containsString("return new GHShelf(root(), endpoint().child(\"shelves\", id));"));
+        assertThat(generate(READ, "name: \"x\"", "GHShelf"),
+                containsString("return new GHLids(endpoint().child(\"lids\"));"));
+        checkFails(READ + ", path: \"/boxes/{id}\"", "name: \"x\"", "boxes/get gives the path, so path is not needed");
+        checkFails("nouns: {}", "name: \"x\"", "no operation gives the path, so it needs path");
     }
 
     /**
@@ -436,12 +1177,46 @@ public class VerbGeneratorTest {
                 is("{\"type\":\"object\"}"));
     }
 
+    /** The bytes can have an address below the object. */
+    @Test
+    public void rawBelow() throws IOException {
+        String raw = READ + ", raw: { child: zip, doc: \"Reads it.\", operation: ";
+        assertThat(generate(raw + "boxes/convert }", "name: \"x\"", "GHBoxReference"),
+                containsString("return endpoint().child(\"zip\").readRaw(null, reader);"));
+        checkFails(raw + "boxes/photo }",
+                "name: \"x\"",
+                "boxes/photo has path /boxes/{id}/photo, which does not end with a value for zip");
+    }
+
     /** Some addresses have only bytes, so there is no object to read. */
     @Test
     public void rawOnly() throws IOException {
         String code = generate(READ, "name: \"x\"", "GHPhoto");
         assertThat(code, containsString("public <T> T readRaw(InputStreamFunction<T> reader)"));
         assertThat(code, not(containsString(" read()")));
+    }
+
+    /** GitHub makes some files on request, and has nothing to send until they are ready. */
+    @Test
+    public void rawThatIsNotReady() throws IOException {
+        String code = generate(
+                READ + ", raw: { operation: boxes/get, doc: \"Reads it.\", emptyWhen: \"it is not ready\" }",
+                "name: \"x\"",
+                "GHBoxReference");
+        assertThat(code, containsString("public <T> Optional<T> readRaw(InputStreamFunction<T> reader)"));
+        assertThat(code, containsString("endpoint().readRawOptional(null, reader);"));
+        assertThat(code, containsString("@return the result of the function, or empty if it is not ready"));
+    }
+
+    /** Some addresses only group others, and GitHub has nothing there. */
+    @Test
+    public void referenceWithPath() throws IOException {
+        String code = generate(READ + ", nouns: { log: { to: GHLog, doc: \"Gets the log.\" } }",
+                "name: \"x\"",
+                "GHBoxReference");
+        assertThat(code, containsString("return new GHLog(root(), endpoint().child(\"log\"));"));
+        assertThat(generate(READ, "name: \"x\"", "GHLog"),
+                containsString("return endpoint().child(\"colors\").readNumbers();"));
     }
 
     /** A search needs its terms, and its pages say whether GitHub found everything. */
@@ -451,7 +1226,7 @@ public class VerbGeneratorTest {
         String code = generate(READ, name, "GHBoxSearch");
         assertThat(code, containsString("public GHSearchResults<GHBox> query(String q)"));
         assertThat(code, containsString("query(String q, Consumer<GHBoxSearchQuery> query)"));
-        assertThat(generate(READ, name, "GHBoxPage"), containsString("super(totalCount, incomplete, items)"));
+        assertThat(generate(READ, name, "GHBoxSearchPage"), containsString("super(totalCount, incomplete, items)"));
         String plain = generate(READ, name, "GHBoxSearchQuery");
         assertThat(plain.replaceAll("\\s+", " "),
                 containsString("sort == Sort.VOTES_PLUS_ONE ? \"votes-+1\" : sort == Sort.VOTES_LONG_NAME "
@@ -482,9 +1257,34 @@ public class VerbGeneratorTest {
         assertThat(files.get("GHBoth"), containsString("return new GHThing(root(), data.lid());"));
         assertThat(files.get("BothRecord"), containsString("@JsonUnwrapped ThingRecord lid"));
 
+        // Not every object has the other one
+        files = types(
+                yaml.replace("returns: \"it\" }", "returns: \"it\", nullWhen: \"it has none\", nullWithout: id }"));
+        assertThat(files.get("GHBoth"),
+                allOf(containsString("@return it, or null if it has none"),
+                        containsString("return data.lid().id() == null ? null : new GHThing(root(), data.lid());")));
+
         // The address of a wrapped object can need data from around it
         files = types(yaml.replace("returns: \"it\" }", "returns: \"it\", address: \"at({lid}.id())\" }"));
         assertThat(files.get("GHBoth"), containsString("new GHThing(root(), at(data.lid().id()), data.lid())"));
         assertThat(files.get("GHThing"), containsString("GHThing(GitHub root, GHEndpoint endpoint, ThingRecord data)"));
+    }
+
+    /** Some values go into an object, and the caller need not know. */
+    @Test
+    public void valueInObject() throws IOException {
+        String code = options(
+                "owner.name: { name: ownerName, doc: \"x\", value: \"x\", expression: \"trim(ownerName)\" }");
+        assertThat(code,
+                containsString(
+                        "ownerName(String ownerName) { return putInto(\"owner\", \"name\", trim(ownerName)); }"));
+        checkOptionFails("owner.age: { doc: \"x\", value: \"x\" }", "boxes/weigh has no value owner.age");
+        checkOptionFails("owner.name: { doc: \"x\", value: \"x\", clear: \"x\" }",
+                "owner.name is inside an object, so clear cannot remove it");
+        String weigh = "weigh: { doc: \"x\", operation: boxes/weigh, type: GHWeight, returns: \"x\", "
+                + "params: { scale_name: \"x\", owner.name: \"the owner\" } }";
+        code = action(weigh, "GHBoxReference");
+        assertThat(code, containsString("weigh(String scaleName, String name)"));
+        assertThat(code, containsString(".put(\"scale_name\", scaleName).putInto(\"owner\", \"name\", name)"));
     }
 }

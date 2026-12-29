@@ -3,13 +3,15 @@
 The generator writes records, data types, options, enums, references, collections and the native-image lists. The shared base classes
 `GHIssueOrPullRequest` and `GHBranchProtectionCopy` are by hand.
 
-Records go to `org.kohsuke.github.internal.records`, one component per line. Everything else goes to `org.kohsuke.github`.
+Records go to `org.kohsuke.github.v2.internal.records`, one component per line. Everything else goes to `org.kohsuke.github.v2`.
 
 | File | Content |
 |---|---|
-| `src/generator/mapping.yaml` | What we decide: names, texts, and which schemas form a type. Edit this. |
+| `src/generator/mapping/*.yaml` | What we decide: names, texts, and which schemas form a type. Edit these. Each topic has a file. Files can add to the same entry, such as the nouns of `GHRepositoryReference`, but only one can decide a value. |
 | `src/generator/openapi.json` | The part of GitHub's OpenAPI description that the mapping uses. Do not edit. |
 | `src/generator/unmapped.txt` | Fields and parameters that nobody has decided on. It should be empty. Do not edit. |
+| `src/generator/old-api.csv` | The operations that 1.x reaches, and the mapping file that has or will have each. |
+| `src/generator/uncovered.txt` | Those that no file maps yet. Do not edit. |
 | `src/generator/generate.sh` | Runs the generator and the formatter. |
 | `src/test/java/org/kohsuke/github/generator` | The generator and its tests. It is not in the published jar. |
 
@@ -18,7 +20,7 @@ mapping gives.
 
 ## Change a name or a text
 
-1. Edit `mapping.yaml`.
+1. Edit the file of the topic in `src/generator/mapping`.
 2. Run `src/generator/generate.sh`.
 3. Commit the mapping and the generated files together.
 
@@ -35,6 +37,11 @@ locked: { doc: "Tells whether only collaborators can comment.", returns: "true i
   `canMembersFork`. `name` overrides it.
 - `nullWhen` says what null means. Without it, the Javadoc says "or null if GitHub did not send it".
 - `{}` puts the field in the record without a getter.
+
+- `type: map` is for an object whose keys can change. The getter returns a `Map<String, String>`.
+- `secret: true` is for a token or a key. The record then prints no values. The field cannot be in a nested record.
+
+GitHub gives some answers no schema with a name. Then write `answer` with the operation in place of `schemas`, and a `recordDoc`.
 
 ## Add verbs
 
@@ -57,30 +64,73 @@ More forms, each with an example in the mapping:
 | You need | Write | Example |
 |---|---|---|
 | Bytes of an address | `raw: { operation, accept, doc }`, with or without `read` | `GHFileReference`, `GHWorkflowRunLogs` |
+| Bytes at an address below the object | `child` in `raw` | `GHArtifactReference` |
 | A verb that needs the object's data | `actions` on the type, `sends` for the values the library adds | `GHFileSummary` |
+| A verb that only GraphQL has | `mutation` in `actions` of the type, with `sends` for the node id. Write its options by hand. | `convertToDraft` |
+| Bytes that GitHub first has to make | `emptyWhen` in `raw`: `readRaw` returns `Optional` | `GHSbomReportReference` |
+| An address without an operation of its own, only with nouns or actions | `path` | `GHMarketplace` |
+| Text in place of JSON | `type: String` on the action | `render` |
 | An action without an answer | leave out `type` | `cancel` |
+| A new object that GitHub does not list there | a collection without `list` and `item` | `GHCheckRuns` |
 | A new object at an address from the caller | `key` in `create` | `GHDirectory` |
+| A new object at another address than the list | `elsewhere: true` in `create` | `GHCommits` |
+| An object that GitHub reads at another address than it changes | `address`: an operation at the address that GitHub sends for it | `GHRefReference` |
+| A noun whose key has two parts | `params` in place of `key`, and `endpoint` | `comparison` |
 | An upload | `upload: true` in `create` | `GHReleaseAssets` |
 | Two nouns with one name | `name` on the second | `workflowById` |
 | An object in the body with settings of its own | `options` on the value, `path` on the inner options, `defaults` | `GHBranchProtectionOptions` |
 | An option that adds to a list of objects | `append: true`, `parts`, `optional` | `check` |
 | Values that GitHub requires and accepts as null | `nulls` on the action | `replace` |
-| A method that sends nothing and is written by hand | `expression` on the action | `toOptions` |
+| A method that sends nothing and is written by hand | `expression` on the action, with `params` and `emptyWhen` if it needs them | `toOptions`, `parsePayload`, `pullRequest` |
+| A type that GitHub describes in two schemas | `schemas: [first+second]` | `GHPullRequestRule` |
 | A list with several types | `subtypes` on the base type | `GHTimelineItem` |
 | A type that holds another one from the same JSON | `wraps` | `GHTimelineComment` |
 | An address for the object it holds | `address` in `wraps` | `GHCodeSearchResult` |
 | A verb that asks for a status only | `exists` on the reference | `GHCollaboratorReference` |
 | Another verb than `create` | `verb`, `doc`, `returns` and `emptyWhen` in `create` | `GHCollaborators` |
+| A `create` without an answer | leave out `type` | `GHTeamRepositories` |
+| An `update` without an answer | nothing: the generator sees it | `GHRepositoryVariableReference` |
+| Members that GitHub lists at one address and changes at another | nothing: the generator takes both from the paths | `GHTeamMembers` |
 | An action or a `create` that can return nothing | `emptyWhen`: the method returns `Optional` | `dispatch` |
+| A list inside an object without `total_count` | `within` in `list`: the names of the list and of the total | `GHCompareCommits` |
+| A required value that is an enum | the enum as the type in `params` | `submit`, `GHReactions` |
+| Any number of values of one kind | `String... name` in `params` | `addAssignees` |
+| An action that does nothing without options | `needsOptions: true` | `requestReviewers` |
+| A member with an id | a type in the `param` of `remove` | `GHReactions` |
+| Parts of an object that the caller has to give, and options for the rest | `options` beside `parts`, with or without `append` | `comment` of `GHPullRequestReviewCreateOptions`, `output` of `GHCheckRunCreateOptions` |
+| An enum value that GitHub lists by mistake | `mistakes` on the value | `start_side` |
 | A search | `params` in `list`, and `schema` if GitHub has another one for the items | `GHIssueSearch` |
 | A webhook payload | `event` with the name and the actions, and one schema for each action | `GHInstallationPayload` |
-| An option that is an object | `parts`, and `map: true` if the caller chooses the keys | `inputs` |
+| An option that is an object | `parts` and `optional`, and `map: true` if the caller chooses the keys | `inputs` |
+| A list or numbers without pages, below an object | an action: the type of the items, or no `type` for an object with names as keys and numbers as values | `readTopPaths`, `readLanguages` |
+| An object that GitHub sends as a list of values | `row: true` on the type, with the fields in order | `GHCodeFrequency` |
+| A value inside an object, beside the others for the caller | the object and a dot in front of the name, in `values` or `params`: `config.secret` | `GHHookCreateOptions` |
+| A value that goes out in another form | `expression` on the value, in Java | `insecureSsl` |
+| The same thing below another kind of parent | `also` on the reference or the collection, with the operations there | `GHHookReference`, `GHReactions` |
+| The text `1` or `0` as a boolean | `type: Boolean` on the field | `GHHook` |
+| A held object that can be missing | `nullWithout` in `wraps`, with a field that it always has | `GHContributor` |
+| An option that adds an object under a key from the caller | `map: true`, `parts` with `key` and the names of the object, `param` for the name of the key. With `key` alone it sends null | `file` in `GHGistUpdateOptions` |
+| Several methods for one value of the body, such as one for each kind of object in a list | `more` on the value. `sends` and `nulls` have what the library adds to the object | `renameFile`, `deleteFile`, `GHTreeCreateOptions` |
+| An object in an answer whose keys are data | `type` with the type of the values, and `schemas: [thing/field]` on that type. The getter returns a `Map` | `GHGistFile` |
+| A value in an answer that has many shapes | `type: JSON`: the getter returns the text | `getPayloadJson` |
+| A number or a time that GitHub describes as text, or a number that can exceed an `int` | `type: Long` or `type: Instant` | `GHThread`, `GHArtifact` |
+| One collection or reference at several addresses | `operation` on each noun | `GHEvents` |
+| A list that needs a media type | `accept` in `list` | `GHStargazers` |
+| An action on a whole collection | `actions` on the collection | `markAsRead` |
+| An action at an address elsewhere | `endpoint` on the action | `star`, `reply` |
+| An action that asks for a status only | `type: boolean` on the action | `checkStarred` |
+| A value of `create` that the library adds, or that GitHub needs in another form | `sends` in `create` | `GHHooks`, `GHMyGists`, `GHBlobs` |
 
 A list inside an object with `total_count` needs nothing. The generator sees it in GitHub's description. It also sees whether a list has
 pages: with them the class has `items`, `pages`, `readPage` and `query`, and without them only `items`.
 
 Without `total_count`, a list with pages needs `total` in `list`: `true` if GitHub links to the last page, and `false` if it does not or if you
 cannot tell. To check, ask for a list of two or more items with `per_page=1` and look for `rel="last"` in the `Link` header.
+
+## Leave out an operation
+
+If an operation of 1.x needs no mapping, because GitHub closed it or hand-written code has it, put it under `settled` with the reason. It then leaves
+`uncovered.txt`.
 
 ## Tests
 
@@ -101,15 +151,18 @@ Review the changes in `openapi.json` and `unmapped.txt`: they show what GitHub a
 ## What stops the generator
 
 - a field, schema or operation that GitHub does not have
-- a value that GitHub documents and the enum lacks, including enums written by hand
+- a value that GitHub documents and the enum lacks
 - a filter value that GitHub does not accept
 - an operation with another HTTP method, path or response than the mapping expects
 - a reason in `omitted` that matches no field
+- a reason in `settled` for an operation that 1.x does not reach or that has a mapping
 - an action of an event that the payload does not list
 - a required value that the options do not have and `required` does not list
 - a list that hides items by default, without a `doc` that says so
 - a paged list that takes no page number
 - a paged list without `total`
+- a list of a type without `reference`
 - an action without a type, although GitHub sends an answer
+- a reference without an operation and without a `path`, or with both
 - an address without a format, because GitHub's description leaves it out in places
 - a key in the mapping that the generator does not know

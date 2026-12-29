@@ -1,0 +1,481 @@
+# GitHub Apps and their installations, the marketplace, licenses, Markdown, the addresses and limits of GitHub, and the SBOM.
+enums:
+  GHMarketplacePriceModel:
+    doc: "How GitHub calculates the price of a plan."
+    values:
+      FLAT_RATE: "One price for each account."
+      FREE: "No price."
+      PER_UNIT: "A price for each unit, such as a user."
+      UNKNOWN: "A model that this version of the library does not know."
+
+types:
+  GHApp:
+    doc: "A GitHub App."
+    schemas: [integration]
+    record: AppRecord
+    reference: GHAppReference
+    address: "get({slug}, slug -> new GHEndpoint(root, \"/apps\").child(slug))"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      slug: { doc: "Gets the name of the app in addresses.", returns: "the name" }
+      client_id: { doc: "Gets the client id, which the app can use in place of its id to sign in.", returns: "the client id" }
+      owner: { doc: "Gets the user or the organization that owns the app. If an enterprise owns it, only the id and the web address are there.", returns: "the owner", type: GHUserSummary }
+      name: { doc: "Gets the name.", returns: "the name" }
+      description: { doc: "Gets the description.", returns: "the description", nullWhen: "it has none" }
+      external_url: { doc: "Gets the home page that the owner entered.", returns: "the address" }
+      html_url: { doc: "Gets the address of the page on GitHub.", returns: "the address" }
+      created_at: { doc: "Gets when someone created the app.", returns: "the time" }
+      updated_at: { doc: "Gets when the app last changed.", returns: "the time" }
+      permissions: { doc: "Gets what the app asks for: the name of each permission, for example {@code contents}, with {@code read}, {@code write} or {@code admin}. Someone who installed the app can have agreed to less: see {@link GHInstallation#getPermissions()}.", returns: "the permissions", type: map }
+      events: { doc: "Gets the events that the app receives. GitHub leaves out {@code installation_target}, {@code meta} and {@code security_advisory}.", returns: "the names" }
+      installations_count: { doc: "Gets the number of installations.", returns: "the count", nullWhen: "the credentials are not those of the app" }
+  GHAppFromManifest:
+    doc: "An app that GitHub created from a manifest, with its secrets. GitHub sends the secrets once, so store them. {@code toString} does not show them, and JSON has them."
+    answer: apps/create-from-manifest
+    record: AppFromManifestRecord
+    recordDoc: "Mirrors what GitHub sends for a new app."
+    summary: GHApp
+    fields:
+      client_secret: { doc: "Gets the secret that the app needs to sign in users.", returns: "the secret", secret: true }
+      webhook_secret: { doc: "Gets the secret that signs the webhooks.", returns: "the secret", nullWhen: "the manifest has no webhook", secret: true }
+      pem: { doc: "Gets the private key, which signs the JWT of the app. It has the PEM format.", returns: "the key", secret: true }
+  GHInstallation:
+    fields:
+      permissions: { doc: "Gets what the app can do: the name of each permission, for example {@code contents}, with {@code read}, {@code write} or {@code admin}.", returns: "the permissions", type: map }
+  GHInstallationToken:
+    doc: "A token for one installation. It works for one hour. {@code toString} does not show it."
+    schemas: [installation-token]
+    record: InstallationTokenRecord
+    fields:
+      token: { doc: "Gets the token.", returns: "the token", secret: true }
+      expires_at: { doc: "Gets when the token stops working.", returns: "the time", type: Instant }
+      permissions: { doc: "Gets what the token can do: the name of each permission, with {@code read}, {@code write} or {@code admin}.", returns: "the permissions", type: map }
+      repository_selection: { doc: "Gets whether the token can access {@code all} repositories of the installation or {@code selected} ones.", returns: "the selection", type: String }
+      repositories: { doc: "Gets the repositories that the token can access.", returns: "the repositories", nullWhen: "the request named none" }
+  GHInstallationRequest:
+    doc: "A request to install an app, from someone who may not install it. An owner of the organization has to answer."
+    schemas: [integration-installation-request]
+    record: InstallationRequestRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      account: { doc: "Gets the user or the organization that would have the app. If it is an enterprise, only the id and the web address are there.", returns: "the account", type: GHUserSummary }
+      requester: { doc: "Gets who asked.", returns: "the user" }
+      created_at: { doc: "Gets when they asked.", returns: "the time" }
+  GHLicenseSummary:
+    reference: GHLicenseReference
+    address: "get({url}, url -> new GHEndpoint(root, \"/licenses\").child({key}))"
+    fields:
+      url: {}
+  GHLicense:
+    doc: "An open source license that GitHub knows, with its text."
+    schemas: [license]
+    record: LicenseRecord
+    summary: GHLicenseSummary
+    fields:
+      body: { doc: "Gets the text. It has places for the year and for the name of the owner, such as {@code [year]}.", returns: "the text" }
+      conditions: { doc: "Gets what users of the software have to do, for example {@code include-copyright}.", returns: "the conditions" }
+      description: { doc: "Gets a summary of the license.", returns: "the summary" }
+      featured: { doc: "Tells whether GitHub shows the license among the popular ones.", returns: "true if it does" }
+      html_url: { doc: "Gets the address of the page on choosealicense.com.", returns: "the address" }
+      implementation: { doc: "Gets how to add the license to a repository.", returns: "the instructions" }
+      limitations: { doc: "Gets what the license does not give, for example {@code warranty}.", returns: "the limitations" }
+      permissions: { doc: "Gets what users of the software can do, for example {@code commercial-use}.", returns: "the permissions" }
+  GHLicenseFile:
+    doc: "The license file of a repository, with the license that GitHub found in it. It is a file like any other, so you can change it."
+    schemas: [license-content]
+    record: LicenseFileRecord
+    summary: GHFileSummary
+    fields:
+      encoding: {}
+      content: { doc: "Gets the content. Every call returns a new array.", returns: "the bytes", type: bytes }
+      license: { doc: "Gets the license.", returns: "the license. Its key is {@code other} if GitHub does not know it" }
+  GHMarketplacePlan:
+    doc: "A plan that an app sells on the marketplace."
+    schemas: [marketplace-listing-plan]
+    record: MarketplacePlanRecord
+    reference: GHMarketplacePlanReference
+    address: "get({id}, id -> new GHEndpoint(root, \"/marketplace_listing/plans\").child(id))"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      number: { doc: "Gets the number of the plan in the listing.", returns: "the number" }
+      name: { doc: "Gets the name.", returns: "the name" }
+      description: { doc: "Gets the description.", returns: "the description" }
+      monthly_price_in_cents: { doc: "Gets the price for a month, in US cents.", returns: "the price" }
+      yearly_price_in_cents: { doc: "Gets the price for a year, in US cents.", returns: "the price" }
+      price_model: { doc: "Gets how GitHub calculates the price.", returns: "the model", enum: GHMarketplacePriceModel }
+      has_free_trial: { doc: "Tells whether an account can try the plan without paying.", returns: "true if it can" }
+      unit_name: { doc: "Gets what a unit is, for example {@code seat}.", returns: "the name", nullWhen: "the price does not depend on units" }
+      state: { doc: "Gets the state, for example {@code draft} or {@code published}.", returns: "the state" }
+      bullets: { doc: "Gets the features that the listing shows.", returns: "the texts" }
+  GHMarketplaceAccount:
+    doc: "A user or an organization on the marketplace."
+    schemas: [marketplace-account, marketplace-purchase]
+    record: MarketplaceAccountRecord
+    reference: GHMarketplaceAccountReference
+    address: "get({id}, id -> new GHEndpoint(root, \"/marketplace_listing/accounts\").child(id))"
+    fields:
+      id: { doc: "Gets the id of the user or the organization.", returns: "the id" }
+      login: { doc: "Gets the login.", returns: "the login" }
+      type: { doc: "Gets the type of the account.", returns: "the type", enum: GHUserType }
+      email: { doc: "Gets the email address of a user.", returns: "the address", nullWhen: "the account is an organization or the address is not visible" }
+      organization_billing_email: { doc: "Gets the email address that an organization has for bills.", returns: "the address", nullWhen: "the account is a user" }
+  GHMarketplaceAccountPlan:
+    doc: "An account with the plan that it has."
+    schemas: [marketplace-purchase]
+    record: MarketplaceAccountPlanRecord
+    summary: GHMarketplaceAccount
+    fields:
+      marketplace_purchase: { name: getPurchase, doc: "Gets the plan and how the account pays for it.", returns: "the purchase", type: GHMarketplacePurchase }
+      marketplace_pending_change: { name: getPendingChange, doc: "Gets what changes when the time that the account paid for ends.", returns: "the change", nullWhen: "nothing changes", type: GHMarketplacePendingChange }
+  GHMarketplacePurchase:
+    doc: "What an account bought on the marketplace."
+    schemas: [marketplace-purchase/marketplace_purchase]
+    record: MarketplacePurchaseRecord
+    recordDoc: "What an account bought."
+    fields:
+      billing_cycle: { doc: "Gets how often the account pays: {@code monthly} or {@code yearly}.", returns: "the cycle" }
+      next_billing_date: { doc: "Gets when the account pays next.", returns: "the time", nullWhen: "the plan is free", type: Instant }
+      unit_count: { doc: "Gets the number of units.", returns: "the count", nullWhen: "the price does not depend on units" }
+      on_free_trial: { doc: "Tells whether the account tries the plan without paying.", returns: "true if it does" }
+      free_trial_ends_on: { doc: "Gets when the trial ends.", returns: "the time", nullWhen: "there is no trial", type: Instant }
+      updated_at: { doc: "Gets when the purchase last changed.", returns: "the time", type: Instant }
+      plan: { doc: "Gets the plan.", returns: "the plan" }
+      is_installed: { doc: "Tells whether the account installed the app. An account can buy a plan first.", returns: "true if it did" }
+  GHMarketplacePendingChange:
+    doc: "A change of plan that waits for the end of the time that the account paid for."
+    schemas: [marketplace-purchase/marketplace_pending_change]
+    record: MarketplacePendingChangeRecord
+    recordDoc: "A change that waits."
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      effective_date: { doc: "Gets when the change happens.", returns: "the time", type: Instant }
+      unit_count: { doc: "Gets the new number of units.", returns: "the count", nullWhen: "the price does not depend on units" }
+      plan: { doc: "Gets the new plan.", returns: "the plan" }
+      is_installed: { doc: "Tells whether the account installed the app.", returns: "true if it did" }
+  GHMarketplaceUserPurchase:
+    doc: "A plan that a user bought, for their own account or for an organization."
+    schemas: [user-marketplace-purchase]
+    record: MarketplaceUserPurchaseRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      billing_cycle: { doc: "Gets how often the account pays: {@code monthly} or {@code yearly}.", returns: "the cycle" }
+      next_billing_date: { doc: "Gets when the account pays next.", returns: "the time", nullWhen: "the plan is free" }
+      unit_count: { doc: "Gets the number of units.", returns: "the count", nullWhen: "the price does not depend on units" }
+      on_free_trial: { doc: "Tells whether the account tries the plan without paying.", returns: "true if it does" }
+      free_trial_ends_on: { doc: "Gets when the trial ends.", returns: "the time", nullWhen: "there is no trial" }
+      updated_at: { doc: "Gets when the purchase last changed.", returns: "the time" }
+      account: { doc: "Gets the account that has the plan.", returns: "the account" }
+      plan: { doc: "Gets the plan.", returns: "the plan" }
+  GHMeta:
+    doc: "The addresses and keys that GitHub uses, for firewalls and for the check of an SSH host. IP addresses are ranges such as {@code 192.30.252.0/22}, for IPv4 and IPv6. They change, so read them again from time to time. GitHub Enterprise Server sends only some of them."
+    schemas: [api-overview]
+    record: MetaRecord
+    reference: GHMetaReference
+    address: "new GHEndpoint(root, \"/meta\")"
+    fields:
+      actions: { doc: "Gets the IP addresses of the runners of GitHub Actions.", returns: "the ranges" }
+      actions_macos: { doc: "Gets the IP addresses of the macOS runners of GitHub Actions.", returns: "the ranges" }
+      api: { doc: "Gets the IP addresses of the API.", returns: "the ranges" }
+      codespaces: { doc: "Gets the IP addresses of codespaces.", returns: "the ranges" }
+      commit_signing_keys: { doc: "Gets the public keys for commits that someone made on the website. They have the format of GPG.", returns: "the keys" }
+      copilot: { doc: "Gets the IP addresses of Copilot.", returns: "the ranges" }
+      dependabot: { doc: "Gets the IP addresses of Dependabot.", returns: "the ranges", nullWhen: "GitHub did not send them. It has stopped on github.com" }
+      domains: { doc: "Gets the names of the hosts that GitHub uses.", returns: "the names", type: GHMetaDomains }
+      git: { doc: "Gets the IP addresses for Git.", returns: "the ranges" }
+      github_enterprise_importer: { doc: "Gets the IP addresses of GitHub Enterprise Importer.", returns: "the ranges" }
+      hooks: { doc: "Gets the IP addresses that send webhooks.", returns: "the ranges" }
+      importer: { doc: "Gets the IP addresses of the source importer.", returns: "the ranges" }
+      packages: { doc: "Gets the IP addresses of GitHub Packages.", returns: "the ranges" }
+      pages: { doc: "Gets the IP addresses of GitHub Pages.", returns: "the ranges" }
+      shared_ingress: { doc: "Gets the IP addresses that several services of GitHub share for requests from outside. GitHub sends nothing from them.", returns: "the ranges" }
+      ssh_key_fingerprints: { doc: "Gets the fingerprint of each SSH host key. The names are such as {@code SHA256_ED25519}.", returns: "the fingerprints", type: map }
+      ssh_keys: { doc: "Gets the SSH host keys, as {@code known_hosts} has them after the name of the host.", returns: "the keys" }
+      verifiable_password_authentication: { doc: "Tells whether the server accepts a user name with a password.", returns: "true if it does" }
+      web: { doc: "Gets the IP addresses of the website.", returns: "the ranges" }
+  GHMetaDomains:
+    doc: "The names of the hosts that GitHub uses. A name can start with {@code *}."
+    schemas: [api-overview/domains]
+    record: MetaDomainsRecord
+    recordDoc: "The names of the hosts that GitHub uses."
+    fields:
+      actions: { doc: "Gets the hosts of GitHub Actions.", returns: "the names" }
+      actions_inbound:
+        record: ActionsInbound
+        recordDoc: "The hosts that a runner has to reach."
+        fields:
+          full_domains: { name: getActionsInboundFullDomains, doc: "Gets the hosts that a runner has to reach, with their whole names.", returns: "the names" }
+          wildcard_domains: { name: getActionsInboundWildcardDomains, doc: "Gets the hosts that a runner has to reach, as names that start with {@code *}.", returns: "the names" }
+      artifact_attestations:
+        record: ArtifactAttestations
+        recordDoc: "The hosts for artifact attestations."
+        fields:
+          services: { name: getArtifactAttestationsServices, doc: "Gets the hosts that sign and check attestations.", returns: "the names" }
+          trust_domain: { name: getArtifactAttestationsTrustDomain, doc: "Gets the domain that the certificates of attestations have.", returns: "the name" }
+      codespaces: { doc: "Gets the hosts of codespaces.", returns: "the names" }
+      copilot: { doc: "Gets the hosts of Copilot.", returns: "the names" }
+      packages: { doc: "Gets the hosts of GitHub Packages.", returns: "the names" }
+      storage: { doc: "Gets the hosts that store files.", returns: "the names" }
+      website: { doc: "Gets the hosts of the website.", returns: "the names" }
+  GHRateLimit:
+    doc: "How many requests are left. GitHub counts several kinds of request apart."
+    schemas: [rate-limit-overview]
+    record: RateLimitRecord
+    reference: GHRateLimitReference
+    address: "new GHEndpoint(root, \"/rate_limit\")"
+    fields:
+      resources:
+        record: Resources
+        recordDoc: "The limit of each kind of request."
+        fields:
+          actions_runner_registration: { doc: "Gets the limit for new self-hosted runners.", returns: "the limit" }
+          code_scanning_autofix: { doc: "Gets the limit for fixes that code scanning suggests.", returns: "the limit" }
+          code_search: { doc: "Gets the limit for searches in code.", returns: "the limit" }
+          copilot_usage_records: { doc: "Gets the limit for the records of Copilot usage.", returns: "the limit" }
+          core: { doc: "Gets the limit for every request that has no limit of its own.", returns: "the limit" }
+          dependency_sbom: { doc: "Gets the limit for reports about dependencies.", returns: "the limit" }
+          dependency_snapshots: { doc: "Gets the limit for new snapshots of dependencies.", returns: "the limit" }
+          graphql: { doc: "Gets the limit for GraphQL. It counts points, not requests.", returns: "the limit" }
+          integration_manifest: { doc: "Gets the limit for new apps from a manifest.", returns: "the limit" }
+          scim: { doc: "Gets the limit for SCIM.", returns: "the limit" }
+          search: { doc: "Gets the limit for searches, except in code.", returns: "the limit" }
+          source_import: { doc: "Gets the limit for imports.", returns: "the limit" }
+  GHRateLimitResource:
+    doc: "The limit for one kind of request."
+    schemas: [rate-limit]
+    record: RateLimitResourceRecord
+    fields:
+      limit: { doc: "Gets how many requests GitHub allows in one period.", returns: "the number" }
+      remaining: { doc: "Gets how many requests are left in this period.", returns: "the number" }
+      reset: { name: getResetAt, doc: "Gets when the next period starts, by the clock of GitHub.", returns: "the time", type: Instant }
+      used: { doc: "Gets how many requests GitHub counted in this period.", returns: "the number" }
+  GHSbomReport:
+    doc: "A list of the dependencies of a repository that GitHub makes. It needs time for that: see {@link #readRaw}."
+    answer: dependency-graph/generate-sbom-report
+    record: SbomReportRecord
+    recordDoc: "Mirrors what GitHub sends for a new report."
+    reference: GHSbomReportReference
+    address: "GHEndpoint.ofRepositoryPath(root, {sbom_url})"
+    fields:
+      sbom_url: { name: getUrl, doc: "Gets the address of the report. Its last part is the id for {@link GHRepositoryReference#sbomReport(String)}.", returns: "the address", type: URI }
+
+options:
+  GHInstallationQuery:
+    doc: "Selects installations of an app."
+    operations: [apps/list-installations]
+    values:
+      since: { doc: "Selects installations that changed after a time.", param: time, value: "the time" }
+  GHInstallationTokenCreateOptions:
+    doc: "Limits what a token can do. Without a limit it can do what the installation can."
+    operations: [apps/create-installation-access-token]
+    values:
+      permissions: { name: permission, doc: "Limits the token to this permission and to the others that you add. The installation has to have each of them.", map: true, parts: { key: "the name, for example {@code contents}", value: "{@code read}, {@code write} or {@code admin}" } }
+      repositories: { doc: "Limits the token to these repositories.", value: "the names, without the owner" }
+      repository_ids: { doc: "Limits the token to these repositories.", value: "the ids" }
+  GHLicenseQuery:
+    doc: "Selects licenses."
+    operations: [licenses/get-all-commonly-used]
+    values:
+      featured: { doc: "Selects licenses that GitHub shows among the popular ones.", value: "true for those, false for the others" }
+  GHMarkdownOptions:
+    doc: "How to convert Markdown."
+    operations: [markdown/render]
+    required: [text]
+    enums:
+      Mode:
+        doc: "The kinds of Markdown."
+        values:
+          GFM: "GitHub Flavored Markdown, as in comments: {@code #42} and {@code @octocat} become links, and a new line stays one."
+          MARKDOWN: "Markdown as in a README. GitHub uses this by default."
+    values:
+      context: { doc: "Sets the repository that references such as {@code #42} belong to. It needs the mode {@code GFM}.", param: repository, value: "the owner and the name, for example {@code hub4j/github-api}" }
+      mode: { doc: "Sets the kind of Markdown.", value: "the kind", enum: Mode }
+  GHMarketplaceAccountQuery:
+    doc: "Orders the accounts that have a plan."
+    operations: [apps/list-accounts-for-plan]
+    enums:
+      Sort:
+        doc: "The orders."
+        values:
+          CREATED: "By the time of the purchase."
+          UPDATED: "By the time of the last change."
+    values:
+      direction: { doc: "Sets the direction. GitHub ignores it without {@code sort}.", value: "the direction", enum: GHDirection }
+      sort: { doc: "Sets the order.", value: "the order", enum: Sort }
+
+references:
+  GHAppReference:
+    doc: "The address of a GitHub App."
+    noun: app
+    type: GHApp
+    read: apps/get-by-slug
+  GHAuthenticatedAppReference:
+    doc: "The address of the app that the credentials belong to. Its verbs need a JWT, which the app signs with its private key. A token of an installation does not work."
+    noun: app
+    type: GHApp
+    read: apps/get-authenticated
+    nouns:
+      installation: { to: GHInstallationReference, doc: "Gets one installation. To find the one of an account, use {@link GHOrganizationReference#installation()}, {@link GHUserReference#installation()} or {@link GHRepositoryReference#installation()}.", key: "long id", value: "the id" }
+      installationRequests: { to: GHInstallationRequests, doc: "Gets the requests to install the app.", endpoint: "endpoint().child(\"installation-requests\")" }
+      installations: { to: GHInstallations, doc: "Gets the installations." }
+  GHAppManifest:
+    doc: "The address of a manifest that a user accepted. GitHub sends the user back with a code, which works once and for one hour."
+    noun: manifest
+    path: "/app-manifests/{code}"
+    actions:
+      createApp: { doc: "Creates the app. GitHub sends the secrets of the app only this once.", operation: apps/create-from-manifest, type: GHAppFromManifest, returns: "the app with its secrets" }
+  GHAuthenticatedInstallation:
+    doc: "The address of the installation that the token belongs to. It works only with the token of an installation."
+    noun: installation
+    path: /installation
+    nouns:
+      repositories: { to: GHInstallationRepositories, doc: "Gets the repositories that the token can access." }
+  GHInstallationReference:
+    doc: "The address of an installation of an app. Its verbs need the JWT of the app."
+    noun: installation
+    type: GHInstallation
+    read: apps/get-installation
+    delete: apps/delete-installation
+    actions:
+      createToken: { doc: "Creates a token, with which the app can use the API as this installation. It works for one hour.", operation: apps/create-installation-access-token, options: GHInstallationTokenCreateOptions, type: GHInstallationToken, returns: "the token" }
+  GHOrganizationInstallationReference:
+    doc: "The address of the installation that an organization has of the app that the credentials belong to. It can only read, with the JWT of the app: to do more, call a verb on the {@link GHInstallation} that it returns."
+    noun: installation
+    type: GHInstallation
+    read: apps/get-org-installation
+  GHRepositoryInstallationReference:
+    doc: "The address of the installation that can access a repository, of the app that the credentials belong to. It can only read, with the JWT of the app: to do more, call a verb on the {@link GHInstallation} that it returns."
+    noun: installation
+    type: GHInstallation
+    read: apps/get-repo-installation
+  GHUserInstallationReference:
+    doc: "The address of the installation that a user has of the app that the credentials belong to. It can only read, with the JWT of the app: to do more, call a verb on the {@link GHInstallation} that it returns."
+    noun: installation
+    type: GHInstallation
+    read: apps/get-user-installation
+  GHOrganizationReference:
+    nouns:
+      installation: { to: GHOrganizationInstallationReference, doc: "Gets the installation that this organization has of the app that the credentials belong to." }
+  GHUserReference:
+    nouns:
+      installation: { to: GHUserInstallationReference, doc: "Gets the installation that this user has of the app that the credentials belong to." }
+  GHMyselfReference:
+    nouns:
+      installations: { to: GHMyInstallations, doc: "Gets the installations that this user can access, of the app that made the token." }
+      marketplacePurchases: { to: GHMarketplacePurchases, doc: "Gets the plans that this user bought on the marketplace." }
+  GHRepositoryReference:
+    nouns:
+      installation: { to: GHRepositoryInstallationReference, doc: "Gets the installation that can access this repository, of the app that the credentials belong to." }
+      license: { to: GHRepositoryLicenseReference, doc: "Gets the license file of the default branch." }
+      sbomReport: { to: GHSbomReportReference, doc: "Gets a report about the dependencies that you asked for with {@link #generateSbomReport()}.", key: "String id", value: "the id, which is the last part of {@link GHSbomReport#getUrl()}" }
+    actions:
+      generateSbomReport: { doc: "Asks GitHub for a software bill of materials (SBOM), which lists the dependencies of the repository. GitHub makes it later and keeps it for up to a week.", operation: dependency-graph/generate-sbom-report, type: GHSbomReport, returns: "the report, which can be not ready yet" }
+  GHRepositoryLicenseReference:
+    doc: "The address of whatever file has the license of a repository. It can only read: to change the file, call a verb on the {@link GHLicenseFile} that it returns."
+    noun: license file
+    type: GHLicenseFile
+    read: licenses/get-for-repo
+    raw: { operation: licenses/get-for-repo, accept: application/vnd.github.raw+json, doc: "Reads the text of the file without the other fields." }
+  GHSbomReportReference:
+    doc: "The address of a report about the dependencies of a repository."
+    noun: report
+    raw: { operation: dependency-graph/fetch-sbom-report, doc: "Reads the report as JSON in the SPDX format. If it is not ready, wait some seconds and try again.", emptyWhen: "GitHub still makes it" }
+  GHLicenseReference:
+    doc: "The address of an open source license."
+    noun: license
+    type: GHLicense
+    read: licenses/get
+  GHMarkdown:
+    doc: "The address that converts Markdown."
+    noun: Markdown
+    path: /markdown
+    actions:
+      render: { doc: "Converts Markdown to HTML, the way that GitHub shows it.", operation: markdown/render, options: GHMarkdownOptions, type: String, returns: "the HTML, without {@code html} and {@code body}", params: { text: "the Markdown" } }
+  GHMarketplace:
+    doc: "The address of what an app sells on the marketplace. It needs the JWT of the app, or the client id and the secret of an OAuth app."
+    noun: marketplace
+    path: /marketplace_listing
+    nouns:
+      account: { to: GHMarketplaceAccountReference, doc: "Gets one user or organization as a customer.", key: "long id", value: "the id of the user or the organization" }
+      plan: { to: GHMarketplacePlanReference, doc: "Gets one plan.", key: "long id", value: "the id" }
+      plans: { to: GHMarketplacePlans, doc: "Gets the plans." }
+  GHMarketplaceAccountReference:
+    doc: "The address of a customer of an app. It exists only if the user or the organization has a plan."
+    noun: customer
+    type: GHMarketplaceAccountPlan
+    read: apps/get-subscription-plan-for-account
+  GHMarketplacePlanReference:
+    doc: "The address of a plan. GitHub cannot read one plan, so look for it in the list."
+    noun: plan
+    path: "/marketplace_listing/plans/{plan_id}"
+    nouns:
+      accounts: { to: GHMarketplacePlanAccounts, doc: "Gets the users and organizations that have the plan." }
+  GHMetaReference:
+    doc: "The address of what GitHub says about itself."
+    noun: addresses and keys of GitHub
+    type: GHMeta
+    read: meta/get
+  GHRateLimitReference:
+    doc: "The address of the rate limits. GitHub does not count requests to it."
+    noun: rate limits
+    type: GHRateLimit
+    read: rate-limit/get
+
+collections:
+  GHInstallations:
+    doc: "The installations of one app."
+    noun: installations
+    item: GHInstallation
+    list: { operation: apps/list-installations, total: false, options: GHInstallationQuery }
+  GHInstallationRequests:
+    doc: "The requests to install one app that wait for an answer."
+    noun: requests
+    item: GHInstallationRequest
+    list: { operation: apps/list-installation-requests-for-authenticated-app, total: false }
+  GHInstallationRepositories:
+    doc: "The repositories that the token of an installation can access."
+    noun: repositories
+    item: GHRepositorySummary
+    list: { operation: apps/list-repos-accessible-to-installation }
+  GHMyInstallations:
+    doc: "The installations that the authenticated user can access."
+    noun: installations
+    item: GHInstallation
+    list: { operation: apps/list-installations-for-authenticated-user }
+  GHLicenses:
+    doc: "The licenses that GitHub knows."
+    noun: licenses
+    item: GHLicenseSummary
+    list: { operation: licenses/get-all-commonly-used, total: true, options: GHLicenseQuery, doc: "Gets the most common licenses. GitHub knows more: read one of the others with {@link GitHub#license(String)}." }
+  GHMarketplacePlans:
+    doc: "The plans that one app sells."
+    noun: plans
+    item: GHMarketplacePlan
+    list: { operation: apps/list-plans, total: false }
+  GHMarketplacePlanAccounts:
+    doc: "The users and organizations that have one plan, including free ones."
+    noun: accounts
+    item: GHMarketplaceAccountPlan
+    list: { operation: apps/list-accounts-for-plan, total: false, options: GHMarketplaceAccountQuery }
+  GHMarketplacePurchases:
+    doc: "The plans that the authenticated user bought."
+    noun: purchases
+    item: GHMarketplaceUserPurchase
+    list: { operation: apps/list-subscriptions-for-authenticated-user, total: false }
+
+# Why we leave out the rest. A key is a field, or Type.field, and * stands for any text.
+omitted:
+  "GHInstallationToken.*single_file*": "Later."
+  GHInstallationTokenCreateOptions.client_id: "For federated credentials, which the connection does not have."
+  GHInstallationQuery.outdated: "Undocumented."
+  GHRateLimit.rate: "The same as core. GitHub is closing it down."
+
+# Operations that 1.x reaches and that need no mapping.
+settled:
+  meta/root: "GitHub.checkApiUrlValidity() sends it by hand, on the connection."
+  markdown/render-raw: "markdown/render does the same without options."
+  dependency-graph/export-sbom: "GitHub announced its end for November 2026. generateSbomReport replaces it."

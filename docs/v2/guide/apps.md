@@ -60,17 +60,18 @@ String comment = github.markdown().render("See #42", m -> m.mode(GHMarkdownOptio
 
 ## Dependencies
 
-GitHub announced the end of the request behind `getSBOM()`. Now it makes a report, and you ask until the report is ready:
+GitHub announced the end of the request behind `getSBOM()`. Now it makes a report in the background, usually within some seconds:
 
 ```java
 GHSbomReport report = repo.generateSbomReport();
-Path spdx = Path.of("sbom.json");
-while (report.readRaw(in -> Files.copy(in, spdx, StandardCopyOption.REPLACE_EXISTING)).isEmpty()) {
-    Thread.sleep(5000);
-}
+GHSbom sbom = report.read().await();
+sbom.getPackages().forEach(p -> System.out.println(p.getName() + " " + p.getVersionInfo()));
+
+Path spdx = Path.of("sbom.json");                    // or the text, for another tool
+report.readRaw(in -> Files.copy(in, spdx, StandardCopyOption.REPLACE_EXISTING)).await();
 ```
 
-The file has the SPDX format, which has libraries of its own, so 2.x has no classes for it.
+The document has the SPDX format. We checked a report on 2026-12-27: it has version 2.3 and the same fields as the old answer.
 
 ## The server
 
@@ -103,5 +104,5 @@ int left = github.rateLimit().read().getCore().getRemaining();
 | `license.getPermitted()`, `getRequired()`, `getForbidden()` | `getPermissions()`, `getConditions()`, `getLimitations()` |
 | `repo.getLicenseContent()` | `repo.license().read()` |
 | `github.renderMarkdown(text)`, `repo.renderMarkdown(text, mode)` | `github.markdown().render(text, options)` |
-| `repo.getSBOM()` | `repo.generateSbomReport()` |
+| `repo.getSBOM()` | `repo.generateSbomReport().read().await()` |
 | `github.getMeta()`, `getRateLimit()` | `github.meta().read()`, `github.rateLimit().read()` |

@@ -67,6 +67,9 @@ final class VerbGenerator {
     /** Text between what a method returns and when it returns nothing. */
     private static final String EMPTY_IF = ", or empty if ";
 
+    /** What a verb does that starts something and returns at once. */
+    private static final String NO_WAIT = " Sends one request and does not wait.";
+
     /** Gets the code before and after a request, for an answer that needs a constructor or can be missing. */
     private static List<String> around(String type, boolean part, String client, boolean optional) {
         String construct = "new " + type + "(" + client;
@@ -77,13 +80,7 @@ final class VerbGenerator {
     }
 
     /** The same as {@link #around} for a list that GitHub does not split into pages. */
-    private static List<String> aroundList(String type, boolean part, String client, boolean optional) {
-        if (optional) {
-            return List.of("Optional.ofNullable(",
-                    ").map(values -> " + (part
-                            ? "map(List.of(values), value -> new " + type + "(" + client + "value)))"
-                            : "List.of(values))"));
-        }
+    private static List<String> aroundList(String type, boolean part, String client) {
         return part
                 ? List.of("map(List.of(", "), value -> new " + type + "(" + client + "value))")
                 : List.of("List.of(", ")");
@@ -114,11 +111,11 @@ final class VerbGenerator {
                 .map(e -> "." + CodeGenerator.put(e.getKey(), e.getValue()))
                 .collect(Collectors.joining());
     }
+
     private final CodeGenerator generator;
     private final Mapping mapping;
     private final Map<String, String> methods = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
     private final String name;
-
     private final OpenApi openApi;
 
     VerbGenerator(CodeGenerator generator, OpenApi openApi, Mapping mapping, String name) {
@@ -143,6 +140,10 @@ final class VerbGenerator {
         }
         if (spec.mutation() != null) {
             addMutation(action, spec);
+            return;
+        }
+        if (spec.pending()) {
+            addPending(action, spec, path);
             return;
         }
         boolean text = "String".equals(spec.type());
@@ -203,7 +204,7 @@ final class VerbGenerator {
         boolean part = type2 != null && type2.isPart();
         String client = part && generator.needsClient(type2) ? root() : "";
         List<String> around = list
-                ? aroundList(spec.type(), part, client, spec.emptyWhen() != null)
+                ? aroundList(spec.type(), part, client)
                 : around(answer, part, client, spec.emptyWhen() != null);
         String open = around.get(0);
         String close = around.get(1);
@@ -256,10 +257,13 @@ final class VerbGenerator {
 
     private void addCreate(Mapping.Create spec, String path) {
         String method = spec.key() == null ? "post" : "put";
-        OpenApi.Operation operation = operation(spec
-                .operation(), method, spec.key() == null && !spec.elsewhere() ? path : null, spec.type(), false);
+        OpenApi.Operation operation = operation(spec.operation(),
+                method,
+                spec.key() == null && !spec.elsewhere() ? path : null,
+                spec.pending() == null ? spec.type() : null, // the extract leaves out answers with status 202
+                false);
         String verb = spec.verb();
-        if (spec.type() == null && !operation.isSilent()) {
+        if (spec.pending() == null && spec.type() == null && !operation.isSilent()) {
             throw problem(spec.operation() + " returns " + operation.schemas() + ", so " + verb + " needs a type");
         }
         List<Param> params = params(spec.params());
@@ -276,10 +280,11 @@ final class VerbGenerator {
         String signature = all.stream().map(Param::declaration).collect(Collectors.joining(", "));
         String puts = puts(params.stream().filter(p -> !spec.sends().containsKey(p.json())).toList(), spec.operation())
                 + sends(spec.sends());
-        String doc = (spec.doc() == null ? "Creates " + spec.noun() + "." : spec.doc()) + " Sends one request.";
+        String doc = (spec.doc() == null ? "Creates " + spec.noun() + "." : spec.doc())
+                + (spec.pending() == null ? " Sends one request." : NO_WAIT);
         String target = "endpoint" + (spec.elsewhere() ? moved(path, operation.path()) : "") + "."
                 + (spec.key() == null ? "" : item(spec.operation(), path, all.get(0).java()) + ".")
-                + (spec.upload() ? "upload" : method) + "(";
+                + (spec.upload() ? "upload" : spec.pending() == null ? method : "postAccepted") + "(";
         CreateAnswer answer = answer(spec);
         String call = answer.keyword() + answer.open() + target + answer.type()
                 + (spec.upload() ? "contentType, content, " : "");
@@ -324,16 +329,17 @@ final class VerbGenerator {
     private void addExpression(String action, Mapping.Action spec) {
         List<Param> params = params(spec.params());
         boolean optional = spec.emptyWhen() != null;
+        String type = spec.pending() ? "GHPending<" + spec.type() + ">" : spec.type();
         List<String> tags = new ArrayList<>(params.stream().map(p -> param(p.java(), p.doc())).toList());
         if (spec.type().startsWith("<T> ")) {
             tags.add(0, param("<T>", "the type of the result"));
         }
         tags.add("@return " + spec.returns() + (optional ? EMPTY_IF + spec.emptyWhen() : ""));
         method(action,
-                (optional ? "Optional<" + spec.type() + ">" : spec.type()) + " " + action + "("
+                (optional ? "Optional<" + type + ">" : type) + " " + action + "("
                         + params.stream().map(Param::declaration).collect(Collectors.joining(", ")) + ")",
                 "return " + spec.expression() + ";",
-                spec.doc() + " Sends no request.",
+                spec.doc() + (spec.pending() ? NO_WAIT : " Sends no request."),
                 tags.toArray(String[]::new));
     }
 
@@ -465,6 +471,31 @@ final class VerbGenerator {
                 tags.toArray(new String[0]));
     }
 
+    /** Generates an action that GitHub answers with status 202 until it has the result. */
+    private void addPending(String action, Mapping.Action spec, String path) {
+        OpenApi.Operation operation = openApi.operation(spec.operation());
+        boolean list = operation.list();
+        // GitHub's description does not say what a finished report holds
+        operation(spec.operation(), "get", null, operation.schemas().isEmpty() ? null : spec.type(), list);
+        if (!operation.path().startsWith(path) || !spec.params().isEmpty() || spec.options() != null) {
+            throw problem(action + " is pending, so it must be a GET below " + path + " without values");
+        }
+        String below = operation.path().substring(path.length()).replaceFirst("^/", "");
+        Mapping.Type type = mapping.types().get(spec.type());
+        String item = type.isPart() ? type.record() : spec.type();
+        List<String> around = list
+                ? aroundList(spec.type(), type.isPart(), generator.needsClient(type) ? root() : "")
+                : around(spec.type(), type.isPart(), generator.needsClient(type) ? root() : "", false);
+        method(action,
+                "GHPending<" + (list ? "List<" + spec.type() + ">" : spec.type()) + "> " + action + "()",
+                "return " + self() + (below.isEmpty() ? "" : ".child(\"" + below.replace("/", "\", \"") + "\")")
+                        + ".readPending(" + item + (list ? "[]" : "") + ".class, answer -> " + around.get(0) + "answer"
+                        + around.get(1) + ");",
+                spec.doc() + NO_WAIT,
+                "@return " + spec.returns() + ". See {@link GHPending} for how to wait.",
+                see(spec.operation()));
+    }
+
     private void addRead(Mapping.Reference spec, String type, String what, String endpoint) {
         method("read",
                 type + " read()",
@@ -535,6 +566,14 @@ final class VerbGenerator {
 
     private CreateAnswer answer(Mapping.Create spec) {
         String type = spec.type();
+        if (spec.pending() != null) {
+            return new CreateAnswer(spec.pending(),
+                    "return ",
+                    "new " + spec.pending() + "(",
+                    type + ".class, ",
+                    ")",
+                    List.of("@return " + spec.returns() + ". See {@link GHPending} for how to wait."));
+        }
         if (type == null) {
             return new CreateAnswer("void", "", "", "", "", List.of());
         }
@@ -585,8 +624,9 @@ final class VerbGenerator {
         if (!list.has("items") || !mapping.types().get(spec.item()).schemas().contains(item)) {
             throw problem(spec.list().operation() + " has no list of " + spec.item() + " in " + within.items());
         }
-        if (operation.paging() != null && within.total() == null) {
-            throw problem(spec.list().operation() + " has pages, so within needs the total");
+        if (operation.paging() != null && within.total() == null && !Boolean.FALSE.equals(spec.list().total())) {
+            throw problem(
+                    spec.list().operation() + " has pages, so within needs the total, or the list needs total: false");
         }
     }
 
@@ -606,7 +646,9 @@ final class VerbGenerator {
 
     /** Tells whether GitHub gives the total: beside the items, or as the number of the last page. */
     private boolean isCounted(Mapping.ListVerb list) {
-        boolean beside = list.within() != null || openApi.operation(list.operation()).itemsKey() != null;
+        boolean beside = list.within() == null
+                ? openApi.operation(list.operation()).itemsKey() != null
+                : list.within().total() != null;
         if (beside == (list.total() != null)) {
             throw problem(list.operation() + (beside
                     ? " sends the total, so total is not needed"
@@ -894,18 +936,20 @@ final class VerbGenerator {
                 throw problem(spec.raw().operation() + " has path " + bytes + ", which does not end with a value for "
                         + child);
             }
-            String empty = spec.raw().emptyWhen();
+            boolean pending = spec.raw().pending();
             method("readRaw",
-                    (empty == null ? "<T> T" : "<T> Optional<T>") + " readRaw(InputStreamFunction<T> reader)",
+                    (pending ? "<T> GHPending<T>" : "<T> T") + " readRaw(InputStreamFunction<T> reader)",
                     "return endpoint()" + (child == null ? "" : ".child(\"" + child + "\")") + ".readRaw"
-                            + (empty == null ? "(" : "Optional(")
+                            + (pending ? "Pending(" : "(")
                             + (spec.raw().accept() == null ? "null" : "\"" + spec.raw().accept() + "\"") + ", reader);",
-                    spec.raw().doc() + " Sends one request, and closes the stream when the function returns.",
+                    spec.raw().doc() + (pending
+                            ? NO_WAIT + " Closes the stream when the function returns."
+                            : " Sends one request, and closes the stream when the function returns."),
                     "@param <T>\n           the type of the result",
                     param("reader",
                             "reads the stream. It can throw an {@link java.io.IOException}."
-                                    + (empty == null ? "" : " It cannot return null.")),
-                    "@return the result of the function" + (empty == null ? "" : EMPTY_IF + empty),
+                                    + (pending ? " It cannot return null." : "")),
+                    "@return the result of the function" + (pending ? ". See {@link GHPending} for how to wait." : ""),
                     see(spec.raw().operation()));
         }
         if (spec.update() != null) {

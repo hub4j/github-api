@@ -2030,6 +2030,142 @@
         "required" : [ "title" ]
       }
     },
+    "dependency-graph-spdx-sbom" : {
+      "sbom" : {
+        "type" : "object",
+        "properties" : {
+          "SPDXID" : {
+            "type" : "string",
+            "description" : "The SPDX identifier for the SPDX document."
+          },
+          "spdxVersion" : {
+            "type" : "string",
+            "description" : "The version of the SPDX specification that this document conforms to."
+          },
+          "comment" : {
+            "type" : "string",
+            "description" : "An optional comment about the SPDX document."
+          },
+          "creationInfo" : {
+            "type" : "object",
+            "properties" : {
+              "created" : {
+                "type" : "string",
+                "description" : "The date and time the SPDX document was created."
+              },
+              "creators" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "string"
+                },
+                "description" : "The tools that were used to generate the SPDX document."
+              }
+            },
+            "required" : [ "created", "creators" ]
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name of the SPDX document."
+          },
+          "dataLicense" : {
+            "type" : "string",
+            "description" : "The license under which the SPDX document is licensed."
+          },
+          "documentNamespace" : {
+            "type" : "string",
+            "description" : "The namespace for the SPDX document."
+          },
+          "packages" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "SPDXID" : {
+                  "type" : "string",
+                  "description" : "A unique SPDX identifier for the package."
+                },
+                "name" : {
+                  "type" : "string",
+                  "description" : "The name of the package."
+                },
+                "versionInfo" : {
+                  "type" : "string",
+                  "description" : "The version of the package. If the package does not have an exact version specified,\na version range is given."
+                },
+                "downloadLocation" : {
+                  "type" : "string",
+                  "description" : "The location where the package can be downloaded,\nor NOASSERTION if this has not been determined."
+                },
+                "filesAnalyzed" : {
+                  "type" : "boolean",
+                  "description" : "Whether the package's file content has been subjected to\nanalysis during the creation of the SPDX document."
+                },
+                "licenseConcluded" : {
+                  "type" : "string",
+                  "description" : "The license of the package as determined while creating the SPDX document."
+                },
+                "licenseDeclared" : {
+                  "type" : "string",
+                  "description" : "The license of the package as declared by its author, or NOASSERTION if this information\nwas not available when the SPDX document was created."
+                },
+                "supplier" : {
+                  "type" : "string",
+                  "description" : "The distribution source of this package, or NOASSERTION if this was not determined."
+                },
+                "copyrightText" : {
+                  "type" : "string",
+                  "description" : "The copyright holders of the package, and any dates present with those notices, if available."
+                },
+                "externalRefs" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "object",
+                    "properties" : {
+                      "referenceCategory" : {
+                        "type" : "string",
+                        "description" : "The category of reference to an external resource this reference refers to."
+                      },
+                      "referenceLocator" : {
+                        "type" : "string",
+                        "description" : "A locator for the particular external resource this reference refers to."
+                      },
+                      "referenceType" : {
+                        "type" : "string",
+                        "description" : "The category of reference to an external resource this reference refers to."
+                      }
+                    },
+                    "required" : [ "referenceCategory", "referenceLocator", "referenceType" ]
+                  }
+                }
+              }
+            },
+            "required" : [ "SPDXID", "name", "versionInfo", "downloadLocation", "filesAnalyzed" ]
+          },
+          "relationships" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "relationshipType" : {
+                  "type" : "string",
+                  "description" : "The type of relationship between the two SPDX elements."
+                },
+                "spdxElementId" : {
+                  "type" : "string",
+                  "description" : "The SPDX identifier of the package that is the source of the relationship."
+                },
+                "relatedSpdxElement" : {
+                  "type" : "string",
+                  "description" : "The SPDX identifier of the package that is the target of the relationship."
+                }
+              }
+            },
+            "required" : [ "relationshipType", "spdxElementId", "relatedSpdxElement" ]
+          }
+        },
+        "required" : [ "SPDXID", "spdxVersion", "creationInfo", "name", "dataLicense", "documentNamespace", "packages" ]
+      }
+    },
     "deploy-key" : {
       "id" : {
         "type" : "integer"
@@ -2303,6 +2439,333 @@
         "type" : "string"
       }
     },
+    "discussion" : {
+      "active_lock_reason" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "answer_chosen_at" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "answer_chosen_by" : {
+        "title" : "User",
+        "type" : "object",
+        "nullable" : true,
+        "properties" : {
+          "avatar_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "events_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "followers_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "following_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "gists_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "gravatar_id" : {
+            "type" : "string"
+          },
+          "html_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "id" : {
+            "type" : "integer"
+          },
+          "login" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "node_id" : {
+            "type" : "string"
+          },
+          "organizations_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "received_events_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "repos_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "site_admin" : {
+            "type" : "boolean"
+          },
+          "starred_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "subscriptions_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "Bot", "User", "Organization" ]
+          },
+          "url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "user_view_type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "login", "id" ]
+      },
+      "answer_html_url" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "author_association" : {
+        "title" : "AuthorAssociation",
+        "description" : "How the author is associated with the repository.",
+        "type" : "string",
+        "enum" : [ "COLLABORATOR", "CONTRIBUTOR", "FIRST_TIMER", "FIRST_TIME_CONTRIBUTOR", "MANNEQUIN", "MEMBER", "NONE", "OWNER" ]
+      },
+      "body" : {
+        "type" : "string"
+      },
+      "category" : {
+        "type" : "object",
+        "properties" : {
+          "created_at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "emoji" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer"
+          },
+          "is_answerable" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "node_id" : {
+            "type" : "string"
+          },
+          "repository_id" : {
+            "type" : "integer"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "updated_at" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "repository_id", "emoji", "name", "description", "created_at", "updated_at", "slug", "is_answerable" ]
+      },
+      "comments" : {
+        "type" : "integer"
+      },
+      "created_at" : {
+        "type" : "string",
+        "format" : "date-time"
+      },
+      "html_url" : {
+        "type" : "string"
+      },
+      "id" : {
+        "type" : "integer"
+      },
+      "locked" : {
+        "type" : "boolean"
+      },
+      "node_id" : {
+        "type" : "string"
+      },
+      "number" : {
+        "type" : "integer"
+      },
+      "reactions" : {
+        "title" : "Reactions",
+        "type" : "object",
+        "properties" : {
+          "+1" : {
+            "type" : "integer"
+          },
+          "-1" : {
+            "type" : "integer"
+          },
+          "confused" : {
+            "type" : "integer"
+          },
+          "eyes" : {
+            "type" : "integer"
+          },
+          "heart" : {
+            "type" : "integer"
+          },
+          "hooray" : {
+            "type" : "integer"
+          },
+          "laugh" : {
+            "type" : "integer"
+          },
+          "rocket" : {
+            "type" : "integer"
+          },
+          "total_count" : {
+            "type" : "integer"
+          },
+          "url" : {
+            "type" : "string",
+            "format" : "uri"
+          }
+        },
+        "required" : [ "url", "total_count", "+1", "-1", "laugh", "confused", "heart", "hooray", "eyes", "rocket" ]
+      },
+      "repository_url" : {
+        "type" : "string"
+      },
+      "state" : {
+        "type" : "string",
+        "description" : "The current state of the discussion.\n`converting` means that the discussion is being converted from an issue.\n`transferring` means that the discussion is being transferred from another repository.",
+        "enum" : [ "open", "closed", "locked", "converting", "transferring" ]
+      },
+      "state_reason" : {
+        "description" : "The reason for the current state",
+        "type" : "string",
+        "nullable" : true,
+        "enum" : [ "resolved", "outdated", "duplicate", "reopened" ]
+      },
+      "timeline_url" : {
+        "type" : "string"
+      },
+      "title" : {
+        "type" : "string"
+      },
+      "updated_at" : {
+        "type" : "string",
+        "format" : "date-time"
+      },
+      "user" : {
+        "title" : "User",
+        "type" : "object",
+        "nullable" : true,
+        "properties" : {
+          "avatar_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "events_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "followers_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "following_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "gists_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "gravatar_id" : {
+            "type" : "string"
+          },
+          "html_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "login" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "node_id" : {
+            "type" : "string"
+          },
+          "organizations_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "received_events_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "repos_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "site_admin" : {
+            "type" : "boolean"
+          },
+          "starred_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "subscriptions_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "Bot", "User", "Organization" ]
+          },
+          "url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "user_view_type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "login", "id" ]
+      },
+      "labels" : {
+        "type" : "array",
+        "items" : {
+          "$ref" : "#/components/schemas/label"
+        }
+      }
+    },
     "email" : {
       "email" : {
         "type" : "string",
@@ -2391,6 +2854,88 @@
         "type" : "string",
         "format" : "date-time",
         "nullable" : true
+      }
+    },
+    "external-group" : {
+      "group_id" : {
+        "description" : "The internal ID of the group",
+        "type" : "integer"
+      },
+      "group_name" : {
+        "description" : "The display name for the group",
+        "type" : "string"
+      },
+      "updated_at" : {
+        "description" : "The date when the group was last updated_at",
+        "type" : "string"
+      },
+      "teams" : {
+        "description" : "An array of teams linked to this group",
+        "type" : "array",
+        "items" : {
+          "type" : "object",
+          "required" : [ "team_id", "team_name" ],
+          "properties" : {
+            "team_id" : {
+              "description" : "The id for a team",
+              "type" : "integer"
+            },
+            "team_name" : {
+              "description" : "The name of the team",
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "members" : {
+        "description" : "An array of external members linked to this group",
+        "type" : "array",
+        "items" : {
+          "type" : "object",
+          "required" : [ "member_id", "member_login", "member_name", "member_email" ],
+          "properties" : {
+            "member_id" : {
+              "description" : "The internal user ID of the identity",
+              "type" : "integer"
+            },
+            "member_login" : {
+              "description" : "The handle/login for the user",
+              "type" : "string"
+            },
+            "member_name" : {
+              "description" : "The user display name/profile name",
+              "type" : "string"
+            },
+            "member_email" : {
+              "description" : "An email attached to a user",
+              "type" : "string"
+            }
+          }
+        }
+      }
+    },
+    "external-groups" : {
+      "groups" : {
+        "description" : "An array of external groups available to be mapped to a team",
+        "type" : "array",
+        "items" : {
+          "type" : "object",
+          "required" : [ "group_id", "group_name", "updated_at" ],
+          "properties" : {
+            "group_id" : {
+              "description" : "The internal ID of the group",
+              "type" : "integer"
+            },
+            "group_name" : {
+              "description" : "The display name of the group",
+              "type" : "string"
+            },
+            "updated_at" : {
+              "description" : "The time of the last update for this group",
+              "type" : "string"
+            }
+          }
+        }
       }
     },
     "file-commit" : {
@@ -5951,6 +6496,49 @@
         }
       }
     },
+    "projects-v2-item" : {
+      "id" : {
+        "type" : "number",
+        "description" : "The unique identifier of the project item."
+      },
+      "node_id" : {
+        "type" : "string",
+        "description" : "The node ID of the project item."
+      },
+      "project_node_id" : {
+        "type" : "string",
+        "description" : "The node ID of the project that contains this item."
+      },
+      "content_node_id" : {
+        "type" : "string",
+        "description" : "The node ID of the content represented by this item."
+      },
+      "content_type" : {
+        "title" : "Projects v2 Item Content Type",
+        "description" : "The type of content tracked in a project item",
+        "type" : "string",
+        "enum" : [ "Issue", "PullRequest", "DraftIssue" ]
+      },
+      "creator" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "created_at" : {
+        "type" : "string",
+        "format" : "date-time",
+        "description" : "The time when the item was created."
+      },
+      "updated_at" : {
+        "type" : "string",
+        "format" : "date-time",
+        "description" : "The time when the item was last updated."
+      },
+      "archived_at" : {
+        "type" : "string",
+        "format" : "date-time",
+        "nullable" : true,
+        "description" : "The time when the item was archived."
+      }
+    },
     "protected-branch" : {
       "url" : {
         "type" : "string",
@@ -8876,6 +9464,59 @@
         "format" : "uri"
       }
     },
+    "simple-commit" : {
+      "id" : {
+        "type" : "string",
+        "description" : "SHA for the commit"
+      },
+      "tree_id" : {
+        "type" : "string",
+        "description" : "SHA for the commit's tree"
+      },
+      "message" : {
+        "description" : "Message describing the purpose of the commit",
+        "type" : "string"
+      },
+      "timestamp" : {
+        "description" : "Timestamp of the commit",
+        "format" : "date-time",
+        "type" : "string"
+      },
+      "author" : {
+        "type" : "object",
+        "description" : "Information about the Git author",
+        "properties" : {
+          "name" : {
+            "description" : "Name of the commit's author",
+            "type" : "string"
+          },
+          "email" : {
+            "description" : "Git email address of the commit's author",
+            "type" : "string",
+            "format" : "email"
+          }
+        },
+        "required" : [ "name", "email" ],
+        "nullable" : true
+      },
+      "committer" : {
+        "type" : "object",
+        "description" : "Information about the Git committer",
+        "properties" : {
+          "name" : {
+            "description" : "Name of the commit's committer",
+            "type" : "string"
+          },
+          "email" : {
+            "description" : "Git email address of the commit's committer",
+            "type" : "string",
+            "format" : "email"
+          }
+        },
+        "required" : [ "name", "email" ],
+        "nullable" : true
+      }
+    },
     "simple-user" : {
       "name" : {
         "nullable" : true,
@@ -10385,6 +11026,1110 @@
         }
       }
     },
+    "webhook-check-run-completed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "completed" ]
+      },
+      "check_run" : {
+        "$ref" : "#/components/schemas/check-run-with-simple-check-suite"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-check-run-created" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "created" ]
+      },
+      "check_run" : {
+        "$ref" : "#/components/schemas/check-run-with-simple-check-suite"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-check-run-requested-action" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "requested_action" ]
+      },
+      "check_run" : {
+        "$ref" : "#/components/schemas/check-run-with-simple-check-suite"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "requested_action" : {
+        "description" : "The action requested by the user.",
+        "type" : "object",
+        "properties" : {
+          "identifier" : {
+            "description" : "The integrator reference of the action requested by the user.",
+            "type" : "string"
+          }
+        }
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-check-run-rerequested" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "rerequested" ]
+      },
+      "check_run" : {
+        "$ref" : "#/components/schemas/check-run-with-simple-check-suite"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-check-suite-completed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "completed" ]
+      },
+      "check_suite" : {
+        "description" : "The [check_suite](https://docs.github.com/rest/checks/suites#get-a-check-suite).",
+        "type" : "object",
+        "properties" : {
+          "after" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "app" : {
+            "type" : "object"
+          },
+          "before" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "check_runs_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "conclusion" : {
+            "description" : "The summary conclusion for all check runs that are part of the check suite. This value will be `null` until the check run has `completed`.",
+            "type" : "string",
+            "nullable" : true,
+            "enum" : [ "success", "failure", "neutral", "cancelled", "timed_out", "action_required", "stale", null, "skipped", "startup_failure" ]
+          },
+          "created_at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "head_branch" : {
+            "description" : "The head branch name the changes are on.",
+            "type" : "string",
+            "nullable" : true
+          },
+          "head_commit" : {
+            "type" : "object"
+          },
+          "head_sha" : {
+            "description" : "The SHA of the head commit that is being checked.",
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer"
+          },
+          "latest_check_runs_count" : {
+            "type" : "integer"
+          },
+          "node_id" : {
+            "type" : "string"
+          },
+          "pull_requests" : {
+            "description" : "An array of pull requests that match this check suite. A pull request matches a check suite if they have the same `head_sha` and `head_branch`. When the check suite's `head_branch` is in a forked repository it will be `null` and the `pull_requests` array will be empty.",
+            "type" : "array",
+            "items" : {
+              "type" : "object"
+            }
+          },
+          "rerequestable" : {
+            "type" : "boolean"
+          },
+          "runs_rerequestable" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "description" : "The summary status for all check runs that are part of the check suite. Can be `requested`, `in_progress`, or `completed`.",
+            "type" : "string",
+            "nullable" : true,
+            "enum" : [ "requested", "in_progress", "completed", "queued", null, "pending" ]
+          },
+          "updated_at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "url" : {
+            "description" : "URL that points to the check suite API resource.",
+            "type" : "string",
+            "format" : "uri"
+          }
+        },
+        "required" : [ "id", "node_id", "head_branch", "head_sha", "status", "conclusion", "url", "before", "after", "pull_requests", "app", "created_at", "updated_at", "latest_check_runs_count", "check_runs_url", "head_commit" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-check-suite-requested" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "requested" ]
+      },
+      "check_suite" : {
+        "description" : "The [check_suite](https://docs.github.com/rest/checks/suites#get-a-check-suite).",
+        "type" : "object",
+        "properties" : {
+          "after" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "app" : {
+            "type" : "object"
+          },
+          "before" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "check_runs_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "conclusion" : {
+            "description" : "The summary conclusion for all check runs that are part of the check suite. This value will be `null` until the check run has completed.",
+            "type" : "string",
+            "nullable" : true,
+            "enum" : [ "success", "failure", "neutral", "cancelled", "timed_out", "action_required", "stale", null, "skipped" ]
+          },
+          "created_at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "head_branch" : {
+            "description" : "The head branch name the changes are on.",
+            "type" : "string",
+            "nullable" : true
+          },
+          "head_commit" : {
+            "type" : "object"
+          },
+          "head_sha" : {
+            "description" : "The SHA of the head commit that is being checked.",
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer"
+          },
+          "latest_check_runs_count" : {
+            "type" : "integer"
+          },
+          "node_id" : {
+            "type" : "string"
+          },
+          "pull_requests" : {
+            "description" : "An array of pull requests that match this check suite. A pull request matches a check suite if they have the same `head_sha` and `head_branch`. When the check suite's `head_branch` is in a forked repository it will be `null` and the `pull_requests` array will be empty.",
+            "type" : "array",
+            "items" : {
+              "type" : "object"
+            }
+          },
+          "rerequestable" : {
+            "type" : "boolean"
+          },
+          "runs_rerequestable" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "description" : "The summary status for all check runs that are part of the check suite. Can be `requested`, `in_progress`, or `completed`.",
+            "type" : "string",
+            "nullable" : true,
+            "enum" : [ "requested", "in_progress", "completed", "queued", null ]
+          },
+          "updated_at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "url" : {
+            "description" : "URL that points to the check suite API resource.",
+            "type" : "string",
+            "format" : "uri"
+          }
+        },
+        "required" : [ "id", "node_id", "head_branch", "head_sha", "status", "conclusion", "url", "before", "after", "pull_requests", "app", "created_at", "updated_at", "latest_check_runs_count", "check_runs_url", "head_commit" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-check-suite-rerequested" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "rerequested" ]
+      },
+      "check_suite" : {
+        "description" : "The [check_suite](https://docs.github.com/rest/checks/suites#get-a-check-suite).",
+        "type" : "object",
+        "properties" : {
+          "after" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "app" : {
+            "type" : "object"
+          },
+          "before" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "check_runs_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "conclusion" : {
+            "description" : "The summary conclusion for all check runs that are part of the check suite. This value will be `null` until the check run has completed.",
+            "type" : "string",
+            "nullable" : true,
+            "enum" : [ "success", "failure", "neutral", "cancelled", "timed_out", "action_required", "stale", null ]
+          },
+          "created_at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "head_branch" : {
+            "description" : "The head branch name the changes are on.",
+            "type" : "string",
+            "nullable" : true
+          },
+          "head_commit" : {
+            "type" : "object"
+          },
+          "head_sha" : {
+            "description" : "The SHA of the head commit that is being checked.",
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer"
+          },
+          "latest_check_runs_count" : {
+            "type" : "integer"
+          },
+          "node_id" : {
+            "type" : "string"
+          },
+          "pull_requests" : {
+            "description" : "An array of pull requests that match this check suite. A pull request matches a check suite if they have the same `head_sha` and `head_branch`. When the check suite's `head_branch` is in a forked repository it will be `null` and the `pull_requests` array will be empty.",
+            "type" : "array",
+            "items" : {
+              "type" : "object"
+            }
+          },
+          "rerequestable" : {
+            "type" : "boolean"
+          },
+          "runs_rerequestable" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "description" : "The summary status for all check runs that are part of the check suite. Can be `requested`, `in_progress`, or `completed`.",
+            "type" : "string",
+            "nullable" : true,
+            "enum" : [ "requested", "in_progress", "completed", "queued", null ]
+          },
+          "updated_at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "url" : {
+            "description" : "URL that points to the check suite API resource.",
+            "type" : "string",
+            "format" : "uri"
+          }
+        },
+        "required" : [ "id", "node_id", "head_branch", "head_sha", "status", "conclusion", "url", "before", "after", "pull_requests", "app", "created_at", "updated_at", "latest_check_runs_count", "check_runs_url", "head_commit" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-commit-comment-created" : {
+      "action" : {
+        "description" : "The action performed. Can be `created`.",
+        "type" : "string",
+        "enum" : [ "created" ]
+      },
+      "comment" : {
+        "type" : "object"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-create" : {
+      "description" : {
+        "description" : "The repository's current description.",
+        "type" : "string",
+        "nullable" : true
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "master_branch" : {
+        "description" : "The name of the repository's default branch (usually `main`).",
+        "type" : "string"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pusher_type" : {
+        "description" : "The pusher type for the event. Can be either `user` or a deploy key.",
+        "type" : "string"
+      },
+      "ref" : {
+        "description" : "The [`git ref`](https://docs.github.com/rest/git/refs#get-a-reference) resource.",
+        "type" : "string"
+      },
+      "ref_type" : {
+        "description" : "The type of Git ref object created in the repository.",
+        "type" : "string",
+        "enum" : [ "tag", "branch" ]
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-delete" : {
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pusher_type" : {
+        "description" : "The pusher type for the event. Can be either `user` or a deploy key.",
+        "type" : "string"
+      },
+      "ref" : {
+        "description" : "The [`git ref`](https://docs.github.com/rest/git/refs#get-a-reference) resource.",
+        "type" : "string"
+      },
+      "ref_type" : {
+        "description" : "The type of Git ref object deleted in the repository.",
+        "type" : "string",
+        "enum" : [ "tag", "branch" ]
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-deployment-created" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "created" ]
+      },
+      "deployment" : {
+        "type" : "object"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "workflow" : {
+        "$ref" : "#/components/schemas/webhooks_workflow"
+      },
+      "workflow_run" : {
+        "type" : "object"
+      }
+    },
+    "webhook-deployment-status-created" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "created" ]
+      },
+      "check_run" : {
+        "type" : "object"
+      },
+      "deployment" : {
+        "type" : "object"
+      },
+      "deployment_status" : {
+        "type" : "object"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "workflow" : {
+        "$ref" : "#/components/schemas/webhooks_workflow"
+      },
+      "workflow_run" : {
+        "type" : "object"
+      }
+    },
+    "webhook-discussion-answered" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "answered" ]
+      },
+      "answer" : {
+        "$ref" : "#/components/schemas/webhooks_answer"
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-category-changed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "category_changed" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "type" : "object"
+              }
+            },
+            "required" : [ "from" ]
+          }
+        },
+        "required" : [ "category" ]
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-closed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "closed" ]
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-comment-created" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "created" ]
+      },
+      "comment" : {
+        "$ref" : "#/components/schemas/webhooks_comment"
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-comment-deleted" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "deleted" ]
+      },
+      "comment" : {
+        "$ref" : "#/components/schemas/webhooks_comment"
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-comment-edited" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "edited" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          }
+        },
+        "required" : [ "body" ]
+      },
+      "comment" : {
+        "$ref" : "#/components/schemas/webhooks_comment"
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-created" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "created" ]
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-deleted" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "deleted" ]
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-edited" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "edited" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "title" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          }
+        }
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-labeled" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "labeled" ]
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "label" : {
+        "$ref" : "#/components/schemas/webhooks_label"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-locked" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "locked" ]
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-pinned" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "pinned" ]
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-reopened" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "reopened" ]
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-transferred" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "transferred" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "new_discussion" : {
+            "$ref" : "#/components/schemas/discussion"
+          },
+          "new_repository" : {
+            "$ref" : "#/components/schemas/repository-webhooks"
+          }
+        },
+        "required" : [ "new_discussion", "new_repository" ]
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-unanswered" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "unanswered" ]
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "old_answer" : {
+        "$ref" : "#/components/schemas/webhooks_answer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-unlabeled" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "unlabeled" ]
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "label" : {
+        "$ref" : "#/components/schemas/webhooks_label"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-unlocked" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "unlocked" ]
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-discussion-unpinned" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "unpinned" ]
+      },
+      "discussion" : {
+        "$ref" : "#/components/schemas/discussion"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-fork" : {
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "forkee" : {
+        "type" : "object"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
     "webhook-installation-created" : {
       "action" : {
         "type" : "string",
@@ -10478,6 +12223,92 @@
         "$ref" : "#/components/schemas/simple-user"
       }
     },
+    "webhook-installation-repositories-added" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "added" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repositories_added" : {
+        "description" : "An array of repository objects, which were added to the installation.",
+        "type" : "array",
+        "items" : {
+          "type" : "object"
+        }
+      },
+      "repositories_removed" : {
+        "description" : "An array of repository objects, which were removed from the installation. When `repository_selection` changes from `all` to `selected`, this array is empty.",
+        "type" : "array",
+        "items" : {
+          "type" : "object"
+        }
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "repository_selection" : {
+        "description" : "Describe whether all repositories have been selected or there's a selection involved",
+        "type" : "string",
+        "enum" : [ "all", "selected" ]
+      },
+      "requester" : {
+        "$ref" : "#/components/schemas/webhooks_user"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-installation-repositories-removed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "removed" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repositories_added" : {
+        "description" : "An array of repository objects, which were added to the installation.",
+        "type" : "array",
+        "items" : {
+          "type" : "object"
+        }
+      },
+      "repositories_removed" : {
+        "description" : "An array of repository objects, which were removed from the installation. When `repository_selection` changes from `all` to `selected`, this array is empty.",
+        "type" : "array",
+        "items" : {
+          "type" : "object"
+        }
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "repository_selection" : {
+        "description" : "Describe whether all repositories have been selected or there's a selection involved",
+        "type" : "string",
+        "enum" : [ "all", "selected" ]
+      },
+      "requester" : {
+        "$ref" : "#/components/schemas/webhooks_user"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
     "webhook-installation-suspend" : {
       "action" : {
         "type" : "string",
@@ -10535,6 +12366,2083 @@
       },
       "requester" : {
         "nullable" : true
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issue-comment-created" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "created" ]
+      },
+      "comment" : {
+        "type" : "object"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "type" : "object"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issue-comment-deleted" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "deleted" ]
+      },
+      "comment" : {
+        "$ref" : "#/components/schemas/webhooks_issue_comment"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "type" : "object"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issue-comment-edited" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "edited" ]
+      },
+      "changes" : {
+        "description" : "The changes to the comment.",
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the body.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          }
+        }
+      },
+      "comment" : {
+        "$ref" : "#/components/schemas/webhooks_issue_comment"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "type" : "object"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issue-comment-pinned" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "pinned" ]
+      },
+      "comment" : {
+        "$ref" : "#/components/schemas/webhooks_issue_comment"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "type" : "object"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issue-comment-unpinned" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "unpinned" ]
+      },
+      "comment" : {
+        "$ref" : "#/components/schemas/webhooks_issue_comment"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "type" : "object"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-assigned" : {
+      "action" : {
+        "description" : "The action that was performed.",
+        "type" : "string",
+        "enum" : [ "assigned" ]
+      },
+      "assignee" : {
+        "$ref" : "#/components/schemas/webhooks_user"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "$ref" : "#/components/schemas/webhooks_issue"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-closed" : {
+      "action" : {
+        "description" : "The action that was performed.",
+        "type" : "string",
+        "enum" : [ "closed" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "type" : "object"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-deleted" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "deleted" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "type" : "object"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-demilestoned" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "demilestoned" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "type" : "object"
+      },
+      "milestone" : {
+        "$ref" : "#/components/schemas/webhooks_milestone"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-edited" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "edited" ]
+      },
+      "changes" : {
+        "description" : "The changes to the issue.",
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the body.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "title" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the title.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          }
+        }
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "type" : "object"
+      },
+      "label" : {
+        "$ref" : "#/components/schemas/webhooks_label"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-field-added" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "field_added" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "$ref" : "#/components/schemas/webhooks_issue"
+      },
+      "issue_field" : {
+        "type" : "object"
+      },
+      "issue_field_value" : {
+        "type" : "object"
+      },
+      "changes" : {
+        "type" : "object",
+        "description" : "The previous field value, present when an existing value was updated.",
+        "properties" : {
+          "issue_field_value" : {
+            "type" : "object"
+          }
+        }
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-field-removed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "field_removed" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "$ref" : "#/components/schemas/webhooks_issue"
+      },
+      "issue_field" : {
+        "type" : "object"
+      },
+      "issue_field_value" : {
+        "type" : "object"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-labeled" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "labeled" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "type" : "object"
+      },
+      "label" : {
+        "$ref" : "#/components/schemas/webhooks_label"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-locked" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "locked" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "type" : "object"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-milestoned" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "milestoned" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "type" : "object"
+      },
+      "milestone" : {
+        "$ref" : "#/components/schemas/webhooks_milestone"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-opened" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "opened" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "old_issue" : {
+            "type" : "object"
+          },
+          "old_repository" : {
+            "type" : "object"
+          }
+        },
+        "required" : [ "old_issue", "old_repository" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "type" : "object"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-pinned" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "pinned" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "$ref" : "#/components/schemas/webhooks_issue_2"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-reopened" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "reopened" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "type" : "object"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-status-changed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "status_changed" ]
+      },
+      "changes" : {
+        "description" : "The changes to the issue. `state` and `state_reason` are only included when the status change also closed or reopened the issue, or changed the reason it was closed.",
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "object"
+          },
+          "state" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The state of the issue before the change.",
+                "type" : "string",
+                "enum" : [ "open", "closed" ]
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "state_reason" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The reason for the state of the issue before the change.",
+                "type" : "string",
+                "nullable" : true
+              }
+            },
+            "required" : [ "from" ]
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "$ref" : "#/components/schemas/webhooks_issue"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "status" : {
+        "type" : "object"
+      }
+    },
+    "webhook-issues-transferred" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "transferred" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "new_issue" : {
+            "type" : "object"
+          },
+          "new_repository" : {
+            "type" : "object"
+          }
+        },
+        "required" : [ "new_issue", "new_repository" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "$ref" : "#/components/schemas/webhooks_issue_2"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-typed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "typed" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "$ref" : "#/components/schemas/webhooks_issue"
+      },
+      "type" : {
+        "$ref" : "#/components/schemas/issue-type"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-unassigned" : {
+      "action" : {
+        "description" : "The action that was performed.",
+        "type" : "string",
+        "enum" : [ "unassigned" ]
+      },
+      "assignee" : {
+        "$ref" : "#/components/schemas/webhooks_user_mannequin"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "$ref" : "#/components/schemas/webhooks_issue"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-unlabeled" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "unlabeled" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "$ref" : "#/components/schemas/webhooks_issue"
+      },
+      "label" : {
+        "$ref" : "#/components/schemas/webhooks_label"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-unlocked" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "unlocked" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "type" : "object"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-unpinned" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "unpinned" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "$ref" : "#/components/schemas/webhooks_issue_2"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-issues-untyped" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "untyped" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "issue" : {
+        "$ref" : "#/components/schemas/webhooks_issue"
+      },
+      "type" : {
+        "$ref" : "#/components/schemas/issue-type"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-label-archived" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "archived" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "label" : {
+        "$ref" : "#/components/schemas/webhooks_label_archived"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-label-created" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "created" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "label" : {
+        "$ref" : "#/components/schemas/webhooks_label"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-label-deleted" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "deleted" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "label" : {
+        "$ref" : "#/components/schemas/webhooks_label"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-label-edited" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "edited" ]
+      },
+      "changes" : {
+        "description" : "The changes to the label if the action was `edited`.",
+        "type" : "object",
+        "properties" : {
+          "color" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the color if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "description" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the description if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "name" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the name if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          }
+        }
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "label" : {
+        "$ref" : "#/components/schemas/webhooks_label"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-label-unarchived" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "unarchived" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "label" : {
+        "$ref" : "#/components/schemas/webhooks_label_unarchived"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-member-added" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "added" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "permission" : {
+            "description" : "This field is included for legacy purposes; use the `role_name` field instead. The `maintain`\nrole is mapped to `write` and the `triage` role is mapped to `read`. To determine the role\nassigned to the collaborator, use the `role_name` field instead, which will provide the full\nrole name, including custom roles.",
+            "type" : "object",
+            "properties" : {
+              "to" : {
+                "type" : "string",
+                "enum" : [ "write", "admin", "read" ]
+              }
+            },
+            "required" : [ "to" ]
+          },
+          "role_name" : {
+            "description" : "The role assigned to the collaborator.",
+            "type" : "object",
+            "properties" : {
+              "to" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "to" ]
+          }
+        }
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "member" : {
+        "$ref" : "#/components/schemas/webhooks_user"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-member-edited" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "edited" ]
+      },
+      "changes" : {
+        "description" : "The changes to the collaborator permissions",
+        "type" : "object",
+        "properties" : {
+          "old_permission" : {
+            "type" : "object"
+          },
+          "permission" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "type" : "string",
+                "nullable" : true
+              },
+              "to" : {
+                "type" : "string",
+                "nullable" : true
+              }
+            }
+          }
+        }
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "member" : {
+        "$ref" : "#/components/schemas/webhooks_user"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-member-removed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "removed" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "member" : {
+        "$ref" : "#/components/schemas/webhooks_user"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-membership-added" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "added" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "member" : {
+        "$ref" : "#/components/schemas/webhooks_user"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "scope" : {
+        "description" : "The scope of the membership. Currently, can only be `team`.",
+        "type" : "string",
+        "enum" : [ "team" ]
+      },
+      "sender" : {
+        "type" : "object"
+      },
+      "team" : {
+        "$ref" : "#/components/schemas/webhooks_team"
+      }
+    },
+    "webhook-membership-removed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "removed" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "member" : {
+        "$ref" : "#/components/schemas/webhooks_user"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "scope" : {
+        "description" : "The scope of the membership. Currently, can only be `team`.",
+        "type" : "string",
+        "enum" : [ "team", "organization" ]
+      },
+      "sender" : {
+        "type" : "object"
+      },
+      "team" : {
+        "$ref" : "#/components/schemas/webhooks_team"
+      }
+    },
+    "webhook-milestone-closed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "closed" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "milestone" : {
+        "$ref" : "#/components/schemas/webhooks_milestone"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-milestone-created" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "created" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "milestone" : {
+        "$ref" : "#/components/schemas/webhooks_milestone_3"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-milestone-deleted" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "deleted" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "milestone" : {
+        "$ref" : "#/components/schemas/webhooks_milestone"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-milestone-edited" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "edited" ]
+      },
+      "changes" : {
+        "description" : "The changes to the milestone if the action was `edited`.",
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the description if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "due_on" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the due date if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "title" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the title if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          }
+        }
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "milestone" : {
+        "$ref" : "#/components/schemas/webhooks_milestone"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-milestone-opened" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "opened" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "milestone" : {
+        "$ref" : "#/components/schemas/webhooks_milestone_3"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-ping" : {
+      "hook" : {
+        "type" : "object"
+      },
+      "hook_id" : {
+        "description" : "The ID of the webhook that triggered the ping.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "zen" : {
+        "description" : "Random string of GitHub zen.",
+        "type" : "string"
+      }
+    },
+    "webhook-projects-v2-item-archived" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "archived" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "archived_at" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "type" : "string",
+                "nullable" : true,
+                "format" : "date-time"
+              },
+              "to" : {
+                "type" : "string",
+                "nullable" : true,
+                "format" : "date-time"
+              }
+            }
+          }
+        }
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "projects_v2_item" : {
+        "$ref" : "#/components/schemas/projects-v2-item"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-projects-v2-item-converted" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "converted" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "content_type" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "type" : "string",
+                "nullable" : true
+              },
+              "to" : {
+                "type" : "string"
+              }
+            }
+          }
+        }
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "projects_v2_item" : {
+        "$ref" : "#/components/schemas/projects-v2-item"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-projects-v2-item-created" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "created" ]
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "projects_v2_item" : {
+        "$ref" : "#/components/schemas/projects-v2-item"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-projects-v2-item-deleted" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "deleted" ]
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "projects_v2_item" : {
+        "$ref" : "#/components/schemas/projects-v2-item"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-projects-v2-item-edited" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "edited" ]
+      },
+      "changes" : {
+        "properties" : {
+          "field_value" : {
+            "type" : "object",
+            "properties" : {
+              "field_node_id" : {
+                "type" : "string"
+              },
+              "field_type" : {
+                "type" : "string"
+              },
+              "field_name" : {
+                "type" : "string"
+              },
+              "project_number" : {
+                "type" : "integer"
+              },
+              "from" : {
+                "nullable" : true,
+                "oneOf" : [ {
+                  "type" : "string"
+                }, {
+                  "type" : "integer"
+                }, {
+                  "$ref" : "#/components/schemas/projects-v2-single-select-option"
+                }, {
+                  "$ref" : "#/components/schemas/projects-v2-iteration-setting"
+                } ]
+              },
+              "to" : {
+                "nullable" : true,
+                "oneOf" : [ {
+                  "type" : "string"
+                }, {
+                  "type" : "integer"
+                }, {
+                  "$ref" : "#/components/schemas/projects-v2-single-select-option"
+                }, {
+                  "$ref" : "#/components/schemas/projects-v2-iteration-setting"
+                } ]
+              }
+            }
+          },
+          "body" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "type" : "string",
+                "nullable" : true
+              },
+              "to" : {
+                "type" : "string",
+                "nullable" : true
+              }
+            }
+          }
+        }
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "projects_v2_item" : {
+        "$ref" : "#/components/schemas/projects-v2-item"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-projects-v2-item-reordered" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "reordered" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "previous_projects_v2_item_node_id" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "type" : "string",
+                "nullable" : true
+              },
+              "to" : {
+                "type" : "string",
+                "nullable" : true
+              }
+            }
+          }
+        }
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "projects_v2_item" : {
+        "$ref" : "#/components/schemas/projects-v2-item"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-projects-v2-item-restored" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "restored" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "archived_at" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "type" : "string",
+                "nullable" : true,
+                "format" : "date-time"
+              },
+              "to" : {
+                "type" : "string",
+                "nullable" : true,
+                "format" : "date-time"
+              }
+            }
+          }
+        }
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "projects_v2_item" : {
+        "$ref" : "#/components/schemas/projects-v2-item"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-public" : {
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-assigned" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "assigned" ]
+      },
+      "assignee" : {
+        "$ref" : "#/components/schemas/webhooks_user"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-auto-merge-disabled" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "auto_merge_disabled" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "reason" : {
+        "type" : "string"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-auto-merge-enabled" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "auto_merge_enabled" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "reason" : {
+        "type" : "string"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-closed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "closed" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "$ref" : "#/components/schemas/pull-request-webhook"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-converted-to-draft" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "converted_to_draft" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "$ref" : "#/components/schemas/pull-request-webhook"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-demilestoned" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "demilestoned" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "milestone" : {
+        "$ref" : "#/components/schemas/milestone"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "$ref" : "#/components/schemas/webhooks_pull_request_5"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-dequeued" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "dequeued" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "reason" : {
+        "type" : "string",
+        "enum" : [ "UNKNOWN_REMOVAL_REASON", "MANUAL", "MERGE", "MERGE_CONFLICT", "CI_FAILURE", "CI_TIMEOUT", "ALREADY_MERGED", "QUEUE_CLEARED", "ROLL_BACK", "BRANCH_PROTECTIONS", "GIT_TREE_INVALID", "INVALID_MERGE_COMMIT" ]
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-edited" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "edited" ]
+      },
+      "changes" : {
+        "description" : "The changes to the comment if the action was `edited`.",
+        "type" : "object",
+        "properties" : {
+          "base" : {
+            "type" : "object",
+            "properties" : {
+              "ref" : {
+                "type" : "object",
+                "properties" : {
+                  "from" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "from" ]
+              },
+              "sha" : {
+                "type" : "object",
+                "properties" : {
+                  "from" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "from" ]
+              }
+            },
+            "required" : [ "ref", "sha" ]
+          },
+          "body" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the body if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "title" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the title if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          }
+        }
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "$ref" : "#/components/schemas/pull-request-webhook"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-enqueued" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "enqueued" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-labeled" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "labeled" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "label" : {
+        "$ref" : "#/components/schemas/webhooks_label"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-locked" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "locked" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-milestoned" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "milestoned" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "milestone" : {
+        "$ref" : "#/components/schemas/milestone"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "$ref" : "#/components/schemas/webhooks_pull_request_5"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-opened" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "opened" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "$ref" : "#/components/schemas/pull-request-webhook"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-ready-for-review" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "ready_for_review" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "$ref" : "#/components/schemas/pull-request-webhook"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-reopened" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "reopened" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "$ref" : "#/components/schemas/pull-request-webhook"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
       },
       "sender" : {
         "$ref" : "#/components/schemas/simple-user"
@@ -10600,7 +14508,20 @@
         "enum" : [ "edited" ]
       },
       "changes" : {
-        "$ref" : "#/components/schemas/webhooks_changes"
+        "description" : "The changes to the comment.",
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the body.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          }
+        }
       },
       "comment" : {
         "$ref" : "#/components/schemas/webhooks_review_comment"
@@ -10622,6 +14543,1964 @@
       },
       "sender" : {
         "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-review-dismissed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "dismissed" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "review" : {
+        "type" : "object"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-review-edited" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "edited" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the body if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          }
+        }
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "review" : {
+        "$ref" : "#/components/schemas/webhooks_review"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-review-request-removed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "review_request_removed" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "requested_reviewer" : {
+        "type" : "object"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "requested_team" : {
+        "type" : "object"
+      }
+    },
+    "webhook-pull-request-review-requested" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "review_requested" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "requested_reviewer" : {
+        "type" : "object"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "requested_team" : {
+        "type" : "object"
+      }
+    },
+    "webhook-pull-request-review-submitted" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "submitted" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "review" : {
+        "$ref" : "#/components/schemas/webhooks_review"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-stacked" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "stacked" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "stack" : {
+        "$ref" : "#/components/schemas/pull-request-stack"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-synchronize" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "synchronize" ]
+      },
+      "after" : {
+        "type" : "string"
+      },
+      "before" : {
+        "type" : "string"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-unassigned" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "unassigned" ]
+      },
+      "assignee" : {
+        "$ref" : "#/components/schemas/webhooks_user_mannequin"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-unlabeled" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "unlabeled" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "label" : {
+        "$ref" : "#/components/schemas/webhooks_label"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-pull-request-unlocked" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "unlocked" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "number" : {
+        "description" : "The pull request number.",
+        "type" : "integer"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pull_request" : {
+        "type" : "object"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-push" : {
+      "after" : {
+        "description" : "The SHA of the most recent commit on `ref` after the push.",
+        "type" : "string"
+      },
+      "base_ref" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "before" : {
+        "description" : "The SHA of the most recent commit on `ref` before the push.",
+        "type" : "string"
+      },
+      "commits" : {
+        "description" : "An array of commit objects describing the pushed commits. (Pushed commits are all commits that are included in the `compare` between the `before` commit and the `after` commit.) The array includes a maximum of 2048 commits. If necessary, you can use the [Commits API](https://docs.github.com/rest/commits) to fetch additional commits.",
+        "type" : "array",
+        "items" : {
+          "title" : "Commit",
+          "type" : "object",
+          "properties" : {
+            "added" : {
+              "description" : "An array of files added in the commit. A maximum of 3000 changed files will be reported per commit.",
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            },
+            "author" : {
+              "title" : "Committer",
+              "description" : "Metaproperties for Git author/committer information.",
+              "type" : "object",
+              "properties" : {
+                "date" : {
+                  "type" : "string",
+                  "format" : "date-time"
+                },
+                "email" : {
+                  "type" : "string",
+                  "nullable" : true,
+                  "format" : "email"
+                },
+                "name" : {
+                  "description" : "The git author's name.",
+                  "type" : "string"
+                },
+                "username" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "email", "name" ]
+            },
+            "committer" : {
+              "title" : "Committer",
+              "description" : "Metaproperties for Git author/committer information.",
+              "type" : "object",
+              "properties" : {
+                "date" : {
+                  "type" : "string",
+                  "format" : "date-time"
+                },
+                "email" : {
+                  "type" : "string",
+                  "nullable" : true,
+                  "format" : "email"
+                },
+                "name" : {
+                  "description" : "The git author's name.",
+                  "type" : "string"
+                },
+                "username" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "email", "name" ]
+            },
+            "distinct" : {
+              "description" : "Whether this commit is distinct from any that have been pushed before.",
+              "type" : "boolean"
+            },
+            "id" : {
+              "type" : "string"
+            },
+            "message" : {
+              "description" : "The commit message.",
+              "type" : "string"
+            },
+            "modified" : {
+              "description" : "An array of files modified by the commit. A maximum of 3000 changed files will be reported per commit.",
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            },
+            "removed" : {
+              "description" : "An array of files removed in the commit. A maximum of 3000 changed files will be reported per commit.",
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            },
+            "timestamp" : {
+              "description" : "The ISO 8601 timestamp of the commit.",
+              "type" : "string",
+              "format" : "date-time"
+            },
+            "tree_id" : {
+              "type" : "string"
+            },
+            "url" : {
+              "description" : "URL that points to the commit API resource.",
+              "type" : "string",
+              "format" : "uri"
+            }
+          },
+          "required" : [ "id", "tree_id", "distinct", "message", "timestamp", "url", "author", "committer" ]
+        }
+      },
+      "compare" : {
+        "description" : "URL that shows the changes in this `ref` update, from the `before` commit to the `after` commit. For a newly created `ref` that is directly based on the default branch, this is the comparison between the head of the default branch and the `after` commit. Otherwise, this shows all commits until the `after` commit.",
+        "type" : "string"
+      },
+      "created" : {
+        "description" : "Whether this push created the `ref`.",
+        "type" : "boolean"
+      },
+      "deleted" : {
+        "description" : "Whether this push deleted the `ref`.",
+        "type" : "boolean"
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "forced" : {
+        "description" : "Whether this push was a force push of the `ref`.",
+        "type" : "boolean"
+      },
+      "head_commit" : {
+        "title" : "Commit",
+        "type" : "object",
+        "nullable" : true,
+        "properties" : {
+          "added" : {
+            "description" : "An array of files added in the commit.",
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "author" : {
+            "title" : "Committer",
+            "description" : "Metaproperties for Git author/committer information.",
+            "type" : "object",
+            "properties" : {
+              "date" : {
+                "type" : "string",
+                "format" : "date-time"
+              },
+              "email" : {
+                "type" : "string",
+                "nullable" : true,
+                "format" : "email"
+              },
+              "name" : {
+                "description" : "The git author's name.",
+                "type" : "string"
+              },
+              "username" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "email", "name" ]
+          },
+          "committer" : {
+            "title" : "Committer",
+            "description" : "Metaproperties for Git author/committer information.",
+            "type" : "object",
+            "properties" : {
+              "date" : {
+                "type" : "string",
+                "format" : "date-time"
+              },
+              "email" : {
+                "type" : "string",
+                "nullable" : true,
+                "format" : "email"
+              },
+              "name" : {
+                "description" : "The git author's name.",
+                "type" : "string"
+              },
+              "username" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "email", "name" ]
+          },
+          "distinct" : {
+            "description" : "Whether this commit is distinct from any that have been pushed before.",
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "message" : {
+            "description" : "The commit message.",
+            "type" : "string"
+          },
+          "modified" : {
+            "description" : "An array of files modified by the commit.",
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "removed" : {
+            "description" : "An array of files removed in the commit.",
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "timestamp" : {
+            "description" : "The ISO 8601 timestamp of the commit.",
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "tree_id" : {
+            "type" : "string"
+          },
+          "url" : {
+            "description" : "URL that points to the commit API resource.",
+            "type" : "string",
+            "format" : "uri"
+          }
+        },
+        "required" : [ "id", "tree_id", "distinct", "message", "timestamp", "url", "author", "committer" ]
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "pusher" : {
+        "title" : "Committer",
+        "description" : "Metaproperties for Git author/committer information.",
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "email" : {
+            "type" : "string",
+            "nullable" : true,
+            "format" : "email"
+          },
+          "name" : {
+            "description" : "The git author's name.",
+            "type" : "string"
+          },
+          "username" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "ref" : {
+        "description" : "The full git ref that was pushed. Example: `refs/heads/main` or `refs/tags/v3.14.1`.",
+        "type" : "string"
+      },
+      "repository" : {
+        "type" : "object"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-release-created" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "created" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "release" : {
+        "$ref" : "#/components/schemas/webhooks_release"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-release-deleted" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "deleted" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "release" : {
+        "$ref" : "#/components/schemas/webhooks_release"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-release-edited" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "edited" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the body if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "name" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the name if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "tag_name" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the tag_name if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "make_latest" : {
+            "type" : "object",
+            "properties" : {
+              "to" : {
+                "description" : "Whether this release was explicitly `edited` to be the latest.",
+                "type" : "boolean"
+              }
+            },
+            "required" : [ "to" ]
+          }
+        }
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "release" : {
+        "$ref" : "#/components/schemas/webhooks_release"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-release-prereleased" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "prereleased" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "release" : {
+        "type" : "object"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-release-published" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "published" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "release" : {
+        "$ref" : "#/components/schemas/webhooks_release_1"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-release-released" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "released" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "release" : {
+        "$ref" : "#/components/schemas/webhooks_release"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-release-unpublished" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "unpublished" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "release" : {
+        "$ref" : "#/components/schemas/webhooks_release_1"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-repository-archived" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "archived" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-repository-created" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "created" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-repository-deleted" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "deleted" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-repository-edited" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "edited" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "default_branch" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "description" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "type" : "string",
+                "nullable" : true
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "homepage" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "type" : "string",
+                "nullable" : true
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "topics" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "type" : "array",
+                "nullable" : true,
+                "items" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-repository-privatized" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "privatized" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-repository-publicized" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "publicized" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-repository-renamed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "renamed" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "repository" : {
+            "type" : "object",
+            "properties" : {
+              "name" : {
+                "type" : "object",
+                "properties" : {
+                  "from" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "from" ]
+              }
+            },
+            "required" : [ "name" ]
+          }
+        },
+        "required" : [ "repository" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-repository-transferred" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "transferred" ]
+      },
+      "changes" : {
+        "type" : "object",
+        "properties" : {
+          "owner" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "type" : "object",
+                "properties" : {
+                  "organization" : {
+                    "type" : "object"
+                  },
+                  "user" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            },
+            "required" : [ "from" ]
+          }
+        },
+        "required" : [ "owner" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-repository-unarchived" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "unarchived" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      }
+    },
+    "webhook-star-created" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "created" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "starred_at" : {
+        "description" : "The time the star was created. This is a timestamp in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. Will be `null` for the `deleted` action.",
+        "type" : "string",
+        "nullable" : true
+      }
+    },
+    "webhook-star-deleted" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "deleted" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "starred_at" : {
+        "description" : "The time the star was created. This is a timestamp in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. Will be `null` for the `deleted` action.",
+        "nullable" : true
+      }
+    },
+    "webhook-status" : {
+      "avatar_url" : {
+        "type" : "string",
+        "nullable" : true,
+        "format" : "uri"
+      },
+      "branches" : {
+        "description" : "An array of branch objects containing the status' SHA. Each branch contains the given SHA, but the SHA may or may not be the head of the branch. The array includes a maximum of 10 branches.",
+        "type" : "array",
+        "items" : {
+          "type" : "object"
+        }
+      },
+      "commit" : {
+        "type" : "object"
+      },
+      "context" : {
+        "type" : "string"
+      },
+      "created_at" : {
+        "type" : "string"
+      },
+      "description" : {
+        "description" : "The optional human-readable description added to the status.",
+        "type" : "string",
+        "nullable" : true
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "id" : {
+        "description" : "The unique identifier of the status.",
+        "type" : "integer"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "name" : {
+        "type" : "string"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "sha" : {
+        "description" : "The Commit SHA.",
+        "type" : "string"
+      },
+      "state" : {
+        "description" : "The new state. Can be `pending`, `success`, `failure`, or `error`.",
+        "type" : "string",
+        "enum" : [ "pending", "success", "failure", "error" ]
+      },
+      "target_url" : {
+        "description" : "The optional link added to the status.",
+        "type" : "string",
+        "nullable" : true
+      },
+      "updated_at" : {
+        "type" : "string"
+      }
+    },
+    "webhook-team-add" : {
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "team" : {
+        "$ref" : "#/components/schemas/webhooks_team_1"
+      }
+    },
+    "webhook-team-added-to-repository" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "added_to_repository" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "type" : "object"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "team" : {
+        "$ref" : "#/components/schemas/webhooks_team_1"
+      }
+    },
+    "webhook-team-created" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "created" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "type" : "object"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "team" : {
+        "$ref" : "#/components/schemas/webhooks_team_1"
+      }
+    },
+    "webhook-team-deleted" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "deleted" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "type" : "object"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "team" : {
+        "$ref" : "#/components/schemas/webhooks_team_1"
+      }
+    },
+    "webhook-team-edited" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "edited" ]
+      },
+      "changes" : {
+        "description" : "The changes to the team if the action was `edited`.",
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the description if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "name" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the name if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "privacy" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the team's privacy if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "notification_setting" : {
+            "type" : "object",
+            "properties" : {
+              "from" : {
+                "description" : "The previous version of the team's notification setting if the action was `edited`.",
+                "type" : "string"
+              }
+            },
+            "required" : [ "from" ]
+          },
+          "repository" : {
+            "type" : "object",
+            "properties" : {
+              "permissions" : {
+                "type" : "object",
+                "properties" : {
+                  "from" : {
+                    "type" : "object"
+                  }
+                },
+                "required" : [ "from" ]
+              }
+            },
+            "required" : [ "permissions" ]
+          }
+        }
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "type" : "object"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "team" : {
+        "$ref" : "#/components/schemas/webhooks_team_1"
+      }
+    },
+    "webhook-team-removed-from-repository" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "removed_from_repository" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "type" : "object"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "team" : {
+        "$ref" : "#/components/schemas/webhooks_team_1"
+      }
+    },
+    "webhook-workflow-dispatch" : {
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "inputs" : {
+        "type" : "object",
+        "nullable" : true,
+        "additionalProperties" : true
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "ref" : {
+        "type" : "string"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "workflow" : {
+        "type" : "string"
+      }
+    },
+    "webhook-workflow-job-completed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "completed" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "workflow_job" : {
+        "type" : "object"
+      },
+      "deployment" : {
+        "$ref" : "#/components/schemas/deployment"
+      }
+    },
+    "webhook-workflow-job-in-progress" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "in_progress" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "workflow_job" : {
+        "type" : "object"
+      },
+      "deployment" : {
+        "$ref" : "#/components/schemas/deployment"
+      }
+    },
+    "webhook-workflow-job-queued" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "queued" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "workflow_job" : {
+        "type" : "object"
+      },
+      "deployment" : {
+        "$ref" : "#/components/schemas/deployment"
+      }
+    },
+    "webhook-workflow-job-waiting" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "waiting" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "workflow_job" : {
+        "type" : "object"
+      },
+      "deployment" : {
+        "$ref" : "#/components/schemas/deployment"
+      }
+    },
+    "webhook-workflow-run-completed" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "completed" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "workflow" : {
+        "$ref" : "#/components/schemas/webhooks_workflow"
+      },
+      "workflow_run" : {
+        "type" : "object"
+      }
+    },
+    "webhook-workflow-run-in-progress" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "in_progress" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "workflow" : {
+        "$ref" : "#/components/schemas/webhooks_workflow"
+      },
+      "workflow_run" : {
+        "type" : "object"
+      }
+    },
+    "webhook-workflow-run-requested" : {
+      "action" : {
+        "type" : "string",
+        "enum" : [ "requested" ]
+      },
+      "enterprise" : {
+        "$ref" : "#/components/schemas/enterprise-webhooks"
+      },
+      "installation" : {
+        "$ref" : "#/components/schemas/simple-installation"
+      },
+      "organization" : {
+        "$ref" : "#/components/schemas/organization-simple-webhooks"
+      },
+      "repository" : {
+        "$ref" : "#/components/schemas/repository-webhooks"
+      },
+      "sender" : {
+        "$ref" : "#/components/schemas/simple-user"
+      },
+      "workflow" : {
+        "$ref" : "#/components/schemas/webhooks_workflow"
+      },
+      "workflow_run" : {
+        "type" : "object"
+      }
+    },
+    "webhooks_answer" : {
+      "author_association" : {
+        "title" : "AuthorAssociation",
+        "description" : "How the author is associated with the repository.",
+        "type" : "string",
+        "enum" : [ "COLLABORATOR", "CONTRIBUTOR", "FIRST_TIMER", "FIRST_TIME_CONTRIBUTOR", "MANNEQUIN", "MEMBER", "NONE", "OWNER" ]
+      },
+      "body" : {
+        "type" : "string"
+      },
+      "child_comment_count" : {
+        "type" : "integer"
+      },
+      "created_at" : {
+        "type" : "string",
+        "format" : "date-time"
+      },
+      "discussion_id" : {
+        "type" : "integer"
+      },
+      "html_url" : {
+        "type" : "string"
+      },
+      "id" : {
+        "type" : "integer"
+      },
+      "node_id" : {
+        "type" : "string"
+      },
+      "parent_id" : {
+        "nullable" : true
+      },
+      "reactions" : {
+        "title" : "Reactions",
+        "type" : "object",
+        "properties" : {
+          "+1" : {
+            "type" : "integer"
+          },
+          "-1" : {
+            "type" : "integer"
+          },
+          "confused" : {
+            "type" : "integer"
+          },
+          "eyes" : {
+            "type" : "integer"
+          },
+          "heart" : {
+            "type" : "integer"
+          },
+          "hooray" : {
+            "type" : "integer"
+          },
+          "laugh" : {
+            "type" : "integer"
+          },
+          "rocket" : {
+            "type" : "integer"
+          },
+          "total_count" : {
+            "type" : "integer"
+          },
+          "url" : {
+            "type" : "string",
+            "format" : "uri"
+          }
+        },
+        "required" : [ "url", "total_count", "+1", "-1", "laugh", "confused", "heart", "hooray", "eyes", "rocket" ]
+      },
+      "repository_url" : {
+        "type" : "string"
+      },
+      "updated_at" : {
+        "type" : "string",
+        "format" : "date-time"
+      },
+      "user" : {
+        "title" : "User",
+        "type" : "object",
+        "nullable" : true,
+        "properties" : {
+          "avatar_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "events_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "followers_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "following_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "gists_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "gravatar_id" : {
+            "type" : "string"
+          },
+          "html_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "login" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "node_id" : {
+            "type" : "string"
+          },
+          "organizations_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "received_events_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "repos_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "site_admin" : {
+            "type" : "boolean"
+          },
+          "starred_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "subscriptions_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "Bot", "User", "Organization" ]
+          },
+          "url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "user_view_type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "login", "id" ]
+      }
+    },
+    "webhooks_comment" : {
+      "author_association" : {
+        "title" : "AuthorAssociation",
+        "description" : "How the author is associated with the repository.",
+        "type" : "string",
+        "enum" : [ "COLLABORATOR", "CONTRIBUTOR", "FIRST_TIMER", "FIRST_TIME_CONTRIBUTOR", "MANNEQUIN", "MEMBER", "NONE", "OWNER" ]
+      },
+      "body" : {
+        "type" : "string"
+      },
+      "child_comment_count" : {
+        "type" : "integer"
+      },
+      "created_at" : {
+        "type" : "string"
+      },
+      "discussion_id" : {
+        "type" : "integer"
+      },
+      "html_url" : {
+        "type" : "string"
+      },
+      "id" : {
+        "type" : "integer"
+      },
+      "node_id" : {
+        "type" : "string"
+      },
+      "parent_id" : {
+        "type" : "integer",
+        "nullable" : true
+      },
+      "reactions" : {
+        "title" : "Reactions",
+        "type" : "object",
+        "properties" : {
+          "+1" : {
+            "type" : "integer"
+          },
+          "-1" : {
+            "type" : "integer"
+          },
+          "confused" : {
+            "type" : "integer"
+          },
+          "eyes" : {
+            "type" : "integer"
+          },
+          "heart" : {
+            "type" : "integer"
+          },
+          "hooray" : {
+            "type" : "integer"
+          },
+          "laugh" : {
+            "type" : "integer"
+          },
+          "rocket" : {
+            "type" : "integer"
+          },
+          "total_count" : {
+            "type" : "integer"
+          },
+          "url" : {
+            "type" : "string",
+            "format" : "uri"
+          }
+        },
+        "required" : [ "url", "total_count", "+1", "-1", "laugh", "confused", "heart", "hooray", "eyes", "rocket" ]
+      },
+      "repository_url" : {
+        "type" : "string"
+      },
+      "updated_at" : {
+        "type" : "string"
+      },
+      "user" : {
+        "title" : "User",
+        "type" : "object",
+        "nullable" : true,
+        "properties" : {
+          "avatar_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "events_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "followers_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "following_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "gists_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "gravatar_id" : {
+            "type" : "string"
+          },
+          "html_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "login" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "node_id" : {
+            "type" : "string"
+          },
+          "organizations_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "received_events_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "repos_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "site_admin" : {
+            "type" : "boolean"
+          },
+          "starred_url" : {
+            "type" : "string",
+            "format" : "uri-template"
+          },
+          "subscriptions_url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "Bot", "User", "Organization" ]
+          },
+          "url" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "user_view_type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "login", "id" ]
       }
     },
     "workflow" : {
@@ -11401,6 +17280,15 @@
           "description" : "The value of the variable."
         }
       }
+    },
+    "activity/check-repo-is-starred-by-authenticated-user" : {
+      "method" : "get",
+      "path" : "/user/starred/{owner}/{repo}",
+      "documentation" : "https://docs.github.com/rest/activity/starring#check-if-a-repository-is-starred-by-the-authenticated-user",
+      "list" : false,
+      "schemas" : [ ],
+      "required" : [ ],
+      "values" : { }
     },
     "activity/delete-repo-subscription" : {
       "method" : "delete",
@@ -17313,6 +23201,16 @@
       "required" : [ ],
       "values" : { }
     },
+    "teams/external-idp-group-info-for-org" : {
+      "method" : "get",
+      "path" : "/orgs/{org}/external-group/{group_id}",
+      "documentation" : "https://docs.github.com/enterprise-cloud@latest/rest/teams/external-groups#get-an-external-group",
+      "list" : false,
+      "schemas" : [ "external-group" ],
+      "required" : [ ],
+      "values" : { },
+      "paging" : "page"
+    },
     "teams/get-by-name" : {
       "method" : "get",
       "path" : "/orgs/{org}/teams/{team_slug}",
@@ -17330,6 +23228,20 @@
       "schemas" : [ "team-membership" ],
       "required" : [ ],
       "values" : { }
+    },
+    "teams/link-external-idp-group-to-team-for-org" : {
+      "method" : "patch",
+      "path" : "/orgs/{org}/teams/{team_slug}/external-groups",
+      "documentation" : "https://docs.github.com/enterprise-cloud@latest/rest/teams/external-groups#update-the-connection-between-an-external-group-and-a-team",
+      "list" : false,
+      "schemas" : [ "external-group" ],
+      "required" : [ "group_id" ],
+      "values" : {
+        "group_id" : {
+          "type" : "integer",
+          "description" : "External Group Id"
+        }
+      }
     },
     "teams/list" : {
       "method" : "get",
@@ -17357,6 +23269,20 @@
       "values" : { },
       "paging" : "page"
     },
+    "teams/list-external-idp-groups-for-org" : {
+      "method" : "get",
+      "path" : "/orgs/{org}/external-groups",
+      "documentation" : "https://docs.github.com/enterprise-cloud@latest/rest/teams/external-groups#list-external-groups-available-to-an-organization",
+      "list" : false,
+      "schemas" : [ "external-groups" ],
+      "required" : [ ],
+      "values" : {
+        "display_name" : {
+          "type" : "string"
+        }
+      },
+      "paging" : "page"
+    },
     "teams/list-for-authenticated-user" : {
       "method" : "get",
       "path" : "/user/teams",
@@ -17366,6 +23292,15 @@
       "required" : [ ],
       "values" : { },
       "paging" : "page"
+    },
+    "teams/list-linked-external-idp-groups-to-team-for-org" : {
+      "method" : "get",
+      "path" : "/orgs/{org}/teams/{team_slug}/external-groups",
+      "documentation" : "https://docs.github.com/enterprise-cloud@latest/rest/teams/external-groups#list-a-connection-between-an-external-group-and-a-team",
+      "list" : false,
+      "schemas" : [ "external-groups" ],
+      "required" : [ ],
+      "values" : { }
     },
     "teams/list-members-in-org" : {
       "method" : "get",
@@ -17406,6 +23341,15 @@
       "method" : "delete",
       "path" : "/orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}",
       "documentation" : "https://docs.github.com/rest/teams/teams#remove-a-repository-from-a-team",
+      "list" : false,
+      "schemas" : [ ],
+      "required" : [ ],
+      "values" : { }
+    },
+    "teams/unlink-external-idp-group-from-team-for-org" : {
+      "method" : "delete",
+      "path" : "/orgs/{org}/teams/{team_slug}/external-groups",
+      "documentation" : "https://docs.github.com/enterprise-cloud@latest/rest/teams/external-groups#remove-the-connection-between-an-external-group-and-a-team",
       "list" : false,
       "schemas" : [ ],
       "required" : [ ],

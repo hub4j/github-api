@@ -33,6 +33,16 @@ public class GHTeamReference extends GHReference {
     }
 
     /**
+     * Gets the external group that the team is connected to. The identity provider then decides who is in the team.
+     * Sends no request.
+     *
+     * @return the external groups
+     */
+    public GHTeamExternalGroups externalGroups() {
+        return new GHTeamExternalGroups(endpoint().child("external-groups"));
+    }
+
+    /**
      * Gets the members. Sends no request.
      *
      * @return the members

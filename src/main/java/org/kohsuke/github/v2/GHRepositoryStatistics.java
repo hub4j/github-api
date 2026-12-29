@@ -8,7 +8,6 @@ import org.kohsuke.github.v2.internal.records.ParticipationRecord;
 import org.kohsuke.github.v2.internal.records.PunchCardItemRecord;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * The statistics of a repository. GitHub computes them when someone asks and keeps them until the next push to the
@@ -24,68 +23,67 @@ public class GHRepositoryStatistics extends GHReference {
 
     /**
      * Reads how many lines changed in each week. GitHub refuses this for a repository with 10,000 or more commits, and
-     * the method throws an {@link HttpException} with status 422. Sends one request.
+     * the method throws an {@link HttpException} with status 422. Sends one request and does not wait.
      *
-     * @return the weeks, with the oldest first, or empty if GitHub is still computing them
+     * @return the weeks, with the oldest first. See {@link GHPending} for how to wait.
      * @see <a href="https://docs.github.com/rest/metrics/statistics#get-the-weekly-commit-activity">GitHub's
      *      documentation</a>
      */
-    public Optional<List<GHCodeFrequency>> readCodeFrequency() {
-        return Optional
-                .ofNullable(endpoint().child("code_frequency").read(CodeFrequencyRecord[].class, new RequestValues()))
-                .map(values -> map(List.of(values), value -> new GHCodeFrequency(value)));
+    public GHPending<List<GHCodeFrequency>> readCodeFrequency() {
+        return endpoint().child("code_frequency")
+                .readPending(CodeFrequencyRecord[].class,
+                        answer -> map(List.of(answer), value -> new GHCodeFrequency(value)));
     }
 
     /**
-     * Reads the commits of the last year. Sends one request.
+     * Reads the commits of the last year. Sends one request and does not wait.
      *
-     * @return the weeks, with the oldest first, or empty if GitHub is still computing them
+     * @return the weeks, with the oldest first. See {@link GHPending} for how to wait.
      * @see <a href="https://docs.github.com/rest/metrics/statistics#get-the-last-year-of-commit-activity">GitHub's
      *      documentation</a>
      */
-    public Optional<List<GHCommitActivity>> readCommitActivity() {
-        return Optional
-                .ofNullable(endpoint().child("commit_activity").read(CommitActivityRecord[].class, new RequestValues()))
-                .map(values -> map(List.of(values), value -> new GHCommitActivity(value)));
+    public GHPending<List<GHCommitActivity>> readCommitActivity() {
+        return endpoint().child("commit_activity")
+                .readPending(CommitActivityRecord[].class,
+                        answer -> map(List.of(answer), value -> new GHCommitActivity(value)));
     }
 
     /**
      * Reads what each contributor did in each week. For the total numbers alone, use
-     * {@link GHRepositoryReference#contributors()}. Sends one request.
+     * {@link GHRepositoryReference#contributors()}. Sends one request and does not wait.
      *
-     * @return the contributors, at most 100 of them, or empty if GitHub is still computing them
+     * @return the contributors, at most 100 of them. See {@link GHPending} for how to wait.
      * @see <a href="https://docs.github.com/rest/metrics/statistics#get-all-contributor-commit-activity">GitHub's
      *      documentation</a>
      */
-    public Optional<List<GHContributorStats>> readContributors() {
-        return Optional
-                .ofNullable(endpoint().child("contributors").read(ContributorStatsRecord[].class, new RequestValues()))
-                .map(values -> map(List.of(values), value -> new GHContributorStats(root(), value)));
+    public GHPending<List<GHContributorStats>> readContributors() {
+        return endpoint().child("contributors")
+                .readPending(ContributorStatsRecord[].class,
+                        answer -> map(List.of(answer), value -> new GHContributorStats(root(), value)));
     }
 
     /**
-     * Reads the commits of the last 52 weeks, of the owner and of everyone. Sends one request.
+     * Reads the commits of the last 52 weeks, of the owner and of everyone. Sends one request and does not wait.
      *
-     * @return the counts, or empty if GitHub is still computing them
+     * @return the counts. See {@link GHPending} for how to wait.
      * @see <a href="https://docs.github.com/rest/metrics/statistics#get-the-weekly-commit-count">GitHub's
      *      documentation</a>
      */
-    public Optional<GHParticipation> readParticipation() {
-        return Optional
-                .ofNullable(endpoint().child("participation").read(ParticipationRecord.class, new RequestValues()))
-                .map(value -> new GHParticipation(value));
+    public GHPending<GHParticipation> readParticipation() {
+        return endpoint().child("participation")
+                .readPending(ParticipationRecord.class, answer -> new GHParticipation(answer));
     }
 
     /**
-     * Reads the commits by hour and day of the week. Sends one request.
+     * Reads the commits by hour and day of the week. Sends one request and does not wait.
      *
-     * @return the hours, or empty if GitHub is still computing them
+     * @return the hours. See {@link GHPending} for how to wait.
      * @see <a href="https://docs.github.com/rest/metrics/statistics#get-the-hourly-commit-count-for-each-day">GitHub's
      *      documentation</a>
      */
-    public Optional<List<GHPunchCardItem>> readPunchCard() {
-        return Optional
-                .ofNullable(endpoint().child("punch_card").read(PunchCardItemRecord[].class, new RequestValues()))
-                .map(values -> map(List.of(values), value -> new GHPunchCardItem(value)));
+    public GHPending<List<GHPunchCardItem>> readPunchCard() {
+        return endpoint().child("punch_card")
+                .readPending(PunchCardItemRecord[].class,
+                        answer -> map(List.of(answer), value -> new GHPunchCardItem(value)));
     }
 }

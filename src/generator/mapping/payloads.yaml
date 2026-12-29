@@ -1,0 +1,865 @@
+# What GitHub sends to webhooks, and the objects that exist only there.
+
+enums:
+  GHProjectsV2ItemContentType:
+    doc: "What an item of a project is."
+    values:
+      DRAFT_ISSUE: "A note that is only in the project."
+      ISSUE: "An issue."
+      PULL_REQUEST: "A pull request."
+      UNKNOWN: "A type that this version of the library does not know."
+  GHRefType:
+    doc: "What someone created or deleted in Git."
+    values:
+      BRANCH: "A branch."
+      TAG: "A tag."
+      UNKNOWN: "A type that this version of the library does not know."
+  GHRepositoryDiscussionState:
+    doc: "The state of a discussion."
+    values:
+      CLOSED: "Closed."
+      CONVERTING: "GitHub is making it from an issue."
+      LOCKED: "Only people with write access can comment."
+      OPEN: "Open."
+      TRANSFERRING: "GitHub is moving it from another repository."
+      UNKNOWN: "A state that this version of the library does not know."
+  GHRepositoryDiscussionStateReason:
+    doc: "Why a discussion is open or closed."
+    values:
+      DUPLICATE: "Another discussion covers it."
+      OUTDATED: "It no longer matters."
+      REOPENED: "Someone opened it again."
+      RESOLVED: "It has a result."
+      UNKNOWN: "A reason that this version of the library does not know."
+
+groups:
+  workflowRun:
+    head_commit: { doc: "Gets the commit with its message and its author. For the rest, read {@link #getHeadSha()} from {@link #getHeadRepository()}.", returns: "the commit", type: GHHeadCommit }
+    pull_requests: { doc: "Gets the open pull requests with the same commit or the same branch. They need not be what started the run. GitHub sends only their ids, their numbers and their branches: for the rest, call {@code read()}. It sends none for a branch of a fork.", returns: "the pull requests, in a list that cannot change", type: GHPullRequestSummary }
+
+types:
+  GHCheckRun:
+    fields:
+      pull_requests: { doc: "Gets the open pull requests with the same commit and the same branch. GitHub sends only their ids, their numbers and their branches: for the rest, call {@code read()}. It sends none for a branch of a fork.", returns: "the pull requests, in a list that cannot change", type: GHPullRequestSummary }
+
+  # Objects that exist only in payloads, or that lack too much there to be the ones that the API reads
+
+  GHCheckSuite:
+    doc: "The check runs of one app for one commit. It comes only from webhooks, so it has no verbs. For the runs, use {@link GHCommitReference#checkRuns()}."
+    schemas: [webhook-check-suite-completed/check_suite, webhook-check-suite-requested/check_suite, webhook-check-suite-rerequested/check_suite]
+    record: CheckSuiteRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      app: { doc: "Gets the app that owns the suite.", returns: "the app", type: GHApp }
+      status: { doc: "Gets how far the runs got.", returns: "the status", nullWhen: "there are no runs", enum: GHWorkflowStatus }
+      conclusion: { doc: "Gets the result of all runs together.", returns: "the conclusion", nullWhen: "they have not ended", enum: GHWorkflowConclusion }
+      head_branch: { doc: "Gets the name of the branch.", returns: "the name", nullWhen: "the branch is in a fork" }
+      head_sha: { doc: "Gets the commit.", returns: "the SHA" }
+      head_commit: { doc: "Gets the commit with its message and its author.", returns: "the commit", type: GHHeadCommit }
+      before: { doc: "Gets the commit that the branch had before the push.", returns: "the SHA" }
+      after: { doc: "Gets the commit that the branch had after the push.", returns: "the SHA" }
+      pull_requests: { doc: "Gets the pull requests with the same commit and the same branch. GitHub sends only their ids, their numbers and their branches: for the rest, call {@code read()}. It sends none for a branch of a fork.", returns: "the pull requests, in a list that cannot change", type: GHPullRequestSummary }
+      latest_check_runs_count: { doc: "Gets the number of runs. If a check ran more than once, only the latest run counts.", returns: "the count" }
+      rerequestable: { doc: "Tells whether someone can ask for the whole suite again.", returns: "true if someone can" }
+      runs_rerequestable: { name: canRerequestRuns, doc: "Tells whether someone can ask for single runs again.", returns: "true if someone can" }
+      created_at: { doc: "Gets when GitHub created the suite.", returns: "the time" }
+      updated_at: { doc: "Gets when the suite last changed.", returns: "the time" }
+  GHHeadCommit:
+    doc: "The commit that a check suite or a workflow run is for. For the accounts, the line counts and the files, use {@link GHRepositoryReference#commit(String)}."
+    schemas: [simple-commit]
+    record: HeadCommitRecord
+    fields:
+      id: { name: getSha, doc: "Gets the SHA.", returns: "the SHA" }
+      tree_id: { name: getTreeSha, doc: "Gets the tree, which holds the files at the commit.", returns: "the SHA" }
+      message: { doc: "Gets the message.", returns: "the message" }
+      timestamp: { name: getCommittedAt, doc: "Gets when someone made the commit.", returns: "the time" }
+      author:
+        record: Signature
+        recordDoc: "Who did something."
+        fields:
+          name: { name: getAuthorName, doc: "Gets the author's name from Git.", returns: "the name" }
+          email: { name: getAuthorEmail, doc: "Gets the author's email address from Git.", returns: "the address" }
+      committer:
+        record: Signature
+        recordDoc: "Who did something."
+        fields:
+          name: { name: getCommitterName, doc: "Gets the committer's name from Git.", returns: "the name" }
+          email: { name: getCommitterEmail, doc: "Gets the committer's email address from Git.", returns: "the address" }
+  GHPushCommit:
+    doc: "A commit of a push, with the paths that it changed. For the line counts and the changes, use {@link GHRepositoryReference#commit(String)}."
+    schemas: [webhook-push/commits, webhook-push/head_commit]
+    record: PushCommitRecord
+    fields:
+      id: { name: getSha, doc: "Gets the SHA.", returns: "the SHA" }
+      tree_id: { name: getTreeSha, doc: "Gets the tree, which holds the files at the commit.", returns: "the SHA" }
+      message: { doc: "Gets the message.", returns: "the message" }
+      timestamp: { name: getCommittedAt, doc: "Gets when someone made the commit.", returns: "the time" }
+      url: { name: getHtmlUrl, doc: "Gets the address of the web page.", returns: "the address", type: URI }
+      distinct: { doc: "Tells whether no earlier push had the commit.", returns: "true if the commit is new" }
+      added: { doc: "Gets the files that the commit adds. GitHub names at most 3,000 changed files for each commit.", returns: "the paths, in a list that cannot change" }
+      modified: { doc: "Gets the files that the commit changes. GitHub names at most 3,000 changed files for each commit.", returns: "the paths, in a list that cannot change" }
+      removed: { doc: "Gets the files that the commit removes. GitHub names at most 3,000 changed files for each commit.", returns: "the paths, in a list that cannot change" }
+      author:
+        record: Signature
+        recordDoc: "Who did something."
+        fields:
+          name: { name: getAuthorName, doc: "Gets the author's name from Git.", returns: "the name" }
+          email: { name: getAuthorEmail, doc: "Gets the author's email address from Git.", returns: "the address" }
+          username: { name: getAuthorLogin, doc: "Gets the login of the author.", returns: "the login", nullWhen: "the email address matches no account" }
+      committer:
+        record: Signature
+        recordDoc: "Who did something."
+        fields:
+          name: { name: getCommitterName, doc: "Gets the committer's name from Git.", returns: "the name" }
+          email: { name: getCommitterEmail, doc: "Gets the committer's email address from Git.", returns: "the address" }
+          username: { name: getCommitterLogin, doc: "Gets the login of the committer.", returns: "the login", nullWhen: "the email address matches no account" }
+  GHRepositoryDiscussion:
+    doc: "A discussion of a repository. The REST API cannot read discussions, so it comes only from webhooks and has no verbs."
+    schemas: [discussion]
+    record: RepositoryDiscussionRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses. GraphQL can read and change discussions.", returns: "the id" }
+      number: { doc: "Gets the number, which issues and pull requests of the repository share.", returns: "the number" }
+      html_url: { doc: "Gets the address of the web page.", returns: "the address", type: URI }
+      title: { doc: "Gets the title.", returns: "the title" }
+      body: { doc: "Gets the text, in Markdown.", returns: "the text" }
+      user: { doc: "Gets who started the discussion.", returns: "the user", nullWhen: "the account was deleted", type: GHUserSummary }
+      author_association: { doc: "Gets how the author relates to the repository.", returns: "the relation", enum: GHCommentAuthorAssociation }
+      category: { doc: "Gets the category.", returns: "the category", type: GHRepositoryDiscussionCategory }
+      labels: { doc: "Gets the labels.", returns: "the labels, in a list that cannot change", type: GHLabel }
+      state: { doc: "Gets the state.", returns: "the state", enum: GHRepositoryDiscussionState }
+      state_reason: { doc: "Gets why someone closed or opened it.", returns: "the reason", nullWhen: "nobody did", enum: GHRepositoryDiscussionStateReason }
+      locked: { doc: "Tells whether only people with write access can comment.", returns: "true if it is locked" }
+      active_lock_reason: { name: getLockReason, doc: "Gets why someone locked the discussion, for example {@code off-topic}.", returns: "the reason", nullWhen: "there is none" }
+      comments: { name: getCommentsCount, doc: "Gets the number of comments.", returns: "the count" }
+      reactions: { doc: "Gets the numbers of reactions.", returns: "the counts", type: GHReactionCounts }
+      answer_html_url: { doc: "Gets the address of the answer on the web page.", returns: "the address", nullWhen: "nobody marked one", type: URI }
+      answer_chosen_at: { doc: "Gets when someone marked the answer.", returns: "the time", nullWhen: "nobody did", type: Instant }
+      answer_chosen_by: { doc: "Gets who marked the answer.", returns: "the user", nullWhen: "nobody did", type: GHUserSummary }
+      created_at: { doc: "Gets when the user started the discussion.", returns: "the time" }
+      updated_at: { doc: "Gets when the discussion last changed.", returns: "the time" }
+  GHRepositoryDiscussionCategory:
+    doc: "A category of discussions, such as questions and answers."
+    schemas: [discussion/category]
+    record: RepositoryDiscussionCategoryRecord
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      repository_id: { doc: "Gets the id of the repository.", returns: "the id" }
+      name: { doc: "Gets the name.", returns: "the name" }
+      slug: { doc: "Gets the name in addresses.", returns: "the name" }
+      emoji: { doc: "Gets the emoji, for example {@code :pray:}.", returns: "the name of the emoji, between colons" }
+      description: { doc: "Gets the description.", returns: "the text" }
+      is_answerable: { name: isAnswerable, doc: "Tells whether a discussion of the category can have an answer.", returns: "true if it can" }
+      created_at: { doc: "Gets when someone created the category.", returns: "the time" }
+      updated_at: { doc: "Gets when the category last changed.", returns: "the time", type: Instant }
+  GHRepositoryDiscussionComment:
+    doc: "A comment on a discussion. The REST API cannot read it, so it comes only from webhooks and has no verbs."
+    schemas: [webhooks_comment, webhooks_answer]
+    record: RepositoryDiscussionCommentRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      discussion_id: { doc: "Gets the id of the discussion. This is not the number.", returns: "the id" }
+      parent_id: { doc: "Gets the id of the comment that this one answers.", returns: "the id", nullWhen: "it answers none", type: Long }
+      child_comment_count: { name: getChildCommentsCount, doc: "Gets the number of comments that answer this one.", returns: "the count" }
+      html_url: { doc: "Gets the address of the web page.", returns: "the address", type: URI }
+      body: { doc: "Gets the text, in Markdown.", returns: "the text" }
+      user: { doc: "Gets the author.", returns: "the author", nullWhen: "the account was deleted", type: GHUserSummary }
+      author_association: { doc: "Gets how the author relates to the repository.", returns: "the relation", enum: GHCommentAuthorAssociation }
+      reactions: { doc: "Gets the numbers of reactions.", returns: "the counts", type: GHReactionCounts }
+      created_at: { doc: "Gets when the user wrote the comment.", returns: "the time", type: Instant }
+      updated_at: { doc: "Gets when the comment last changed.", returns: "the time", type: Instant }
+  GHProjectsV2Item:
+    doc: "An item of a project: an issue, a pull request or a draft. The library reads no projects, so it comes only from webhooks and has no verbs."
+    schemas: [projects-v2-item]
+    record: ProjectsV2ItemRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id", type: Long }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      project_node_id: { doc: "Gets the id of the project for GraphQL.", returns: "the id" }
+      content_node_id: { doc: "Gets the id of the issue, the pull request or the draft for GraphQL.", returns: "the id" }
+      content_type: { doc: "Gets what the item is.", returns: "the type", enum: GHProjectsV2ItemContentType }
+      creator: { doc: "Gets who created it.", returns: "the user" }
+      created_at: { doc: "Gets when someone created it.", returns: "the time" }
+      updated_at: { doc: "Gets when it last changed.", returns: "the time" }
+      archived_at: { doc: "Gets when someone archived it.", returns: "the time", nullWhen: "it is not archived" }
+
+  # The payloads, by the name of the event
+
+  GHCheckRunPayload:
+    doc: "Something happened to a check run."
+    schemas: [webhook-check-run-completed, webhook-check-run-created, webhook-check-run-requested-action, webhook-check-run-rerequested]
+    record: CheckRunPayloadRecord
+    summary: GHPayload
+    event:
+      name: check_run
+      actions:
+        COMPLETED: "It ended."
+        CREATED: "An app created it."
+        REQUESTED_ACTION: "Someone clicked a button that the app put on the web page. See {@link #getRequestedActionIdentifier()}."
+        REREQUESTED: "Someone asked for the check again. Only the app that owns the run gets this."
+    fields:
+      check_run: { doc: "Gets the check run.", returns: "the check run", type: GHCheckRun }
+      requested_action:
+        record: RequestedAction
+        recordDoc: "The button that someone clicked."
+        fields:
+          identifier: { name: getRequestedActionIdentifier, doc: "Gets the identifier that the app gave to the button.", returns: "the identifier", nullWhen: "nobody clicked one" }
+  GHCheckSuitePayload:
+    doc: "Something happened to the check runs of an app for a commit."
+    schemas: [webhook-check-suite-completed, webhook-check-suite-requested, webhook-check-suite-rerequested]
+    record: CheckSuitePayloadRecord
+    summary: GHPayload
+    event:
+      name: check_suite
+      actions:
+        COMPLETED: "All check runs ended."
+        REQUESTED: "Someone pushed code, so the app should check it."
+        REREQUESTED: "Someone asked for all checks again."
+    fields:
+      check_suite: { doc: "Gets the check suite.", returns: "the check suite", type: GHCheckSuite }
+  GHCommitCommentPayload:
+    doc: "Someone commented on a commit."
+    schemas: [webhook-commit-comment-created]
+    record: CommitCommentPayloadRecord
+    summary: GHPayload
+    event:
+      name: commit_comment
+      actions:
+        CREATED: "Someone wrote it."
+    fields:
+      comment: { doc: "Gets the comment.", returns: "the comment", type: GHCommitComment }
+  GHCreatePayload:
+    doc: "Someone created a branch or a tag. GitHub sends no event if one push creates more than three tags."
+    schemas: [webhook-create]
+    record: CreatePayloadRecord
+    summary: GHPayload
+    event: { name: create }
+    fields:
+      ref: { doc: "Gets the branch or the tag, without {@code refs/heads/} or {@code refs/tags/}.", returns: "the name" }
+      ref_type: { doc: "Gets what it is.", returns: "the type", enum: GHRefType }
+      pusher_type: { doc: "Gets who pushed: {@code user} or a deploy key.", returns: "the type" }
+  GHDeletePayload:
+    doc: "Someone deleted a branch or a tag. GitHub sends no event if one push deletes more than three tags."
+    schemas: [webhook-delete]
+    record: DeletePayloadRecord
+    summary: GHPayload
+    event: { name: delete }
+    fields:
+      ref: { doc: "Gets the branch or the tag, without {@code refs/heads/} or {@code refs/tags/}.", returns: "the name" }
+      ref_type: { doc: "Gets what it was.", returns: "the type", enum: GHRefType }
+      pusher_type: { doc: "Gets who pushed: {@code user} or a deploy key.", returns: "the type" }
+  GHDeploymentPayload:
+    doc: "Someone asked for a deployment."
+    schemas: [webhook-deployment-created]
+    record: DeploymentPayloadRecord
+    summary: GHPayload
+    event:
+      name: deployment
+      actions:
+        CREATED: "Someone asked for it."
+    fields:
+      deployment: { doc: "Gets the deployment.", returns: "the deployment", type: GHDeployment }
+      workflow: { doc: "Gets the workflow that asked for it.", returns: "the workflow", nullWhen: "no workflow did", type: GHWorkflow }
+      workflow_run: { doc: "Gets the run of the workflow that asked for it.", returns: "the run", nullWhen: "no workflow did", type: GHWorkflowRun }
+  GHDeploymentStatusPayload:
+    doc: "A service reported how far a deployment got. GitHub sends no event for the state {@code INACTIVE}."
+    schemas: [webhook-deployment-status-created]
+    record: DeploymentStatusPayloadRecord
+    summary: GHPayload
+    event:
+      name: deployment_status
+      actions:
+        CREATED: "A service reported the status."
+    fields:
+      deployment_status: { doc: "Gets the status.", returns: "the status", type: GHDeploymentStatus }
+      deployment: { doc: "Gets the deployment.", returns: "the deployment", type: GHDeployment }
+      check_run: { doc: "Gets the check run that reported it.", returns: "the check run", nullWhen: "no check run did", type: GHCheckRun }
+      workflow: { doc: "Gets the workflow that reported it.", returns: "the workflow", nullWhen: "no workflow did", type: GHWorkflow }
+      workflow_run: { doc: "Gets the run of the workflow that reported it.", returns: "the run", nullWhen: "no workflow did", type: GHWorkflowRun }
+  GHDiscussionPayload:
+    doc: "Something happened to a discussion of a repository."
+    schemas: [webhook-discussion-answered, webhook-discussion-category-changed, webhook-discussion-closed, webhook-discussion-created, webhook-discussion-deleted, webhook-discussion-edited, webhook-discussion-labeled, webhook-discussion-locked, webhook-discussion-pinned, webhook-discussion-reopened, webhook-discussion-transferred, webhook-discussion-unanswered, webhook-discussion-unlabeled, webhook-discussion-unlocked, webhook-discussion-unpinned]
+    record: DiscussionPayloadRecord
+    summary: GHPayload
+    event:
+      name: discussion
+      actions:
+        ANSWERED: "Someone marked a comment as the answer."
+        CATEGORY_CHANGED: "Someone moved it to another category."
+        CLOSED: "Someone closed it."
+        CREATED: "Someone started it."
+        DELETED: "Someone deleted it."
+        EDITED: "Someone changed the title or the text."
+        LABELED: "Someone added a label."
+        LOCKED: "Someone locked it."
+        PINNED: "Someone pinned it."
+        REOPENED: "Someone opened it again."
+        TRANSFERRED: "Someone moved it to another repository."
+        UNANSWERED: "Someone took back the mark of the answer."
+        UNLABELED: "Someone removed a label."
+        UNLOCKED: "Someone unlocked it."
+        UNPINNED: "Someone unpinned it."
+    fields:
+      discussion: { doc: "Gets the discussion.", returns: "the discussion" }
+      label: { doc: "Gets the label that someone added or removed.", returns: "the label", nullWhen: "this is another action", type: GHLabel }
+      answer: { doc: "Gets the comment that someone marked as the answer.", returns: "the comment", nullWhen: "this is another action", type: GHRepositoryDiscussionComment }
+      old_answer: { doc: "Gets the comment that is no longer the answer.", returns: "the comment", nullWhen: "this is another action", type: GHRepositoryDiscussionComment }
+      changes:
+        record: Changes
+        recordDoc: "What someone changed."
+        fields:
+          title: &oldTitle { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldTitle, doc: "Gets the title before the change.", returns: "the title", nullWhen: "nobody changed it" } } }
+          body: &oldBody { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldBody, doc: "Gets the text before the change.", returns: "the text", nullWhen: "nobody changed it" } } }
+          category: { record: OldCategory, recordDoc: "The category before the change.", fields: { from: { name: getOldCategory, doc: "Gets the category before the change.", returns: "the category", nullWhen: "nobody changed it", type: GHRepositoryDiscussionCategory } } }
+          new_discussion: { doc: "Gets the discussion in the other repository.", returns: "the discussion", nullWhen: "nobody moved it", type: GHRepositoryDiscussion }
+          new_repository: { doc: "Gets the other repository.", returns: "the repository", nullWhen: "nobody moved the discussion", type: GHRepositorySummary }
+  GHDiscussionCommentPayload:
+    doc: "Something happened to a comment on a discussion."
+    schemas: [webhook-discussion-comment-created, webhook-discussion-comment-deleted, webhook-discussion-comment-edited]
+    record: DiscussionCommentPayloadRecord
+    summary: GHPayload
+    event:
+      name: discussion_comment
+      actions:
+        CREATED: "Someone wrote it."
+        DELETED: "Someone deleted it."
+        EDITED: "Someone edited it."
+    fields:
+      comment: { doc: "Gets the comment.", returns: "the comment", type: GHRepositoryDiscussionComment }
+      discussion: { doc: "Gets the discussion.", returns: "the discussion" }
+      changes: &changedBody { record: Changes, recordDoc: "What someone changed.", fields: { body: *oldBody } }
+  GHForkPayload:
+    doc: "Someone forked the repository."
+    schemas: [webhook-fork]
+    record: ForkPayloadRecord
+    summary: GHPayload
+    event: { name: fork }
+    fields:
+      forkee: { doc: "Gets the new repository. {@link #getRepository()} is the one that it comes from.", returns: "the fork", type: GHRepositorySummary }
+  GHInstallationRepositoriesPayload:
+    doc: "The repositories that an app can access changed."
+    schemas: [webhook-installation-repositories-added, webhook-installation-repositories-removed]
+    record: InstallationRepositoriesPayloadRecord
+    summary: GHPayload
+    event:
+      name: installation_repositories
+      actions:
+        ADDED: "The app can access more repositories."
+        REMOVED: "The app can access fewer repositories."
+    fields:
+      repositories_added: { doc: "Gets the new repositories. GitHub sends only their id, their name and whether they are private. For the rest, call {@code read()}.", returns: "the repositories", type: GHRepositorySummary }
+      repositories_removed: { doc: "Gets the repositories that the app can no longer access. GitHub sends only their id, their name and whether they are private.", returns: "the repositories", type: GHRepositorySummary }
+      repository_selection: { doc: "Gets whether the app can access {@code all} repositories or {@code selected} ones.", returns: "the selection", type: String }
+      requester: { doc: "Gets who asked for the change.", returns: "the user", nullWhen: "nobody had to ask", type: GHUserSummary }
+  GHIssuePayload:
+    doc: "Something happened to an issue. For a pull request, GitHub sends {@link GHPullRequestPayload}."
+    schemas: [webhook-issues-assigned, webhook-issues-closed, webhook-issues-deleted, webhook-issues-demilestoned, webhook-issues-edited, webhook-issues-field-added, webhook-issues-field-removed, webhook-issues-labeled, webhook-issues-locked, webhook-issues-milestoned, webhook-issues-opened, webhook-issues-pinned, webhook-issues-reopened, webhook-issues-status-changed, webhook-issues-transferred, webhook-issues-typed, webhook-issues-unassigned, webhook-issues-unlabeled, webhook-issues-unlocked, webhook-issues-unpinned, webhook-issues-untyped]
+    record: IssuePayloadRecord
+    summary: GHPayload
+    event:
+      name: issues
+      actions:
+        ASSIGNED: "Someone assigned a user."
+        CLOSED: "Someone closed it."
+        DELETED: "Someone deleted it."
+        DEMILESTONED: "Someone removed the milestone."
+        EDITED: "Someone changed the title or the text."
+        FIELD_ADDED: "Someone set a field, or changed its value."
+        FIELD_REMOVED: "Someone cleared a field."
+        LABELED: "Someone added a label."
+        LOCKED: "Someone locked the conversation."
+        MILESTONED: "Someone set the milestone."
+        OPENED: "Someone opened it, or moved it here from another repository."
+        PINNED: "Someone pinned it."
+        REOPENED: "Someone opened it again."
+        STATUS_CHANGED: "Someone changed the planning status."
+        TRANSFERRED: "Someone moved it to another repository."
+        TYPED: "Someone set the type."
+        UNASSIGNED: "Someone removed an assigned user."
+        UNLABELED: "Someone removed a label."
+        UNLOCKED: "Someone unlocked the conversation."
+        UNPINNED: "Someone unpinned it."
+        UNTYPED: "Someone removed the type."
+    fields:
+      issue: { doc: "Gets the issue.", returns: "the issue", type: GHIssue }
+      label: { doc: "Gets the label that someone added or removed.", returns: "the label", nullWhen: "this is another action, or the label no longer exists", type: GHLabel }
+      assignee: { doc: "Gets the user whom someone assigned or removed.", returns: "the user", nullWhen: "this is another action", type: GHUserSummary }
+      milestone: { doc: "Gets the milestone that someone set or removed.", returns: "the milestone", nullWhen: "this is another action", type: GHMilestone }
+      type: { name: getIssueType, doc: "Gets the type that someone set or removed.", returns: "the type", nullWhen: "this is another action" }
+      changes:
+        record: Changes
+        recordDoc: "What someone changed."
+        fields:
+          title: *oldTitle
+          body: *oldBody
+          state: { record: OldState, recordDoc: "The state before the change.", fields: { from: { name: getOldState, doc: "Gets the state before the change.", returns: "the state", nullWhen: "the planning status did not change it", enum: GHIssueState } } }
+          state_reason: { record: OldStateReason, recordDoc: "The reason for the state before the change.", fields: { from: { name: getOldStateReason, doc: "Gets the reason for the state before the change.", returns: "the reason", nullWhen: "there was none, or the planning status did not change it", enum: GHIssueStateReason } } }
+          old_issue: { doc: "Gets the issue in the repository that it comes from.", returns: "the issue", nullWhen: "nobody moved it here", type: GHIssue }
+          old_repository: { doc: "Gets the repository that the issue comes from.", returns: "the repository", nullWhen: "nobody moved it here", type: GHRepositorySummary }
+          new_issue: { doc: "Gets the issue in the other repository.", returns: "the issue", nullWhen: "nobody moved it away", type: GHIssue }
+          new_repository: { doc: "Gets the repository that has the issue now.", returns: "the repository", nullWhen: "nobody moved it away", type: GHRepositorySummary }
+  GHIssueCommentPayload:
+    doc: "Something happened to a comment on an issue or on a pull request."
+    schemas: [webhook-issue-comment-created, webhook-issue-comment-deleted, webhook-issue-comment-edited, webhook-issue-comment-pinned, webhook-issue-comment-unpinned]
+    record: IssueCommentPayloadRecord
+    summary: GHPayload
+    event:
+      name: issue_comment
+      actions:
+        CREATED: "Someone wrote it."
+        DELETED: "Someone deleted it."
+        EDITED: "Someone edited it."
+        PINNED: "Someone pinned it."
+        UNPINNED: "Someone unpinned it."
+    fields:
+      comment: { doc: "Gets the comment.", returns: "the comment", type: GHIssueComment }
+      issue: { doc: "Gets the issue. If the comment is on a pull request, {@link GHIssue#isPullRequest()} is true.", returns: "the issue or the pull request", type: GHIssue }
+      changes: *changedBody
+  GHLabelPayload:
+    doc: "Something happened to a label of the repository. If someone adds a label to an issue, GitHub sends {@link GHIssuePayload}."
+    schemas: [webhook-label-archived, webhook-label-created, webhook-label-deleted, webhook-label-edited, webhook-label-unarchived]
+    record: LabelPayloadRecord
+    summary: GHPayload
+    event:
+      name: label
+      actions:
+        ARCHIVED: "Someone archived it."
+        CREATED: "Someone created it."
+        DELETED: "Someone deleted it."
+        EDITED: "Someone changed the name, the color or the description."
+        UNARCHIVED: "Someone took it out of the archive."
+    fields:
+      label: { doc: "Gets the label.", returns: "the label", type: GHLabel }
+      changes:
+        record: Changes
+        recordDoc: "What someone changed."
+        fields:
+          name: &oldName { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldName, doc: "Gets the name before the change.", returns: "the name", nullWhen: "nobody changed it" } } }
+          color: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldColor, doc: "Gets the color before the change, as six hexadecimal digits.", returns: "the color", nullWhen: "nobody changed it" } } }
+          description: &oldDescription { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldDescription, doc: "Gets the description before the change.", returns: "the text", nullWhen: "nobody changed it" } } }
+  GHMemberPayload:
+    doc: "The collaborators of the repository changed."
+    schemas: [webhook-member-added, webhook-member-edited, webhook-member-removed]
+    record: MemberPayloadRecord
+    summary: GHPayload
+    event:
+      name: member
+      actions:
+        ADDED: "A user accepted an invitation, or an owner added one."
+        EDITED: "Someone changed what the user can do."
+        REMOVED: "Someone removed the user."
+    fields:
+      member: { doc: "Gets the user.", returns: "the user", type: GHUserSummary }
+      changes:
+        record: Changes
+        recordDoc: "What the user could do before, and can do now."
+        fields:
+          permission:
+            record: Permission
+            recordDoc: "The permission before and after."
+            fields:
+              from: { name: getOldPermission, doc: "Gets what the user could do before, for example {@code write}.", returns: "the permission", nullWhen: "this is another action than {@code EDITED}", type: String }
+              to: { name: getNewPermission, doc: "Gets what the user can do now. For a new user, GitHub writes {@code write} for {@code maintain} and {@code read} for {@code triage}, and {@link #getNewRoleName()} has the exact role.", returns: "the permission", nullWhen: "the user cannot do anything", type: String }
+          role_name:
+            record: Role
+            recordDoc: "The role after the change."
+            fields:
+              to: { name: getNewRoleName, doc: "Gets the role of a new user.", returns: "the name of the role", nullWhen: "this is another action than {@code ADDED}" }
+  GHMembershipPayload:
+    doc: "The members of a team changed. Only organizations have this event."
+    schemas: [webhook-membership-added, webhook-membership-removed]
+    record: MembershipPayloadRecord
+    summary: GHPayload
+    event:
+      name: membership
+      actions:
+        ADDED: "Someone added a user to the team."
+        REMOVED: "Someone removed a user from the team."
+    fields:
+      member: { doc: "Gets the user.", returns: "the user", type: GHUserSummary }
+      team: &team { doc: "Gets the team. After someone deleted it, GitHub sends only the id and the name.", returns: "the team", type: GHTeamSummary }
+      scope: { doc: "Gets what the user joined or left: {@code team}, or {@code organization} if the user left all of it.", returns: "the scope", type: String }
+  GHMilestonePayload:
+    doc: "Something happened to a milestone. If someone adds an issue to one, GitHub sends {@link GHIssuePayload}."
+    schemas: [webhook-milestone-closed, webhook-milestone-created, webhook-milestone-deleted, webhook-milestone-edited, webhook-milestone-opened]
+    record: MilestonePayloadRecord
+    summary: GHPayload
+    event:
+      name: milestone
+      actions:
+        CLOSED: "Someone closed it."
+        CREATED: "Someone created it."
+        DELETED: "Someone deleted it."
+        EDITED: "Someone changed the title, the description or the due date."
+        OPENED: "Someone opened it again."
+    fields:
+      milestone: { doc: "Gets the milestone.", returns: "the milestone", type: GHMilestone }
+      changes:
+        record: Changes
+        recordDoc: "What someone changed."
+        fields:
+          title: *oldTitle
+          description: *oldDescription
+          due_on: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldDueOn, doc: "Gets the due date before the change, as GitHub writes it. It is a text, because GitHub does not document the form.", returns: "the date", nullWhen: "there was none or nobody changed it" } } }
+  GHPingPayload:
+    doc: "GitHub checks a new webhook. {@link #getRepository()} or {@link #getOrganization()} says where it is."
+    schemas: [webhook-ping]
+    record: PingPayloadRecord
+    summary: GHPayload
+    event: { name: ping }
+    fields:
+      hook: { doc: "Gets the webhook.", returns: "the webhook", type: GHHook }
+      hook_id: { doc: "Gets the id of the webhook.", returns: "the id" }
+      zen: { doc: "Gets a random text about the design of GitHub.", returns: "the text" }
+  GHProjectsV2ItemPayload:
+    doc: "Something happened to an item of a project of an organization."
+    schemas: [webhook-projects-v2-item-archived, webhook-projects-v2-item-converted, webhook-projects-v2-item-created, webhook-projects-v2-item-deleted, webhook-projects-v2-item-edited, webhook-projects-v2-item-reordered, webhook-projects-v2-item-restored]
+    record: ProjectsV2ItemPayloadRecord
+    summary: GHPayload
+    event:
+      name: projects_v2_item
+      actions:
+        ARCHIVED: "Someone archived it."
+        CONVERTED: "Someone made an issue from a draft."
+        CREATED: "Someone added it to the project."
+        DELETED: "Someone removed it from the project."
+        EDITED: "Someone changed a field, or the text of a draft."
+        REORDERED: "Someone moved it to another place."
+        RESTORED: "Someone took it out of the archive."
+    fields:
+      projects_v2_item: { doc: "Gets the item.", returns: "the item" }
+      changes:
+        record: Changes
+        recordDoc: "What someone changed."
+        fields:
+          archived_at:
+            record: Times
+            recordDoc: "A time before and after."
+            fields:
+              from: { name: getOldArchivedAt, doc: "Gets when someone had archived the item, before the change.", returns: "the time", nullWhen: "it was not archived" }
+              to: { name: getNewArchivedAt, doc: "Gets when someone archived the item.", returns: "the time", nullWhen: "it is not archived" }
+          body:
+            record: Texts
+            recordDoc: "A text before and after."
+            fields:
+              from: { name: getOldBody, doc: "Gets the text of the draft before the change.", returns: "the text", nullWhen: "there was none or nobody changed it" }
+              to: { name: getNewBody, doc: "Gets the text of the draft after the change.", returns: "the text", nullWhen: "there is none or nobody changed it" }
+          content_type:
+            record: Texts
+            recordDoc: "A text before and after."
+            fields:
+              from: { name: getOldContentType, doc: "Gets what the item was before, for example {@code DraftIssue}.", returns: "the type", nullWhen: "this is another action" }
+              to: { name: getNewContentType, doc: "Gets what the item is now, for example {@code Issue}.", returns: "the type", nullWhen: "this is another action" }
+          previous_projects_v2_item_node_id:
+            record: Texts
+            recordDoc: "A text before and after."
+            fields:
+              from: { name: getOldPreviousItemNodeId, doc: "Gets the item that was above this one before the move.", returns: "the id for GraphQL", nullWhen: "this one was the first, or nobody moved it" }
+              to: { name: getNewPreviousItemNodeId, doc: "Gets the item that is above this one now.", returns: "the id for GraphQL", nullWhen: "this one is the first, or nobody moved it" }
+          field_value:
+            record: FieldValue
+            recordDoc: "A field of the project, and its value before and after."
+            fields:
+              field_node_id: { doc: "Gets the id of the field that someone changed, for GraphQL.", returns: "the id", nullWhen: "nobody changed one" }
+              field_type: { doc: "Gets the type of the field, for example {@code single_select} or {@code date}.", returns: "the type", nullWhen: "nobody changed one" }
+              field_name: { doc: "Gets the name of the field.", returns: "the name", nullWhen: "nobody changed one" }
+              project_number: { doc: "Gets the number of the project.", returns: "the number", nullWhen: "nobody changed a field" }
+              from: { name: getOldFieldValueJson, doc: "Gets the value of the field before the change, as JSON. A text or a number is there as it is, and an option or an iteration is an object with an id and a name or a title.", returns: "the JSON", nullWhen: "there was none", type: JSON }
+              to: { name: getNewFieldValueJson, doc: "Gets the value of the field after the change, as JSON. See {@link #getOldFieldValueJson()} for the forms.", returns: "the JSON", nullWhen: "there is none", type: JSON }
+  GHPublicPayload:
+    doc: "Someone made the repository public."
+    schemas: [webhook-public]
+    record: PublicPayloadRecord
+    summary: GHPayload
+    event: { name: public }
+  GHPullRequestPayload:
+    doc: "Something happened to a pull request."
+    schemas: [webhook-pull-request-assigned, webhook-pull-request-auto-merge-disabled, webhook-pull-request-auto-merge-enabled, webhook-pull-request-closed, webhook-pull-request-converted-to-draft, webhook-pull-request-demilestoned, webhook-pull-request-dequeued, webhook-pull-request-edited, webhook-pull-request-enqueued, webhook-pull-request-labeled, webhook-pull-request-locked, webhook-pull-request-milestoned, webhook-pull-request-opened, webhook-pull-request-ready-for-review, webhook-pull-request-reopened, webhook-pull-request-review-request-removed, webhook-pull-request-review-requested, webhook-pull-request-stacked, webhook-pull-request-synchronize, webhook-pull-request-unassigned, webhook-pull-request-unlabeled, webhook-pull-request-unlocked]
+    record: PullRequestPayloadRecord
+    summary: GHPayload
+    event:
+      name: pull_request
+      actions:
+        ASSIGNED: "Someone assigned a user."
+        AUTO_MERGE_DISABLED: "Auto-merge went off."
+        AUTO_MERGE_ENABLED: "Someone turned on auto-merge."
+        CLOSED: "Someone closed or merged it. {@link GHPullRequest#isMerged()} says which."
+        CONVERTED_TO_DRAFT: "Someone made it a draft."
+        DEMILESTONED: "Someone removed the milestone."
+        DEQUEUED: "It left the merge queue. {@link #getReason()} says why."
+        EDITED: "Someone changed the title, the text or the base branch."
+        ENQUEUED: "It entered the merge queue."
+        LABELED: "Someone added a label."
+        LOCKED: "Someone locked the conversation."
+        MILESTONED: "Someone set the milestone."
+        OPENED: "Someone opened it."
+        READY_FOR_REVIEW: "Someone marked the draft as ready for review."
+        REOPENED: "Someone opened it again."
+        REVIEW_REQUESTED: "Someone asked a user or a team for a review."
+        REVIEW_REQUEST_REMOVED: "Someone took back the request for a review."
+        STACKED: "It became a part of a stack, which is in preview."
+        SYNCHRONIZE: "The head branch has other commits, for example after a push."
+        UNASSIGNED: "Someone removed an assigned user."
+        UNLABELED: "Someone removed a label."
+        UNLOCKED: "Someone unlocked the conversation."
+    fields:
+      number: { doc: "Gets the number of the pull request.", returns: "the number" }
+      pull_request: { doc: "Gets the pull request, with all its fields.", returns: "the pull request", type: GHPullRequest }
+      label: { doc: "Gets the label that someone added or removed.", returns: "the label", nullWhen: "this is another action, or the label no longer exists", type: GHLabel }
+      assignee: { doc: "Gets the user whom someone assigned or removed.", returns: "the user", nullWhen: "this is another action", type: GHUserSummary }
+      milestone: { doc: "Gets the milestone that someone set or removed.", returns: "the milestone", nullWhen: "this is another action", type: GHMilestone }
+      requested_reviewer: { doc: "Gets the user who should review, or no longer has to.", returns: "the user", nullWhen: "it was a team or this is another action", type: GHUserSummary }
+      requested_team: { doc: "Gets the team that should review, or no longer has to.", returns: "the team", nullWhen: "it was a user or this is another action", type: GHTeamSummary }
+      reason: { doc: "Gets why auto-merge went on or off, or why the pull request left the merge queue, for example {@code CI_FAILURE}.", returns: "the reason", nullWhen: "this is another action", type: String }
+      before: { doc: "Gets the last commit of the head branch before {@code SYNCHRONIZE}.", returns: "the SHA", nullWhen: "this is another action" }
+      after: { doc: "Gets the last commit of the head branch after {@code SYNCHRONIZE}.", returns: "the SHA", nullWhen: "this is another action" }
+      changes:
+        record: Changes
+        recordDoc: "What someone changed."
+        fields:
+          title: *oldTitle
+          body: *oldBody
+          base:
+            record: OldBase
+            recordDoc: "The base branch before the change."
+            fields:
+              ref: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldBaseRef, doc: "Gets the name of the base branch before the change.", returns: "the name", nullWhen: "nobody changed it" } } }
+              sha: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldBaseSha, doc: "Gets the commit of the base branch before the change.", returns: "the SHA", nullWhen: "nobody changed it" } } }
+  GHPullRequestReviewPayload:
+    doc: "Something happened to a review of a pull request."
+    schemas: [webhook-pull-request-review-dismissed, webhook-pull-request-review-edited, webhook-pull-request-review-submitted]
+    record: PullRequestReviewPayloadRecord
+    summary: GHPayload
+    event:
+      name: pull_request_review
+      actions:
+        DISMISSED: "Someone dismissed it."
+        EDITED: "The reviewer changed the text."
+        SUBMITTED: "The reviewer submitted it."
+    fields:
+      review: { doc: "Gets the review.", returns: "the review", type: GHPullRequestReview }
+      pull_request: { doc: "Gets the pull request. GitHub leaves out what it needs time to work out. For the rest, call {@code read()}.", returns: "the pull request", type: GHPullRequestSummary }
+      changes: *changedBody
+  GHPullRequestReviewCommentPayload:
+    fields:
+      changes: *changedBody
+  GHPushPayload:
+    doc: "Someone pushed commits or a tag, or created or deleted a branch or a tag. GitHub sends no event if one push creates more than three tags."
+    schemas: [webhook-push]
+    record: PushPayloadRecord
+    summary: GHPayload
+    event: { name: push }
+    fields:
+      ref: { doc: "Gets the branch or the tag, for example {@code refs/heads/main}.", returns: "the full name" }
+      base_ref: { doc: "Gets the branch that a new branch or tag comes from.", returns: "the full name", nullWhen: "GitHub does not know one" }
+      before: { doc: "Gets the last commit before the push. If the push created the branch, all digits are 0.", returns: "the SHA" }
+      after: { doc: "Gets the last commit after the push. If the push deleted the branch, all digits are 0.", returns: "the SHA" }
+      created: { doc: "Tells whether the push created the branch or the tag.", returns: "true if it did" }
+      deleted: { doc: "Tells whether the push deleted the branch or the tag.", returns: "true if it did" }
+      forced: { doc: "Tells whether this was a force push.", returns: "true if it was" }
+      compare: { name: getCompareUrl, doc: "Gets the address of the web page that shows the changes.", returns: "the address", type: URI }
+      commits: { doc: "Gets the commits that the push added. GitHub sends at most 2,048. For more, use {@link GHRepositoryReference#comparison(String, String)}.", returns: "the commits, in a list that cannot change", type: GHPushCommit }
+      head_commit: { doc: "Gets the last commit after the push.", returns: "the commit", nullWhen: "the push deleted the branch or the tag", type: GHPushCommit }
+      pusher:
+        record: Pusher
+        recordDoc: "Who pushed."
+        fields:
+          name: { name: getPusherName, doc: "Gets the login of the user who pushed. For the user, call {@link #getSender()}.", returns: "the login" }
+          email: { name: getPusherEmail, doc: "Gets the email address of the user who pushed.", returns: "the address", nullWhen: "GitHub does not know it" }
+  GHReleasePayload:
+    doc: "Something happened to a release."
+    schemas: [webhook-release-created, webhook-release-deleted, webhook-release-edited, webhook-release-prereleased, webhook-release-published, webhook-release-released, webhook-release-unpublished]
+    record: ReleasePayloadRecord
+    summary: GHPayload
+    event:
+      name: release
+      actions:
+        CREATED: "Someone saved a draft, or published a release without one."
+        DELETED: "Someone deleted it."
+        EDITED: "Someone changed it."
+        PRERELEASED: "Someone published a prerelease."
+        PUBLISHED: "Someone published a release or a prerelease."
+        RELEASED: "Someone published a release, or a prerelease became one."
+        UNPUBLISHED: "Someone made it a draft again."
+    fields:
+      release: { doc: "Gets the release.", returns: "the release", type: GHRelease }
+      changes:
+        record: Changes
+        recordDoc: "What someone changed."
+        fields:
+          name: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldName, doc: "Gets the title before the change.", returns: "the title", nullWhen: "nobody changed it" } } }
+          body: *oldBody
+          tag_name: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldTagName, doc: "Gets the tag before the change.", returns: "the name of the tag", nullWhen: "nobody changed it" } } }
+          make_latest: { record: NewFlag, recordDoc: "Whether something is so after the change.", fields: { to: { name: isMadeLatest, doc: "Tells whether the change made this the latest release.", returns: "true if it did", nullWhen: "nobody chose it" } } }
+  GHRepositoryPayload:
+    doc: "Something happened to a repository. {@link #getRepository()} has it as it is after the change."
+    schemas: [webhook-repository-archived, webhook-repository-created, webhook-repository-deleted, webhook-repository-edited, webhook-repository-privatized, webhook-repository-publicized, webhook-repository-renamed, webhook-repository-transferred, webhook-repository-unarchived]
+    record: RepositoryPayloadRecord
+    summary: GHPayload
+    event:
+      name: repository
+      actions:
+        ARCHIVED: "Someone archived it."
+        CREATED: "Someone created it."
+        DELETED: "Someone deleted it."
+        EDITED: "Someone changed the topics, the default branch, the description or the home page."
+        PRIVATIZED: "Someone made it private."
+        PUBLICIZED: "Someone made it public."
+        RENAMED: "Someone renamed it."
+        TRANSFERRED: "It has another owner."
+        UNARCHIVED: "Someone took it out of the archive."
+    fields:
+      changes:
+        record: Changes
+        recordDoc: "What someone changed."
+        fields:
+          default_branch: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldDefaultBranch, doc: "Gets the name of the default branch before the change.", returns: "the name", nullWhen: "nobody changed it" } } }
+          description: *oldDescription
+          homepage: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldHomepage, doc: "Gets the home page before the change.", returns: "the text", nullWhen: "there was none or nobody changed it" } } }
+          topics: { record: OldTopics, recordDoc: "The topics before the change.", fields: { from: { name: getOldTopics, doc: "Gets the topics before the change.", returns: "the topics, in a list that cannot change", nullWhen: "there were none or nobody changed them" } } }
+          repository:
+            record: OldRepository
+            recordDoc: "The repository before the change."
+            fields:
+              name: *oldName
+          owner:
+            record: OwnerChange
+            recordDoc: "The change of the owner."
+            fields:
+              from:
+                record: OldOwner
+                recordDoc: "The owner before the change. GitHub sends one of the two."
+                fields:
+                  organization: { name: getOldOwnerOrganization, doc: "Gets the organization that had the repository before.", returns: "the organization", nullWhen: "a user had it or it has the same owner", type: GHOrganizationSummary }
+                  user: { name: getOldOwnerUser, doc: "Gets the user who had the repository before.", returns: "the user", nullWhen: "an organization had it or it has the same owner", type: GHUserSummary }
+  GHStarPayload:
+    doc: "Someone starred the repository, or took the star back. {@link #getSender()} is the user."
+    schemas: [webhook-star-created, webhook-star-deleted]
+    record: StarPayloadRecord
+    summary: GHPayload
+    event:
+      name: star
+      actions:
+        CREATED: "The user starred it."
+        DELETED: "The user took the star back."
+    fields:
+      starred_at: { doc: "Gets when the user starred it.", returns: "the time", nullWhen: "the user took the star back", type: Instant }
+  GHStatusPayload:
+    doc: "A service reported a status for a commit."
+    schemas: [webhook-status]
+    record: StatusPayloadRecord
+    summary: GHPayload
+    event: { name: status }
+    fields:
+      id: { name: getStatusId, doc: "Gets the id of the status.", returns: "the id" }
+      sha: { doc: "Gets the commit.", returns: "the SHA" }
+      commit: { doc: "Gets the commit with its author and its message.", returns: "the commit", type: GHCommitSummary }
+      state: { doc: "Gets the result.", returns: "the state", enum: GHCommitState }
+      context: { doc: "Gets the name of the check, for example {@code ci/build}.", returns: "the name" }
+      description: { doc: "Gets the description.", returns: "the text", nullWhen: "there is none" }
+      target_url: { doc: "Gets the address of the details, for example of a build.", returns: "the address", nullWhen: "there is none", type: URI }
+      branches: { doc: "Gets branches that have the commit. It need not be their last one. GitHub sends at most 10.", returns: "the branches, in a list that cannot change", type: GHBranch }
+      created_at: { doc: "Gets when the service reported it.", returns: "the time", type: Instant }
+      updated_at: { doc: "Gets when it last changed.", returns: "the time", type: Instant }
+  GHTeamPayload:
+    doc: "Something happened to a team. If someone joins or leaves, GitHub sends {@link GHMembershipPayload}."
+    schemas: [webhook-team-added-to-repository, webhook-team-created, webhook-team-deleted, webhook-team-edited, webhook-team-removed-from-repository]
+    record: TeamPayloadRecord
+    summary: GHPayload
+    event:
+      name: team
+      actions:
+        ADDED_TO_REPOSITORY: "The team can access another repository. {@link #getRepository()} has it."
+        CREATED: "Someone created it."
+        DELETED: "Someone deleted it."
+        EDITED: "Someone changed it, or what it can do in a repository."
+        REMOVED_FROM_REPOSITORY: "The team can no longer access a repository. {@link #getRepository()} has it."
+    fields:
+      team: *team
+      changes:
+        record: Changes
+        recordDoc: "What someone changed."
+        fields:
+          name: *oldName
+          description: *oldDescription
+          privacy: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldPrivacy, doc: "Gets who could see the team before the change.", returns: "the setting", nullWhen: "nobody changed it", enum: GHTeamPrivacy } } }
+          notification_setting: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldNotificationSetting, doc: "Gets who got a notification before the change, when someone mentioned the team.", returns: "the setting", nullWhen: "nobody changed it", enum: GHTeamNotificationSetting } } }
+          repository:
+            record: RepositoryChange
+            recordDoc: "What the team could do in a repository."
+            fields:
+              permissions: { record: OldPermissions, recordDoc: "The permissions before the change.", fields: { from: { name: getOldPermissions, doc: "Gets what the team could do before in {@link #getRepository()}. GitHub sends only admin, push and pull.", returns: "the permissions", nullWhen: "nobody changed them", type: GHRepositoryPermissions } } }
+  GHTeamAddPayload:
+    doc: "A team can access another repository. {@link #getRepository()} has it. GitHub prefers the event {@code team}: see {@link GHTeamPayload.Action#ADDED_TO_REPOSITORY}."
+    schemas: [webhook-team-add]
+    record: TeamAddPayloadRecord
+    summary: GHPayload
+    event: { name: team_add }
+    fields:
+      team: { doc: "Gets the team.", returns: "the team", type: GHTeamSummary }
+  GHWorkflowDispatchPayload:
+    doc: "Someone started a workflow with {@link GHWorkflowReference#dispatch}, or on the web page."
+    schemas: [webhook-workflow-dispatch]
+    record: WorkflowDispatchPayloadRecord
+    summary: GHPayload
+    event: { name: workflow_dispatch }
+    fields:
+      ref: { doc: "Gets the branch or the tag, for example {@code refs/heads/main}.", returns: "the full name" }
+      workflow: { name: getWorkflowPath, doc: "Gets the path of the workflow file.", returns: "the path" }
+      inputs: { doc: "Gets the inputs. The workflow file decides which ones there are. A number or a boolean is there as text.", returns: "the values by name, in a map that cannot change", nullWhen: "the workflow has none", type: map }
+  GHWorkflowJobPayload:
+    doc: "Something happened to a job of a workflow run."
+    schemas: [webhook-workflow-job-completed, webhook-workflow-job-in-progress, webhook-workflow-job-queued, webhook-workflow-job-waiting]
+    record: WorkflowJobPayloadRecord
+    summary: GHPayload
+    event:
+      name: workflow_job
+      actions:
+        COMPLETED: "It ended."
+        IN_PROGRESS: "It started on a runner."
+        QUEUED: "It waits for a runner."
+        WAITING: "It waits for a rule of its environment, for example an approval."
+    fields:
+      workflow_job: { doc: "Gets the job.", returns: "the job", type: GHWorkflowJob }
+      deployment: { doc: "Gets the deployment of the job.", returns: "the deployment", nullWhen: "the job has no environment", type: GHDeployment }
+  GHWorkflowRunPayload:
+    doc: "Something happened to a workflow run."
+    schemas: [webhook-workflow-run-completed, webhook-workflow-run-in-progress, webhook-workflow-run-requested]
+    record: WorkflowRunPayloadRecord
+    summary: GHPayload
+    event:
+      name: workflow_run
+      actions:
+        COMPLETED: "It ended."
+        IN_PROGRESS: "It started."
+        REQUESTED: "Something started it. GitHub does not send this when someone runs it again."
+    fields:
+      workflow: { doc: "Gets the workflow.", returns: "the workflow", type: GHWorkflow }
+      workflow_run: { doc: "Gets the run.", returns: "the run", type: GHWorkflowRun }
+
+options:
+  GHWorkflowRunQuery:
+    values:
+      exclude_pull_requests: { name: withoutPullRequests, doc: "Leaves out the pull requests of each run, so that the answer is smaller. {@link GHWorkflowRun#getPullRequests()} then returns an empty list.", param: leaveOut, value: "true to leave them out" }
+
+omitted:
+  GHCreatePayload.description: "The same as the description of the repository."
+  "GHIssuePayload.*issue_field*": "Later: needs the issue field entity."
+  GHMemberPayload.changes.old_permission: "An older form of permission.from."
+  GHPushCommit.author.date: "The commit has a time."
+  GHPushCommit.committer.date: "The same."
+  GHPushPayload.pusher.date: "Undocumented."
+  GHPushPayload.pusher.username: "Undocumented. The name is the login."
+  GHStatusPayload.name: "The full name of the repository."

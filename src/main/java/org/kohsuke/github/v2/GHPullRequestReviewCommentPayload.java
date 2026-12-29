@@ -71,6 +71,17 @@ public class GHPullRequestReviewCommentPayload extends GHPayload {
     }
 
     /**
+     * Gets the text before the change.
+     *
+     * @return the text, or null if nobody changed it
+     */
+    @CheckForNull
+    public String getOldBody() {
+        return get(get(data.changes(), PullRequestReviewCommentPayloadRecord.Changes::body),
+                PullRequestReviewCommentPayloadRecord.OldText::from);
+    }
+
+    /**
      * Gets the pull request. GitHub leaves out what it needs time to work out. For the rest, call {@code read()}.
      *
      * @return the pull request, or null if GitHub did not send it

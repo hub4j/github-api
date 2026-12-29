@@ -2,8 +2,7 @@
 package org.kohsuke.github.v2;
 
 import org.kohsuke.github.function.InputStreamFunction;
-
-import java.util.Optional;
+import org.kohsuke.github.v2.internal.records.SbomRecord;
 
 /**
  * The address of a report about the dependencies of a repository. A reference holds only an address. Getting one sends
@@ -16,19 +15,31 @@ public class GHSbomReportReference extends GHReference {
     }
 
     /**
-     * Reads the report as JSON in the SPDX format. If it is not ready, wait some seconds and try again. Sends one
-     * request, and closes the stream when the function returns.
+     * Reads the report. GitHub needs some seconds to make it. Sends one request and does not wait.
+     *
+     * @return the report. See {@link GHPending} for how to wait.
+     * @see <a href=
+     *      "https://docs.github.com/rest/dependency-graph/sboms#fetch-a-software-bill-of-materials-sbom-for-a-repository">GitHub's
+     *      documentation</a>
+     */
+    public GHPending<GHSbom> read() {
+        return endpoint().readPending(SbomRecord.class, answer -> new GHSbom(answer));
+    }
+
+    /**
+     * Reads the report as JSON, for a library that knows the SPDX format or to store it. Sends one request and does not
+     * wait. Closes the stream when the function returns.
      *
      * @param <T>
      *            the type of the result
      * @param reader
      *            reads the stream. It can throw an {@link java.io.IOException}. It cannot return null.
-     * @return the result of the function, or empty if GitHub still makes it
+     * @return the result of the function. See {@link GHPending} for how to wait.
      * @see <a href=
      *      "https://docs.github.com/rest/dependency-graph/sboms#fetch-a-software-bill-of-materials-sbom-for-a-repository">GitHub's
      *      documentation</a>
      */
-    public <T> Optional<T> readRaw(InputStreamFunction<T> reader) {
-        return endpoint().readRawOptional(null, reader);
+    public <T> GHPending<T> readRaw(InputStreamFunction<T> reader) {
+        return endpoint().readRawPending(null, reader);
     }
 }

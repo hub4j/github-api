@@ -67,7 +67,8 @@ More forms, each with an example in the mapping:
 | Bytes at an address below the object | `child` in `raw` | `GHArtifactReference` |
 | A verb that needs the object's data | `actions` on the type, `sends` for the values the library adds | `GHFileSummary` |
 | A verb that only GraphQL has | `mutation` in `actions` of the type, with `sends` for the node id. Write its options by hand. | `convertToDraft` |
-| Bytes that GitHub first has to make | `emptyWhen` in `raw`: `readRaw` returns `Optional` | `GHSbomReportReference` |
+| Something that GitHub first has to make, and answers with status 202 until then | `pending: true` on the action or on `raw`: the method returns `GHPending` | `readContributors`, `GHSbomReportReference` |
+| An object that GitHub creates after its answer | `pending` in `create`: a class that takes what GitHub sent | `GHForks` |
 | An address without an operation of its own, only with nouns or actions | `path` | `GHMarketplace` |
 | Text in place of JSON | `type: String` on the action | `render` |
 | An action without an answer | leave out `type` | `cancel` |
@@ -93,6 +94,7 @@ More forms, each with an example in the mapping:
 | Members that GitHub lists at one address and changes at another | nothing: the generator takes both from the paths | `GHTeamMembers` |
 | An action or a `create` that can return nothing | `emptyWhen`: the method returns `Optional` | `dispatch` |
 | A list inside an object without `total_count` | `within` in `list`: the names of the list and of the total | `GHCompareCommits` |
+| The same with pages, if the object does not have the total either | `total: false` beside `within` | `GHExternalGroups` |
 | A required value that is an enum | the enum as the type in `params` | `submit`, `GHReactions` |
 | Any number of values of one kind | `String... name` in `params` | `addAssignees` |
 | An action that does nothing without options | `needsOptions: true` | `requestReviewers` |
@@ -101,6 +103,8 @@ More forms, each with an example in the mapping:
 | An enum value that GitHub lists by mistake | `mistakes` on the value | `start_side` |
 | A search | `params` in `list`, and `schema` if GitHub has another one for the items | `GHIssueSearch` |
 | A webhook payload | `event` with the name and the actions, and one schema for each action | `GHInstallationPayload` |
+| A webhook payload of an event without actions | leave out `actions` | `GHPushPayload` |
+| The old values that some actions of an event send | `changes` with a `record` and `fields`: the getters go on the payload | `GHIssuePayload` |
 | An option that is an object | `parts` and `optional`, and `map: true` if the caller chooses the keys | `inputs` |
 | A list or numbers without pages, below an object | an action: the type of the items, or no `type` for an object with names as keys and numbers as values | `readTopPaths`, `readLanguages` |
 | An object that GitHub sends as a list of values | `row: true` on the type, with the fields in order | `GHCodeFrequency` |
@@ -127,6 +131,19 @@ pages: with them the class has `items`, `pages`, `readPage` and `query`, and wit
 Without `total_count`, a list with pages needs `total` in `list`: `true` if GitHub links to the last page, and `false` if it does not or if you
 cannot tell. To check, ask for a list of two or more items with `per_page=1` and look for `rel="last"` in the `Link` header.
 
+## Take an operation from another description
+
+GitHub describes some operations only for GitHub Enterprise Cloud, in the description `ghec`. Name each one under `descriptions`, and each
+schema that you map from there:
+
+```yaml
+descriptions:
+  external-group: ghec
+  teams/external-idp-group-info-for-org: ghec
+```
+
+Everything else comes from `api.github.com`. `openapi.json` has both. The name of a description is its `x-github-plan`.
+
 ## Leave out an operation
 
 If an operation of 1.x needs no mapping, because GitHub closed it or hand-written code has it, put it under `settled` with the reason. It then leaves
@@ -140,10 +157,11 @@ fields and verbs need no new test. `V2ApiTest` has the rest: errors, paging, equ
 
 ## Add a type or options, or update GitHub's description
 
-Download [the description](https://github.com/github/rest-api-description), then pass its path:
+Download the descriptions `api.github.com` and `ghec` from [GitHub](https://github.com/github/rest-api-description), then pass the
+paths, `api.github.com` first:
 
 ```sh
-src/generator/generate.sh ~/Downloads/api.github.com.json
+src/generator/generate.sh ~/Downloads/api.github.com.json ~/Downloads/ghec.json
 ```
 
 Review the changes in `openapi.json` and `unmapped.txt`: they show what GitHub added and removed.
@@ -156,6 +174,7 @@ Review the changes in `openapi.json` and `unmapped.txt`: they show what GitHub a
 - an operation with another HTTP method, path or response than the mapping expects
 - a reason in `omitted` that matches no field
 - a reason in `settled` for an operation that 1.x does not reach or that has a mapping
+- a name in `descriptions` that the mapping does not use or that `api.github.com` has too
 - an action of an event that the payload does not list
 - a required value that the options do not have and `required` does not list
 - a list that hides items by default, without a `doc` that says so

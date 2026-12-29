@@ -395,6 +395,27 @@ public record PullRequestRecord(
 
 GitHub answers 404 for a missing object, a missing parent and a token without access. The library cannot tell them apart.
 
+## What GitHub makes later
+
+GitHub answers some requests with status 202 and does the work in the background. A method for one of those sends its request and returns
+a `GHPending<T>`, and the caller decides whether, how long and how often to ask again. The library starts no thread.
+
+| Answer | Examples | Result |
+|---|---|---|
+| The same request answers 202 until the data is there | statistics, `sbomReport(id).read()` | `GHPending<T>` |
+| A new object that GitHub creates after the answer | `forks().create()` | `GHPendingFork`, which also has the address |
+| Something new can happen at any time | `notifications().poll(q)` | `GHPending<GHNotificationUpdates>`, and `next()` for the one after it |
+| There is nothing to get | cancel a run, update a branch, mark as read | `void` |
+
+- `GHPending` is the only object that changes, because its purpose is to wait for a change.
+- A fork is ready when GitHub finds its default branch, because the repository can exist before its commits. This ran only against a fake
+  server.
+- GitHub no longer answers 304 for unchanged notifications (checked 2026-12-27), so `poll` uses `since` and leaves out what the caller has.
+- `getResult()` sends nothing, like every getter. `poll()` and `await()` are verbs.
+
+A question about the user of the credentials that GitHub answers with a status alone is a `check` verb: `gist.checkStarred()`,
+`repo.checkStarred()`, `user.checkFollowed()`. A getter such as `isFollowed()` would look as if it sent nothing.
+
 ## Names
 
 A name that is empty, `.` or `..`, or has such a part, throws before any request.
@@ -436,7 +457,7 @@ The base classes are public with package-private constructors. Public methods in
 
 Repository, pull request, issue, label, user, organization, commit and issue comment. Then the probes: file contents, releases with their
 assets, workflow runs with attempts, jobs and logs, branches with their protection, the timeline of an issue, collaborators, the searches for
-issues and code, and two webhook payloads.
+issues and code, and the payloads of 34 webhook events.
 
 ## Probes
 
@@ -478,14 +499,12 @@ All eight probes are done. No probe broke the split into references, collections
 
 These came up and are not solved:
 
-- **The client drops the body of every answer with status 202.** GitHub documents a body for 45 such operations, for example the new
-  repository when you create a fork. It breaks rule 7. The code is shared with the old API.
+- **The client drops the body of most answers with status 202.** `forks().create` reads it. The others say nothing that a caller misses, except
+  the 202 of a new deployment, whose text says that GitHub merged the default branch.
 - **An upload loads the whole file into memory.** This also comes from shared code.
 - **`GHWorkflowRun` and `GHWorkflowRunAttempt` have no common type.** `GHIssueOrPullRequest` is the example if callers need one.
 - **The writes of branch protection ran only against a fake server.**
-- **`check_suite`, `pull_requests` and `head_commit` of a run** need types for objects with a few fields or no address.
 - **An installation of an enterprise app** has an enterprise as its account. The library shows only its id and its web address.
-- **`getChanges()` of a payload** needs a type for each event.
 - **34 of GitHub's paged lists take a cursor or a last id and no page number.** `GET /repos/{owner}/{repo}/hooks/{hook_id}/deliveries` takes
   `cursor`, Dependabot alerts take `before` and `after`, and `/users` takes `since`. `items()`, `pages()` and `query(q)` would work, because
   they follow GitHub's links. `pages(from)` and `readPage(n)` cannot. No mapped entity has such a list, and the generator refuses them.

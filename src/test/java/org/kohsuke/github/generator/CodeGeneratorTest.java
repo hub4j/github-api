@@ -336,6 +336,57 @@ public class CodeGeneratorTest {
                 containsString("public String getNote()"));
     }
 
+    /**
+     * GitHub describes a few things only for another product. The mapping says which, so that nothing comes from there
+     * by accident.
+     */
+    @Test
+    public void operationsOfAnotherDescription() throws IOException {
+        String mapping = """
+                types:
+                  GHGroup: { doc: "x", schemas: [group], record: GroupRecord, fields: { name: { doc: "Gets it.", returns: "it" } } }
+                  GHStaff: { doc: "x", answer: staff/get, record: StaffRecord, recordDoc: "x",
+                    fields: { boss: { record: Boss, recordDoc: "x", fields: { name: { doc: "Gets it.", returns: "it" } } } } }
+                references:
+                  GHGroupReference: { doc: "x", noun: group, type: GHGroup, read: groups/get }
+                """;
+        String marks = "descriptions: { group: ghec, groups/get: ghec, staff/get: ghec }\n";
+        JsonNode main = new ObjectMapper().readTree(DESCRIPTION);
+        Map<String, JsonNode> others = Map.of("ghec", new ObjectMapper().readTree("""
+                {"components": {"schemas": {
+                  "group": {"properties": {"name": {"$ref": "#/components/schemas/word"}}},
+                  "word": {"type": "string"},
+                  "boss": {"properties": {"name": {"type": "string"}}}}},
+                 "paths": {
+                  "/groups/{id}": {"get": {"operationId": "groups/get", "responses": {"200": {"content":
+                    {"application/json": {"schema": {"$ref": "#/components/schemas/group"}}}}}}},
+                  "/staff": {"get": {"operationId": "staff/get", "responses": {"200": {"content":
+                    {"application/json": {"schema": {"properties":
+                      {"boss": {"$ref": "#/components/schemas/boss"}}}}}}}}}}}"""));
+        Mapping marked = Mapping.parse(mapping + marks);
+        Map<String, String> files = new CodeGenerator(new OpenApi(OpenApi.extract(main, others, marked)), marked)
+                .generate();
+        assertThat(files.get("GroupRecord"), containsString("record GroupRecord(String name)"));
+        assertThat(files.get("GHGroupReference"), containsString("public GHGroup read()"));
+        assertThat(files.get("StaffRecord"), containsString("record Boss(String name)"));
+
+        Map<String, String> mistakes = Map.of(mapping,
+                "GitHub has no schema group",
+                mapping + marks.replace("group: ghec", "group: ghes"),
+                "group is in the description ghes. Pass its path too",
+                mapping + marks.replace("{ ", "{ things/list: ghec, "),
+                "descriptions: things/list is in the first description too",
+                mapping + marks.replace("{ ", "{ thing: ghec, "),
+                "descriptions: thing is in the first description too",
+                mapping + marks.replace("{ ", "{ word: ghec, "),
+                "descriptions: the mapping does not use word");
+        mistakes.forEach(
+                (wrong, message) -> assertThat(
+                        assertThrows(IllegalStateException.class,
+                                () -> OpenApi.extract(main, others, Mapping.parse(wrong))).getMessage(),
+                        equalTo(message)));
+    }
+
     /** Setters take their types from the operation. */
     @Test
     public void options() throws IOException {

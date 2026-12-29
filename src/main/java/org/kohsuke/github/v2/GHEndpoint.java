@@ -4,7 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import org.kohsuke.github.GHFileNotFoundException;
 import org.kohsuke.github.RateLimitTarget;
+import org.kohsuke.github.connector.GitHubConnectorResponse;
 import org.kohsuke.github.function.InputStreamFunction;
+import org.kohsuke.github.internal.GitHubClient;
 import org.kohsuke.github.internal.GitHubResponse;
 import org.kohsuke.github.internal.Requester;
 
@@ -14,6 +16,8 @@ import java.net.URI;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
@@ -24,6 +28,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -41,8 +46,28 @@ import static java.net.HttpURLConnection.HTTP_NOT_FOUND;
  */
 final class GHEndpoint {
 
+    /** Reads an answer also if its status is 202, for requests whose answer says what GitHub will make. */
+    private record AcceptedBody<T>(
+        Class<T> type) implements GitHubClient.BodyHandler<T> {
+        @Override
+        public T apply(GitHubConnectorResponse response) throws IOException {
+            return GitHubResponse.parseBody(response, type);
+        }
+
+        @Override
+        public boolean readsAccepted() {
+            return true;
+        }
+    }
+
     interface Call<T> {
         T run() throws IOException;
+    }
+
+    /** All items of a list, and the time that GitHub wants to have before the next request for it. */
+    record TimedList<T>(
+        List<T> items,
+        Duration pause) {
     }
 
     /** Finds the number of the last page in a {@code Link} header. */
@@ -96,6 +121,12 @@ final class GHEndpoint {
     private static String refOf(String apiUrl) {
         Matcher matcher = Pattern.compile("[?&]ref=([^&#]*)").matcher(apiUrl);
         return matcher.find() ? URLDecoder.decode(matcher.group(1), StandardCharsets.UTF_8) : null;
+    }
+
+    /** Reads a header with a number of seconds. HTTP also allows a date there, which GitHub does not send. */
+    private static Duration seconds(GitHubResponse<?> response, String header) {
+        String value = response.header(header);
+        return Duration.ofSeconds(value != null && value.matches("\\d{1,9}") ? Long.parseLong(value) : 0);
     }
 
     /** Finds the total in the answer to a request for one item per page. The number of the last page is the total. */
@@ -359,6 +390,18 @@ final class GHEndpoint {
         return request("GET", values);
     }
 
+    /** Sends the request now, and again each time when the caller asks whether GitHub is ready. */
+    private <D, T> GHPending<T> pending(Supplier<GitHubResponse<D>> request, Function<D, T> toResult) {
+        return GHPending.start(() -> {
+            GitHubResponse<D> answer = request.get();
+            return answer.statusCode() == HTTP_ACCEPTED
+                    ? new GHPending.Answer<>(null, seconds(answer, "Retry-After"))
+                    : new GHPending.Answer<>(
+                            toResult.apply(Objects.requireNonNull(answer.body(), "The function returned null")),
+                            Duration.ZERO);
+        });
+    }
+
     private Requester request() {
         if (root.isOffline()) {
             throw new GHException("This object has no connection to GitHub. If it comes from a webhook, call "
@@ -472,9 +515,19 @@ final class GHEndpoint {
         }
     }
 
+    /** Gets the address where the user of the credentials follows this user. */
+    GHEndpoint followed() {
+        return new GHEndpoint(root, "/user/following").child(path.substring(path.lastIndexOf('/') + 1));
+    }
+
     /** Gets the object with the same number in another collection of the repository. */
     GHEndpoint inSameRepository(String collection) {
         return repository().child(collection, path.substring(path.lastIndexOf('/') + 1));
+    }
+
+    /** Prepares a list that GitHub sends inside an object, without the total. */
+    <T, P extends GHPageData<T>> PagedQuery<T> list(Class<P> pageType, Class<T> type, GHOptions<?> query) {
+        return new PagedQuery<>(source(pageType, type, query, page -> new GHPage<>(Arrays.asList(page.getItems()))));
     }
 
     /** Prepares a list. The first request happens when the caller reads the first item. */
@@ -554,6 +607,11 @@ final class GHEndpoint {
         send("POST", options);
     }
 
+    /** Asks for something that GitHub makes later, and gets what GitHub says about it now. */
+    <T> T postAccepted(Class<T> type, GHOptions<?> options) {
+        return call(() -> request("POST", options).fetchResponse(new AcceptedBody<>(type)).body());
+    }
+
     /** Sends values and gets text, for the few addresses that do not answer with JSON. */
     String postText(GHOptions<?> options) {
         return call(() -> request("POST", options).fetchResponse(GitHubResponse::getBodyAsString).body());
@@ -592,6 +650,13 @@ final class GHEndpoint {
         }
     }
 
+    /** Reads something once GitHub made it. It answers with status 202 until then. */
+    <D, T> GHPending<T> readPending(Class<D> type, Function<D, T> toResult) {
+        return pending(
+                () -> call(() -> request("GET").fetchResponse(response -> GitHubResponse.parseBody(response, type))),
+                toResult);
+    }
+
     /**
      * Reads the bytes instead of the object.
      *
@@ -602,12 +667,23 @@ final class GHEndpoint {
         return fetchRaw(accept, reader).body();
     }
 
-    /** Reads the bytes, or nothing while GitHub still makes them. It then answers with status 202. */
-    <T> Optional<T> readRawOptional(@CheckForNull String accept, InputStreamFunction<T> reader) {
-        GitHubResponse<T> response = fetchRaw(accept, reader);
-        return response.statusCode() == HTTP_ACCEPTED
-                ? Optional.empty()
-                : Optional.of(Objects.requireNonNull(response.body(), "The function returned null"));
+    /** Reads the bytes once GitHub made them. It answers with status 202 until then. */
+    <T> GHPending<T> readRawPending(@CheckForNull String accept, InputStreamFunction<T> reader) {
+        return pending(() -> fetchRaw(accept, reader), Function.identity());
+    }
+
+    /** Reads all pages of a list for which GitHub says how often to ask. */
+    <T> TimedList<T> readTimed(Class<T[]> type, GHOptions<?> query) {
+        return call(() -> {
+            GitHubResponse<T[]> first = page(query, 1)
+                    .fetchResponse(response -> GitHubResponse.parseBody(response, type));
+            List<T> items = new ArrayList<>(Arrays.asList(first.body()));
+            String link = first.header("Link");
+            if (link != null && link.contains("rel=\"next\"")) {
+                source(type, query).pages(2).get().forEachRemaining(page -> items.addAll(page.getItems()));
+            }
+            return new TimedList<>(items, seconds(first, "X-Poll-Interval"));
+        });
     }
 
     /** Gets the repository of an endpoint, whose path starts with {@code /repos/owner/name}. */

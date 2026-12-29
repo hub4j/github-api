@@ -91,7 +91,8 @@ public class V2RepositoriesTest extends V2TestBase {
     @Test
     public void forks() {
         statuses.put("POST /repos/o/r/forks", 202);
-        repository.forks().create();
+        bodies.put("POST /repos/o/r/forks", "{'full_name':'me/r'}");
+        assertThat(repository.forks().create().repository(), is(gitHub.repository("me/r")));
         repository.forks().create(f -> f.organization("team").name("copy").defaultBranchOnly(true));
         assertThat(gitHub.repository("team/copy").readOptional(), is(Optional.empty()));
         assertThat(requests,
@@ -142,15 +143,15 @@ public class V2RepositoriesTest extends V2TestBase {
         GHRepositoryStatistics statistics = repository.statistics();
         List.of("code_frequency", "commit_activity", "contributors", "participation", "punch_card")
                 .forEach(name -> statuses.put("GET /repos/o/r/stats/" + name, 202));
-        assertThat(statistics.readCodeFrequency(), is(Optional.empty()));
-        assertThat(statistics.readCommitActivity(), is(Optional.empty()));
-        assertThat(statistics.readContributors(), is(Optional.empty()));
-        assertThat(statistics.readParticipation(), is(Optional.empty()));
-        assertThat(statistics.readPunchCard(), is(Optional.empty()));
+        assertThat(statistics.readCodeFrequency().getResult(), is(Optional.empty()));
+        assertThat(statistics.readCommitActivity().getResult(), is(Optional.empty()));
+        assertThat(statistics.readContributors().getResult(), is(Optional.empty()));
+        assertThat(statistics.readParticipation().getResult(), is(Optional.empty()));
+        assertThat(statistics.readPunchCard().getResult(), is(Optional.empty()));
         assertThat(requests, hasSize(5));
 
         answers.put("GET /repos/o/r/stats/punch_card", "");
-        assertThat("no commits", statistics.readPunchCard().orElseThrow(), empty());
+        assertThat("no commits", statistics.readPunchCard().await(), empty());
         statuses.put("GET /repos/o/r/stats/code_frequency", 422);
         assertThat(assertThrows(HttpException.class, statistics::readCodeFrequency).getStatusCode(), is(422));
         assertThrows(GHNotFoundException.class, () -> gitHub.repository("o/missing").statistics().readParticipation());
@@ -169,27 +170,27 @@ public class V2RepositoriesTest extends V2TestBase {
                         + "{'author':null,'total':1,'weeks':[]}]");
         answers.put("GET /repos/o/r/stats/participation", "{'all':[3,4],'owner':[1,0]}");
 
-        List<GHCodeFrequency> weeks = statistics.readCodeFrequency().orElseThrow();
+        List<GHCodeFrequency> weeks = statistics.readCodeFrequency().await();
         assertThat(weeks, hasSize(2));
         assertThat(weeks.get(0).getWeek(), is(WEEK));
         assertThat(weeks.get(0).getAdditions(), is(10));
         assertThat(weeks.get(0).getDeletions(), is(-4));
 
-        GHPunchCardItem hour = statistics.readPunchCard().orElseThrow().get(0);
+        GHPunchCardItem hour = statistics.readPunchCard().await().get(0);
         assertThat(List.of(hour.getDayOfWeek(), hour.getHourOfDay(), hour.getCommitsCount()), contains(0, 13, 5));
 
-        GHCommitActivity activity = statistics.readCommitActivity().orElseThrow().get(0);
+        GHCommitActivity activity = statistics.readCommitActivity().await().get(0);
         assertThat(activity.getWeek(), is(WEEK));
         assertThat(activity.getDays(), contains(0, 1, 2, 0, 0, 0, 3));
 
-        List<GHContributorStats> contributors = statistics.readContributors().orElseThrow();
+        List<GHContributorStats> contributors = statistics.readContributors().await();
         assertThat(contributors.get(0).getAuthor(), equalTo(gitHub.user("dependabot[bot]")));
         GHContributorWeek own = contributors.get(0).getWeeks().get(0);
         assertThat(own.getWeek(), is(WEEK));
         assertThat(List.of(own.getAdditions(), own.getDeletions(), own.getCommits()), contains(1, 2, 3));
         assertThat("a deleted account", contributors.get(1).getAuthor(), nullValue());
 
-        GHParticipation participation = statistics.readParticipation().orElseThrow();
+        GHParticipation participation = statistics.readParticipation().await();
         assertThat(participation.getAllCommits(), contains(3, 4));
         assertThat(participation.getOwnerCommits(), contains(1, 0));
     }

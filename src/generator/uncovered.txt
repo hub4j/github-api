@@ -1,4 +1,3 @@
-organizations: orgs/list-security-manager-teams
 pinned-cursor: orgs/list
 pinned-cursor: repos/list-public
 pinned-cursor: users/list

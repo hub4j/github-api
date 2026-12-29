@@ -10,7 +10,8 @@ import java.net.URI;
 import javax.annotation.CheckForNull;
 
 /**
- * A list of the dependencies of a repository that GitHub makes. It needs time for that: see {@link #readRaw}.
+ * A list of the dependencies of a repository that GitHub makes. It needs time for that, so this has only the address:
+ * see {@link #read()}.
  */
 public class GHSbomReport extends GHSbomReportReference implements GHSnapshot {
 

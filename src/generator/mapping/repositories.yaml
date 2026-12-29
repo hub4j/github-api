@@ -280,11 +280,11 @@ references:
     noun: statistics
     path: "/repos/{owner}/{repo}/stats"
     actions:
-      readCodeFrequency: { doc: "Reads how many lines changed in each week. GitHub refuses this for a repository with 10,000 or more commits, and the method throws an {@link HttpException} with status 422.", operation: repos/get-code-frequency-stats, type: GHCodeFrequency, returns: "the weeks, with the oldest first", emptyWhen: &computing "GitHub is still computing them" }
-      readCommitActivity: { doc: "Reads the commits of the last year.", operation: repos/get-commit-activity-stats, type: GHCommitActivity, returns: "the weeks, with the oldest first", emptyWhen: *computing }
-      readContributors: { doc: "Reads what each contributor did in each week. For the total numbers alone, use {@link GHRepositoryReference#contributors()}.", operation: repos/get-contributors-stats, type: GHContributorStats, returns: "the contributors, at most 100 of them", emptyWhen: *computing }
-      readParticipation: { doc: "Reads the commits of the last 52 weeks, of the owner and of everyone.", operation: repos/get-participation-stats, type: GHParticipation, returns: "the counts", emptyWhen: *computing }
-      readPunchCard: { doc: "Reads the commits by hour and day of the week.", operation: repos/get-punch-card-stats, type: GHPunchCardItem, returns: "the hours", emptyWhen: *computing }
+      readCodeFrequency: { doc: "Reads how many lines changed in each week. GitHub refuses this for a repository with 10,000 or more commits, and the method throws an {@link HttpException} with status 422.", operation: repos/get-code-frequency-stats, type: GHCodeFrequency, returns: "the weeks, with the oldest first", pending: true }
+      readCommitActivity: { doc: "Reads the commits of the last year.", operation: repos/get-commit-activity-stats, type: GHCommitActivity, returns: "the weeks, with the oldest first", pending: true }
+      readContributors: { doc: "Reads what each contributor did in each week. For the total numbers alone, use {@link GHRepositoryReference#contributors()}.", operation: repos/get-contributors-stats, type: GHContributorStats, returns: "the contributors, at most 100 of them", pending: true }
+      readParticipation: { doc: "Reads the commits of the last 52 weeks, of the owner and of everyone.", operation: repos/get-participation-stats, type: GHParticipation, returns: "the counts", pending: true }
+      readPunchCard: { doc: "Reads the commits by hour and day of the week.", operation: repos/get-punch-card-stats, type: GHPunchCardItem, returns: "the hours", pending: true }
   GHRepositoryTraffic:
     doc: "The traffic of a repository in the last 14 days."
     noun: traffic
@@ -329,7 +329,7 @@ collections:
     noun: forks
     item: GHRepositorySummary
     list: { operation: repos/list-forks, total: true, options: GHForkQuery }
-    create: { operation: repos/create-fork, noun: a fork, options: GHForkCreateOptions, doc: "Asks GitHub to create a fork. GitHub accepts this and creates the fork later, so this method returns nothing. To wait for the fork, call {@link GHRepositoryReference#readOptional()} on its address until it is there. If the fork exists already, GitHub creates none." }
+    create: { operation: repos/create-fork, noun: a fork, type: GHRepository, pending: GHPendingFork, options: GHForkCreateOptions, returns: "the address of the fork, and the fork once its commits are there", doc: "Asks GitHub to create a fork, which it does in the background. If the fork exists already, GitHub creates none." }
   GHHooks:
     doc: "The webhooks of one repository or of one organization."
     noun: webhooks

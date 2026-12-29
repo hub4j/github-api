@@ -1,6 +1,8 @@
 # github-api 2.x: webhook design
 
-Status: 2026-12-26. `payload.connect(github)` and the signature check are approved. The POC has two events, `installation` and `pull_request_review_comment`. `getChanges()` and the package `webhook` are not built.
+Status: 2026-12-27. `payload.connect(github)` and the signature check are approved. The POC has a type for each of the 34 events that 1.x has.
+The old values have getters on the payload, in place of `getChanges()`: see [What changed](#what-changed). The package `webhook` is not built.
+The other 44 events are plain payloads. The [guide](guide/payloads.md) is for callers.
 The [API design](design.md) has the rules for everything else.
 
 ## What GitHub sends
@@ -65,7 +67,25 @@ connection does not, and `sameContent` compares the two.
 actions alike. A field that only some actions have is null for the others.
 
 - `getAction()` returns an enum for that event, `GHPullRequestPayload.Action`, with `UNKNOWN`. `getActionName()` returns the text.
-- `getChanges()` returns the old values, in a type for that event. 42 variants have `changes`, in 12 shapes.
+- The old values that some actions send in `changes` have getters on the payload too, such as `getOldTitle()`.
+
+### What changed
+
+An edit sends the values that it replaced: `"changes": {"title": {"from": "Old"}}`. 14 of the 34 events have such values.
+
+```java
+if (payload.getOldTitle() != null) {
+    System.out.println(payload.getOldTitle() + " is now " + payload.getIssue().getTitle());
+}
+```
+
+- The getters are on the payload, so there is no `getChanges()`. A type for each event would add 14 classes, most with one to three
+  getters, and callers would check for null twice. 1.x has eight such classes with classes inside.
+- One type for all events would have getters that most events never fill.
+- `getOldTitle()` and `getNewTitle()` are also the names in `GHIssueEventSummary`. `from` and `to` are GitHub's names, and 1.x had them.
+- There is a getter for the new value only if the object in the payload does not have it, such as `getNewPermission()` of a member.
+- Null says that the edit did not change the value, or that it was empty. GitHub sends an explicit null for the second case in a few
+  places, such as the home page of a repository. A caller who needs the difference reads `getJson()`.
 
 ### Choose the type by event name
 
@@ -97,17 +117,21 @@ Tested with a record in another package. Its repository equals the one from `git
 
 ## Package
 
-Payloads are in `org.kohsuke.github.v2.webhook`. They need only the public `parse`, so no internal method becomes public.
+The design puts payloads in `org.kohsuke.github.v2.webhook`. The POC has them in `org.kohsuke.github.v2` with everything else, because the
+objects inside have constructors that only their own package can call.
 
 ## Generation
 
-The 78 types come from the same generator as the rest, from `x-webhooks`:
+The types come from the same generator as the rest, from the `webhook-*` schemas:
 
 - the payload, its action enum and its changes
 - the table from event name to type
 - a test for each payload that compares its fields with GitHub's schema
 
-The generator picks the full type only if every variant of the event has all of its fields. Otherwise it picks the summary.
+The mapping picks the full type only if every variant of the event has all of its fields. Otherwise it picks the summary.
+
+These exist only for payloads and have no verbs: `GHCheckSuite`, `GHPushCommit`, `GHRepositoryDiscussion` with its category,
+`GHRepositoryDiscussionComment` and `GHProjectsV2Item`.
 
 The recorded payloads stay as tests, because GitHub's description has gaps. `push` is an example: its repository has a web address in `url`,
 and `created_at` can be a number.
@@ -117,12 +141,14 @@ and `created_at` can be a number.
 | 1.x | 2.x |
 |---|---|
 | `github.parseEventPayload(reader, GHEventPayload.PullRequest.class)` | `github.parse(json, GHPullRequestPayload.class)` |
-| `GHEventPayload.IssueComment` | `GHIssueCommentPayload` |
+| `GHEventPayload.IssueComment` | `GHIssueCommentPayload`, and the same for each other class |
+| `payload.getChanges().getTitle().getFrom()` | `payload.getOldTitle()` |
 | `payload.getInstallation().getId()` | the same |
 | `payload.getAction()` returns a `String` | `getActionName()`, or the enum from `getAction()` |
 | A getter loads what the payload lacks | `payload.getSender().read()` |
 
-1.x has 35 payload classes.
+1.x has 34 payload classes and their base class. `V2PayloadsTest` reads the 71 recorded payloads of 1.x with both APIs and compares what the
+getters return.
 
 ## Signature check
 
@@ -140,7 +166,11 @@ if (!GHPayload.isSignatureValid(secret, signatureHeader, body)) {
 - A missing or malformed header gives `false`. A null or empty secret throws, because it is a configuration error.
 - Its test uses the example from GitHub's documentation.
 
-## Open question
+## Open questions
+
+**Package.** Do payloads move to `webhook`? The generated classes would then need another way to make the objects inside.
+
+**Events that 1.x lacks.** 44 events have no type. A type needs only an entry in the mapping.
 
 **Quarkus testing module.** It merges payload objects with mocks by class and `getId()`, for which it uses the public `GHObject`.
 Does `GHReference` with address equality serve it, or does it need an interface with `getId()`? Ask its maintainers.

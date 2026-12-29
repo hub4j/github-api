@@ -335,12 +335,28 @@ public class V2AppsTest extends V2TestBase {
         GHSbomReport report = repository.generateSbomReport();
         assertThat(report, is(gitHub.repository("o/r").sbomReport("a-b")));
         assertThat(report.getUrl(), is(URI.create(API + REPORT)));
+        assertThat(report.read().getResult(), is(Optional.empty()));
         assertThat(report.readRaw(in -> {
             throw new AssertionError("nothing to read");
-        }), is(Optional.empty()));
+        }).getResult(), is(Optional.empty()));
 
-        answers.put("GET " + REPORT, "{'spdxVersion':'SPDX-2.3'}");
-        assertThat(report.readRaw(TEXT), is(Optional.of("{\"spdxVersion\":\"SPDX-2.3\"}")));
+        answers.put("GET " + REPORT,
+                "{'spdxVersion':'SPDX-2.3','SPDXID':'SPDXRef-DOCUMENT','creationInfo':{'creators':['Tool: x'],"
+                        + "'created':'2026-01-02T03:04:05Z'},'packages':[{'SPDXID':'a','name':'app','filesAnalyzed':false,"
+                        + "'externalRefs':[{'referenceCategory':'PACKAGE-MANAGER','referenceType':'purl',"
+                        + "'referenceLocator':'pkg:maven/o/app@1'}]}],"
+                        + "'relationships':[{'spdxElementId':'a','relatedSpdxElement':'b','relationshipType':'DEPENDS_ON'}]}");
+        GHSbom sbom = report.read().await();
+        assertThat(sbom.getSpdxVersion(), is("SPDX-2.3"));
+        assertThat(sbom.getSpdxId(), is("SPDXRef-DOCUMENT"));
+        assertThat(sbom.getCreatedAt(), is(Instant.parse("2026-01-02T03:04:05Z")));
+        GHSbomPackage own = sbom.getPackages().get(0);
+        assertThat(own.getSpdxId(), is("a"));
+        assertThat(own.hasAnalyzedFiles(), is(false));
+        assertThat(own.getExternalReferences().get(0).getLocator(), is("pkg:maven/o/app@1"));
+        assertThat(sbom.getRelationships().get(0).getSourceId(), is("a"));
+        assertThat(sbom.getRelationships().get(0).getTargetId(), is("b"));
+        assertThat(report.readRaw(TEXT).await(), startsWith("{\"spdxVersion\":\"SPDX-2.3\""));
         assertThat("null would look like a report that is not ready",
                 assertThrows(NullPointerException.class, () -> report.readRaw(in -> null)).getMessage(),
                 is("The function returned null"));

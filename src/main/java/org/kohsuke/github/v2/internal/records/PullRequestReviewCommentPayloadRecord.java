@@ -11,5 +11,16 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped;
 public record PullRequestReviewCommentPayloadRecord(
     @JsonUnwrapped PayloadRecord summary,
     PullRequestReviewCommentRecord comment,
-    PullRequestSummaryRecord pullRequest) {
+    PullRequestSummaryRecord pullRequest,
+    Changes changes) {
+
+    /** What someone changed. */
+    public record Changes(
+        OldText body) {
+    }
+
+    /** A text before the change. */
+    public record OldText(
+        String from) {
+    }
 }

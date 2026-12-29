@@ -16,28 +16,29 @@ public class GHForks extends GHCountedCollection<GHRepositorySummary> {
     }
 
     /**
-     * Asks GitHub to create a fork. GitHub accepts this and creates the fork later, so this method returns nothing. To
-     * wait for the fork, call {@link GHRepositoryReference#readOptional()} on its address until it is there. If the
-     * fork exists already, GitHub creates none. Sends one request.
+     * Asks GitHub to create a fork, which it does in the background. If the fork exists already, GitHub creates none.
+     * Sends one request and does not wait.
      *
+     * @return the address of the fork, and the fork once its commits are there. See {@link GHPending} for how to wait.
      * @see <a href="https://docs.github.com/rest/repos/forks#create-a-fork">GitHub's documentation</a>
      */
-    public void create() {
-        create(options -> {
+    public GHPendingFork create() {
+        return create(options -> {
         });
     }
 
     /**
-     * Asks GitHub to create a fork. GitHub accepts this and creates the fork later, so this method returns nothing. To
-     * wait for the fork, call {@link GHRepositoryReference#readOptional()} on its address until it is there. If the
-     * fork exists already, GitHub creates none. Sends one request.
+     * Asks GitHub to create a fork, which it does in the background. If the fork exists already, GitHub creates none.
+     * Sends one request and does not wait.
      *
      * @param options
      *            the optional values, as a lambda or as {@link GHForkCreateOptions}
+     * @return the address of the fork, and the fork once its commits are there. See {@link GHPending} for how to wait.
      * @see <a href="https://docs.github.com/rest/repos/forks#create-a-fork">GitHub's documentation</a>
      */
-    public void create(Consumer<GHForkCreateOptions> options) {
-        endpoint.post(RequestValues.copyOf(GHOptions.fill(new GHForkCreateOptions(), options)));
+    public GHPendingFork create(Consumer<GHForkCreateOptions> options) {
+        return new GHPendingFork(endpoint.postAccepted(GHRepository.class,
+                RequestValues.copyOf(GHOptions.fill(new GHForkCreateOptions(), options))));
     }
 
     /**

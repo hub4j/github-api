@@ -81,6 +81,16 @@ abstract class V2TestBase {
     final Map<String, String> answers = new HashMap<>();
 
     final Map<String, Integer> statuses = new HashMap<>();
+
+    /** What GitHub sends together with a status from {@link #statuses}, in place of an error. */
+    final Map<String, String> bodies = new HashMap<>();
+
+    /** How many seconds GitHub asks to wait before the next request for notifications. */
+    final Map<String, String> pollInterval = new HashMap<>();
+
+    /** How long GitHub asks to wait for something that it still makes. */
+    final Map<String, String> retryAfter = new HashMap<>();
+
     final List<String> accepts = new ArrayList<>();
 
     final Map<String, String> contentTypes = new HashMap<>();
@@ -122,10 +132,16 @@ abstract class V2TestBase {
             if (contentTypes.containsKey(line)) {
                 headers.put("Content-Type", List.of(contentTypes.get(line)));
             }
+            if (pollInterval.containsKey(line)) {
+                headers.put("X-Poll-Interval", List.of(pollInterval.get(line)));
+            }
+            if (retryAfter.containsKey(line)) {
+                headers.put("Retry-After", List.of(retryAfter.get(line)));
+            }
             int status = answer == null ? statuses.getOrDefault(line, 404) : answer.isEmpty() ? 204 : 200;
             return new Response(request,
                     status,
-                    answer == null ? "{\"message\":\"Not Found\"}" : answer.replace('\'', '"'),
+                    (answer == null ? bodies.getOrDefault(line, "{'message':'Not Found'}") : answer).replace('\'', '"'),
                     headers);
         }).build());
         answers.put("GET /repos/o/r", "{" + REPO + ",'subscribers_count':9,'network_count':4,'parent':{" + REPO + "}}");

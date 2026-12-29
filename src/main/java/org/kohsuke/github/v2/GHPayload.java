@@ -17,8 +17,40 @@ public class GHPayload extends GHWebhookDelivery implements GHSnapshot {
     /** Finds the type for an event. An event that nobody mapped is a plain payload. */
     static Class<? extends GHPayload> typeOf(String eventName) {
         return switch (eventName) {
+            case "check_run" -> GHCheckRunPayload.class;
+            case "check_suite" -> GHCheckSuitePayload.class;
+            case "commit_comment" -> GHCommitCommentPayload.class;
+            case "create" -> GHCreatePayload.class;
+            case "delete" -> GHDeletePayload.class;
+            case "deployment" -> GHDeploymentPayload.class;
+            case "deployment_status" -> GHDeploymentStatusPayload.class;
+            case "discussion_comment" -> GHDiscussionCommentPayload.class;
+            case "discussion" -> GHDiscussionPayload.class;
+            case "fork" -> GHForkPayload.class;
             case "installation" -> GHInstallationPayload.class;
+            case "installation_repositories" -> GHInstallationRepositoriesPayload.class;
+            case "issue_comment" -> GHIssueCommentPayload.class;
+            case "issues" -> GHIssuePayload.class;
+            case "label" -> GHLabelPayload.class;
+            case "member" -> GHMemberPayload.class;
+            case "membership" -> GHMembershipPayload.class;
+            case "milestone" -> GHMilestonePayload.class;
+            case "ping" -> GHPingPayload.class;
+            case "projects_v2_item" -> GHProjectsV2ItemPayload.class;
+            case "public" -> GHPublicPayload.class;
+            case "pull_request" -> GHPullRequestPayload.class;
             case "pull_request_review_comment" -> GHPullRequestReviewCommentPayload.class;
+            case "pull_request_review" -> GHPullRequestReviewPayload.class;
+            case "push" -> GHPushPayload.class;
+            case "release" -> GHReleasePayload.class;
+            case "repository" -> GHRepositoryPayload.class;
+            case "star" -> GHStarPayload.class;
+            case "status" -> GHStatusPayload.class;
+            case "team_add" -> GHTeamAddPayload.class;
+            case "team" -> GHTeamPayload.class;
+            case "workflow_dispatch" -> GHWorkflowDispatchPayload.class;
+            case "workflow_job" -> GHWorkflowJobPayload.class;
+            case "workflow_run" -> GHWorkflowRunPayload.class;
             default -> GHPayload.class;
         };
     }

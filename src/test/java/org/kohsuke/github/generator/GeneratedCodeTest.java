@@ -84,7 +84,7 @@ public class GeneratedCodeTest {
      * gives, also if one key is an owner with a repository.
      */
     private static String address(String template) {
-        return template.replaceFirst("^/(users|orgs)/\\{\\w+}", "/$1/o")
+        return template.replaceFirst("^/(users|orgs|user/following)/\\{\\w+}", "/$1/o")
                 .replaceFirst("^/(repos|user/starred)/\\{owner}/\\{repo}", "/$1/o/r")
                 .replace("{owner}/{repo}", "text")
                 .replace("{basehead}", "text...text")
@@ -466,10 +466,14 @@ public class GeneratedCodeTest {
                         "GHException",
                         "GHIssueOrPullRequest",
                         "GHNotFoundException",
+                        "GHNotificationUpdates",
                         "GHOptions",
                         "GHPage",
                         "GHPageQuery",
                         "GHPages",
+                        "GHPending",
+                        "GHPendingFork",
+                        "GHPollStrategy",
                         "GHPullRequestAutoMergeOptions",
                         "GHQuery",
                         "GHReference",
@@ -478,6 +482,7 @@ public class GeneratedCodeTest {
                         "GHSearchPages",
                         "GHSearchResults",
                         "GHSnapshot",
+                        "GHTimeoutException",
                         "GHWebhookDelivery",
                         "GitHub",
                         "HttpException",
@@ -497,7 +502,7 @@ public class GeneratedCodeTest {
         OpenApi openApi = openApi();
         for (Map.Entry<String, Mapping.Type> entry : mapping.types().entrySet()) {
             Class<?> type = javaClass(entry.getKey());
-            Map<String, JsonNode> schema = openApi.fields(entry.getValue(), entry.getValue().schemas().get(0));
+            Map<String, JsonNode> schema = openApi.schemas(entry.getValue()).get(0);
             Map<String, Mapping.Field> fields = fields(mapping, entry.getValue());
             ObjectNode json = JsonNodeFactory.instance.objectNode();
             fields.forEach((key, field) -> json.set(key, sample(key, schema.get(key), field)));
@@ -529,7 +534,7 @@ public class GeneratedCodeTest {
                 assertThat(type.getName(),
                         snapshot.sameContent((GHSnapshot) read(type, entry.getValue(), json)),
                         is(true));
-                assertThat(type.getName(), snapshot.sameContent((GHSnapshot) empty), is(false));
+                assertThat(type.getName(), snapshot.sameContent((GHSnapshot) empty), is(json.isEmpty()));
             }
             for (Method getter : getters) {
                 List<String> sent = new ArrayList<>();

@@ -286,7 +286,6 @@ collections:
 
 omitted:
   GHArtifact.archive_download_url: "It needs the credentials. Use readRaw."
-  GHCheckRun.pull_requests: "Later: needs a type for a pull request with only five fields."
   GHRepositoryPublicKey.created_at: "GitHub sends it for deploy keys only."
   GHRepositoryPublicKey.id: "The same."
   GHRepositoryPublicKey.title: "The same."

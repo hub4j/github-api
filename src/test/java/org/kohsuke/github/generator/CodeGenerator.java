@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -49,10 +50,12 @@ final class CodeGenerator {
             this.name = name;
             this.type = type;
             this.variable = name.endsWith("Summary") ? "summary" : "data";
-            List<Map<String, JsonNode>> schemas = schemasOf(type);
+            List<Map<String, JsonNode>> schemas = openApi.schemas(type);
             if (type.summary() != null) {
                 components.add("@JsonUnwrapped " + type(type.summary()).record() + " summary");
-                check(inheritedFields(type), schemas);
+                if (type.event() == null) { // an event can lack what most of the others have
+                    check(inheritedFields(type), schemas);
+                }
             }
             for (Map.Entry<String, Mapping.Field> wrapped : type.wraps().entrySet()) {
                 addWrapped(wrapped.getKey(), wrapped.getValue());
@@ -97,9 +100,9 @@ final class CodeGenerator {
                         list,
                         override);
             }
-            String annotation = KEYWORDS.contains(key) || field.component() != null
-                    ? "@JsonProperty(\"" + key + "\") "
-                    : "";
+            // the mapper expects names such as created_at
+            String annotation = KEYWORDS.contains(key) || !key.equals(key.toLowerCase(Locale.ROOT))
+                    || field.component() != null ? "@JsonProperty(\"" + key + "\") " : "";
             return annotation + (list ? "List<" + component + ">" : component) + " " + component(key, field);
         }
 
@@ -134,11 +137,20 @@ final class CodeGenerator {
                 return;
             }
             Set<String> sent = new TreeSet<>();
-            type.schemas().forEach(schema -> sent.addAll(enumValues(openApi.fields(schema).get("action"))));
+            type.schemas()
+                    .stream()
+                    .map(schema -> openApi.fields(schema).get("action"))
+                    .filter(Objects::nonNull)
+                    .forEach(action -> sent.addAll(enumValues(action)));
             Set<String> constants = sent.stream().map(CodeGenerator::constant).collect(Collectors.toSet());
             Map<String, String> actions = new TreeMap<>(type.event().actions());
             if (!actions.keySet().equals(constants)) {
                 throw problem(name, type.event().name() + " has the actions " + sent);
+            }
+            source.put("getEventName",
+                    "@Override\npublic String getEventName() {\nreturn \"" + type.event().name() + "\";\n}\n");
+            if (actions.isEmpty()) {
+                return; // only one thing can happen
             }
             actions.put("UNKNOWN", "An action that this version of the library does not know.");
             statics = "/** What happened. */\n" + enumBody("Action", new Mapping.EnumSpec("What happened.", actions))
@@ -147,8 +159,6 @@ final class CodeGenerator {
                     javadoc("Gets what happened.", "@return the action, or null if GitHub did not send it")
                             + "@CheckForNull\npublic Action getAction() {\n"
                             + "return EnumUtils.getNullableEnumOrDefault(Action.class, getActionName(), Action.UNKNOWN);\n}\n");
-            source.put("getEventName",
-                    "@Override\npublic String getEventName() {\nreturn \"" + type.event().name() + "\";\n}\n");
         }
 
         private String addNested(Mapping.Field field, JsonNode schema, Expression path) throws IOException {
@@ -448,16 +458,21 @@ final class CodeGenerator {
      * Writes the generated files.
      *
      * @param args
-     *            nothing, or the path of GitHub's description to take a new extract from
+     *            nothing, or the paths of GitHub's descriptions to take a new extract from, github.com first
      * @throws IOException
      *             if a file cannot be read or written
      */
     public static void main(String[] args) throws IOException {
         if (args.length > 0) {
             JsonNode full = new ObjectMapper().readTree(Path.of(args[0]).toFile());
+            Map<String, JsonNode> others = new TreeMap<>();
+            for (String file : List.of(args).subList(1, args.length)) {
+                JsonNode other = new ObjectMapper().readTree(Path.of(file).toFile());
+                others.put(other.at("/info/x-github-plan").asText(), other);
+            }
             Files.writeString(EXTRACT,
                     new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT)
-                            .writeValueAsString(OpenApi.extract(full, Mapping.read(MAPPING))) + "\n");
+                            .writeValueAsString(OpenApi.extract(full, others, Mapping.read(MAPPING))) + "\n");
         }
         CodeGenerator generator = fromRepository();
         for (Map.Entry<String, String> file : generator.generate().entrySet()) {
@@ -531,7 +546,11 @@ final class CodeGenerator {
 
     private static Set<String> enumValues(JsonNode schema) {
         Set<String> values = new TreeSet<>();
-        schema.path("enum").forEach(value -> values.add(value.asText()));
+        schema.path("enum").forEach(value -> {
+            if (!value.isNull()) {
+                values.add(value.asText());
+            }
+        });
         return values;
     }
 
@@ -968,7 +987,7 @@ final class CodeGenerator {
 
     private Set<String> missingFields(String name, Mapping.Type type) {
         Set<String> fields = new TreeSet<>();
-        List<Map<String, JsonNode>> schemas = schemasOf(type);
+        List<Map<String, JsonNode>> schemas = openApi.schemas(type);
         addMissing("", fieldsOf(type), schemas.get(0), fields);
         schemas.forEach(schema -> fields.removeIf(field -> !schema.containsKey(field.split("\\.")[0])));
         fields.removeAll(inheritedFields(type).keySet());
@@ -1039,23 +1058,6 @@ final class CodeGenerator {
                 .map(Map.Entry::getKey)
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("No type has schema " + schemaName));
-    }
-
-    /**
-     * Gets the fields of each schema. A type has only fields that all of its schemas have. The exception is a payload:
-     * its schemas are the actions of one event, and it has every field that one of them has.
-     */
-    private List<Map<String, JsonNode>> schemasOf(Mapping.Type type) {
-        List<Map<String, JsonNode>> schemas = type.schemas()
-                .stream()
-                .map(schema -> openApi.fields(type, schema))
-                .toList();
-        if (type.event() == null) {
-            return schemas;
-        }
-        Map<String, JsonNode> all = new TreeMap<>();
-        schemas.forEach(all::putAll);
-        return List.of(all);
     }
 
     private Mapping.Type type(String name) {

@@ -24,6 +24,27 @@ public class GHOrganizationReference extends GHReference {
     }
 
     /**
+     * Gets one external group. Sends no request.
+     *
+     * @param id
+     *            the id that GitHub gave the group: see {@link GHExternalGroupSummary#getId()}
+     * @return the reference
+     */
+    public GHExternalGroupReference externalGroup(long id) {
+        return new GHExternalGroupReference(root(), endpoint().child("external-group", id));
+    }
+
+    /**
+     * Gets the groups of the identity provider that can be connected to teams. Only an enterprise with Enterprise
+     * Managed Users has them. For any other, GitHub answers with status 400. Sends no request.
+     *
+     * @return the external groups
+     */
+    public GHExternalGroups externalGroups() {
+        return new GHExternalGroups(endpoint().child("external-groups"));
+    }
+
+    /**
      * Gets one webhook. Sends no request.
      *
      * @param id

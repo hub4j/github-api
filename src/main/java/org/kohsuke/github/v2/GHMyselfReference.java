@@ -23,17 +23,6 @@ public class GHMyselfReference extends GHReference {
     }
 
     /**
-     * Gets one user, to follow the user or to stop that. Sends no request.
-     *
-     * @param login
-     *            the login
-     * @return the reference
-     */
-    public GHFollowedUserReference followedUser(String login) {
-        return new GHFollowedUserReference(root(), endpoint().child("following", login));
-    }
-
-    /**
      * Gets the gists of this user, including secret ones. Sends no request.
      *
      * @return the gists

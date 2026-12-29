@@ -121,6 +121,18 @@ public class GHWorkflowRunQuery extends GHQuery<GHWorkflowRunQuery> {
         return put("status", toSnakeCase(status));
     }
 
+    /**
+     * Leaves out the pull requests of each run, so that the answer is smaller. {@link GHWorkflowRun#getPullRequests()}
+     * then returns an empty list.
+     *
+     * @param leaveOut
+     *            true to leave them out
+     * @return these options
+     */
+    public GHWorkflowRunQuery withoutPullRequests(boolean leaveOut) {
+        return put("exclude_pull_requests", leaveOut);
+    }
+
     @Override
     GHWorkflowRunQuery newInstance() {
         return new GHWorkflowRunQuery();

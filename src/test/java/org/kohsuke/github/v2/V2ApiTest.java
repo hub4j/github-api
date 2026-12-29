@@ -947,9 +947,9 @@ public class V2ApiTest extends V2TestBase {
     @Test
     public void payloadsOfUnknownEvents() {
         String json = "{\"action\":\"exploded\",\"repository\":{\"full_name\":\"o/r\"},\"since\":\"now\"}";
-        GHPayload payload = GHPayload.parse("star", json).connect(gitHub);
+        GHPayload payload = GHPayload.parse("explosion", json).connect(gitHub);
         assertThat(payload.getClass(), is((Object) GHPayload.class));
-        assertThat(payload.getEventName(), is("star"));
+        assertThat(payload.getEventName(), is("explosion"));
         assertThat(payload.getActionName(), is("exploded"));
         assertThat(payload.getRepository(), is(repository));
         assertThat(((GHInstallationPayload) GHPayload.parse("installation", json)).getAction(),

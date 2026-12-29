@@ -296,6 +296,7 @@ references:
       subscribers: { to: GHSubscribers, doc: "Gets who watches the repository." }
       subscription: { to: GHRepositorySubscriptionReference, doc: "Gets your own subscription, to watch the repository or to block its notifications." }
     actions:
+      checkStarred: { doc: "Asks whether you starred the repository.", operation: activity/check-repo-is-starred-by-authenticated-user, type: boolean, returns: "true if you did, false if you did not or the credentials do not allow access", endpoint: "endpoint().starred()" }
       star: { doc: "Stars the repository.", operation: activity/star-repo-for-authenticated-user, endpoint: "endpoint().starred()" }
       unstar: { doc: "Takes your star away.", operation: activity/unstar-repo-for-authenticated-user, endpoint: "endpoint().starred()" }
   GHUserReference:
@@ -319,6 +320,7 @@ collections:
     list: { operation: activity/list-notifications-for-authenticated-user, total: true, options: GHNotificationQuery, doc: "Gets the unread notifications, with the latest change first. For the others too, use {@code query(q -> q.all(true))}." }
     actions:
       markAsRead: { doc: "Marks the notifications as read. If there are many, GitHub does it later and gives no sign of it.", operation: activity/mark-notifications-as-read, options: GHNotificationMarkAsReadOptions }
+      poll: { doc: "Asks for notifications that are new or changed since a time. The result is ready when there is at least one, and leads to the next ones.", operation: activity/list-notifications-for-authenticated-user, expression: "GHNotificationUpdates.poll(endpoint, GHOptions.fill(new GHNotificationQuery(), query))", type: GHNotificationUpdates, pending: true, params: { "Consumer<GHNotificationQuery> query": "the filters, as a lambda or as {@link GHNotificationQuery}. Set {@code since}, or the first result has all notifications that match." }, returns: "the notifications. See {@link GHPending} for how to wait" }
   GHStargazers:
     doc: "The users who starred one repository."
     noun: stargazers

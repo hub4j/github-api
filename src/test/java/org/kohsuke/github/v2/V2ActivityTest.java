@@ -322,6 +322,7 @@ public class V2ActivityTest extends V2TestBase {
         assertThat(watching, is(repository.subscription()));
         watching.delete();
         repository.star();
+        assertThat(repository.checkStarred(), is(false));
         repository.unstar();
         assertThat(
                 gitHub.user("octocat")
@@ -334,6 +335,7 @@ public class V2ActivityTest extends V2TestBase {
                 contains("PUT /repos/o/r/subscription {\"subscribed\":true}",
                         "DELETE /repos/o/r/subscription",
                         "PUT /user/starred/o/r {}",
+                        "GET /user/starred/o/r",
                         "DELETE /user/starred/o/r",
                         "GET /users/octocat/starred?sort=updated",
                         "GET /users/octocat/subscriptions"));

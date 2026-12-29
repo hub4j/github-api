@@ -16,33 +16,23 @@
 
 ## Forks
 
-GitHub accepts the request and creates the fork later. 1.x waited for it. `create` in 2.x sends one request and returns nothing, and you
-decide how long to wait:
+GitHub accepts the request and creates the fork in the background. 1.x always waited for it. In 2.x you decide:
 
 ```java
-repo.forks().create(f -> f.organization("my-team").name("copy"));
-
-GHRepositoryReference fork = github.repository("my-team/copy");
-Optional<GHRepository> found = fork.readOptional();
-for (int i = 0; i < 10 && found.isEmpty(); i++) {
-    Thread.sleep(3000);
-    found = fork.readOptional();
-}
+GHPendingFork pending = repo.forks().create(f -> f.organization("my-team").name("copy"));
+System.out.println(pending.repository());           // the address is known at once
+GHRepository fork = pending.await();                // waits up to a minute for the commits
 ```
 
+[Waiting for GitHub](../user-guide.md#waiting-for-github) shows the other ways to wait.
 If the fork exists already, GitHub creates none. Without `name`, GitHub takes another name if the owner has a repository with the same one.
 
 ## Statistics
 
-GitHub computes the statistics when someone asks. Until they are ready, each method returns an empty `Optional`. It does not wait, and the
-next call asks again:
+GitHub computes the statistics when someone asks, so each method returns a [`GHPending`](../user-guide.md#waiting-for-github):
 
 ```java
-Optional<List<GHCodeFrequency>> weeks = repo.statistics().readCodeFrequency();
-if (weeks.isEmpty()) {
-    System.out.println("Ask again in some seconds");
-}
-for (GHCodeFrequency week : weeks.orElse(List.of())) {
+for (GHCodeFrequency week : repo.statistics().readCodeFrequency().await()) {
     System.out.println(week.getWeek() + " +" + week.getAdditions() + " " + week.getDeletions());
 }
 ```

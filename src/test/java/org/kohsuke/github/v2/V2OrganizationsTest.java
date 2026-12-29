@@ -59,11 +59,11 @@ public class V2OrganizationsTest extends V2TestBase {
         answers.put("DELETE /user/following/octocat", "");
         answers.put("GET /users/octocat/followers", "[{" + USER + "}]");
         answers.put("GET /users/octocat/following", "[]");
-        GHFollowedUserReference octocat = gitHub.myself().followedUser("octocat");
+        GHUserReference octocat = gitHub.user("octocat");
         octocat.follow();
-        assertThat(octocat.exists(), is(true));
+        assertThat(octocat.checkFollowed(), is(true));
         octocat.unfollow();
-        assertThat(gitHub.myself().followedUser("other").exists(), is(false));
+        assertThat(gitHub.user("other").checkFollowed(), is(false));
         assertThat(gitHub.user("octocat").followers().items().toList(), contains(gitHub.user("octocat")));
         assertThat(gitHub.user("octocat").following().items().toList(), empty());
         assertThat(requests,
@@ -73,7 +73,7 @@ public class V2OrganizationsTest extends V2TestBase {
                         "GET /user/following/other",
                         "GET /users/octocat/followers",
                         "GET /users/octocat/following"));
-        assertThrows(GHNotFoundException.class, () -> gitHub.myself().followedUser("other").follow());
+        assertThrows(GHNotFoundException.class, () -> gitHub.user("other").follow());
     }
 
     /** The invitation in the list has the verbs of its sender. The receiver answers at another address. */

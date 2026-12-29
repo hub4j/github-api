@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 
 /**
  * What GitHub's description does not say. Unknown keys are errors, so that a typing mistake does not go unnoticed.
+ * Descriptions name another description of GitHub for the operations and schemas that the first one lacks.
  */
 record Mapping(
     Map<String, EnumSpec> enums,
@@ -25,7 +26,8 @@ record Mapping(
     Map<String, Reference> references,
     Map<String, Collection> collections,
     Map<String, String> omitted,
-    Map<String, String> settled) {
+    Map<String, String> settled,
+    Map<String, String> descriptions) {
 
     /** Puts one file into the others. Two files can add to the same entry, but only one can decide a value. */
     private static void merge(String path, Map<String, Object> all, Map<String, Object> added) {
@@ -83,6 +85,7 @@ record Mapping(
         collections = orEmpty(collections);
         omitted = orEmpty(omitted);
         settled = orEmpty(settled);
+        descriptions = orEmpty(descriptions);
     }
 
     /** An enum with a text for each value. */
@@ -153,10 +156,13 @@ record Mapping(
         }
     }
 
-    /** What a webhook payload is for: the name of the event, and a text for each of its actions. */
+    /** What a webhook payload is for: the name of the event, and a text for each of its actions if it has some. */
     record Event(
         String name,
         Map<String, String> actions) {
+        Event {
+            actions = orEmpty(actions);
+        }
     }
 
     /**
@@ -284,15 +290,15 @@ record Mapping(
 
     /**
      * How to read the bytes. Some addresses need a media type for that, and others have nothing else. The bytes can
-     * have an address of their own below the object, which ends with the child. GitHub can need time to make them, and
-     * is empty until then.
+     * have an address of their own below the object, which ends with the child. Pending says that GitHub can need time
+     * to make them, so the caller gets something to wait with.
      */
     record Raw(
         String operation,
         String child,
         String accept,
         String doc,
-        String emptyWhen) {
+        boolean pending) {
     }
 
     /**
@@ -322,7 +328,8 @@ record Mapping(
      * Nulls are values that GitHub requires, so the library sends null if the caller leaves them out. An action with an
      * expression sends nothing. The endpoint is for an address that is not below the object. An action that needs
      * options does nothing without them, so it has no method without them. A mutation goes to GraphQL, which GitHub's
-     * description does not have, so its options are by hand.
+     * description does not have, so its options are by hand. A pending action answers with status 202 until GitHub has
+     * the result, and the caller gets something to wait with.
      */
     record Action(
         String doc,
@@ -334,6 +341,7 @@ record Mapping(
         String type,
         String returns,
         String emptyWhen,
+        boolean pending,
         Map<String, String> params,
         Map<String, String> sends,
         List<String> nulls,
@@ -387,8 +395,8 @@ record Mapping(
     /**
      * How to list. A search has required values, and GitHub gives its items a schema of their own although they are the
      * same objects. {@code total} says whether GitHub links to the last page, which its description does not tell.
-     * {@code within} is for a list inside an object that has no {@code total_count}. {@code accept} is a media type
-     * with which GitHub sends more.
+     * {@code within} is for a list inside an object that has no {@code total_count}. If the object has no total at all,
+     * {@code total} is false. {@code accept} is a media type with which GitHub sends more.
      */
     record ListVerb(
         String operation,
@@ -414,7 +422,8 @@ record Mapping(
      * How to create. With a key, the caller chooses the address of the new object. An upload sends a file in place of
      * JSON. The verb is create, unless the mapping gives another one with its texts. Without a type, it returns
      * nothing. {@code elsewhere} says that GitHub creates the object at another address than it lists them. Sends are
-     * Java expressions for values that the library adds, or for params that GitHub needs in another form.
+     * Java expressions for values that the library adds, or for params that GitHub needs in another form. If GitHub
+     * creates the object after its answer, pending names the class to wait with, which takes what GitHub sent.
      */
     record Create(
         String operation,
@@ -429,6 +438,7 @@ record Mapping(
         String doc,
         String returns,
         String emptyWhen,
+        String pending,
         String keyDoc,
         Map<String, String> sends) {
         Create {

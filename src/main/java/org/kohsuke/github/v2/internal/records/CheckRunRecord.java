@@ -2,6 +2,8 @@
 package org.kohsuke.github.v2.internal.records;
 
 import java.time.Instant;
+import java.util.Collections;
+import java.util.List;
 
 /** Mirrors GitHub's {@code check-run} schema. */
 public record CheckRunRecord(
@@ -20,7 +22,12 @@ public record CheckRunRecord(
     Instant completedAt,
     DeploymentSummaryRecord deployment,
     Output output,
-    Suite checkSuite) {
+    Suite checkSuite,
+    List<PullRequestSummaryRecord> pullRequests) {
+
+    public CheckRunRecord {
+        pullRequests = pullRequests == null ? null : Collections.unmodifiableList(pullRequests);
+    }
 
     /** What the web page of the run shows. */
     public record Output(

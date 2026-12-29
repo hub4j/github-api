@@ -168,6 +168,30 @@ GHLabel label = repo.label("stale").readOptional().orElseGet(() -> repo.labels()
 `read()` throws `GHNotFoundException` when GitHub finds nothing, and `readOptional()` returns empty. Any other error throws from
 both. GitHub also answers "not found" when the repository is missing or your token cannot see it.
 
+## Waiting for GitHub
+
+GitHub makes some things in the background: statistics, forks and reports about dependencies. The method for those sends one request,
+does not wait, and returns a `GHPending`. You decide what to do with it:
+
+```java
+GHPending<List<GHContributorStats>> pending = repo.statistics().readContributors();
+
+pending.getResult();                                          // what GitHub said so far, as an Optional. Sends nothing
+pending.poll();                                               // asks once more, and does not wait
+pending.await();                                              // waits for up to a minute
+pending.await(Duration.ofMinutes(5));                         // waits longer
+pending.await(Duration.ofMinutes(5), GHPollStrategy.backoff(Duration.ofSeconds(5), Duration.ofMinutes(1)));
+java.util.concurrent.CompletableFuture.supplyAsync(pending::await);    // waits on another thread
+```
+
+- Without a strategy, the library asks after 1, 2, 4 and 8 seconds and then every 10 seconds. `attempt -> Duration.ofSeconds(3)` is a
+  strategy too.
+- If GitHub says how long to wait, the library never asks earlier.
+- After the timeout, `await` throws `GHTimeoutException`. You can wait again with the same object.
+- In tests of your own code, use `GHPending.completed(result)`.
+
+[Notifications](guide/activity.md#notifications) use it too: the result is there when something is new.
+
 ## Kinds of object
 
 | | Plural | Singular | A list has | `read` returns |
@@ -394,6 +418,7 @@ payload.connect(github).getRepository().issue(42).comments().create("Thanks");
 ```
 
 - An event that the library does not know is a plain `GHPayload`. `getJson()` has everything.
+- The [guide to webhooks](guide/payloads.md) has old values, short objects and the changes since 1.x.
 - `github.parse(json, type)` reads a payload with a client that you have already. It also reads your own types.
 
 ## Equality

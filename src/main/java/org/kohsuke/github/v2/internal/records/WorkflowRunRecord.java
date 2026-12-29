@@ -2,6 +2,8 @@
 package org.kohsuke.github.v2.internal.records;
 
 import java.time.Instant;
+import java.util.Collections;
+import java.util.List;
 
 /** Mirrors GitHub's {@code workflow-run} schema. */
 public record WorkflowRunRecord(
@@ -27,5 +29,11 @@ public record WorkflowRunRecord(
     UserSummaryRecord triggeringActor,
     RepositorySummaryRecord repository,
     RepositorySummaryRecord headRepository,
-    Long checkSuiteId) {
+    Long checkSuiteId,
+    HeadCommitRecord headCommit,
+    List<PullRequestSummaryRecord> pullRequests) {
+
+    public WorkflowRunRecord {
+        pullRequests = pullRequests == null ? null : Collections.unmodifiableList(pullRequests);
+    }
 }

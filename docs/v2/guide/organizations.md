@@ -48,7 +48,7 @@ for (GHMembership waiting : me.memberships().query(q -> q.state(GHMembershipStat
 for (GHRepositoryInvitation invitation : me.repositoryInvitations().items()) {
     me.repositoryInvitation(invitation.getId()).accept();
 }
-me.followedUser("octocat").follow();
+github.user("octocat").follow();
 GHKey key = me.keys().create("ssh-ed25519 AAAA", k -> k.title("laptop"));
 key.delete();
 ```
@@ -72,7 +72,7 @@ The invitations in the list have the verbs of the sender, `update` and `delete`.
 | `github.getMyTeams()`, `github.getMyOrganizations()` | `github.myself().teams()`, `github.myself().organizations()` |
 | `github.getMyInvitations()` | `github.myself().repositoryInvitations()` |
 | `membership.activate()` | `github.myself().membership("o").accept()` |
-| `user.follow()`, `user.unfollow()` | `github.myself().followedUser(login).follow()` and `unfollow()` |
+| `user.follow()`, `user.unfollow()` | the same on `github.user(login)`, and `checkFollowed()` |
 | `user.listFollows()` | `user.following()` |
 | `user.getKeys()`, `myself.getPublicKeys()` | `user.keys()`, `github.myself().keys()` |
 | `myself.getEmails2()` | `github.myself().emails()` |

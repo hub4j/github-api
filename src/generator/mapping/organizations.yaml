@@ -374,10 +374,13 @@ references:
       following: { to: GHFollowing, doc: "Gets the users whom this user follows." }
       keys: { to: GHUserKeys, doc: "Gets the public SSH keys. Everyone can see them." }
       organizations: { to: GHUserOrganizations, doc: "Gets the organizations of the user that everyone can see." }
+    actions:
+      checkFollowed: { doc: "Asks whether you follow the user.", operation: users/check-person-is-followed-by-authenticated, type: boolean, returns: "true if you do, false if you do not or the credentials do not allow access", endpoint: "endpoint().followed()" }
+      follow: { doc: "Follows the user.", operation: users/follow, endpoint: "endpoint().followed()" }
+      unfollow: { doc: "Stops following the user.", operation: users/unfollow, endpoint: "endpoint().followed()" }
   GHMyselfReference:
     nouns:
       emails: { to: GHEmails, doc: "Gets the email addresses." }
-      followedUser: { to: GHFollowedUserReference, doc: "Gets one user, to follow the user or to stop that.", key: "String login", value: "the login" }
       key: { to: GHKeyReference, doc: "Gets one public SSH key.", key: "long id", value: "the id" }
       keys: { to: GHMyKeys, doc: "Gets the public SSH keys." }
       membership: { to: GHMyMembershipReference, doc: "Gets the membership in one organization, which has the role.", key: "String organization", value: "the login of the organization" }
@@ -386,13 +389,6 @@ references:
       repositoryInvitation: { to: GHMyRepositoryInvitationReference, doc: "Gets one invitation to a repository, to accept or decline it.", key: "long id", value: "the id: see {@link GHRepositoryInvitation#getId()}" }
       repositoryInvitations: { to: GHMyRepositoryInvitations, doc: "Gets the invitations to repositories that wait for an answer." }
       teams: { to: GHMyTeams, doc: "Gets the teams of all organizations of the user." }
-  GHFollowedUserReference:
-    doc: "The address of a user whom the authenticated user follows or can follow."
-    noun: a user whom the authenticated user follows
-    exists: users/check-person-is-followed-by-authenticated
-    actions:
-      follow: { doc: "Follows the user.", operation: users/follow }
-      unfollow: { doc: "Stops following the user.", operation: users/unfollow }
   GHKeyReference:
     doc: "The address of a public SSH key of the authenticated user."
     noun: key
@@ -521,3 +517,7 @@ collections:
 
 omitted:
   GHOrganizationUpdateOptions.members_allowed_repository_creation_type: "GitHub is closing it down in favor of members_can_create_private_repositories and the like."
+
+# Operations that 1.x reaches and that need no mapping.
+settled:
+  orgs/list-security-manager-teams: "GitHub closes it down in favor of organization roles, and announced its end for January 2026."

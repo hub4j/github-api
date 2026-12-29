@@ -8,6 +8,7 @@ import org.kohsuke.github.v2.internal.records.CheckRunRecord;
 
 import java.net.URI;
 import java.time.Instant;
+import java.util.List;
 
 import javax.annotation.CheckForNull;
 
@@ -193,6 +194,17 @@ public class GHCheckRun extends GHCheckRunReference implements GHSnapshot {
     @CheckForNull
     public String getOutputTitle() {
         return get(data.output(), CheckRunRecord.Output::title);
+    }
+
+    /**
+     * Gets the open pull requests with the same commit and the same branch. GitHub sends only their ids, their numbers
+     * and their branches: for the rest, call {@code read()}. It sends none for a branch of a fork.
+     *
+     * @return the pull requests, in a list that cannot change, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public List<GHPullRequestSummary> getPullRequests() {
+        return map(data.pullRequests(), value -> new GHPullRequestSummary(root(), value));
     }
 
     /**

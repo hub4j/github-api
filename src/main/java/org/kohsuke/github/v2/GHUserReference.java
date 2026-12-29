@@ -14,12 +14,33 @@ public class GHUserReference extends GHReference {
     }
 
     /**
+     * Asks whether you follow the user. Sends one request.
+     *
+     * @return true if you do, false if you do not or the credentials do not allow access
+     * @see <a href=
+     *      "https://docs.github.com/rest/users/followers#check-if-a-person-is-followed-by-the-authenticated-user">GitHub's
+     *      documentation</a>
+     */
+    public boolean checkFollowed() {
+        return endpoint().followed().exists();
+    }
+
+    /**
      * Gets what the user did. If the user is yours, private events are there too. Sends no request.
      *
      * @return the events
      */
     public GHEvents events() {
         return new GHEvents(endpoint().child("events"));
+    }
+
+    /**
+     * Follows the user. Sends one request.
+     *
+     * @see <a href="https://docs.github.com/rest/users/followers#follow-a-user">GitHub's documentation</a>
+     */
+    public void follow() {
+        endpoint().followed().put(new RequestValues());
     }
 
     /**
@@ -136,6 +157,15 @@ public class GHUserReference extends GHReference {
      */
     public GHStarredRepositories starredRepositories() {
         return new GHStarredRepositories(endpoint().child("starred"));
+    }
+
+    /**
+     * Stops following the user. Sends one request.
+     *
+     * @see <a href="https://docs.github.com/rest/users/followers#unfollow-a-user">GitHub's documentation</a>
+     */
+    public void unfollow() {
+        endpoint().followed().delete();
     }
 
     /**

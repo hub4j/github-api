@@ -8,6 +8,7 @@ import org.kohsuke.github.v2.internal.records.WorkflowRunRecord;
 
 import java.net.URI;
 import java.time.Instant;
+import java.util.List;
 
 import javax.annotation.CheckForNull;
 
@@ -96,6 +97,17 @@ public class GHWorkflowRun extends GHWorkflowRunReference implements GHSnapshot 
     }
 
     /**
+     * Gets the commit with its message and its author. For the rest, read {@link #getHeadSha()} from
+     * {@link #getHeadRepository()}.
+     *
+     * @return the commit, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public GHHeadCommit getHeadCommit() {
+        return get(data.headCommit(), value -> new GHHeadCommit(value));
+    }
+
+    /**
      * Gets the repository of the commit, which can be a fork.
      *
      * @return the repository, or null if it was deleted
@@ -163,6 +175,18 @@ public class GHWorkflowRun extends GHWorkflowRunReference implements GHSnapshot 
     @CheckForNull
     public String getPath() {
         return data.path();
+    }
+
+    /**
+     * Gets the open pull requests with the same commit or the same branch. They need not be what started the run.
+     * GitHub sends only their ids, their numbers and their branches: for the rest, call {@code read()}. It sends none
+     * for a branch of a fork.
+     *
+     * @return the pull requests, in a list that cannot change, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public List<GHPullRequestSummary> getPullRequests() {
+        return map(data.pullRequests(), value -> new GHPullRequestSummary(root(), value));
     }
 
     /**

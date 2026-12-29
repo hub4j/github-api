@@ -27,7 +27,8 @@ If the library has no type for a payload, pass your own class or record.
 
 ## Notifications
 
-`gitHub.listNotifications()` was an iterator that never ended: it waited and asked again. In 2.x a list ends, and you decide when to ask again.
+`gitHub.listNotifications()` was an iterator that never ended: it waited and asked again. In 2.x a list ends, and `poll` waits for
+new ones.
 
 ```java
 Instant start = Instant.now();
@@ -38,7 +39,19 @@ for (GHThread thread : github.notifications().query(q -> q.participating(true)))
 github.notifications().markAsRead(o -> o.lastReadAt(start));    // leaves newer ones unread
 ```
 
-- Wait at least a minute between two requests. GitHub asks for that.
+To react to new notifications, wait for the next ones. GitHub wants a pause of a minute between two requests, and `await` respects it:
+
+```java
+Instant start = Instant.now();
+GHPending<GHNotificationUpdates> pending = github.notifications().poll(q -> q.since(start));
+while (true) {
+    GHNotificationUpdates updates = pending.await(Duration.ofDays(1));
+    updates.getNotifications().forEach(thread -> System.out.println(thread.getTitle()));
+    pending = updates.next();
+}
+```
+
+- [Waiting for GitHub](../user-guide.md#waiting-for-github) describes `GHPending`.
 - `repo.notifications()` has only those of one repository.
 - `read(true)` is now `all(true)`. `thread.isRead()` is `!thread.isUnread()`.
 - `getBoundIssue()` read the issue. `thread.issue()` sends nothing and gives a reference, or empty if the notification is about something else.
@@ -52,7 +65,7 @@ github.notifications().markAsRead(o -> o.lastReadAt(start));    // leaves newer 
 | `repo.subscribe(true, false)` | `repo.subscription().replace(o -> o.subscribed(true))` |
 | `repo.getSubscription()`, which can be null | `repo.subscription().readOptional()` |
 | `thread.subscribe(true, true)` | `thread.subscription().replace(o -> o.ignored(true))` |
-| `repo.star()`, `repo.unstar()` | the same |
+| `repo.star()`, `repo.unstar()` | the same, and `repo.checkStarred()` |
 | `repo.listStargazers2()` | `repo.stargazers().items()`, with the time of each star |
 | `repo.listStargazers()` | the same list: take `getUser()` |
 | `repo.listSubscribers()` | `repo.subscribers().items()` |

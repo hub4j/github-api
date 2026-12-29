@@ -1,5 +1,6 @@
 package org.kohsuke.github.generator;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.Test;
 
@@ -426,13 +427,14 @@ public class VerbGeneratorTest {
                 containsString("public List<GHLid> lids() { return List.of(endpoint().child(\"log\", \"lids\")"
                         + ".read(GHLid[].class, new RequestValues()));"));
 
-        String empty = ", emptyWhen: \"it is busy\" }";
-        code = action(weights + empty + ", " + lids + empty, "GHBoxReference");
-        assertThat(code, containsString("@return them, or empty if it is busy"));
+        String pending = ", pending: true }";
+        code = action(weights + pending + ", " + lids + pending, "GHBoxReference");
+        assertThat(code, containsString("@return them. See {@link GHPending} for how to wait."));
         assertThat(code,
-                containsString("public Optional<List<GHWeight>> weights() { return Optional.ofNullable(endpoint()"));
-        assertThat(code, containsString(").map(values -> map(List.of(values), value -> new GHWeight(value)));"));
-        assertThat(code, containsString(").map(values -> List.of(values));"));
+                containsString("public GHPending<List<GHWeight>> weights() { return endpoint().child(\"log\", "
+                        + "\"weights\").readPending(WeightRecord[].class, "
+                        + "answer -> map(List.of(answer), value -> new GHWeight(value)));"));
+        assertThat(code, containsString(".readPending(GHLid[].class, answer -> List.of(answer));"));
 
         checkDescriptionFails(READ + ", actions: { " + weights + " } }",
                 "PAGING",
@@ -841,8 +843,21 @@ public class VerbGeneratorTest {
         assertThat(files.get("GHTagsPage"),
                 containsString("(@JsonProperty(\"count\") long totalCount, @JsonProperty(\"boxes\") GHBox[] items)"));
 
-        assertThat(assertThrows(IllegalStateException.class, () -> types(yaml, paged)).getMessage(),
-                containsString("shelf/get has pages, so within needs the total"));
+        String untold = boxes.replace(", total: count } }", " }, total: false }");
+        files = types(untold, paged);
+        assertThat(files.get("GHTags"),
+                allOf(containsString("class GHTags extends GHCollection<GHBox> {"),
+                        containsString("public PagedQuery<GHBox> query("),
+                        containsString("super(endpoint.list(GHTagsPage.class, GHBox.class, new RequestValues()));")));
+        assertThat(files.get("GHTagsPage"), containsString("(@JsonProperty(\"boxes\") GHBox[] items)"));
+        for (String wrong : List.of(yaml, untold.replace("total: false", "total: true"))) {
+            assertThat(assertThrows(IllegalStateException.class, () -> types(wrong, paged)).getMessage(),
+                    containsString("shelf/get has pages, so within needs the total, or the list needs total: false"));
+        }
+        assertThat(
+                assertThrows(IllegalStateException.class, () -> types(boxes.replace("} }", "}, total: false }"), paged))
+                        .getMessage(),
+                containsString("shelf/get sends the total, so total is not needed"));
         assertThat(
                 assertThrows(IllegalStateException.class, () -> types(yaml.replace("item: GHTag", "item: GHBox")))
                         .getMessage(),
@@ -1177,6 +1192,82 @@ public class VerbGeneratorTest {
                 is("{\"type\":\"object\"}"));
     }
 
+    /**
+     * Each action of an event can send other old values, and the type has all of them. Some events have only one thing
+     * that can happen, and no action.
+     */
+    @Test
+    public void payloadsWithChanges() throws IOException {
+        String description = """
+                {"info": {"version": "x"}, "components": {"schemas": {
+                  "webhook-box-edited": {"properties": {
+                    "action": {"type": "string", "enum": ["edited"]},
+                    "owner": {"type": "string"},
+                    "state": {"type": "string", "enum": ["open", null]},
+                    "changes": {"properties": {"name": {"properties": {"from": {"type": "string"}}}}}}},
+                  "webhook-box-moved": {"properties": {
+                    "action": {"type": "string", "enum": ["moved"]},
+                    "owner": {"nullable": true},
+                    "changes": {"oneOf": [
+                      {"properties": {"place": {"$ref": "#/components/schemas/place"}}},
+                      {"properties": {"old_box": {"properties": {"id": {"type": "integer"}}}}}]}}},
+                  "webhook-ping": {"properties": {"zen": {"type": "string"},
+                    "parts": {"type": "array", "items": {"properties": {"size": {"type": "integer"}}}},
+                    "all": {"allOf": [{"properties": {"id": {"type": "integer"}}}]}}},
+                  "place": {"properties": {"from": {"type": "integer"}}}}}}
+                """;
+        String yaml = """
+                enums:
+                  GHState: { doc: "x", values: { OPEN: "x" } }
+                types:
+                  GHPayload:
+                    { doc: "x", schemas: [webhook-box-edited], record: PayloadRecord, reference: GHWebhookDelivery,
+                      address: "null", fields: { action: { name: getActionName, doc: "x", returns: "x", type: String } } }
+                  GHBoxPayload:
+                    doc: "x"
+                    schemas: [webhook-box-edited, webhook-box-moved]
+                    record: BoxPayloadRecord
+                    summary: GHPayload
+                    event: { name: box, actions: { EDITED: "x", MOVED: "x" } }
+                    fields:
+                      owner: { doc: "x", returns: "x" }
+                      state: { doc: "x", returns: "x", enum: GHState }
+                      changes:
+                        record: Changes
+                        recordDoc: "x"
+                        fields:
+                          name: { record: Name, recordDoc: "x", fields: { from: { name: getOldName, doc: "x", returns: "x" } } }
+                          place: { record: Place, recordDoc: "x", fields: { from: { name: getOldPlace, doc: "x", returns: "x" } } }
+                  GHPingPayload:
+                    { doc: "x", schemas: [webhook-ping], record: PingPayloadRecord, summary: GHPayload,
+                      event: { name: ping }, fields: { zen: { doc: "x", returns: "x" } } }
+                  GHPart:
+                    { doc: "x", schemas: [webhook-ping/parts], record: PartRecord,
+                      fields: { size: { doc: "x", returns: "x" } } }
+                """;
+        Mapping mapping = Mapping.parse(yaml);
+        JsonNode extract = OpenApi.extract(new ObjectMapper().readTree(description), mapping);
+        CodeGenerator generator = new CodeGenerator(new OpenApi(extract), mapping);
+        String box = generator.generate().get("GHBoxPayload");
+        assertThat(box, containsString("public String getOldName()"));
+        assertThat(box, containsString("public Integer getOldPlace()"));
+        assertThat("one variant says nothing about the owner", box, containsString("public String getOwner()"));
+        assertThat(generator.unmapped(), containsString("GHBoxPayload: changes.old_box\n"));
+        String place = "/schemas/webhook-box-moved/changes/properties/old_box";
+        assertThat("only what the mapping reaches into", extract.at(place).toString(), is("{\"type\":\"object\"}"));
+        assertThat(extract.at("/schemas/webhook-ping/all").toString(), is("{\"type\":\"object\"}"));
+
+        assertThat(generator.generate().get("GHPart"), containsString("public Integer getSize()"));
+        String ping = generator.generate().get("GHPingPayload");
+        assertThat(ping, containsString("return \"ping\";"));
+        assertThat(ping, not(containsString("Action")));
+        assertThat(
+                assertThrows(IllegalStateException.class,
+                        () -> types(yaml.replace("name: ping", "name: ping, actions: { SENT: \"x\" }"), description))
+                        .getMessage(),
+                containsString("ping has the actions []"));
+    }
+
     /** The bytes can have an address below the object. */
     @Test
     public void rawBelow() throws IOException {
@@ -1199,13 +1290,12 @@ public class VerbGeneratorTest {
     /** GitHub makes some files on request, and has nothing to send until they are ready. */
     @Test
     public void rawThatIsNotReady() throws IOException {
-        String code = generate(
-                READ + ", raw: { operation: boxes/get, doc: \"Reads it.\", emptyWhen: \"it is not ready\" }",
+        String code = generate(READ + ", raw: { operation: boxes/get, doc: \"Reads it.\", pending: true }",
                 "name: \"x\"",
                 "GHBoxReference");
-        assertThat(code, containsString("public <T> Optional<T> readRaw(InputStreamFunction<T> reader)"));
-        assertThat(code, containsString("endpoint().readRawOptional(null, reader);"));
-        assertThat(code, containsString("@return the result of the function, or empty if it is not ready"));
+        assertThat(code, containsString("public <T> GHPending<T> readRaw(InputStreamFunction<T> reader)"));
+        assertThat(code, containsString("endpoint().readRawPending(null, reader);"));
+        assertThat(code, containsString("@return the result of the function. See {@link GHPending} for how to wait."));
     }
 
     /** Some addresses only group others, and GitHub has nothing there. */

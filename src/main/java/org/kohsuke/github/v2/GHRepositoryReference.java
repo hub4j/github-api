@@ -138,6 +138,18 @@ public class GHRepositoryReference extends GHReference {
     }
 
     /**
+     * Asks whether you starred the repository. Sends one request.
+     *
+     * @return true if you did, false if you did not or the credentials do not allow access
+     * @see <a href=
+     *      "https://docs.github.com/rest/activity/starring#check-if-a-repository-is-starred-by-the-authenticated-user">GitHub's
+     *      documentation</a>
+     */
+    public boolean checkStarred() {
+        return endpoint().starred().exists();
+    }
+
+    /**
      * Gets the errors in the CODEOWNERS file of the default branch. Sends no request.
      *
      * @return the errors
@@ -395,7 +407,7 @@ public class GHRepositoryReference extends GHReference {
      * Asks GitHub for a software bill of materials (SBOM), which lists the dependencies of the repository. GitHub makes
      * it later and keeps it for up to a week. Sends one request.
      *
-     * @return the report, which can be not ready yet
+     * @return the address of the report
      * @see <a href=
      *      "https://docs.github.com/rest/dependency-graph/sboms#request-generation-of-a-software-bill-of-materials-sbom-for-a-repository">GitHub's
      *      documentation</a>

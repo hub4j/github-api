@@ -70,6 +70,16 @@ public class GitHubClient {
      */
     @FunctionalInterface
     public interface BodyHandler<T> extends FunctionThrows<GitHubConnectorResponse, T, IOException> {
+
+        /**
+         * Tells whether the handler reads the body of an answer with status 202. The client drops that body otherwise,
+         * because most of them say nothing.
+         *
+         * @return true to get the body
+         */
+        default boolean readsAccepted() {
+            return false;
+        }
     }
 
     /**
@@ -284,7 +294,8 @@ public class GitHubClient {
             @CheckForNull BodyHandler<T> handler) throws IOException {
         T body = null;
         if (handler != null) {
-            if (!shouldIgnoreBody(connectorResponse)) {
+            boolean accepted = connectorResponse.statusCode() == HTTP_ACCEPTED && handler.readsAccepted();
+            if (accepted || !shouldIgnoreBody(connectorResponse)) {
                 body = handler.apply(connectorResponse);
             }
         }

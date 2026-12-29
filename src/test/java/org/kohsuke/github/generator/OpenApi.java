@@ -156,6 +156,19 @@ final class OpenApi {
                         .orElseThrow(() -> new IllegalStateException("GitHub has no operation " + id)));
     }
 
+    /** Checks that the mapping turns to another description only for what it uses and the first one lacks. */
+    private static void checkDescriptions(JsonNode full, Mapping mapping, Set<String> used) {
+        Set<String> operations = Set.copyOf(full.path("paths").findValuesAsText("operationId"));
+        mapping.descriptions().keySet().forEach(name -> {
+            if (operations.contains(name) || full.at("/components/schemas").has(name)) {
+                throw new IllegalStateException("descriptions: " + name + " is in the first description too");
+            }
+            if (!used.contains(name)) {
+                throw new IllegalStateException("descriptions: the mapping does not use " + name);
+            }
+        });
+    }
+
     /** Gets what an operation sends if it works, by media type. */
     private static JsonNode content(JsonNode full, JsonNode operation) {
         JsonNode response = toMap(operation.path("responses")).entrySet()
@@ -169,13 +182,18 @@ final class OpenApi {
     }
 
     /**
-     * Drops the inside of an object. Each variant of an event repeats whole pull requests, and other types map them.
+     * Drops the inside of objects, except where the mapping reaches into them. Each variant of an event repeats whole
+     * pull requests, and other types map them.
      */
-    private static void hollow(JsonNode schema) {
-        JsonNode object = schema.path("items").has("properties") ? schema.get("items") : schema;
-        if (object.has("properties")) {
-            ((ObjectNode) object).removeAll().put("type", "object");
-        }
+    private static void hollow(String path, JsonNode properties, Set<String> reached) {
+        toMap(properties).forEach((name, schema) -> {
+            JsonNode object = item(schema);
+            if (reached.contains(path + "/" + name)) {
+                hollow(path + "/" + name, object.path("properties"), reached);
+            } else if (isObject(object)) {
+                ((ObjectNode) object).removeAll().put("type", "object");
+            }
+        });
     }
 
     /** Replaces references to schemas that the mapping reaches into, because the extract has only mapped schemas. */
@@ -187,6 +205,10 @@ final class OpenApi {
                 if (schema.has("items")) {
                     item = resolve(full, schema.get("items")).deepCopy();
                     schema.set("items", item);
+                }
+                if (!item.has("properties")) {
+                    ObjectNode all = properties(full, item); // one of several shapes, and the type has every field
+                    item.removeAll().set("properties", all);
                 }
                 properties.set(name, schema);
                 inline(full, (ObjectNode) item.get("properties"), field.fields());
@@ -255,6 +277,16 @@ final class OpenApi {
         return result;
     }
 
+    /** Collects the paths of the objects whose fields the mapping uses, such as {@code webhook-push/commits}. */
+    private static void reach(String path, Map<String, Mapping.Field> fields, Set<String> reached) {
+        reached.add(path);
+        fields.forEach((name, field) -> {
+            if (field.fields() != null) {
+                reach(path + "/" + name, field.fields(), reached);
+            }
+        });
+    }
+
     private static void removeExamples(JsonNode node) {
         if (node instanceof ObjectNode object && !object.path("example").has("type")) {
             object.remove(List.of("example", "examples"));
@@ -273,17 +305,50 @@ final class OpenApi {
         return node.has("$ref") ? resolve(full, full.at(node.get("$ref").asText().substring(1))) : node;
     }
 
+    /** Finds the description that has an operation or a schema: the first one, unless the mapping names another. */
+    private static JsonNode source(JsonNode full, Map<String, JsonNode> others, Mapping mapping, String name) {
+        String description = mapping.descriptions().get(name);
+        if (description == null) {
+            return full;
+        }
+        if (!others.containsKey(description)) {
+            throw new IllegalStateException(name + " is in the description " + description + ". Pass its path too");
+        }
+        return others.get(description);
+    }
+
     /**
-     * Takes the schemas and operations that the mapping names out of GitHub's description, which is too large to
+     * Puts the variants of one object together. A variant can know less than the others, such as only that it is null.
+     */
+    private static JsonNode union(JsonNode first, JsonNode second) {
+        if (first.has("properties") && second.has("properties")) {
+            ObjectNode both = first.deepCopy();
+            ObjectNode properties = both.putObject("properties");
+            properties.setAll((ObjectNode) first.get("properties"));
+            second.get("properties")
+                    .fields()
+                    .forEachRemaining(field -> properties.set(field.getKey(),
+                            properties.has(field.getKey())
+                                    ? union(properties.get(field.getKey()), field.getValue())
+                                    : field.getValue()));
+            return both;
+        }
+        return second.has("type") || second.has("$ref") || second.has("properties") ? second : first;
+    }
+
+    /**
+     * Takes the schemas and operations that the mapping names out of GitHub's descriptions, which are too large to
      * commit.
      *
      * @param full
-     *            the whole description
+     *            the whole description of github.com
+     * @param others
+     *            the descriptions of other products, by the names that the mapping uses
      * @param mapping
      *            the mapping
      * @return the part that {@link OpenApi} reads, in a fixed order
      */
-    static ObjectNode extract(JsonNode full, Mapping mapping) {
+    static ObjectNode extract(JsonNode full, Map<String, JsonNode> others, Mapping mapping) {
         ObjectNode result = new ObjectMapper().createObjectNode();
         result.put("version", full.at("/info/version").asText());
         ObjectNode schemas = result.putObject("schemas");
@@ -294,13 +359,11 @@ final class OpenApi {
                 .filter(t -> t.answer() == null)
                 .forEach(t -> t.schemas().stream().flatMap(OpenApi::parts).forEach(s -> names.add(s.split("/")[0])));
         names.forEach(name -> {
-            JsonNode schema = require(full.at("/components/schemas/" + name), name);
-            ObjectNode properties = properties(full, schema.has("items") ? schema.get("items") : schema);
+            JsonNode source = source(full, others, mapping, name);
+            JsonNode schema = require(source.at("/components/schemas/" + name), name);
+            ObjectNode properties = properties(source, schema.has("items") ? schema.get("items") : schema);
             if (properties.isEmpty() && schema.has("items")) {
                 properties.set("items", schema.get("items").deepCopy()); // a row of values without names
-            }
-            if (name.startsWith("webhook-")) {
-                properties.forEach(OpenApi::hollow);
             }
             schemas.set(name, properties);
         });
@@ -308,14 +371,25 @@ final class OpenApi {
                 .values()
                 .stream()
                 .filter(t -> t.answer() != null)
-                .forEach(t -> schemas.set(t.schemas().get(0), answer(full, t.answer())));
+                .forEach(t -> schemas.set(t.schemas().get(0),
+                        answer(source(full, others, mapping, t.answer()), t.answer())));
         mapping.types()
                 .values()
                 .forEach(t -> t.schemas()
                         .stream()
                         .flatMap(OpenApi::parts)
                         .filter(schema -> !schema.contains("/"))
-                        .forEach(schema -> inline(full, (ObjectNode) schemas.get(schema), t.fields())));
+                        .forEach(schema -> inline(
+                                source(full, others, mapping, t.answer() == null ? schema : t.answer()),
+                                (ObjectNode) schemas.get(schema),
+                                t.fields())));
+        Set<String> reached = new TreeSet<>();
+        mapping.types()
+                .values()
+                .forEach(t -> t.schemas().stream().flatMap(OpenApi::parts).forEach(s -> reach(s, t.fields(), reached)));
+        names.stream()
+                .filter(name -> name.startsWith("webhook-"))
+                .forEach(name -> hollow(name, schemas.get(name), reached));
         ObjectNode operations = result.putObject("operations");
         Set<String> ids = new TreeSet<>();
         mapping.options().values().forEach(o -> ids.addAll(o.operations()));
@@ -334,9 +408,18 @@ final class OpenApi {
                 .map(Mapping.Noun::operation)
                 .filter(Objects::nonNull)
                 .forEach(ids::add);
-        ids.forEach(id -> operations.set(id, operation(full, id)));
+        ids.forEach(id -> operations.set(id, operation(source(full, others, mapping, id), id)));
+        Set<String> used = new TreeSet<>(names);
+        used.addAll(ids);
+        mapping.types().values().stream().map(Mapping.Type::answer).filter(Objects::nonNull).forEach(used::add);
+        checkDescriptions(full, mapping, used);
         removeExamples(result);
         return result;
+    }
+
+    /** Takes everything from one description. */
+    static ObjectNode extract(JsonNode full, Mapping mapping) {
+        return extract(full, Map.of(), mapping);
     }
 
     static Map<String, JsonNode> toMap(JsonNode object) {
@@ -429,6 +512,20 @@ final class OpenApi {
             }
         });
         return names;
+    }
+
+    /**
+     * Gets the fields of each schema of a type, which has only fields that all of them have. The exception is a
+     * payload: its schemas are the actions of one event, and it has every field that one of them has.
+     */
+    List<Map<String, JsonNode>> schemas(Mapping.Type type) {
+        List<Map<String, JsonNode>> schemas = type.schemas().stream().map(schema -> fields(type, schema)).toList();
+        if (type.event() == null) {
+            return schemas;
+        }
+        Map<String, JsonNode> all = new TreeMap<>();
+        schemas.forEach(schema -> schema.forEach((name, field) -> all.merge(name, field, OpenApi::union)));
+        return List.of(all);
     }
 
     Map<String, JsonNode> values(String operation) {

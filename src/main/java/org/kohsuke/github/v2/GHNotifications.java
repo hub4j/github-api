@@ -56,6 +56,19 @@ public class GHNotifications extends GHCountedCollection<GHThread> {
     }
 
     /**
+     * Asks for notifications that are new or changed since a time. The result is ready when there is at least one, and
+     * leads to the next ones. Sends one request and does not wait.
+     *
+     * @param query
+     *            the filters, as a lambda or as {@link GHNotificationQuery}. Set {@code since}, or the first result has
+     *            all notifications that match.
+     * @return the notifications. See {@link GHPending} for how to wait
+     */
+    public GHPending<GHNotificationUpdates> poll(Consumer<GHNotificationQuery> query) {
+        return GHNotificationUpdates.poll(endpoint, GHOptions.fill(new GHNotificationQuery(), query));
+    }
+
+    /**
      * Gets the notifications that match. Sends no request: each page loads when you reach it. Later changes to the
      * query do not affect the result.
      *

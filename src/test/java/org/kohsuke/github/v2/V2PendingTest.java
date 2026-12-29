@@ -173,6 +173,19 @@ public class V2PendingTest extends V2TestBase {
         assertThat(next.await().getNotifications().get(0).getId(), is(2L));
     }
 
+    /** A later page that fails throws the same exception as the first page, so the caller catches one type. */
+    @Test
+    public void notificationsLaterPageFails() {
+        String first = "GET /notifications?all=true&since=2026-01-02T03%3A04%3A00Z";
+        answers.put(first, "[" + thread(2, "07") + "]");
+        answers.put("next of " + first, "/notifications?all=true&page=2");
+        statuses.put(first + "&page=2", 500);
+        bodies.put(first + "&page=2", "{'message':'Server Error'}");
+        HttpException problem = assertThrows(HttpException.class,
+                () -> gitHub.notifications().poll(q -> q.all(true).since(Instant.parse("2026-01-02T03:04:00Z"))));
+        assertThat(problem.getStatusCode(), is(500));
+    }
+
     /**
      * A caller can poll in a tight loop. The library sends at most one request per second, also after an error.
      *

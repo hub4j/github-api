@@ -171,6 +171,8 @@ final class GHEndpoint {
             return call.run();
         } catch (IOException e) {
             throw convert(e);
+        } catch (org.kohsuke.github.GHException e) {
+            throw convert(e);
         }
     }
 
@@ -192,6 +194,11 @@ final class GHEndpoint {
             }
         }
         return new GHException(e.getMessage(), e);
+    }
+
+    /** The paging code wraps the cause, which hides the status from the caller. */
+    static GHException convert(org.kohsuke.github.GHException e) {
+        return e.getCause() instanceof IOException cause ? convert(cause) : new GHException(e.getMessage(), e);
     }
 
     /** GitHub Enterprise Server has GraphQL beside the REST API, and the other servers have it below. */

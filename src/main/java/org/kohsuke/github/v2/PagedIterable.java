@@ -1,6 +1,5 @@
 package org.kohsuke.github.v2;
 
-import java.io.IOException;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -32,7 +31,7 @@ public class PagedIterable<T> implements Iterable<T> {
             try {
                 return pages.hasNext();
             } catch (org.kohsuke.github.GHException e) {
-                throw convert(e);
+                throw GHEndpoint.convert(e);
             }
         }
 
@@ -41,7 +40,7 @@ public class PagedIterable<T> implements Iterable<T> {
             try {
                 return pages.next();
             } catch (org.kohsuke.github.GHException e) {
-                throw convert(e);
+                throw GHEndpoint.convert(e);
             }
         }
     }
@@ -59,13 +58,6 @@ public class PagedIterable<T> implements Iterable<T> {
     public static <T> PagedIterable<T> of(@Nonnull Collection<? extends T> items) {
         List<T> copy = List.copyOf(items);
         return new PagedIterable<>(copy::iterator);
-    }
-
-    /** The paging code wraps the cause, which hides the status from the caller. */
-    private static GHException convert(org.kohsuke.github.GHException e) {
-        return e.getCause() instanceof IOException cause
-                ? GHEndpoint.convert(cause)
-                : new GHException(e.getMessage(), e);
     }
 
     private final Supplier<Iterator<T>> source;

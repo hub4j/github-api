@@ -186,6 +186,21 @@ public class Requester extends GitHubRequestBuilder<Requester> {
     }
 
     /**
+     * Sends the request and keeps the headers of the answer.
+     *
+     * @param <T>
+     *            the type of the body
+     * @param handler
+     *            reads the body
+     * @return the answer
+     * @throws IOException
+     *             if the request fails
+     */
+    public <T> GitHubResponse<T> fetchResponse(@Nonnull GitHubClient.BodyHandler<T> handler) throws IOException {
+        return client.sendRequest(this, handler);
+    }
+
+    /**
      * Response input stream. There are scenarios where direct stream reading is needed, however it is better to use
      * {@link #fetch(Class)} where possible.
      *
@@ -289,6 +304,19 @@ public class Requester extends GitHubRequestBuilder<Requester> {
             Consumer<R> itemInitializer) {
         GitHubRequest request = buildPagedRequest();
         return new PaginatedEndpoint<>(client, request, pageType, itemType, itemInitializer);
+    }
+
+    /**
+     * Prepares a list that GitHub sends as an array.
+     *
+     * @param <R>
+     *            the type of the items
+     * @param receiverType
+     *            the type of the array
+     * @return the pages and the items
+     */
+    public <R> PaginatedEndpoint<GitHubPage<R>, R> toPaginatedEndpoint(Class<R[]> receiverType) {
+        return PaginatedEndpoint.ofArrayEndpoint(client, buildPagedRequest(), receiverType, null);
     }
 
     private GitHubRequest buildPagedRequest() {

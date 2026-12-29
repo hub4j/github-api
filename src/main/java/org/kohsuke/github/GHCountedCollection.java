@@ -1,0 +1,27 @@
+package org.kohsuke.github;
+
+/**
+ * A collection whose total GitHub tells.
+ *
+ * @param <T>
+ *            the type of the items
+ */
+public abstract class GHCountedCollection<T> extends GHCollection<T> implements GHCounted {
+
+    private final CountedQuery<T> all;
+
+    GHCountedCollection(CountedQuery<T> all) {
+        super(all);
+        this.all = all;
+    }
+
+    /**
+     * Reads how many {@link #items()} there are. Sends one request for the smallest page, whatever the number of items.
+     *
+     * @return the number of items when GitHub answered
+     */
+    @Override
+    public long readTotalCount() {
+        return all.readTotalCount();
+    }
+}

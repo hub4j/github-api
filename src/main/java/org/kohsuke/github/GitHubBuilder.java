@@ -16,6 +16,7 @@ import java.util.Locale;
 import java.util.Map.Entry;
 import java.util.Properties;
 
+import javax.annotation.CheckForNull;
 import javax.annotation.Nonnull;
 
 // TODO: Auto-generated Javadoc
@@ -161,6 +162,10 @@ public class GitHubBuilder implements Cloneable {
 
     private GitHubConnector connector;
 
+    /** Null leaves the page size to GitHub. */
+    @CheckForNull
+    private Integer defaultPageSize = GHQuery.MAX_PAGE_SIZE;
+
     private GitHubRateLimitChecker rateLimitChecker = new GitHubRateLimitChecker();
 
     private GitHubRateLimitHandler rateLimitHandler = GitHubRateLimitHandler.WAIT;
@@ -191,7 +196,8 @@ public class GitHubBuilder implements Cloneable {
                 rateLimitHandler,
                 abuseLimitHandler,
                 rateLimitChecker,
-                authorizationProvider);
+                authorizationProvider,
+                defaultPageSize);
     }
 
     /**
@@ -265,6 +271,23 @@ public class GitHubBuilder implements Cloneable {
     }
 
     /**
+     * Sets how many items each request for a list loads, unless the query says otherwise. Without this, it is 100, the
+     * most that GitHub allows.
+     * <p>
+     * This applies only to collections, such as {@link GHRepositoryReference#labels()}. Methods that return a
+     * {@link PagedIterable} have their own {@link PagedIterable#withPageSize(int)}.
+     *
+     * @param size
+     *            from 1 to 100
+     * @return the GitHubBuilder
+     * @see #withoutDefaultPageSize()
+     */
+    public GitHubBuilder withDefaultPageSize(int size) {
+        this.defaultPageSize = GHQuery.checkPageSize(size);
+        return this;
+    }
+
+    /**
      * With endpoint GitHubBuilder.
      *
      * @param endpoint
@@ -312,6 +335,17 @@ public class GitHubBuilder implements Cloneable {
      */
     public GitHubBuilder withOAuthToken(String oauthToken, String user) {
         return withAuthorizationProvider(ImmutableAuthorizationProvider.fromOauthToken(oauthToken, user));
+    }
+
+    /**
+     * Leaves the page size to GitHub, which loads 30 items for most lists. A query can still set one.
+     *
+     * @return the GitHubBuilder
+     * @see #withDefaultPageSize(int)
+     */
+    public GitHubBuilder withoutDefaultPageSize() {
+        this.defaultPageSize = null;
+        return this;
     }
 
     /**

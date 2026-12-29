@@ -56,6 +56,7 @@ import static com.tngtech.archunit.core.domain.properties.HasParameterTypes.Pred
 import static com.tngtech.archunit.lang.conditions.ArchConditions.*;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.members;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
@@ -233,6 +234,34 @@ public class ArchTests {
     }
 
     /**
+     * Records hold the data and are not part of the API, so a change to a record must not be able to break callers.
+     */
+    @Test
+    public void testRecordsAreNotInTheApi() {
+        ArchCondition<JavaMember> exposeNoRecord = new ArchCondition<>("expose no internal record") {
+            @Override
+            public void check(JavaMember member, ConditionEvents events) {
+                Stream<JavaType> types = member instanceof JavaCodeUnit unit
+                        ? Stream.concat(Stream.of(unit.getReturnType()), unit.getParameterTypes().stream())
+                        : Stream.of(((JavaField) member).getType());
+                types.flatMap(type -> type.getAllInvolvedRawTypes().stream())
+                        .filter(type -> type.getPackageName().equals("org.kohsuke.github.internal.records"))
+                        .forEach(type -> events.add(SimpleConditionEvent.violated(member,
+                                member.getFullName() + " exposes " + type.getSimpleName())));
+            }
+        };
+        members().that()
+                .arePublic()
+                .or()
+                .areProtected()
+                .and()
+                .areDeclaredInClassesThat()
+                .resideOutsideOfPackage("org.kohsuke.github.internal..")
+                .should(exposeNoRecord)
+                .check(classFiles);
+    }
+
+    /**
      * Test naming conventions
      */
     @Test
@@ -304,6 +333,9 @@ public class ArchTests {
                 .and()
                 // reads the names of environment variables, not enums
                 .doNotHaveFullyQualifiedName(GitHubBuilder.class.getName())
+                .and()
+                // compares the names of owners and repositories, not enums
+                .doNotHaveFullyQualifiedName(GHEndpoint.class.getName())
                 .should(notUse(caseConversion))
                 .because("EnumUtils converts between enums and the values GitHub uses.");
 

@@ -13,8 +13,9 @@
  * that also knows the client.</li>
  * <li>The method sets the path, the arguments and the HTTP method, then calls one of the {@code fetch} methods or
  * {@code send()}. The builder creates an immutable {@link org.kohsuke.github.GitHubRequest}.</li>
- * <li>The client runs the {@link org.kohsuke.github.internal.GitHubRateLimitChecker}, adds the credentials and passes
- * the request to the {@link org.kohsuke.github.connector.GitHubConnector}.</li>
+ * <li>The client adds the credentials and the default headers. It then runs the
+ * {@link org.kohsuke.github.internal.GitHubRateLimitChecker} and passes the request to the
+ * {@link org.kohsuke.github.connector.GitHubConnector}.</li>
  * <li>The client handles redirects, expired tokens and rate limits, and sends the request again if needed. It turns an
  * error status into an exception.</li>
  * <li>{@link org.kohsuke.github.internal.GitHubResponse} parses the body into the requested type. It injects the

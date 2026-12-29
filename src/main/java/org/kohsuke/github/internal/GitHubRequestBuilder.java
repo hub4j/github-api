@@ -346,16 +346,16 @@ public class GitHubRequestBuilder<B extends GitHubRequestBuilder<B>> {
     }
 
     /**
-     * NOT FOR PUBLIC USE. Do not make this method public.
+     * Sets the full URL of the request. The URL must be encoded already, except for square brackets in its path.
      * <p>
-     * Sets the path component of api URL without URI encoding.
+     * The client sends its credentials to this URL, whatever the host. Pass only URLs that come from GitHub.
      * <p>
      * Should only be used when passing a literal URL field from a GHObject, such as {@link GHContent#refresh()} or when
      * needing to set query parameters on requests methods that don't usually have them, such as
      * {@link GHRelease#uploadAsset(String, InputStream, String)}.
      *
      * @param rawUrlPath
-     *            the content type
+     *            the full URL
      * @return the request builder
      */
     public B setRawUrlPath(@Nonnull String rawUrlPath) {

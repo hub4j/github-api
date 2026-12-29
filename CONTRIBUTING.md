@@ -10,6 +10,46 @@ If the following does not succeed, you will not pass the pull request checks.
 
 `mvn -D enable-ci clean install site "-Dsurefire.argLine=--add-opens java.base/java.net=ALL-UNNAMED"` 
 
+## Where code belongs
+
+| Package | Contents | Compatibility |
+|---|---|---|
+| `org.kohsuke.github` | Classes that applications use, such as `GitHub` and `GHRepository` | Public API |
+| `org.kohsuke.github.authorization`, `connector`, `extras`, `function` | Extension points and their implementations | Public API |
+| `org.kohsuke.github.internal` | The request engine, paging, and classes that only hold response data | None |
+
+The Javadoc of the `internal` package (`src/main/java/org/kohsuke/github/internal/package-info.java`) describes how
+requests and paging work.
+
+### Adding an internal class
+
+Put a new class in `internal` if applications have no reason to name it. Two kinds of class stay in the main package,
+package-private:
+
+* **Base classes of public classes**, such as `AbstractBuilder` and `GitHubInteractiveObject`. Applications call the
+  methods they define. The API check skips `internal`, so it would miss a breaking change to those methods.
+* **Classes that need package-private members of public classes**, such as `GHRepoHook`.
+
+Classes in `internal` cannot call package-private members of the main package. If the request engine needs one, add a
+method to `GitHubPackageAccess` that forwards to it. Do not make the member public for this.
+
+Do not add `internal` types to public or protected signatures of the public API. A few older classes have them, such as
+the `requester` field of `AbstractBuilder`.
+
+### Keeping compatibility
+
+`mvn verify` runs [japicmp](https://siom79.github.io/japicmp/), which compares the public API with the last release and
+fails on a breaking change. To change a public method, add the new one and mark the old one `@Deprecated`.
+
+`pom.xml` lists the exclusions. Add one only if applications could not have used the member, and say why in a comment.
+
+### Rules that tests enforce
+
+* `ArchTests` checks names, the use of Apache Commons, and case conversion. Use `EnumUtils` to convert between enums and
+  the values GitHub uses.
+* `AotIntegrationTest` fails if a new class is missing from the native image configuration. The failure message lists
+  the class and the files to edit.
+
 ## Using WireMock and Snapshots
 
 This project has started converting to using WireMock to stub out http responses instead of use live data.

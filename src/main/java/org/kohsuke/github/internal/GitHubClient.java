@@ -30,7 +30,6 @@ import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Logger;
 
@@ -117,12 +116,8 @@ public class GitHubClient {
     /** The Constant CONNECTION_ERROR_RETRIES. */
     private static final int DEFAULT_CONNECTION_ERROR_RETRIES = 2;
 
-    /** The Constant DEFAULT_MAXIMUM_RETRY_TIMEOUT_MILLIS. */
-    private static final int DEFAULT_MAXIMUM_RETRY_MILLIS = 100;
-    /** The Constant DEFAULT_MINIMUM_RETRY_TIMEOUT_MILLIS. */
-    private static final int DEFAULT_MINIMUM_RETRY_MILLIS = DEFAULT_MAXIMUM_RETRY_MILLIS;
     /**
-     * Users configure logging and retries with this name. It must not follow the class if the class moves.
+     * Users configure logging and the retry count with this name. It must not follow the class if the class moves.
      */
     private static final String CONFIGURATION_NAME = "org.kohsuke.github.GitHubClient";
 
@@ -328,36 +323,6 @@ public class GitHubClient {
     private static boolean isRedirecting(int statusCode) {
         return statusCode == HTTP_MOVED_PERM || statusCode == HTTP_MOVED_TEMP || statusCode == 303 || statusCode == 307
                 || statusCode == 308;
-    }
-
-    private static void logRetryConnectionError(IOException e, URL url, int retries) throws IOException {
-        // There are a range of connection errors where we want to wait a moment and just automatically retry
-
-        // WARNING: These are unsupported environment variables.
-        // The GitHubClient class is internal and may change at any time.
-        int minRetryInterval = Math.max(DEFAULT_MINIMUM_RETRY_MILLIS,
-                Integer.getInteger(CONFIGURATION_NAME + ".minRetryInterval", DEFAULT_MINIMUM_RETRY_MILLIS));
-        int maxRetryInterval = Math.max(DEFAULT_MAXIMUM_RETRY_MILLIS,
-                Integer.getInteger(CONFIGURATION_NAME + ".maxRetryInterval", DEFAULT_MAXIMUM_RETRY_MILLIS));
-
-        long sleepTime = maxRetryInterval <= minRetryInterval
-                ? minRetryInterval
-                : ThreadLocalRandom.current().nextLong(minRetryInterval, maxRetryInterval);
-
-        LOGGER.log(INFO,
-                () -> String.format(
-                        "(%s) %s while connecting to %s: '%s'. Sleeping %d milliseconds before retrying (%d retries remaining)",
-                        sendRequestTraceId.get(),
-                        e.getClass().toString(),
-                        url.toString(),
-                        e.getMessage(),
-                        sleepTime,
-                        retries));
-        try {
-            Thread.sleep(sleepTime);
-        } catch (InterruptedException ie) {
-            throw (IOException) new InterruptedIOException().initCause(e);
-        }
     }
 
     private static boolean shouldIgnoreBody(@Nonnull GitHubConnectorResponse connectorResponse) {

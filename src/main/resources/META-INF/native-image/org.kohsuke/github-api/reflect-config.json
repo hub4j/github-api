@@ -12837,7 +12837,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.AppFromManifestRecord",
@@ -12852,7 +12853,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.AppRecord",
@@ -12867,7 +12869,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ArtifactRecord",
@@ -12882,7 +12885,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ArtifactRecord$Run",
@@ -12897,7 +12901,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.AutoMergeRecord",
@@ -12912,7 +12917,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.AutolinkRecord",
@@ -12927,7 +12933,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.BlobRecord",
@@ -12942,7 +12949,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.BlobSummaryRecord",
@@ -12957,7 +12965,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.BranchProtectionRecord",
@@ -12972,7 +12981,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.BranchProtectionRecord$Switch",
@@ -12987,7 +12997,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.BranchRecord",
@@ -13002,7 +13013,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.BranchSyncRecord",
@@ -13017,7 +13029,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CheckRunPayloadRecord",
@@ -13032,7 +13045,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CheckRunPayloadRecord$RequestedAction",
@@ -13047,7 +13061,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CheckRunRecord",
@@ -13062,7 +13077,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CheckRunRecord$Output",
@@ -13077,7 +13093,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CheckRunRecord$Suite",
@@ -13092,7 +13109,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CheckSuitePayloadRecord",
@@ -13107,7 +13125,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CheckSuiteRecord",
@@ -13122,7 +13141,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CloneTrafficRecord",
@@ -13137,7 +13157,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CodeFrequencyRecord",
@@ -13152,7 +13173,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CodeOfConductRecord",
@@ -13167,7 +13189,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CodeScanningRuleRecord",
@@ -13182,7 +13205,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CodeScanningRuleRecord$Parameters",
@@ -13197,7 +13221,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CodeScanningRuleToolRecord",
@@ -13212,7 +13237,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CodeSearchResultRecord",
@@ -13227,7 +13253,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CodeownersErrorRecord",
@@ -13242,7 +13269,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CollaboratorPermissionRecord",
@@ -13257,7 +13285,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CollaboratorRecord",
@@ -13272,7 +13301,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CommitActivityRecord",
@@ -13287,7 +13317,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CommitCommentPayloadRecord",
@@ -13302,7 +13333,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CommitCommentRecord",
@@ -13317,7 +13349,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CommitFileRecord",
@@ -13332,7 +13365,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CommitRecord",
@@ -13347,7 +13381,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CommitRecord$Stats",
@@ -13362,7 +13397,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CommitSearchResultRecord",
@@ -13377,7 +13413,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CommitStatusRecord",
@@ -13392,7 +13429,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CommitSummaryRecord",
@@ -13407,7 +13445,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CommitSummaryRecord$GitCommit",
@@ -13422,7 +13461,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CommitSummaryRecord$Parent",
@@ -13437,7 +13477,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CommitSummaryRecord$Signature",
@@ -13452,7 +13493,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CommitSummaryRecord$Tree",
@@ -13467,7 +13509,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CommitVerificationRecord",
@@ -13482,7 +13525,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ComparisonRecord",
@@ -13497,7 +13541,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ContributorRecord",
@@ -13512,7 +13557,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ContributorStatsRecord",
@@ -13527,7 +13573,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ContributorWeekRecord",
@@ -13542,7 +13589,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.CreatePayloadRecord",
@@ -13557,7 +13605,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DeletePayloadRecord",
@@ -13572,7 +13621,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DeployKeyRecord",
@@ -13587,7 +13637,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DeploymentPayloadRecord",
@@ -13602,7 +13653,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DeploymentRecord",
@@ -13617,7 +13669,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DeploymentRuleRecord",
@@ -13632,7 +13685,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DeploymentRuleRecord$Parameters",
@@ -13647,7 +13701,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DeploymentStatusPayloadRecord",
@@ -13662,7 +13717,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DeploymentStatusRecord",
@@ -13677,7 +13733,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DeploymentSummaryRecord",
@@ -13692,7 +13749,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DiscussionCommentPayloadRecord",
@@ -13707,7 +13765,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DiscussionCommentPayloadRecord$Changes",
@@ -13722,7 +13781,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DiscussionCommentPayloadRecord$OldText",
@@ -13737,7 +13797,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DiscussionPayloadRecord",
@@ -13752,7 +13813,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DiscussionPayloadRecord$Changes",
@@ -13767,7 +13829,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DiscussionPayloadRecord$OldCategory",
@@ -13782,7 +13845,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.DiscussionPayloadRecord$OldText",
@@ -13797,7 +13861,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.EmailRecord",
@@ -13812,7 +13877,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.EventInfoRecord",
@@ -13827,7 +13893,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.EventInfoRecord$Repository",
@@ -13842,7 +13909,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ExternalGroupMemberRecord",
@@ -13857,7 +13925,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ExternalGroupRecord",
@@ -13872,7 +13941,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ExternalGroupSummaryRecord",
@@ -13887,7 +13957,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ExternalGroupTeamRecord",
@@ -13902,7 +13973,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.FileChangeRecord",
@@ -13917,7 +13989,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.FileChangeRecord$Commit",
@@ -13932,7 +14005,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.FileRecord",
@@ -13947,7 +14021,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.FileSummaryRecord",
@@ -13962,7 +14037,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ForkPayloadRecord",
@@ -13977,7 +14053,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.GistFileRecord",
@@ -13992,7 +14069,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.GistRecord",
@@ -14007,7 +14085,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.GistSummaryRecord",
@@ -14022,7 +14101,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.GitCommitRecord",
@@ -14037,7 +14117,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.GitCommitRecord$Parent",
@@ -14052,7 +14133,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.GitCommitRecord$Signature",
@@ -14067,7 +14149,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.GitCommitRecord$Tree",
@@ -14082,7 +14165,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.HeadCommitRecord",
@@ -14097,7 +14181,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.HeadCommitRecord$Signature",
@@ -14112,7 +14197,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.HookRecord",
@@ -14127,7 +14213,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.HookRecord$Config",
@@ -14142,7 +14229,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.InstallationPayloadRecord",
@@ -14157,7 +14245,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.InstallationRecord",
@@ -14172,7 +14261,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.InstallationRepositoriesPayloadRecord",
@@ -14187,7 +14277,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.InstallationRequestRecord",
@@ -14202,7 +14293,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.InstallationTokenRecord",
@@ -14217,7 +14309,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueAssignmentEventRecord",
@@ -14232,7 +14325,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueCommentPayloadRecord",
@@ -14247,7 +14341,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueCommentPayloadRecord$Changes",
@@ -14262,7 +14357,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueCommentPayloadRecord$OldText",
@@ -14277,7 +14373,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueCommentRecord",
@@ -14292,7 +14389,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueCommentRecord$Minimized",
@@ -14307,7 +14405,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueDependenciesRecord",
@@ -14322,7 +14421,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueEventRecord",
@@ -14337,7 +14437,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueLabelEventRecord",
@@ -14352,7 +14453,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueLabelEventRecord$Label",
@@ -14367,7 +14469,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueLockEventRecord",
@@ -14382,7 +14485,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueMilestoneEventRecord",
@@ -14397,7 +14501,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueMilestoneEventRecord$Milestone",
@@ -14412,7 +14517,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssuePayloadRecord",
@@ -14427,7 +14533,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssuePayloadRecord$Changes",
@@ -14442,7 +14549,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssuePayloadRecord$OldState",
@@ -14457,7 +14565,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssuePayloadRecord$OldStateReason",
@@ -14472,7 +14581,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssuePayloadRecord$OldText",
@@ -14487,7 +14597,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueRecord",
@@ -14502,7 +14613,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueRecord$PullRequestLink",
@@ -14517,7 +14629,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueRenameEventRecord",
@@ -14532,7 +14645,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueRenameEventRecord$Rename",
@@ -14547,7 +14661,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueReviewDismissalEventRecord",
@@ -14562,7 +14677,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueReviewDismissalEventRecord$DismissedReview",
@@ -14577,7 +14693,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueReviewRequestEventRecord",
@@ -14592,7 +14709,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueTypeEventRecord",
@@ -14607,7 +14725,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueTypeEventRecord$IssueType",
@@ -14622,7 +14741,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.IssueTypeRecord",
@@ -14637,7 +14757,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.KeyRecord",
@@ -14652,7 +14773,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.LabelPayloadRecord",
@@ -14667,7 +14789,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.LabelPayloadRecord$Changes",
@@ -14682,7 +14805,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.LabelPayloadRecord$OldText",
@@ -14697,7 +14821,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.LabelRecord",
@@ -14712,7 +14837,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.LicenseFileRecord",
@@ -14727,7 +14853,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.LicenseRecord",
@@ -14742,7 +14869,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.LicenseSummaryRecord",
@@ -14757,7 +14885,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MarketplaceAccountPurchaseRecord",
@@ -14772,7 +14901,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MarketplaceAccountRecord",
@@ -14787,7 +14917,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MarketplaceAccountSummaryRecord",
@@ -14802,7 +14933,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MarketplacePendingChangeRecord",
@@ -14817,7 +14949,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MarketplacePlanRecord",
@@ -14832,7 +14965,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MemberPayloadRecord",
@@ -14847,7 +14981,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MemberPayloadRecord$Changes",
@@ -14862,7 +14997,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MemberPayloadRecord$Permission",
@@ -14877,7 +15013,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MemberPayloadRecord$Role",
@@ -14892,7 +15029,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MembershipPayloadRecord",
@@ -14907,7 +15045,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MembershipRecord",
@@ -14922,7 +15061,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MembershipRecord$Permissions",
@@ -14937,7 +15077,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MergeQueueRuleRecord",
@@ -14952,7 +15093,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MergeQueueRuleRecord$Parameters",
@@ -14967,7 +15109,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MergeResultRecord",
@@ -14982,7 +15125,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MetaDomainsRecord",
@@ -14997,7 +15141,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MetaDomainsRecord$ActionsInbound",
@@ -15012,7 +15157,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MetaDomainsRecord$ArtifactAttestations",
@@ -15027,7 +15173,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MetaRecord",
@@ -15042,7 +15189,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MilestonePayloadRecord",
@@ -15057,7 +15205,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MilestonePayloadRecord$Changes",
@@ -15072,7 +15221,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MilestonePayloadRecord$OldText",
@@ -15087,7 +15237,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MilestoneRecord",
@@ -15102,7 +15253,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.MyMarketplacePurchaseRecord",
@@ -15117,7 +15269,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.NotificationRecord",
@@ -15132,7 +15285,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.NotificationRecord$Subject",
@@ -15147,7 +15301,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.NotificationSubscriptionRecord",
@@ -15162,7 +15317,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.OrganizationPlanRecord",
@@ -15177,7 +15333,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.OrganizationRecord",
@@ -15192,7 +15349,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.OrganizationSummaryRecord",
@@ -15207,7 +15365,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ParticipationRecord",
@@ -15222,7 +15381,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PatternRuleRecord",
@@ -15237,7 +15397,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PatternRuleRecord$Parameters",
@@ -15252,7 +15413,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PayloadRecord",
@@ -15267,7 +15429,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PingPayloadRecord",
@@ -15282,7 +15445,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ProjectsV2ItemPayloadRecord",
@@ -15297,7 +15461,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ProjectsV2ItemPayloadRecord$Changes",
@@ -15312,7 +15477,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ProjectsV2ItemPayloadRecord$FieldValue",
@@ -15327,7 +15493,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ProjectsV2ItemPayloadRecord$Texts",
@@ -15342,7 +15509,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ProjectsV2ItemPayloadRecord$Times",
@@ -15357,7 +15525,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ProjectsV2ItemRecord",
@@ -15372,7 +15541,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PublicPayloadRecord",
@@ -15387,7 +15557,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestPayloadRecord",
@@ -15402,7 +15573,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestPayloadRecord$Changes",
@@ -15417,7 +15589,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestPayloadRecord$OldBase",
@@ -15432,7 +15605,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestPayloadRecord$OldText",
@@ -15447,7 +15621,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestRecord",
@@ -15462,7 +15637,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestReviewCommentPayloadRecord",
@@ -15477,7 +15653,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestReviewCommentPayloadRecord$Changes",
@@ -15492,7 +15669,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestReviewCommentPayloadRecord$OldText",
@@ -15507,7 +15685,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestReviewCommentRecord",
@@ -15522,7 +15701,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestReviewCommentSummaryRecord",
@@ -15537,7 +15717,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestReviewPayloadRecord",
@@ -15552,7 +15733,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestReviewPayloadRecord$Changes",
@@ -15567,7 +15749,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestReviewPayloadRecord$OldText",
@@ -15582,7 +15765,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestReviewRecord",
@@ -15597,7 +15781,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestRuleActorRecord",
@@ -15612,7 +15797,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestRuleRecord",
@@ -15627,7 +15813,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestRuleRecord$DismissalRestriction",
@@ -15642,7 +15829,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestRuleRecord$Parameters",
@@ -15657,7 +15845,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestRuleReviewerRecord",
@@ -15672,7 +15861,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestRuleReviewerRecord$Reviewer",
@@ -15687,7 +15877,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PullRequestSummaryRecord",
@@ -15702,7 +15893,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PunchCardItemRecord",
@@ -15717,7 +15909,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PushCommitRecord",
@@ -15732,7 +15925,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PushCommitRecord$Signature",
@@ -15747,7 +15941,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PushPayloadRecord",
@@ -15762,7 +15957,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.PushPayloadRecord$Pusher",
@@ -15777,7 +15973,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RateLimitRecord",
@@ -15792,7 +15989,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RateLimitRecord$Resources",
@@ -15807,7 +16005,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RateLimitResourceRecord",
@@ -15822,7 +16021,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ReactionCountsRecord",
@@ -15837,7 +16037,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ReactionRecord",
@@ -15852,7 +16053,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RefRecord",
@@ -15867,7 +16069,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RefRecord$Target",
@@ -15882,7 +16085,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ReleaseAssetRecord",
@@ -15897,7 +16101,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ReleasePayloadRecord",
@@ -15912,7 +16117,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ReleasePayloadRecord$Changes",
@@ -15927,7 +16133,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ReleasePayloadRecord$NewFlag",
@@ -15942,7 +16149,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ReleasePayloadRecord$OldText",
@@ -15957,7 +16165,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ReleaseRecord",
@@ -15972,7 +16181,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryBranchRecord",
@@ -15987,7 +16197,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryBranchRecord$Commit",
@@ -16002,7 +16213,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryDiscussionCategoryRecord",
@@ -16017,7 +16229,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryDiscussionCommentRecord",
@@ -16032,7 +16245,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryDiscussionRecord",
@@ -16047,7 +16261,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryInvitationRecord",
@@ -16062,7 +16277,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryPayloadRecord",
@@ -16077,7 +16293,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryPayloadRecord$Changes",
@@ -16092,7 +16309,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryPayloadRecord$OldOwner",
@@ -16107,7 +16325,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryPayloadRecord$OldRepository",
@@ -16122,7 +16341,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryPayloadRecord$OldText",
@@ -16137,7 +16357,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryPayloadRecord$OldTopics",
@@ -16152,7 +16373,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryPayloadRecord$OwnerChange",
@@ -16167,7 +16389,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryPermissionsRecord",
@@ -16182,7 +16405,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryPublicKeyRecord",
@@ -16197,7 +16421,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryRecord",
@@ -16212,7 +16437,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryRuleRecord",
@@ -16227,7 +16453,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositorySecretRecord",
@@ -16242,7 +16469,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositorySubscriptionRecord",
@@ -16257,7 +16485,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositorySummaryRecord",
@@ -16272,7 +16501,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryVariableRecord",
@@ -16287,7 +16517,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ReviewProtectionRecord",
@@ -16302,7 +16533,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.SbomExternalReferenceRecord",
@@ -16317,7 +16549,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.SbomPackageRecord",
@@ -16332,7 +16565,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.SbomRecord",
@@ -16347,7 +16581,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.SbomRecord$CreationInfo",
@@ -16362,7 +16597,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.SbomRelationshipRecord",
@@ -16377,7 +16613,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.SbomReportRecord",
@@ -16392,7 +16629,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.SignatureProtectionRecord",
@@ -16407,7 +16645,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.StarPayloadRecord",
@@ -16422,7 +16661,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.StargazerRecord",
@@ -16437,7 +16677,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.StatusCheckProtectionRecord",
@@ -16452,7 +16693,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.StatusCheckRecord",
@@ -16467,7 +16709,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.StatusCheckRuleCheckRecord",
@@ -16482,7 +16725,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.StatusCheckRuleRecord",
@@ -16497,7 +16741,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.StatusCheckRuleRecord$Parameters",
@@ -16512,7 +16757,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.StatusPayloadRecord",
@@ -16527,7 +16773,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.SubIssuesRecord",
@@ -16542,7 +16789,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TagObjectRecord",
@@ -16557,7 +16805,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TagObjectRecord$Tagger",
@@ -16572,7 +16821,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TagObjectRecord$Target",
@@ -16587,7 +16837,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TagRecord",
@@ -16602,7 +16853,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TagRecord$Commit",
@@ -16617,7 +16869,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TeamAddPayloadRecord",
@@ -16632,7 +16885,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TeamMemberRecord",
@@ -16647,7 +16901,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TeamMembershipRecord",
@@ -16662,7 +16917,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TeamPayloadRecord",
@@ -16677,7 +16933,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TeamPayloadRecord$Changes",
@@ -16692,7 +16949,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TeamPayloadRecord$OldPermissions",
@@ -16707,7 +16965,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TeamPayloadRecord$OldText",
@@ -16722,7 +16981,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TeamPayloadRecord$RepositoryChange",
@@ -16737,7 +16997,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TeamRecord",
@@ -16752,7 +17013,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TeamSummaryRecord",
@@ -16767,7 +17029,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineAssignmentRecord",
@@ -16782,7 +17045,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineCommentRecord",
@@ -16797,7 +17061,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineCommitRecord",
@@ -16812,7 +17077,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineCommitRecord$Person",
@@ -16827,7 +17093,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineCrossReferenceRecord",
@@ -16842,7 +17109,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineCrossReferenceRecord$Source",
@@ -16857,7 +17125,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineEventRecord",
@@ -16872,7 +17141,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineItemRecord",
@@ -16887,7 +17157,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineLabelChangeRecord",
@@ -16902,7 +17173,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineLabelChangeRecord$Label",
@@ -16917,7 +17189,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineMilestoneChangeRecord",
@@ -16932,7 +17205,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineMilestoneChangeRecord$Milestone",
@@ -16947,7 +17221,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineRenameRecord",
@@ -16962,7 +17237,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineRenameRecord$Rename",
@@ -16977,7 +17253,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineReviewRecord",
@@ -16992,7 +17269,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineReviewRequestRecord",
@@ -17007,7 +17285,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TimelineStateChangeRecord",
@@ -17022,7 +17301,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TopicsRecord",
@@ -17037,7 +17317,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TrafficCountRecord",
@@ -17052,7 +17333,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TrafficPathRecord",
@@ -17067,7 +17349,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TrafficReferrerRecord",
@@ -17082,7 +17365,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TreeEntryRecord",
@@ -17097,7 +17381,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.TreeRecord",
@@ -17112,7 +17397,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.UpdateRuleRecord",
@@ -17127,7 +17413,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.UpdateRuleRecord$Parameters",
@@ -17142,7 +17429,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.UserKeyRecord",
@@ -17157,7 +17445,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.UserPlanRecord",
@@ -17172,7 +17461,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.UserRecord",
@@ -17187,7 +17477,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.UserSummaryRecord",
@@ -17202,7 +17493,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.ViewTrafficRecord",
@@ -17217,7 +17509,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.WorkflowDispatchPayloadRecord",
@@ -17232,7 +17525,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.WorkflowDispatchRecord",
@@ -17247,7 +17541,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.WorkflowJobPayloadRecord",
@@ -17262,7 +17557,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.WorkflowJobRecord",
@@ -17277,7 +17573,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.WorkflowRecord",
@@ -17292,7 +17589,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.WorkflowRuleFileRecord",
@@ -17307,7 +17605,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.WorkflowRuleRecord",
@@ -17322,7 +17621,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.WorkflowRuleRecord$Parameters",
@@ -17337,7 +17637,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.WorkflowRunPayloadRecord",
@@ -17352,7 +17653,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.WorkflowRunRecord",
@@ -17367,7 +17669,8 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.WorkflowStepRecord",
@@ -17382,6 +17685,7 @@
     "allPublicMethods": true,
     "allDeclaredMethods": true,
     "allPublicClasses": true,
-    "allDeclaredClasses": true
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
   }
 ]

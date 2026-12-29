@@ -752,6 +752,9 @@ final class CodeGenerator {
 
     private static final Set<String> KEYWORDS = Set.of("private", "default", "public", "protected", "package");
 
+    /** The records of the 2.x API. A native image reads their components, so their entries list all of them. */
+    static final String RECORDS_PACKAGE = "org.kohsuke.github.v2.internal.records.";
+
     /**
      * Writes the generated files.
      *
@@ -946,7 +949,6 @@ final class CodeGenerator {
                 ? "can" + capitalize(name.replaceFirst("Can(?=[A-Z])", ""))
                 : "is" + capitalize(name);
     }
-
     static String javadoc(String text, String... tags) {
         return "/**\n * " + text + "\n" + (tags.length == 0 ? "" : " *\n")
                 + Pattern.compile("^", Pattern.MULTILINE)
@@ -955,6 +957,7 @@ final class CodeGenerator {
                         .replaceFirst("^ \\* $", "")
                 + (tags.length == 0 ? "" : "\n") + " */\n";
     }
+
     /** Finds where a generated file goes, from its package. */
     static Path path(Map.Entry<String, String> file) {
         String below = packageOf(file.getValue()).substring(PACKAGE.length())
@@ -1233,9 +1236,11 @@ final class CodeGenerator {
                 entries.add("  {\n    \"name\": \"" + name + "\"" + text + "\n  }");
             }
         }
+        String recordFlags = flags + ",\n    \"allRecordComponents\": true";
         for (Map.Entry<String, Boolean> name : names.entrySet()) {
             if (name.getValue()) {
-                entries.add("  {\n    \"name\": \"" + name.getKey() + "\"" + flags + "\n  }");
+                String entryFlags = name.getKey().startsWith(RECORDS_PACKAGE) ? recordFlags : flags;
+                entries.add("  {\n    \"name\": \"" + name.getKey() + "\"" + entryFlags + "\n  }");
             }
         }
         return "[\n" + String.join(",\n", entries) + "\n]\n";

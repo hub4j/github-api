@@ -1,14 +1,17 @@
 package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.kohsuke.github.internal.GitHubClient;
 
 import java.net.URI;
 import java.util.Base64;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 import javax.annotation.CheckForNull;
@@ -21,6 +24,15 @@ import javax.annotation.CheckForNull;
  * {@code comments()} do not either.
  */
 public abstract class GHReference {
+
+    /** The fields of a record, with the names that GitHub uses. Two records of different types have the same names. */
+    private static JsonNode fields(Record record) {
+        return GitHub.offline().parse(toJson(record), JsonNode.class);
+    }
+
+    private static boolean missing(JsonNode value) {
+        return value.isNull() || value.isMissingNode() || value.isArray() && value.isEmpty();
+    }
 
     /**
      * Decodes the content of a file.
@@ -77,28 +89,66 @@ public abstract class GHReference {
     }
 
     /**
-     * Compares content. Two snapshots are equal when their records are equal, so two objects read from GitHub with the
-     * same values are equal, even if they were read at different times. A reference has no record, so it equals only
-     * itself. A summary and a full object are never equal, because their records have different types. To compare
-     * addresses, use {@link #sameAddress(GHReference)}.
+     * Compares the fields that both objects have, like {@code ==} in JavaScript. The addresses must be the same. For
+     * each field that both objects have a value for, the values must be equal. A field that is null on one side is
+     * missing there, and so is an empty list. A reference has no fields, so it corresponds to any object at its
+     * address.
+     * <p>
+     * This is a comparison for code, not for sets or maps. It is not transitive. It does not use {@link #hashCode()},
+     * and it does not change what {@link #hashCode()} returns, which is based only on the address and the record, as
+     * for {@link #equals(Object)}.
+     *
+     * @param other
+     *            the reference to compare with, or null
+     * @return true if the addresses are the same and no field that both have is different
+     */
+    public final boolean correspondsTo(@CheckForNull GHReference other) {
+        if (other == null || !isAddressEqual(other)) {
+            return false;
+        }
+        Record mine = record();
+        Record theirs = other.record();
+        if (mine == null || theirs == null) {
+            return true;
+        }
+        JsonNode right = fields(theirs);
+        Iterator<Map.Entry<String, JsonNode>> left = fields(mine).fields();
+        while (left.hasNext()) {
+            Map.Entry<String, JsonNode> field = left.next();
+            JsonNode value = right.path(field.getKey());
+            if (!missing(field.getValue()) && !missing(value) && !field.getValue().equals(value)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Compares the address and the data. Two objects are equal when they have the same address and the same record. A
+     * reference has no record, so it equals another reference at the same address, and it never equals an object that
+     * has data. A summary never equals a full object, because their records have different types. Use this for sets and
+     * maps. Use {@link #correspondsTo(GHReference)} to compare only the fields that both objects have.
      */
     @Override
     public final boolean equals(Object o) {
         if (this == o) {
             return true;
         }
+        if (!(o instanceof GHReference) || !isAddressEqual((GHReference) o)) {
+            return false;
+        }
         Record mine = record();
-        return mine != null && o instanceof GHReference && mine.equals(((GHReference) o).record());
+        Record theirs = ((GHReference) o).record();
+        return mine == null ? theirs == null : mine.equals(theirs);
     }
 
     /**
-     * Gets the hash code of the record, which agrees with {@link #equals(Object)}. A reference has no record, so its
-     * hash code is its identity.
+     * Gets the hash code of the address and the record, which agrees with {@link #equals(Object)}. It does not use
+     * {@link #correspondsTo(GHReference)}.
      */
     @Override
     public final int hashCode() {
-        Record mine = record();
-        return mine == null ? System.identityHashCode(this) : mine.hashCode();
+        return Objects.hash(endpoint, record());
     }
 
     /**
@@ -109,7 +159,7 @@ public abstract class GHReference {
      *            the reference to compare with, or null
      * @return true if both have an address and it is the same
      */
-    public final boolean sameAddress(@CheckForNull GHReference other) {
+    public final boolean isAddressEqual(@CheckForNull GHReference other) {
         return other != null && endpoint != null && endpoint.equals(other.endpoint);
     }
 

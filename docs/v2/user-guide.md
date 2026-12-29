@@ -426,18 +426,22 @@ payload.connect(github).getRepository().issue(42).comments().create("Thanks");
 
 ## Equality
 
-`equals` compares content: two objects are equal when GitHub sent the same values for them. A summary is never equal to its full object,
-and a reference is never equal to the object read from it. To compare addresses, use `sameAddress`:
+`equals` is strict: two objects are equal when they have the same address and the same data. A summary is never equal to its full object,
+and a reference is never equal to the object read from it. `correspondsTo` compares only the fields that both objects have, so a reference,
+a summary and a full object of one issue correspond. To compare addresses, use `isAddressEqual`:
 
 ```java
 GHPullRequest before = repo.pullRequest(5).read();
 GHPullRequest after = before.read();
-boolean unchanged = before.equals(after);                       // true: GitHub sent the same values
-boolean sameAddress = repo.pullRequest(5).sameAddress(before);  // true: the same pull request
+boolean unchanged = before.equals(after);                          // true: the same address and the same data
+boolean sameAddress = repo.pullRequest(5).isAddressEqual(before);  // true: the same pull request
+boolean soft = repo.pullRequest(5).correspondsTo(before);             // true: every field both have is equal
 ```
 
-A set keeps one object for each content. A set of references keeps every reference, so use `sameAddress` to remove the duplicates of
-an address. After a rename, the old object and the new one are not equal, because their values differ.
+Use `equals` for sets and maps. `correspondsTo` is for comparing in code: it is not transitive, and it does not change `hashCode`, so do not
+put objects in a set or a map by `correspondsTo`.
+
+After a rename, the old object and the new one are not equal, because their values differ.
 
 `repo.latestRelease()` and `repo.workflow("ci.yml")` do not have the same address as what `read()` returns for them, because GitHub
 sends the address with the id.

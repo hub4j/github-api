@@ -58,7 +58,7 @@ abstract class V2TestBase {
             + "'owner':{'id':2,'login':'o','type':'Organization'}";
 
     /** Matches an object whose address is the address of the expected reference, whatever its content. */
-    static Matcher<GHReference> sameAddressAs(GHReference expected) {
+    static Matcher<GHReference> isAddressEqualTo(GHReference expected) {
         return new TypeSafeMatcher<GHReference>() {
             @Override
             public void describeTo(Description description) {
@@ -67,7 +67,7 @@ abstract class V2TestBase {
 
             @Override
             protected boolean matchesSafely(GHReference item) {
-                return item.sameAddress(expected);
+                return item.isAddressEqual(expected);
             }
         };
     }

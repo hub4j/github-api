@@ -121,7 +121,7 @@ public class V2ApiTest extends V2TestBase {
         assertThat(comment.getCreatedAt(), notNullValue());
         assertThat(comment.getUpdatedAt(), nullValue());
         assertThat(comment.getNodeId(), is("IC_9"));
-        assertThat(comment, sameAddressAs(pull.comment(9)));
+        assertThat(comment, isAddressEqualTo(pull.comment(9)));
         assertThat(pull.comments().query(q -> q.since(Instant.parse("2026-01-02T03:04:05Z"))).toList(),
                 contains(comment));
         comment.read();
@@ -145,7 +145,7 @@ public class V2ApiTest extends V2TestBase {
         GHWorkflowRunAttempt first = run.attempt(1).read();
         assertThat(run.getConclusion(), is(GHWorkflowConclusion.STARTUP_FAILURE));
         assertThat(first, not((Object) run));
-        assertThat(first, sameAddressAs(run.attempt(1)));
+        assertThat(first, isAddressEqualTo(run.attempt(1)));
         assertThat("still the first attempt", first.read().getRunAttempt(), is(1));
         assertThat(run.read().getRunAttempt(), is(2));
     }
@@ -184,8 +184,8 @@ public class V2ApiTest extends V2TestBase {
         answers.put("GET /repos/o/r/branches?protected=true", "[" + branch + "]");
         answers.put("POST /repos/o/r/branches/a/b/rename", branch.replace("a/b", "c"));
         GHBranch found = repository.branches().query(q -> q.onlyProtected(true)).toList().get(0);
-        assertThat(found, sameAddressAs(repository.branch("a/b")));
-        assertThat(found.rename("c"), sameAddressAs(repository.branch("c")));
+        assertThat(found, isAddressEqualTo(repository.branch("a/b")));
+        assertThat(found.rename("c"), isAddressEqualTo(repository.branch("c")));
         assertThat(requests.get(1), sentOne("POST /repos/o/r/branches/a/b/rename {\"new_name\":\"c\"}"));
     }
 
@@ -296,7 +296,7 @@ public class V2ApiTest extends V2TestBase {
         assertThat(full.getDeletions(), is(1));
         assertThat(full.getFiles().get(0).getFilename(), is("a.txt"));
         assertThat(repository.commit("abc").read(), not(equalTo(summary)));
-        assertThat(repository.commit("abc").read(), sameAddressAs(summary));
+        assertThat(repository.commit("abc").read(), isAddressEqualTo(summary));
     }
 
     /** Required values are parameters. The caller's options stay as they were and can serve another call. */
@@ -358,19 +358,19 @@ public class V2ApiTest extends V2TestBase {
         GHLabel before = repository.label("kind/bug").read();
         GHLabel after = before.update(u -> u.color("00ff00"));
         assertThat(after, not(equalTo(before)));
-        assertThat(after.sameAddress(before), is(true));
-        assertThat(after.sameAddress(repository.label("kind/bug")), is(true));
+        assertThat(after.isAddressEqual(before), is(true));
+        assertThat(after.isAddressEqual(repository.label("kind/bug")), is(true));
         assertThat(after, not(equalTo(repository.label("kind/bug"))));
         assertThat(after, equalTo(after));
         assertThat(before.read(), equalTo(before));
 
-        assertThat(gitHub.repository("O/R"), sameAddressAs(repository));
-        assertThat(gitHub.user("O"), sameAddressAs(repository.getOwner()));
+        assertThat(gitHub.repository("O/R"), isAddressEqualTo(repository));
+        assertThat(gitHub.user("O"), isAddressEqualTo(repository.getOwner()));
         assertThat(gitHub.repository("o/r").commit("abc"), not(equalTo(gitHub.repository("fork/r").commit("abc"))));
         assertThat(repository.issue(5), not(equalTo(repository.pullRequest(5))));
-        assertThat(repository.pullRequest(5).issue(), sameAddressAs(repository.issue(5)));
-        assertThat(repository.issue(5).pullRequest(), sameAddressAs(repository.pullRequest(5)));
-        assertThat(repository.issue(5).issue(), sameAddressAs(repository.issue(5)));
+        assertThat(repository.pullRequest(5).issue(), isAddressEqualTo(repository.issue(5)));
+        assertThat(repository.issue(5).pullRequest(), isAddressEqualTo(repository.pullRequest(5)));
+        assertThat(repository.issue(5).issue(), isAddressEqualTo(repository.issue(5)));
         GitHub enterprise = GitHub.of(new GitHubBuilder().withEndpoint("https://github.example.com/api/v3").build());
         assertThat(enterprise.user("o"), not(equalTo(gitHub.user("o"))));
         assertThat(repository, not(equalTo("o/r")));
@@ -438,13 +438,13 @@ public class V2ApiTest extends V2TestBase {
         GHFile file = repository.file("src/a b.txt").at("main").read();
         assertThat(file.getContent(), is("hello".getBytes(StandardCharsets.UTF_8)));
         assertThat(file.getType(), is(GHFileType.FILE));
-        assertThat(file, sameAddressAs(repository.file("src/a b.txt").at("main")));
+        assertThat(file, isAddressEqualTo(repository.file("src/a b.txt").at("main")));
         assertThat("no branch is not the same as its name today", file, not(repository.file("src/a b.txt")));
         requests.clear();
 
         GHFileChange change = file.update("Fix", "bye".getBytes(StandardCharsets.UTF_8), u -> u.author("A", "a@b.c"));
         assertThat(change.getCommitSha(), is("c1"));
-        assertThat(change.getFile(), sameAddressAs(file));
+        assertThat(change.getFile(), isAddressEqualTo(file));
         assertThat(file.getSha(), is("old"));
         assertThat(change.getFile().delete("Remove").getFile(), nullValue());
         assertThat(requests,
@@ -471,12 +471,12 @@ public class V2ApiTest extends V2TestBase {
         answers.put("GET /repos/o/r/contents?ref=x%2Fy%23z",
                 "[{'type':'file','path':'a[1] #ü.txt','url':'" + API + url + "'}]");
         GHFileSummary file = repository.files().at("x/y#z").items().toList().get(0);
-        assertThat(file, sameAddressAs(repository.file("a[1] #\u00fc.txt").at("x/y#z")));
+        assertThat(file, isAddressEqualTo(repository.file("a[1] #\u00fc.txt").at("x/y#z")));
         answers.put(encoded.replaceFirst("^", "GET "),
                 "{'type':'file','path':'a[1] #ü.txt','url':'" + API + url + "'}");
         answers.put(encoded.replaceFirst("^", "GET ").replace("x/y", "x%2Fy"),
                 "{'type':'file','path':'a[1] #ü.txt','url':'" + API + url + "'}");
-        assertThat(file.read(), sameAddressAs(file));
+        assertThat(file.read(), isAddressEqualTo(file));
     }
 
     /** A name that GitHub cannot have fails before any request. */
@@ -584,9 +584,9 @@ public class V2ApiTest extends V2TestBase {
         ObjectReader reader = GitHub.getMappingObjectReader(ObjectReader.class);
         GHRepository copy = reader.forType(GHRepository.class).readValue(writer.writeValueAsString(repository));
 
-        assertThat(copy, equalTo(repository));
+        assertThat(copy.record(), equalTo(repository.record()));
         // Parsed without a connection, so it belongs to no server
-        assertThat(copy.sameAddress(repository), is(false));
+        assertThat(copy.isAddressEqual(repository), is(false));
         assertThat(copy.getSubscribersCount(), is(9));
         assertThat(copy.getParent().getName(), is("r"));
         IllegalArgumentException e = Assert.assertThrows(IllegalArgumentException.class,
@@ -680,7 +680,8 @@ public class V2ApiTest extends V2TestBase {
         assertThat(missing.getHtmlUrl(), nullValue());
         assertThat(missing.toString(), is("GHPullRequest(no address)"));
         assertThat(missing, equalTo(missing));
-        assertThat("the same empty record", missing, equalTo(reader.forType(GHPullRequest.class).readValue("{}")));
+        GHPullRequest parsed = reader.forType(GHPullRequest.class).readValue("{}");
+        assertThat("the same empty record", missing.record(), equalTo(parsed.record()));
         Assert.assertThrows(GHException.class, missing::read);
         Assert.assertThrows(NullPointerException.class, () -> {
             if (missing.isMerged()) {
@@ -752,15 +753,15 @@ public class V2ApiTest extends V2TestBase {
         assertThat(organization.getCreatedAt(), notNullValue());
         assertThat(organization.getAvatarUrl().getPath(), is("/2"));
         assertThat(organization.getHtmlUrl().getPath(), is("/o"));
-        assertThat(repository.getOwner().organization(), sameAddressAs(organization));
-        assertThat(gitHub.organization("O"), sameAddressAs(organization));
+        assertThat(repository.getOwner().organization(), isAddressEqualTo(organization));
+        assertThat(gitHub.organization("O"), isAddressEqualTo(organization));
         assertThat(
                 organization.repositories()
                         .query(q -> q.type(GHOrganizationRepositoryQuery.Type.PRIVATE)
                                 .sort(GHOrganizationRepositoryQuery.Sort.UPDATED)
                                 .direction(GHDirection.ASC))
                         .toList(),
-                contains(sameAddressAs(repository)));
+                contains(isAddressEqualTo(repository)));
         organization.repositories().create("r");
         assertThat(requests,
                 sent("GET /orgs/o",
@@ -942,10 +943,10 @@ public class V2ApiTest extends V2TestBase {
         GHPullRequestReviewCommentPayload online = offline.connect(gitHub);
         String name = online.getRepository().getFullName();
         long id = online.getComment().getId();
-        assertThat(online.getComment(), sameAddressAs(gitHub.repository(name).pullRequestReviewComment(id)));
+        assertThat(online.getComment(), isAddressEqualTo(gitHub.repository(name).pullRequestReviewComment(id)));
         assertThat(online.getPullRequest(),
-                sameAddressAs(gitHub.repository(name).pullRequest(online.getPullRequest().getNumber())));
-        assertThat(online.getComment(), equalTo(offline.getComment()));
+                isAddressEqualTo(gitHub.repository(name).pullRequest(online.getPullRequest().getNumber())));
+        assertThat(online.getComment().record(), equalTo(offline.getComment().record()));
         assertThat(online.getSender().getLogin(), is(offline.getSender().getLogin()));
         assertThat(requests, empty());
 
@@ -985,12 +986,12 @@ public class V2ApiTest extends V2TestBase {
         assertThat(created.getRepository(), nullValue());
         assertThat(created.getRequester(), nullValue());
         GHRepositorySummary listed = created.getRepositories().get(0);
-        assertThat(listed, sameAddressAs(gitHub.repository(listed.getFullName())));
+        assertThat(listed, isAddressEqualTo(gitHub.repository(listed.getFullName())));
         assertThat(listed.getStargazersCount(), nullValue());
         GHInstallationPayload offline = GitHub.offline().parse(created.getJson(), GHInstallationPayload.class);
         assertThat(offline.getEventName(), is("installation"));
-        assertThat("no address", offline.getRepositories().get(0).sameAddress(listed), is(false));
-        assertThat(offline.connect(gitHub).getRepositories().get(0), sameAddressAs(listed));
+        assertThat("no address", offline.getRepositories().get(0).isAddressEqual(listed), is(false));
+        assertThat(offline.connect(gitHub).getRepositories().get(0), isAddressEqualTo(listed));
         GHInstallationPayload deleted = gitHub.parse(payload("installation_deleted"), GHInstallationPayload.class);
         assertThat(deleted.getAction(), is(GHInstallationPayload.Action.DELETED));
     }
@@ -1003,13 +1004,13 @@ public class V2ApiTest extends V2TestBase {
         assertThat(payload.getClass(), is((Object) GHPayload.class));
         assertThat(payload.getEventName(), is("explosion"));
         assertThat(payload.getActionName(), is("exploded"));
-        assertThat(payload.getRepository(), sameAddressAs(repository));
+        assertThat(payload.getRepository(), isAddressEqualTo(repository));
         assertThat(((GHInstallationPayload) GHPayload.parse("installation", json)).getAction(),
                 is(GHInstallationPayload.Action.UNKNOWN));
 
         StarEvent own = gitHub.parse(json, StarEvent.class);
         assertThat(own.since(), is("now"));
-        assertThat(own.repository(), sameAddressAs(repository));
+        assertThat(own.repository(), isAddressEqualTo(repository));
 
         assertThrows(GHException.class, () -> gitHub.parse("{", GHPayload.class));
         assertThrows(GHException.class, () -> gitHub.parse("null", GHPayload.class));
@@ -1050,9 +1051,9 @@ public class V2ApiTest extends V2TestBase {
         answers.put("GET " + PROTECTION_PATH, PROTECTION);
         GHBranchProtectionReference reference = repository.branch("release/v2.x").protection();
         GHBranchProtection protection = reference.read();
-        assertThat(protection, sameAddressAs(reference));
-        assertThat(protection.getRequiredReviews(), sameAddressAs(reference.requiredReviews()));
-        assertThat(protection.getRequiredStatusChecks(), sameAddressAs(reference.requiredStatusChecks()));
+        assertThat(protection, isAddressEqualTo(reference));
+        assertThat(protection.getRequiredReviews(), isAddressEqualTo(reference.requiredReviews()));
+        assertThat(protection.getRequiredStatusChecks(), isAddressEqualTo(reference.requiredStatusChecks()));
         assertThat(protection.getRestrictions().getTeams().get(0).getSlug(), is("core"));
         assertThat(protection.isSignatureRequired(), is(true));
         assertThat(repository.branch("dev").protection().readOptional().isPresent(), is(false));
@@ -1206,12 +1207,12 @@ public class V2ApiTest extends V2TestBase {
         answers.put("GET /repos/o/r/releases/tags/v1/a", RELEASE);
         answers.put("DELETE /repos/o/r/releases/5", "");
         GHRelease latest = repository.latestRelease().read();
-        assertThat(latest, sameAddressAs(repository.release(5)));
+        assertThat(latest, isAddressEqualTo(repository.release(5)));
         assertThat(repository.releaseByTag("v1/a").read(), equalTo(latest));
         assertThat(repository.latestRelease(), not(equalTo(repository.releaseByTag("v1/a"))));
-        assertThat(repository.latestRelease().repository(), sameAddressAs(repository));
+        assertThat(repository.latestRelease().repository(), isAddressEqualTo(repository));
         assertThat(repository.releaseByTag("none").readOptional().isPresent(), is(false));
-        assertThat(latest.getAssets(), contains(sameAddressAs(latest.asset(7))));
+        assertThat(latest.getAssets(), contains(isAddressEqualTo(latest.asset(7))));
         latest.delete();
         assertThat(requests.get(requests.size() - 1), is("DELETE /repos/o/r/releases/5"));
     }
@@ -1324,7 +1325,7 @@ public class V2ApiTest extends V2TestBase {
                         + API + "/repositories/1/contents/a.txt?ref=abc','repository':{" + REPO + "}}]}");
         GHCodeSearchResult result = gitHub.search().code().query("x repo:o/r").toList().get(0);
         assertThat(result.getFile().getPath(), is("a.txt"));
-        assertThat(result.getFile(), sameAddressAs(repository.file("a.txt").at("abc")));
+        assertThat(result.getFile(), isAddressEqualTo(repository.file("a.txt").at("abc")));
         assertThat(result.getRepository().getFullName(), is("o/r"));
     }
 
@@ -1426,16 +1427,16 @@ public class V2ApiTest extends V2TestBase {
         assertThat(((GHTimelineLabelChange) items.get(0)).getLabelName(), is("bug"));
         assertThat("fields of the parent", ((GHTimelineLabelChange) items.get(0)).getId(), is(1L));
         assertThat(((GHTimelineStateChange) items.get(6)).getStateReason(), is(GHIssueStateReason.NOT_PLANNED));
-        assertThat(((GHTimelineCrossReference) items.get(5)).getSource(), sameAddressAs(repository.issue(5)));
+        assertThat(((GHTimelineCrossReference) items.get(5)).getSource(), isAddressEqualTo(repository.issue(5)));
 
         answers.put("DELETE /repos/o/r/issues/comments/9", "");
         GHIssueComment comment = ((GHTimelineComment) items.get(1)).getComment();
         assertThat(comment.getBody(), is("Thanks"));
         comment.delete();
         assertThat(requests.get(1), is("DELETE /repos/o/r/issues/comments/9"));
-        assertThat(items.get(0), equalTo(repository.issue(5).timeline().items().iterator().next()));
+        assertThat(items.get(0), not(equalTo(repository.issue(5).timeline().items().iterator().next())));
         assertThat("no address",
-                items.get(0).sameAddress(repository.issue(5).timeline().items().iterator().next()),
+                items.get(0).isAddressEqual(repository.issue(5).timeline().items().iterator().next()),
                 is(false));
     }
 
@@ -1514,7 +1515,7 @@ public class V2ApiTest extends V2TestBase {
                         "application/java-archive",
                         new ByteArrayInputStream("jar".getBytes(StandardCharsets.UTF_8)),
                         c -> c.label("App"));
-        assertThat(asset, sameAddressAs(repository.release(5).asset(7)));
+        assertThat(asset, isAddressEqualTo(repository.release(5).asset(7)));
         assertThat(requests.get(0), endsWith("name=a+b%26c.jar jar"));
         assertThat(GHEndpoint.uploadUrl("https://api.github.com"), is("https://uploads.github.com"));
         assertThat(GHEndpoint.uploadUrl("https://api.octo.ghe.com"), is("https://uploads.octo.ghe.com"));

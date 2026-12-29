@@ -75,7 +75,7 @@ public class V2ReviewsTest extends V2TestBase {
         answers.put("DELETE /repos/o/r/comments/8", "");
 
         GHCommitComment comment = repository.commit("abc").comments().items().toList().get(0);
-        assertThat(comment, sameAddressAs(repository.commitComment(8)));
+        assertThat(comment, isAddressEqualTo(repository.commitComment(8)));
         assertThat(comment.getCommitId(), is("abc"));
         assertThat(comment.getPath(), nullValue());
         assertThat(repository.commitComments().items().toList(), contains(comment));
@@ -131,8 +131,8 @@ public class V2ReviewsTest extends V2TestBase {
 
         GHIssueEvent event = events.get(0).read();
         assertThat(event, instanceOf(GHIssueLabelEvent.class));
-        assertThat(event, sameAddressAs(repository.issueEvent(70)));
-        assertThat(event.getIssue(), sameAddressAs(repository.issue(5)));
+        assertThat(event, isAddressEqualTo(repository.issueEvent(70)));
+        assertThat(event.getIssue(), isAddressEqualTo(repository.issue(5)));
         assertThat(repository.issueEvents().items().toList().get(0).getIssue().getNumber(), is(5));
     }
 
@@ -169,7 +169,7 @@ public class V2ReviewsTest extends V2TestBase {
                         .direction(GHDirection.DESC))
                 .toList()
                 .get(0);
-        assertThat(milestone, sameAddressAs(repository.milestone(3)));
+        assertThat(milestone, isAddressEqualTo(repository.milestone(3)));
         assertThat(milestone.getOpenIssuesCount(), is(4));
         assertThat(milestone.getDueOn(), nullValue());
         GHIssueOrPullRequest issue = repository.issue(5).read();
@@ -281,9 +281,9 @@ public class V2ReviewsTest extends V2TestBase {
         GHPullRequestReference pull = repository.pullRequest(5);
         GHPullRequestReviewCommentSummary summary = pull.review(80).comments().items().toList().get(0);
         assertThat(summary.getPosition(), is(4));
-        assertThat(summary.pullRequest(), sameAddressAs(pull));
+        assertThat(summary.pullRequest(), isAddressEqualTo(pull));
         GHPullRequestReviewComment comment = summary.read();
-        assertThat(comment, sameAddressAs(summary));
+        assertThat(comment, isAddressEqualTo(summary));
         assertThat(comment.getLine(), is(12));
         assertThat(comment.getSide(), is(GHDiffSide.RIGHT));
         assertThat(comment.getPath(), is("src/A.java"));
@@ -334,8 +334,8 @@ public class V2ReviewsTest extends V2TestBase {
 
         requests.clear();
         GHPullRequestReview review = reviews.create();
-        assertThat(review, sameAddressAs(repository.pullRequest(5).review(80)));
-        assertThat(review.pullRequest(), sameAddressAs(repository.pullRequest(5)));
+        assertThat(review, isAddressEqualTo(repository.pullRequest(5).review(80)));
+        assertThat(review.pullRequest(), isAddressEqualTo(repository.pullRequest(5)));
         assertThat(review.read().getState(), is(GHPullRequestReviewState.UNKNOWN));
         reviews.create(r -> r.commitId("abc")
                 .body("Two things")

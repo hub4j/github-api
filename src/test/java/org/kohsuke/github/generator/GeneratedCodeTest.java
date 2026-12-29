@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
+import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -230,6 +231,14 @@ public class GeneratedCodeTest {
                 .orElse(null);
     }
 
+    /**
+     * Parts and items of a list with several types need more than their own JSON, so they are made from their record.
+     */
+    /** The data of a snapshot as JSON, which leaves out the address. */
+    private static String data(Object snapshot) throws Exception {
+        return GitHub.getMappingObjectWriter(ObjectWriter.class).writeValueAsString(snapshot);
+    }
+
     /** Finds the value that each getter must return. */
     private static void expect(String key,
             Mapping.Field field,
@@ -344,9 +353,6 @@ public class GeneratedCodeTest {
                 .toList();
     }
 
-    /**
-     * Parts and items of a list with several types need more than their own JSON, so they are made from their record.
-     */
     private static Object read(Class<?> type, Mapping.Type spec, JsonNode json) throws Exception {
         if (!spec.isPart() && !isOneOfSeveral(type)) {
             return GitHub.getMappingObjectReader(ObjectReader.class).forType(type).readValue(json.toString());
@@ -543,8 +549,8 @@ public class GeneratedCodeTest {
             Object full = read(type, entry.getValue(), json);
             Object empty = read(type, entry.getValue(), JsonNodeFactory.instance.objectNode());
             if (full instanceof GHSnapshot snapshot) {
-                assertThat(type.getName(), snapshot.equals(read(type, entry.getValue(), json)), is(true));
-                assertThat(type.getName(), snapshot.equals(empty), is(json.isEmpty()));
+                assertThat(type.getName(), data(snapshot), is(data(read(type, entry.getValue(), json))));
+                assertThat(type.getName(), data(snapshot).equals(data(empty)), is(json.isEmpty()));
             }
             for (Method getter : getters) {
                 List<String> sent = new ArrayList<>();

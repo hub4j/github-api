@@ -70,7 +70,7 @@ public class V2PendingTest extends V2TestBase {
         statuses.put("POST /repos/o/r/forks", 202);
         bodies.put("POST /repos/o/r/forks", FORK);
         GHPendingFork fork = repository.forks().create(f -> f.organization("team").name("copy"));
-        assertThat(fork.repository(), sameAddressAs(gitHub.repository("team/copy")));
+        assertThat(fork.repository(), isAddressEqualTo(gitHub.repository("team/copy")));
         assertThat(fork.getResult(), is(Optional.empty()));
         assertThat("the caller did not ask yet", requests, hasSize(1));
 

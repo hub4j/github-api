@@ -57,7 +57,7 @@ payload.connect(github).getPullRequest().comments().create("Thanks");
 - An app that already has its client calls `github.parse(json, type)` and needs no `connect`.
 
 Tested: an object from the connected payload has the same address as `github.repository("o/r").pullRequest(1)`. The same object
-without a connection has no address, but `equals` still finds the two equal, because their records are the same.
+without a connection has no address, so it is neither equal nor `correspondsTo` to it, although its data is the same.
 
 `parse` and `connect` are verbs that send nothing. They are the two exceptions to "verbs send requests".
 

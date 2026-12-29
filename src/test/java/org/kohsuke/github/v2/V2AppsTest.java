@@ -64,7 +64,7 @@ public class V2AppsTest extends V2TestBase {
         answers.put("GET /repos/o/r/branches/main/protection",
                 "{'url':'" + API + "/repos/o/r/branches/main/protection','restrictions':{'apps':[{" + APP + "}]}}");
         GHBranchProtection protection = gitHub.repository("o/r").branch("main").protection().read();
-        assertThat(protection.getRestrictions().getApps(), contains(sameAddressAs(gitHub.app("helper"))));
+        assertThat(protection.getRestrictions().getApps(), contains(isAddressEqualTo(gitHub.app("helper"))));
         assertThat(protection.getRestrictions().getApps().get(0).getName(), is("Helper"));
     }
 
@@ -107,7 +107,7 @@ public class V2AppsTest extends V2TestBase {
                 .forType(GHAppFromManifest.class)
                 .readValue(stored);
         assertThat(restored.getPem(), is("s3"));
-        assertThat(restored, equalTo(app));
+        assertThat(restored.record(), equalTo(app.record()));
     }
 
     /** The app of the credentials has an address of its own, and what it returns has the public one. */
@@ -121,7 +121,7 @@ public class V2AppsTest extends V2TestBase {
         assertThat(app.getPermissions(), is(Map.of("contents", "read", "issues", "write")));
         assertThat(app.getEvents(), contains("push"));
         assertThat("an owner need not enter a home page", app.getExternalUrl(), is(URI.create("")));
-        assertThat(app, sameAddressAs(gitHub.app("helper")));
+        assertThat(app, isAddressEqualTo(gitHub.app("helper")));
         assertThat(app, is(not(gitHub.app())));
         assertThat("only the app itself sees the count", app.read().getInstallationsCount(), nullValue());
         assertThat(requests, sent("GET /app", "GET /apps/helper"));
@@ -155,17 +155,17 @@ public class V2AppsTest extends V2TestBase {
         answers.put("GET /installation/repositories?per_page=1", "{'total_count':12,'repositories':[{" + REPO + "}]}");
 
         assertThat(gitHub.app().installations().items().toList(),
-                contains(sameAddressAs(gitHub.app().installation(7))));
+                contains(isAddressEqualTo(gitHub.app().installation(7))));
         assertThat(gitHub.app().installations().query(q -> q.since(Instant.parse("2026-01-02T03:04:05Z"))).toList(),
                 empty());
         GHInstallationRequest request = gitHub.app().installationRequests().items().iterator().next();
-        assertThat(request.getRequester(), sameAddressAs(gitHub.user("octocat")));
+        assertThat(request.getRequester(), isAddressEqualTo(gitHub.user("octocat")));
         assertThat(request.getAccount().getLogin(), is("o"));
         assertThat("a request has no address", request.toString(), is("GHInstallationRequest(no address)"));
         assertThat(gitHub.myself().installations().items().toList(),
-                contains(sameAddressAs(gitHub.app().installation(7))));
+                contains(isAddressEqualTo(gitHub.app().installation(7))));
         assertThat(gitHub.installation().repositories().items().toList(),
-                contains(sameAddressAs(gitHub.repository("o/r"))));
+                contains(isAddressEqualTo(gitHub.repository("o/r"))));
         assertThat(gitHub.installation().repositories().readTotalCount(), is(12L));
     }
 
@@ -175,9 +175,9 @@ public class V2AppsTest extends V2TestBase {
         answers.put("GET /repos/o/r/license", LICENSE_FILE + "'license':{" + MIT + "}}");
         answers.put("PUT /repos/o/r/contents/LICENSE", "{'commit':{'sha':'c2'}}");
         GHLicenseFile file = repository.license().read();
-        assertThat(file.getLicense(), sameAddressAs(gitHub.license("mit")));
+        assertThat(file.getLicense(), isAddressEqualTo(gitHub.license("mit")));
         assertThat(new String(file.getContent(), StandardCharsets.UTF_8), is("hello"));
-        assertThat(file, sameAddressAs(repository.file("LICENSE").at("main")));
+        assertThat(file, isAddressEqualTo(repository.file("LICENSE").at("main")));
         assertThat(file.update("Year", new byte[0]).getCommitSha(), is("c2"));
         assertThat(requests.get(1),
                 sentOne("PUT /repos/o/r/contents/LICENSE {\"message\":\"Year\",\"content\":\"\",\"sha\":\"f1\","
@@ -204,8 +204,8 @@ public class V2AppsTest extends V2TestBase {
         assertThat(license.getConditions(), contains("include-copyright"));
         assertThat("GitHub left them out", license.getPermissions(), nullValue());
 
-        assertThat(repository.read().getLicense(), sameAddressAs(gitHub.license("mit")));
-        assertThat(license, sameAddressAs(found));
+        assertThat(repository.read().getLicense(), isAddressEqualTo(gitHub.license("mit")));
+        assertThat(license, isAddressEqualTo(found));
 
         GHLicenseSummary other = gitHub.parse("{\"key\":\"other\",\"name\":\"Other\",\"url\":null}",
                 GHLicenseSummary.class);
@@ -239,7 +239,7 @@ public class V2AppsTest extends V2TestBase {
                         "'marketplace_pending_change':{'id':12,'effective_date':'2026-02-01T00:00:00Z','unit_count':8,"
                                 + "'plan':" + PLAN + "}"));
         GHMarketplacePlan plan = gitHub.marketplace().plans().items().iterator().next();
-        assertThat(plan, sameAddressAs(gitHub.marketplace().plan(9)));
+        assertThat(plan, isAddressEqualTo(gitHub.marketplace().plan(9)));
         assertThat(plan.getPriceModel(), is(GHMarketplacePriceModel.FLAT_RATE));
         assertThat(plan.getUnitName(), nullValue());
 
@@ -267,7 +267,7 @@ public class V2AppsTest extends V2TestBase {
                         + "'account':{" + ACCOUNT + "},'plan':" + PLAN + "}]");
         GHMyMarketplacePurchase purchase = gitHub.myself().marketplacePurchases().items().iterator().next();
         assertThat(purchase.getNextBillingDate(), is(Instant.parse("2025-12-31T11:00:00Z")));
-        assertThat(purchase.getAccount(), sameAddressAs(gitHub.marketplace().account(4)));
+        assertThat(purchase.getAccount(), isAddressEqualTo(gitHub.marketplace().account(4)));
         assertThat(purchase.getPlan().getName(), is("Pro"));
     }
 
@@ -336,7 +336,7 @@ public class V2AppsTest extends V2TestBase {
         answers.put("GET /repos/o/r/dependency-graph/sbom/generate-report", "{'sbom_url':'" + API + REPORT + "'}");
         statuses.put("GET " + REPORT, 202);
         GHSbomReport report = repository.sbomReports().create();
-        assertThat(report, sameAddressAs(gitHub.repository("o/r").sbomReport("a-b")));
+        assertThat(report, isAddressEqualTo(gitHub.repository("o/r").sbomReport("a-b")));
         assertThat(report.getUrl(), is(URI.create(API + REPORT)));
         assertThat(report.read().getResult(), is(Optional.empty()));
         assertThat(report.readRaw(in -> {
@@ -383,8 +383,8 @@ public class V2AppsTest extends V2TestBase {
         assertThat(gitHub.user("o").installation().read(), is(installation));
         assertThat(repository.installation().read(), is(installation));
         assertThat(gitHub.user("o").installation(), not(gitHub.organization("o").installation()));
-        assertThat(repository.installation().repository(), sameAddressAs(repository));
-        assertThat(installation, sameAddressAs(gitHub.app().installation(7)));
+        assertThat(repository.installation().repository(), isAddressEqualTo(repository));
+        assertThat(installation, isAddressEqualTo(gitHub.app().installation(7)));
         assertThat(installation.read().getPermissions(), is(Map.of("contents", "write")));
         requests.clear();
 
@@ -402,7 +402,7 @@ public class V2AppsTest extends V2TestBase {
         assertThat(token.getToken(), is("ghs_1"));
         assertThat(token.getExpiresAt(), is(Instant.parse("2026-01-02T03:04:05Z")));
         assertThat(token.getPermissions(), is(Map.of("contents", "read")));
-        assertThat(token.getRepositories(), contains(sameAddressAs(gitHub.repository("o/r"))));
+        assertThat(token.getRepositories(), contains(isAddressEqualTo(gitHub.repository("o/r"))));
         assertThat(token.toString(), not(containsString("ghs_1")));
         assertThat(new InstallationTokenRecord("ghs_1", null, null, null, null).toString(),
                 is("InstallationTokenRecord(secret)"));

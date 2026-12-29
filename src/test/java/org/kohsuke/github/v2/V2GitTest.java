@@ -65,9 +65,9 @@ public class V2GitTest extends V2TestBase {
                 "{" + address + ",'encoding':'base64','content':'AP8=\\n','size':2}");
         GHBlobSummary created = repository.blobs().create(new byte[]{ 0, -1 });
         assertThat(created.getSha(), is("b1"));
-        assertThat(created, sameAddressAs(repository.blob("b1")));
+        assertThat(created, isAddressEqualTo(repository.blob("b1")));
         GHBlob blob = created.read();
-        assertThat(blob, sameAddressAs(created));
+        assertThat(blob, isAddressEqualTo(created));
         assertThat(blob.getContent(), is(new byte[]{ 0, -1 }));
         assertThat(blob.getSize(), is(2));
         assertThat(created.readRaw(V2GitTest::text), containsString("base64"));
@@ -185,9 +185,9 @@ public class V2GitTest extends V2TestBase {
                 "[{'name':'a/b','protected':false,'commit':{'sha':'abc','url':'" + API + R + "/commits/abc'}}]");
         answers.put("GET /repos/o/r/commits/abc/pulls", "[{'number':5,'url':'" + API + R + "/pulls/5','title':'Fix'}]");
         assertThat(repository.commit("abc").branchesWhereHead().items().toList(),
-                contains(sameAddressAs(repository.branch("a/b"))));
+                contains(isAddressEqualTo(repository.branch("a/b"))));
         GHPullRequestSummary pull = repository.commit("abc").pullRequests().items().toList().get(0);
-        assertThat(pull, sameAddressAs(repository.pullRequest(5)));
+        assertThat(pull, isAddressEqualTo(repository.pullRequest(5)));
         assertThat(pull.getTitle(), is("Fix"));
     }
 
@@ -258,7 +258,7 @@ public class V2GitTest extends V2TestBase {
         assertThat(commit.getAuthoredAt(), is(Instant.parse("2026-01-02T03:04:05Z")));
         assertThat(commit.getCommitterName(), nullValue());
         assertThat(commit.getVerification().getReason(), is("unsigned"));
-        assertThat("the same commit as in the other API of GitHub", commit, sameAddressAs(repository.commit("c1")));
+        assertThat("the same commit as in the other API of GitHub", commit, isAddressEqualTo(repository.commit("c1")));
         assertThat(commit.read().getMessage(), is("Fix"));
 
         assertThat(main.update(commit.getSha()).getObjectSha(), is("c1"));
@@ -298,14 +298,14 @@ public class V2GitTest extends V2TestBase {
 
         GHComparisonReference reference = repository.comparison("o:main", "fork:feature/x");
         GHComparison compare = reference.read();
-        assertThat(compare, sameAddressAs(reference));
+        assertThat(compare, isAddressEqualTo(reference));
         assertThat(compare.getStatus(), is(GHComparisonStatus.DIVERGED));
         assertThat(compare.getAheadCount(), is(2));
         assertThat(compare.getBehindCount(), is(31));
-        assertThat(compare.getMergeBaseCommit(), sameAddressAs(repository.commit("m")));
+        assertThat(compare.getMergeBaseCommit(), isAddressEqualTo(repository.commit("m")));
         assertThat(compare.getBaseCommit().getMessage(), is("Fix"));
         assertThat(compare.getCommits(),
-                contains(sameAddressAs(repository.commit("c1")), sameAddressAs(repository.commit("c2"))));
+                contains(isAddressEqualTo(repository.commit("c1")), isAddressEqualTo(repository.commit("c2"))));
         assertThat(compare.getFiles().get(0).getStatus(), is(GHCommitFileStatus.RENAMED));
 
         requests.clear();
@@ -331,7 +331,7 @@ public class V2GitTest extends V2TestBase {
                                 .productionEnvironment(false)
                                 .transientEnvironment(true))
                 .orElseThrow();
-        assertThat(created, sameAddressAs(repository.deployment(7)));
+        assertThat(created, isAddressEqualTo(repository.deployment(7)));
         assertThat(requests,
                 sent(create + " {\"ref\":\"v1\",\"payload\":{\"a\":1},\"environment\":\"qa\",\"auto_merge\":false,"
                         + "\"required_contexts\":[],\"production_environment\":false,\"transient_environment\":true}"));
@@ -391,7 +391,7 @@ public class V2GitTest extends V2TestBase {
         String merge = "POST /repos/o/r/merges";
         answers.put(merge, commit("m"));
         GHCommitSummary commit = repository.merge("main", "dev", m -> m.message("Merge it")).orElseThrow();
-        assertThat(commit, sameAddressAs(repository.commit("m")));
+        assertThat(commit, isAddressEqualTo(repository.commit("m")));
         assertThat(requests, sent(merge + " {\"base\":\"main\",\"head\":\"dev\",\"commit_message\":\"Merge it\"}"));
         answers.put(merge, "");
         assertThat(repository.merge("main", "dev"), is(Optional.empty()));
@@ -409,7 +409,7 @@ public class V2GitTest extends V2TestBase {
         answers.put("GET /repos/o/r/readme?ref=v1", file.replace("main", "v1"));
         GHFile readme = repository.readme().read();
         assertThat(new String(readme.getContent(), StandardCharsets.UTF_8), is("Hi"));
-        assertThat(readme, sameAddressAs(repository.file("docs/README.md").at("main")));
+        assertThat(readme, isAddressEqualTo(repository.file("docs/README.md").at("main")));
         assertThat(repository.readme().at("v1").read(), not(readme));
         assertThat(repository.readme().at("v2").readOptional(), is(Optional.empty()));
         assertThat(repository.readme().at("v1").readRaw(V2GitTest::text), containsString("SGk="));
@@ -424,12 +424,12 @@ public class V2GitTest extends V2TestBase {
         answers.put("POST /repos/o/r/git/refs", ref("heads/new", "commit", "c0"));
         answers.put("DELETE /repos/o/r/git/refs/heads/a/b", "");
         GHRef ref = repository.ref("heads/a/b").read();
-        assertThat(ref, sameAddressAs(repository.ref("heads/a/b")));
+        assertThat(ref, isAddressEqualTo(repository.ref("heads/a/b")));
         assertThat(ref.getRef(), is("refs/heads/a/b"));
         assertThat(ref.getObjectType(), is(GHGitObjectType.COMMIT));
         assertThat(repository.matchingRefs("heads/a").items().toList(), contains(ref));
         assertThat(repository.refs().items().toList().get(0).getObjectType(), is(GHGitObjectType.TAG));
-        assertThat(repository.refs().create("refs/heads/new", "c0"), sameAddressAs(repository.ref("heads/new")));
+        assertThat(repository.refs().create("refs/heads/new", "c0"), isAddressEqualTo(repository.ref("heads/new")));
         assertThat(repository.ref("heads/a").readOptional(), is(Optional.empty()));
         ref.delete();
         assertThat(requests,
@@ -467,12 +467,12 @@ public class V2GitTest extends V2TestBase {
                         "c1",
                         GHGitObjectType.COMMIT,
                         t -> t.tagger("A", "a@example.com", Instant.parse("2026-01-02T03:04:05Z")));
-        assertThat(object, sameAddressAs(repository.tagObject("o1")));
+        assertThat(object, isAddressEqualTo(repository.tagObject("o1")));
         assertThat(object.getTaggedAt(), is(Instant.parse("2026-01-02T03:04:05Z")));
         assertThat(object.getTaggerEmail(), nullValue());
         assertThat(object.getObjectSha(), is("c1"));
         GHRef ref = repository.refs().create("refs/tags/v1", object.getSha());
-        assertThat(repository.tagObject(ref.getObjectSha()), sameAddressAs(object));
+        assertThat(repository.tagObject(ref.getObjectSha()), isAddressEqualTo(object));
         assertThat(requests,
                 sent("POST /repos/o/r/git/tags {\"tag\":\"v1\",\"message\":\"First\",\"object\":\"c1\",\"type\":\"commit\","
                         + "\"tagger\":{\"date\":\"2026-01-02T03:04:05Z\",\"email\":\"a@example.com\",\"name\":\"A\"}}",
@@ -492,7 +492,7 @@ public class V2GitTest extends V2TestBase {
         answers.put("GET /repos/o/r/git/trees/t1", start + "false,'tree':[" + file + "," + directory + "]}");
         answers.put("GET /repos/o/r/git/trees/t1?recursive=1", start + "true,'tree':[" + file + "]}");
         GHTree tree = repository.tree("t1").read();
-        assertThat(tree, sameAddressAs(repository.tree("t1")));
+        assertThat(tree, isAddressEqualTo(repository.tree("t1")));
         assertThat(tree.isTruncated(), is(false));
         GHTreeEntry entry = tree.getEntries().get(0);
         assertThat(entry.getMode(), is("100644"));
@@ -500,7 +500,7 @@ public class V2GitTest extends V2TestBase {
         assertThat(entry.getSize(), is(4));
         assertThat(tree.getEntries().get(1).getSize(), nullValue());
         assertThat(tree.readRecursive().isTruncated(), is(true));
-        assertThat("both have the same address", tree.sameAddress(tree.readRecursive()), is(true));
+        assertThat("both have the same address", tree.isAddressEqual(tree.readRecursive()), is(true));
         assertThat("the listing has other content", tree.readRecursive(), not(equalTo(tree)));
     }
 }

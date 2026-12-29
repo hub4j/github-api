@@ -32,16 +32,16 @@ public class V2GapsTest extends V2TestBase {
     /** Everything in a repository leads back to it without a request. */
     @Test
     public void backToTheParent() {
-        assertThat(repository.issue(5).repository(), is(gitHub.repository("o/r")));
-        assertThat(repository.label("bug").repository(), is(gitHub.repository("o/r")));
+        assertThat(repository.issue(5).repository(), sameAddressAs(gitHub.repository("o/r")));
+        assertThat(repository.label("bug").repository(), sameAddressAs(gitHub.repository("o/r")));
         answers.put("GET /repos/o/r/issues/comments/9",
                 "{'id':9,'url':'" + API + "/repos/o/r/issues/comments/9','issue_url':'" + API
                         + "/repos/o/r/issues/5'}");
         GHIssueComment comment = repository.issue(5).comment(9).read();
         requests.clear();
-        assertThat(comment.issue(), is(repository.issue(5)));
-        assertThat(comment.repository(), is(gitHub.repository("o/r")));
-        assertThat(repository.pullRequest(5).reviewComment(3), is(repository.pullRequestReviewComment(3)));
+        assertThat(comment.issue(), sameAddressAs(repository.issue(5)));
+        assertThat(comment.repository(), sameAddressAs(gitHub.repository("o/r")));
+        assertThat(repository.pullRequest(5).reviewComment(3), sameAddressAs(repository.pullRequestReviewComment(3)));
         assertThat(requests, empty());
     }
 
@@ -70,17 +70,19 @@ public class V2GapsTest extends V2TestBase {
         answers.put("GET /repos/o/r/autolinks", "[{'id':7,'key_prefix':'T-'}]");
         answers.put("DELETE /repos/o/r/autolinks/7", "");
         GHAutolink link = repository.autolinks().items().iterator().next();
-        assertThat(link, is(repository.autolink(7)));
+        assertThat(link, sameAddressAs(repository.autolink(7)));
         link.delete();
         answers.put("POST /repos/o/r/autolinks", "{'id':7}");
-        assertThat(repository.autolinks().create("T-", "https://example.com/<num>"), is(repository.autolink(7)));
+        assertThat(repository.autolinks().create("T-", "https://example.com/<num>"),
+                sameAddressAs(repository.autolink(7)));
 
         answers.put("GET /repos/o/r/collaborators", "[{'login':'octocat'}]");
-        assertThat(repository.collaborators().items().toList(), contains(repository.collaborator("octocat")));
+        assertThat(repository.collaborators().items().toList(),
+                contains(sameAddressAs(repository.collaborator("octocat"))));
         answers.put("GET /repos/o/r/actions/variables", "{'total_count':1,'variables':[{'name':'A'}]}");
-        assertThat(repository.variables().items().toList(), contains(repository.variable("A")));
+        assertThat(repository.variables().items().toList(), contains(sameAddressAs(repository.variable("A"))));
         answers.put("GET /repos/o/r/actions/secrets/B", "{'name':'B'}");
-        assertThat(repository.secret("B").read(), is(repository.secret("B")));
+        assertThat(repository.secret("B").read(), sameAddressAs(repository.secret("B")));
 
         GHAutolink stored = GitHub.getMappingObjectReader(com.fasterxml.jackson.databind.ObjectReader.class)
                 .forType(GHAutolink.class)
@@ -111,8 +113,8 @@ public class V2GapsTest extends V2TestBase {
     @Test
     public void repositoryById() {
         answers.put("GET /repositories/1", "{" + REPO + "}");
-        assertThat(gitHub.repository(1).read(), is(repository));
-        assertThat(gitHub.repository(1).readOptional(), is(Optional.of(repository)));
+        assertThat(gitHub.repository(1).read(), sameAddressAs(repository));
+        assertThat(gitHub.repository(1).readOptional().orElseThrow(), sameAddressAs(repository));
         assertThat(gitHub.repository(2).readOptional(), is(Optional.empty()));
         assertThrows(GHNotFoundException.class, () -> gitHub.repository(2).read());
     }

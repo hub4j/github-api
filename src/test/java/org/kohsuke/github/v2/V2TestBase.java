@@ -3,7 +3,9 @@ package org.kohsuke.github.v2;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import org.apache.commons.io.IOUtils;
+import org.hamcrest.Description;
 import org.hamcrest.Matcher;
+import org.hamcrest.TypeSafeMatcher;
 import org.junit.Before;
 import org.kohsuke.github.GitHubBuilder;
 import org.kohsuke.github.connector.GitHubConnectorRequest;
@@ -54,6 +56,21 @@ abstract class V2TestBase {
     static final String REPO = "'id':1,'name':'r','full_name':'o/r','private':false,'fork':true,"
             + "'default_branch':'main','url':'" + API + "/repos/o/r','html_url':'https://github.com/o/r',"
             + "'owner':{'id':2,'login':'o','type':'Organization'}";
+
+    /** Matches an object whose address is the address of the expected reference, whatever its content. */
+    static Matcher<GHReference> sameAddressAs(GHReference expected) {
+        return new TypeSafeMatcher<GHReference>() {
+            @Override
+            public void describeTo(Description description) {
+                description.appendText("the same address as ").appendValue(expected);
+            }
+
+            @Override
+            protected boolean matchesSafely(GHReference item) {
+                return item.sameAddress(expected);
+            }
+        };
+    }
 
     static Matcher<Iterable<? extends String>> sent(String... expected) {
         return contains(Stream.of(expected).map(V2TestBase::sortKeys).toArray(String[]::new));

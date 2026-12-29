@@ -59,7 +59,7 @@ public class V2OrganizationsTest extends V2TestBase {
         assertThat(emails.get(0).getVisibility(), is("private"));
         assertThat(emails.get(1).isPrimary(), is(false));
         assertThat(emails.get(1).getVisibility(), nullValue());
-        assertThat(emails.get(0).equals(gitHub.myself().emails().items().toList().get(0)), is(false));
+        assertThat(emails.get(0).equals(gitHub.myself().emails().items().toList().get(0)), is(true));
     }
 
     /** The authenticated user follows someone, and asks who follows whom. */
@@ -75,7 +75,8 @@ public class V2OrganizationsTest extends V2TestBase {
         assertThat(octocat.checkFollowed(), is(true));
         octocat.unfollow();
         assertThat(gitHub.user("other").checkFollowed(), is(false));
-        assertThat(gitHub.user("octocat").followers().items().toList(), contains(gitHub.user("octocat")));
+        assertThat(gitHub.user("octocat").followers().items().toList(),
+                contains(sameAddressAs(gitHub.user("octocat"))));
         assertThat(gitHub.user("octocat").following().items().toList(), empty());
         assertThat(requests,
                 sent("PUT /user/following/octocat {}",
@@ -94,7 +95,7 @@ public class V2OrganizationsTest extends V2TestBase {
         answers.put("PATCH /user/repository_invitations/8", "");
         answers.put("DELETE /user/repository_invitations/9", "");
         GHRepositoryInvitation invitation = gitHub.myself().repositoryInvitations().items().iterator().next();
-        assertThat(invitation, equalTo(gitHub.repository("o/r").invitation(8)));
+        assertThat(invitation, sameAddressAs(gitHub.repository("o/r").invitation(8)));
         assertThat(invitation, not(equalTo(gitHub.myself().repositoryInvitation(8))));
         gitHub.myself().repositoryInvitation(invitation.getId()).accept();
         gitHub.myself().repositoryInvitation(9).decline();
@@ -132,7 +133,7 @@ public class V2OrganizationsTest extends V2TestBase {
         GHKey created = gitHub.myself().keys().create("ssh-ed25519 AAAA", k -> k.title("laptop"));
         gitHub.myself().keys().create("ssh-ed25519 AAAA");
         assertThat(created, equalTo(gitHub.myself().keys().items().iterator().next()));
-        assertThat(created, equalTo(gitHub.myself().key(5)));
+        assertThat(created, sameAddressAs(gitHub.myself().key(5)));
         assertThat(created.getCreatedAt(), is(Instant.parse("2026-01-02T03:04:05Z")));
         created.delete();
         assertThat(requests,
@@ -155,7 +156,7 @@ public class V2OrganizationsTest extends V2TestBase {
                 organization().members()
                         .query(q -> q.filter(GHMemberQuery.Filter.TWO_FACTOR_DISABLED).role(GHMemberQuery.Role.ADMIN))
                         .toList(),
-                contains(gitHub.user("octocat")));
+                contains(sameAddressAs(gitHub.user("octocat"))));
         assertThat(
                 organization().outsideCollaborators()
                         .query(q -> q.filter(GHOutsideCollaboratorQuery.Filter.TWO_FACTOR_INSECURE))
@@ -168,8 +169,8 @@ public class V2OrganizationsTest extends V2TestBase {
         assertThat(invited.isDirect(), is(true));
         assertThat(invited.canCreateRepository(), is(false));
         assertThat(invited.getEnterpriseTeamSlugs(), nullValue());
-        assertThat(invited, equalTo(organization().membership("octocat")));
-        assertThat(invited.getOrganization(), equalTo(organization()));
+        assertThat(invited, sameAddressAs(organization().membership("octocat")));
+        assertThat(invited.getOrganization(), sameAddressAs(organization()));
         assertThat(invited.read().getState(), is(GHMembershipState.ACTIVE));
         assertThat(organization().membership("other").readOptional(), is(Optional.empty()));
         organization().members().remove("octocat");
@@ -238,7 +239,8 @@ public class V2OrganizationsTest extends V2TestBase {
                 .next();
         GHMembership active = gitHub.myself().membership(waiting.getOrganization().getLogin()).accept();
         assertThat(active.getState(), is(GHMembershipState.ACTIVE));
-        assertThat(active, equalTo(waiting));
+        assertThat(active, not(equalTo(waiting)));
+        assertThat(active, sameAddressAs(waiting));
         assertThat(active, not(equalTo(gitHub.myself().membership("o"))));
         assertThat(gitHub.myself().membership("o").read(), equalTo(active));
         assertThat(requests,
@@ -259,7 +261,7 @@ public class V2OrganizationsTest extends V2TestBase {
         answers.put("DELETE /orgs/o/teams/core/memberships/octocat", "");
         GHTeamReference core = organization().team("core");
         GHTeamMember member = core.members().query(q -> q.role(GHTeamMemberQuery.Role.MAINTAINER)).iterator().next();
-        assertThat(member.getUser(), equalTo(gitHub.user("octocat")));
+        assertThat(member.getUser(), sameAddressAs(gitHub.user("octocat")));
         assertThat(member.getRole(), is(GHTeamRole.MAINTAINER));
         assertThat(member.isInherited(), is(false));
         GHTeamMembership added = core.members().add("octocat", m -> m.role(GHTeamRole.MAINTAINER));
@@ -285,7 +287,7 @@ public class V2OrganizationsTest extends V2TestBase {
         answers.put("DELETE /orgs/o/teams/core/repos/o/r", "");
         GHTeamRepositories repositories = organization().team("core").repositories();
         GHRepositorySummary first = repositories.items().iterator().next();
-        assertThat(first, equalTo(repository));
+        assertThat(first, sameAddressAs(repository));
         repositories.add(first.getFullName(), r -> r.permission("triage"));
         repositories.add("o/r");
         repositories.remove("o/r");
@@ -317,14 +319,15 @@ public class V2OrganizationsTest extends V2TestBase {
                                 .repositories("o/r")
                                 .notificationSetting(GHTeamNotificationSetting.NOTIFICATIONS_DISABLED)
                                 .parentTeamId(4_000_000_000L));
-        assertThat(core, equalTo(organization().team("core")));
+        assertThat(core, sameAddressAs(organization().team("core")));
         assertThat(core.getPrivacy(), is(GHTeamPrivacy.CLOSED));
         assertThat(core.getMembersCount(), is(2));
-        assertThat(core.getOrganization(), equalTo(organization()));
+        assertThat(core.getOrganization(), sameAddressAs(organization()));
         assertThat(core.getEnterpriseId(), nullValue());
-        assertThat(core.getParent().childTeams().items().toList(), contains(core));
-        assertThat(organization().teams().query(q -> q.type(GHTeamQuery.Type.ORGANIZATION)).toList(), contains(core));
-        assertThat(gitHub.myself().teams().items().toList(), contains(core));
+        assertThat(core.getParent().childTeams().items().toList(), contains(sameAddressAs(core)));
+        assertThat(organization().teams().query(q -> q.type(GHTeamQuery.Type.ORGANIZATION)).toList(),
+                contains(sameAddressAs(core)));
+        assertThat(gitHub.myself().teams().items().toList(), contains(sameAddressAs(core)));
         assertThat(repository.teams().items().iterator().next().read().getName(), is("Core Team"));
         GHTeam renamed = core.update(t -> t.name("Center").clearParentTeamId());
         assertThat(renamed, not(equalTo(core)));
@@ -354,10 +357,11 @@ public class V2OrganizationsTest extends V2TestBase {
         answers.put("GET /repos/o/r/issues/5/timeline",
                 "[{'event':'review_requested','requested_team':{" + team("core") + "}}]");
         GHTeamReference core = organization().team("core");
-        assertThat(repository.pullRequest(5).read().getRequestedTeams(), contains(core));
-        assertThat(repository.branch("main").protection().read().getRestrictions().getTeams(), contains(core));
+        assertThat(repository.pullRequest(5).read().getRequestedTeams(), contains(sameAddressAs(core)));
+        assertThat(repository.branch("main").protection().read().getRestrictions().getTeams(),
+                contains(sameAddressAs(core)));
         GHTimelineItem request = repository.issue(5).timeline().items().iterator().next();
-        assertThat(((GHTimelineReviewRequest) request).getRequestedTeam(), equalTo(core));
+        assertThat(((GHTimelineReviewRequest) request).getRequestedTeam(), sameAddressAs(core));
     }
 
     /**
@@ -373,7 +377,7 @@ public class V2OrganizationsTest extends V2TestBase {
         GHTeamSummary team = server.parse(
                 "{\"slug\":\"core\",\"html_url\":\"https://ghe.example.com/orgs/o/teams/core\"}",
                 GHTeamSummary.class);
-        assertThat(team, equalTo(server.organization("o").team("core")));
+        assertThat(team, sameAddressAs(server.organization("o").team("core")));
         assertThat(team, not(equalTo(organization().team("core"))));
         for (String json : List.of("{\"slug\":\"core\"}",
                 "{\"html_url\":\"https://github.com/orgs/o/teams/core\"}",
@@ -391,7 +395,7 @@ public class V2OrganizationsTest extends V2TestBase {
         GHOrganization updated = organization()
                 .update(o -> o.hasOrganizationProjects(true).defaultRepositoryPermission(GHPermissionType.NONE));
         assertThat(updated.hasOrganizationProjects(), is(true));
-        assertThat(updated, equalTo(organization()));
+        assertThat(updated, sameAddressAs(organization()));
         assertThat(requests,
                 sent("PATCH /orgs/o {\"has_organization_projects\":true,\"default_repository_permission\":\"none\"}"));
     }

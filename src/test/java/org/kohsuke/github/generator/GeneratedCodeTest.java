@@ -543,10 +543,8 @@ public class GeneratedCodeTest {
             Object full = read(type, entry.getValue(), json);
             Object empty = read(type, entry.getValue(), JsonNodeFactory.instance.objectNode());
             if (full instanceof GHSnapshot snapshot) {
-                assertThat(type.getName(),
-                        snapshot.sameContent((GHSnapshot) read(type, entry.getValue(), json)),
-                        is(true));
-                assertThat(type.getName(), snapshot.sameContent((GHSnapshot) empty), is(json.isEmpty()));
+                assertThat(type.getName(), snapshot.equals(read(type, entry.getValue(), json)), is(true));
+                assertThat(type.getName(), snapshot.equals(empty), is(json.isEmpty()));
             }
             for (Method getter : getters) {
                 List<String> sent = new ArrayList<>();

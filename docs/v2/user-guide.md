@@ -426,20 +426,24 @@ payload.connect(github).getRepository().issue(42).comments().create("Thanks");
 
 ## Equality
 
-Two objects are equal when they have the same address on the same server. A summary equals its full object, and an object equals
-its updated copy. To detect changes, use `sameContent`:
+`equals` compares content: two objects are equal when GitHub sent the same values for them. A summary is never equal to its full object,
+and a reference is never equal to the object read from it. To compare addresses, use `sameAddress`:
 
 ```java
 GHPullRequest before = repo.pullRequest(5).read();
 GHPullRequest after = before.read();
-boolean same = before.equals(after);                                          // true: the same pull request
-boolean unchanged = before.sameContent(after);
+boolean unchanged = before.equals(after);                       // true: GitHub sent the same values
+boolean sameAddress = repo.pullRequest(5).sameAddress(before);  // true: the same pull request
 ```
 
-After a rename, the old object and the new one are not equal. `repo.latestRelease()` and `repo.workflow("ci.yml")` do not equal what
-`read()` returns for them, because GitHub sends the address with the id.
+A set keeps one object for each content. A set of references keeps every reference, so use `sameAddress` to remove the duplicates of
+an address. After a rename, the old object and the new one are not equal, because their values differ.
 
-`sameContent` compares everything the library reads. A new version of the library can read more fields.
+`repo.latestRelease()` and `repo.workflow("ci.yml")` do not have the same address as what `read()` returns for them, because GitHub
+sends the address with the id.
+
+`equals` compares everything the library reads. A new version of the library can read more fields, and then two objects can be equal
+in one version and not in another.
 
 ## Errors
 

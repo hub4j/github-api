@@ -305,7 +305,7 @@ public class V2PayloadsTest extends V2TestBase {
                 });
                 assertThat(file, values, hasSize(greaterThan(10)));
             }
-            assertThat(file, online.sameContent(offline), is(true));
+            assertThat(file, online, equalTo(offline));
             read.add(event);
         }
         assertThat("getters send nothing", requests, empty());
@@ -321,7 +321,7 @@ public class V2PayloadsTest extends V2TestBase {
                         + "'requested_team':{'slug':'t','html_url':'https://github.com/orgs/o/teams/t'}",
                 GHPullRequestPayload.class);
         assertThat(review.getAction(), is(GHPullRequestPayload.Action.REVIEW_REQUESTED));
-        assertThat(review.getRequestedTeam(), is(gitHub.organization("o").team("t")));
+        assertThat(review.getRequestedTeam(), sameAddressAs(gitHub.organization("o").team("t")));
         assertThat(review.getRequestedReviewer(), nullValue());
         assertThat(
                 parse("check_run",
@@ -336,11 +336,11 @@ public class V2PayloadsTest extends V2TestBase {
                         + "/repos/o/r/deployments/5','payload':{'a':1}},'workflow_run':{'id':7,'url':'" + API
                         + "/repos/o/r/actions/runs/7'}",
                 GHDeploymentPayload.class);
-        assertThat(deployment.getDeployment(), is(repository.deployment(5)));
+        assertThat(deployment.getDeployment(), sameAddressAs(repository.deployment(5)));
         assertThat(deployment.getDeployment().getPayloadJson(), is("{\"a\":1}"));
-        assertThat(deployment.getWorkflowRun(), is(repository.workflowRun(7)));
+        assertThat(deployment.getWorkflowRun(), sameAddressAs(repository.workflowRun(7)));
         assertThat(parse("ping", "'hook':{'id':7,'url':'" + API + "/orgs/o/hooks/7'}", GHPingPayload.class).getHook(),
-                is(gitHub.organization("o").hook(7)));
+                sameAddressAs(gitHub.organization("o").hook(7)));
         assertThat(parse("create", "'ref':'v1','ref_type':'tag'", GHCreatePayload.class).getRefType(),
                 is(GHRefType.TAG));
         assertThat(parse("delete", "'ref':'x','ref_type':'other'", GHDeletePayload.class).getRefType(),
@@ -401,10 +401,10 @@ public class V2PayloadsTest extends V2TestBase {
 
         assertThat(recorded("repository_renamed", GHRepositoryPayload.class).getOldName(), is("react-workshop"));
         GHRepositoryPayload moved = recorded("repository_transferred_to_org", GHRepositoryPayload.class);
-        assertThat(moved.getOldOwnerUser(), is(GitHub.offline().user("eleanorgoh")));
+        assertThat(moved.getOldOwnerUser(), sameAddressAs(GitHub.offline().user("eleanorgoh")));
         assertThat(moved.getOldOwnerOrganization(), nullValue());
         moved = recorded("repository_transferred_to_user", GHRepositoryPayload.class).connect(gitHub);
-        assertThat(moved.getOldOwnerOrganization(), is(gitHub.organization("EJG-Organization")));
+        assertThat(moved.getOldOwnerOrganization(), sameAddressAs(gitHub.organization("EJG-Organization")));
         assertThat(moved.getOldOwnerUser(), nullValue());
 
         assertThat(recorded("team_edited_description", GHTeamPayload.class).getOldDescription(), is("Description"));
@@ -435,15 +435,15 @@ public class V2PayloadsTest extends V2TestBase {
                 "'action':'transferred','changes':{'new_issue':{'number':3,'url':'" + API
                         + "/repos/o/new/issues/3'},'new_repository':{'full_name':'o/new'}}",
                 GHIssuePayload.class);
-        assertThat(away.getNewIssue(), is(gitHub.repository("o/new").issue(3)));
-        assertThat(away.getNewRepository(), is(gitHub.repository("o/new")));
+        assertThat(away.getNewIssue(), sameAddressAs(gitHub.repository("o/new").issue(3)));
+        assertThat(away.getNewRepository(), sameAddressAs(gitHub.repository("o/new")));
         assertThat(away.getOldIssue(), nullValue());
         GHIssuePayload here = parse("issues",
                 "'action':'opened','changes':{'old_issue':{'number':1,'url':'" + API
                         + "/repos/o/r/issues/1'},'old_repository':{'full_name':'o/r'}}",
                 GHIssuePayload.class);
-        assertThat(here.getOldIssue(), is(repository.issue(1)));
-        assertThat(here.getOldRepository(), is(repository));
+        assertThat(here.getOldIssue(), sameAddressAs(repository.issue(1)));
+        assertThat(here.getOldRepository(), sameAddressAs(repository));
         GHIssuePayload planned = parse("issues",
                 "'action':'status_changed','changes':{'status':{'from':null},"
                         + "'state':{'from':'closed'},'state_reason':{'from':'not_planned'}}",
@@ -486,7 +486,7 @@ public class V2PayloadsTest extends V2TestBase {
                         + "'new_discussion':{'number':3},'new_repository':{'full_name':'o/new'},'category':{'from':{'slug':'q-a'}}}",
                 GHDiscussionPayload.class);
         assertThat(discussion.getNewDiscussion().getNumber(), is(3));
-        assertThat(discussion.getNewRepository(), is(gitHub.repository("o/new")));
+        assertThat(discussion.getNewRepository(), sameAddressAs(gitHub.repository("o/new")));
         assertThat(discussion.getOldCategory().getSlug(), is("q-a"));
     }
 

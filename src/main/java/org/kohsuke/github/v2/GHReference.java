@@ -77,20 +77,40 @@ public abstract class GHReference {
     }
 
     /**
-     * Compares addresses, including the server. Two objects are equal when they describe the same GitHub object, even
-     * if they were read at different times or one of them is a summary or only a reference. To compare what they
-     * contain, use {@link GHSnapshot#sameContent(GHSnapshot)}.
-     * <p>
-     * An object read before someone renamed it does not equal one read afterwards.
+     * Compares content. Two snapshots are equal when their records are equal, so two objects read from GitHub with the
+     * same values are equal, even if they were read at different times. A reference has no record, so it equals only
+     * itself. A summary and a full object are never equal, because their records have different types. To compare
+     * addresses, use {@link #sameAddress(GHReference)}.
      */
     @Override
     public final boolean equals(Object o) {
-        return this == o || o instanceof GHReference && endpoint != null && endpoint.equals(((GHReference) o).endpoint);
+        if (this == o) {
+            return true;
+        }
+        Record mine = record();
+        return mine != null && o instanceof GHReference && mine.equals(((GHReference) o).record());
     }
 
+    /**
+     * Gets the hash code of the record, which agrees with {@link #equals(Object)}. A reference has no record, so its
+     * hash code is its identity.
+     */
     @Override
     public final int hashCode() {
-        return endpoint == null ? System.identityHashCode(this) : endpoint.hashCode();
+        Record mine = record();
+        return mine == null ? System.identityHashCode(this) : mine.hashCode();
+    }
+
+    /**
+     * Tells whether two references have the same address, including the server. It does not compare content: a
+     * reference and the object read from it have the same address, but they are not equal.
+     *
+     * @param other
+     *            the reference to compare with, or null
+     * @return true if both have an address and it is the same
+     */
+    public final boolean sameAddress(@CheckForNull GHReference other) {
+        return other != null && endpoint != null && endpoint.equals(other.endpoint);
     }
 
     @Override

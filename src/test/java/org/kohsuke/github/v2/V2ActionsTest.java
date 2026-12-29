@@ -44,9 +44,9 @@ public class V2ActionsTest extends V2TestBase {
         GHArtifact artifact = list(repository.workflowRun(42).artifacts().items()).get(0);
         assertThat(artifact.getSizeInBytes(), is(5_000_000_000L));
         assertThat(artifact.getDigest(), nullValue());
-        assertThat(repository.workflowRun(artifact.getWorkflowRunId()), is(repository.workflowRun(42)));
+        assertThat(repository.workflowRun(artifact.getWorkflowRunId()), sameAddressAs(repository.workflowRun(42)));
         assertThat("a fork made it", artifact.getHeadRepositoryId(), not(artifact.getRepositoryId()));
-        assertThat(artifact, is(repository.artifact(5)));
+        assertThat(artifact, sameAddressAs(repository.artifact(5)));
         assertThat(list(repository.artifacts().query(q -> q.name("logs"))), contains(artifact));
 
         byte[] zip = artifact.readRaw(InputStream::readAllBytes);
@@ -90,7 +90,7 @@ public class V2ActionsTest extends V2TestBase {
                 .create("lint",
                         "abc",
                         c -> c.status(GHRunStatus.IN_PROGRESS).startedAt(Instant.parse("2026-01-02T03:04:05Z")));
-        assertThat(run, is(repository.checkRun(4)));
+        assertThat(run, sameAddressAs(repository.checkRun(4)));
         run.update(c -> c.conclusion(GHCheckRunConclusion.TIMED_OUT));
 
         GHCheckRun listed = list(repository.commit("abc").checkRuns().items()).get(0);
@@ -99,7 +99,7 @@ public class V2ActionsTest extends V2TestBase {
         assertThat(listed.getOutputSummary(), nullValue());
         assertThat(listed.getAnnotationsCount(), is(2));
         assertThat(listed.getCheckSuiteId(), is(3L));
-        assertThat(listed.getApp(), is(gitHub.app("helper")));
+        assertThat(listed.getApp(), sameAddressAs(gitHub.app("helper")));
         assertThat(list(
                 repository.commit("abc").checkRuns().query(q -> q.name("lint").filter(GHCheckRunQuery.Filter.ALL))),
                 contains(run));
@@ -247,7 +247,7 @@ public class V2ActionsTest extends V2TestBase {
         repository.variables().create("COLOR", "red");
         GHRepositoryVariable variable = repository.variable("COLOR").read();
         assertThat(variable.getValue(), is("red"));
-        assertThat(list(repository.variables().items()).get(0).sameContent(variable), is(true));
+        assertThat(list(repository.variables().items()).get(0), equalTo(variable));
         assertThat(repository.variables().readTotalCount(), is(31L));
         repository.variable(variable.getName()).update(v -> v.name("SHADE").value("blue"));
         repository.variable("COLOR").delete();

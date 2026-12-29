@@ -58,7 +58,7 @@ public class V2RepositoriesTest extends V2TestBase {
                 "[{'login':'a','id':3,'type':'User','contributions':9},"
                         + "{'type':'Anonymous','name':'B','email':'b@example.com','contributions':1}]");
         List<GHContributor> found = repository.contributors().query(q -> q.anonymous(true)).toList();
-        assertThat(found.get(0).getUser(), equalTo(gitHub.user("a")));
+        assertThat(found.get(0).getUser(), sameAddressAs(gitHub.user("a")));
         assertThat(found.get(0).getName(), nullValue());
         assertThat(found.get(0).getContributionsCount(), is(9));
         assertThat(found.get(1).getUser(), nullValue());
@@ -78,7 +78,7 @@ public class V2RepositoriesTest extends V2TestBase {
         answers.put("GET /repos/o/r/keys", "[" + key + "]");
         answers.put("DELETE /repos/o/r/keys/5", "");
         GHDeployKey made = repository.deployKeys().create("ssh-ed25519 A", k -> k.title("ci").readOnly(true));
-        assertThat(made, equalTo(repository.deployKey(5)));
+        assertThat(made, sameAddressAs(repository.deployKey(5)));
         assertThat(made.getCreatedAt(), is(Instant.parse("2026-01-02T03:04:05Z")));
         assertThat(made.getLastUsedAt(), nullValue());
         repository.deployKeys().items().forEach(GHDeployKey::delete);
@@ -93,7 +93,7 @@ public class V2RepositoriesTest extends V2TestBase {
     public void forks() {
         statuses.put("POST /repos/o/r/forks", 202);
         bodies.put("POST /repos/o/r/forks", "{'full_name':'me/r'}");
-        assertThat(repository.forks().create().repository(), is(gitHub.repository("me/r")));
+        assertThat(repository.forks().create().repository(), sameAddressAs(gitHub.repository("me/r")));
         repository.forks().create(f -> f.organization("team").name("copy").defaultBranchOnly(true));
         assertThat(gitHub.repository("team/copy").readOptional(), is(Optional.empty()));
         assertThat(requests,
@@ -103,7 +103,7 @@ public class V2RepositoriesTest extends V2TestBase {
 
         answers.put("GET /repos/o/r/forks?sort=stargazers", "[{'full_name':'a/r','fork':true}]");
         assertThat(repository.forks().query(q -> q.sort(GHForkQuery.Sort.STARGAZERS)).toList(),
-                contains(gitHub.repository("a/r")));
+                contains(sameAddressAs(gitHub.repository("a/r"))));
 
         statuses.put("POST /repos/o/r/forks", 403);
         assertThrows(HttpException.class, () -> repository.forks().create());
@@ -191,7 +191,7 @@ public class V2RepositoriesTest extends V2TestBase {
         assertThat(activity.getDays(), contains(0, 1, 2, 0, 0, 0, 3));
 
         List<GHContributorStats> contributors = statistics.readContributors().await();
-        assertThat(contributors.get(0).getAuthor(), equalTo(gitHub.user("dependabot[bot]")));
+        assertThat(contributors.get(0).getAuthor(), sameAddressAs(gitHub.user("dependabot[bot]")));
         GHContributorWeek own = contributors.get(0).getWeeks().get(0);
         assertThat(own.getWeek(), is(WEEK));
         assertThat(List.of(own.getAdditions(), own.getDeletions(), own.getCommitsCount()), contains(1, 2, 3));
@@ -208,7 +208,7 @@ public class V2RepositoriesTest extends V2TestBase {
         answers.put("POST /repos/o/r/generate", "{'full_name':'team/new','private':true}");
         GHRepository made = repository.createFromTemplate("new",
                 t -> t.owner("team").privateRepository(true).includeAllBranches(true).description("d"));
-        assertThat(made, equalTo(gitHub.repository("team/new")));
+        assertThat(made, sameAddressAs(gitHub.repository("team/new")));
         assertThat(requests,
                 sent("POST /repos/o/r/generate {\"name\":\"new\",\"owner\":\"team\",\"private\":true,"
                         + "\"include_all_branches\":true,\"description\":\"d\"}"));
@@ -295,7 +295,7 @@ public class V2RepositoriesTest extends V2TestBase {
         }
 
         GHHook ours = repository.hook(7).read();
-        assertThat(ours, equalTo(repository.hook(7)));
+        assertThat(ours, sameAddressAs(repository.hook(7)));
         assertThat(ours, not(organization.hook(7).read()));
         assertThat(ours.getEvents(), contains("push", "*"));
         assertThat("the text as someone typed it", ours.getPayloadUrl(), is("https://example.com/hook?a=[b]"));

@@ -67,7 +67,7 @@ public class V2ExternalGroupsTest extends V2TestBase {
         assertThat(group.getMembers(), hasSize(1));
         GHExternalGroupMember mona = group.getMembers().get(0);
         assertThat(mona.getEmail(), is("mona@example.com"));
-        assertThat("a member leads to the user", mona, equalTo(gitHub.user("mona_acme")));
+        assertThat("a member leads to the user", mona, sameAddressAs(gitHub.user("mona_acme")));
 
         List<GHExternalGroupMember> members = reference.members().items().toList();
         assertThat(members.stream().map(GHExternalGroupMember::getLogin).toList(), contains("mona_acme", "hubot_acme"));

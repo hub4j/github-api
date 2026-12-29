@@ -306,8 +306,8 @@ for (GHSearchPage<GHIssue> page : found.pages()) {
   throws beyond it.
 - **A result for code is not a file.** `GHCodeSearchResult` holds the file and its repository.
 
-GitHub writes some addresses with the id of the repository: `/repositories/1/contents/a.txt`. They work, but would not equal
-`/repos/o/r/contents/a.txt`. The library builds the address from the name of the repository, which is beside them.
+GitHub writes some addresses with the id of the repository: `/repositories/1/contents/a.txt`. They work, but would not have the same
+address as `/repos/o/r/contents/a.txt`. The library builds the address from the name of the repository, which is beside them.
 
 ## Settings that replace each other
 
@@ -355,7 +355,7 @@ GHTimelineItem                the kind, which is all that every item has
 - The classes are not `sealed`: a new subtype could break callers that match every type. `getEvent()` is a `String`, because GitHub sends kinds that its description
   does not have, such as `merged` and `head_ref_force_pushed`.
 - A later version can give a kind its own subclass of `GHTimelineEvent`. Code that expects `GHTimelineEvent` still works.
-- Items have no address, so an item equals only itself.
+- Items have no address, so `sameAddress` is false for them. They are equal when their records are.
 
 GitHub has two more such lists: the events of an issue, and the rules of a branch. Both work the same way. `GHIssueEvent` is the base of
 `GHIssueLabelEvent`, `GHIssueAssignmentEvent` and so on. An issue event has an address, unlike an item of a timeline. `getIssue()` is null
@@ -377,7 +377,7 @@ Every reference in a repository has `repository()`, which cuts the address and s
 - `github.user("o").repositories()` lists the public repositories.
 - `github.organization("o").repositories()` also lists the private ones that the token can see, and has `create`.
 
-A user and an organization with the same login have different addresses, so they are not equal.
+A user and an organization with the same login have different addresses, so they are not equal and `sameAddress` is false.
 
 ## Missing and unknown values
 
@@ -425,13 +425,15 @@ GitHub has several sets of permissions with overlapping names. An organization c
 
 ## Equality
 
-Two objects are equal when their address is equal: the server, the path and the key. This holds for references, summaries and full
-objects, for commits in different forks, and for the same user id on two servers. GitHub ignores case in owners and repository
-names, and so does the comparison.
+`equals` and `hashCode` decide whether an object is already in a set, so they compare content. Two snapshots are equal when their
+records are equal: GitHub sent the same values. A summary and a full object are never equal, because their records have different types.
+A reference has no record, so it equals only itself.
 
-Two addresses of one thing are not equal, because only GitHub knows that they lead to the same place:
+To compare addresses, use `sameAddress(other)`. It is true when both have the same address: the server, the path and the key. It does
+not compare content, so a reference and the object read from it have the same address and are not equal. GitHub ignores case in owners
+and repository names, and so does the comparison.
 
-| Address | Equals what GitHub returns for it? |
+| Address | `sameAddress` with what GitHub returns for it? |
 |---|---|
 | `workflow(172)` | yes |
 | `workflow("ci.yml")` | no, GitHub sends the address with the id |
@@ -439,17 +441,17 @@ Two addresses of one thing are not equal, because only GitHub knows that they le
 | `file("a").at("main")` | yes |
 | `file("a")` | no, GitHub adds the name of the default branch |
 
-To compare, or to use one as the key of a map, use the object that `read()` returns.
+To use objects as the keys of a set or a map, use the objects that `read()` returns. A set of references keeps every reference, so
+remove the duplicates of an address with `sameAddress`.
 
-- `sameContent(other)` compares the data, to detect changes. The snapshots have it: see below.
-- An object without an address equals only itself.
-- An object read before a rename does not equal one read afterwards.
-- JSON parsed without a connection belongs to no server, so it does not equal an object from GitHub.
+- An object without an address is equal to another object with the same record. `sameAddress` is false for it.
+- An object read before a rename is not equal to one read afterwards, because their records differ.
+- JSON parsed without a connection belongs to no server. It has no address, but it is equal to the same data from GitHub.
 
 ### Which answers are snapshots
 
 A `GHSnapshot` is what GitHub stores about one thing, at one time. What `read()` returns is one, and so is each item of a collection.
-Both also extend `GHReference`. If GitHub gives the thing no address, it has none and equals only itself, such as a `GHEmail`.
+Both also extend `GHReference`. If GitHub gives the thing no address, it has none, and it is equal to any other object with the same record, such as a `GHEmail`.
 
 These answers are plain classes, with getters alone:
 
@@ -557,7 +559,7 @@ move to the new API by itself.
 |---|---|
 | `GHEndpoint` | One address. Sends requests, converts exceptions, compares addresses. |
 | `GHReference` | Base of references and objects: equality and `toString`. |
-| `GHSnapshot` | Interface of objects that have data: `sameContent`. |
+| `GHSnapshot` | Interface of objects that have data. `equals` compares their records. |
 | `GHCollection` | Base of collections: `items`, `pages` and `readPage`. |
 | `GHCounted`, `GHCountedCollection`, `CountedQuery` | Lists whose total GitHub tells: `readTotalCount`. |
 | `GHPullRequests` and the like | One collection: `query` and `create`. |
@@ -673,7 +675,7 @@ This follows rc.9, which has the package move, Java 17 and unchecked exceptions.
 | 1. Names need validation | Fixed, with a test |
 | 2, 4. Address needs `url`, nothing works without a read | References |
 | 3. Webhooks | [Separate design](webhooks.md) |
-| 5. Equality | By address, plus `sameContent` |
+| 5. Equality | By record in `equals`; `sameAddress` compares addresses |
 | 6. Missing values | Nullable types, `UNKNOWN` |
 | 7. No shared type for issues and pull requests | `GHIssueOrPullRequest` |
 | 8. Actions return too little | They return GitHub's answer: the comment, the labels, a merge result |

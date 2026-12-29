@@ -56,8 +56,8 @@ payload.connect(github).getPullRequest().comments().create("Thanks");
 - Without `connect`, getters work and requests throw a `GHException` that names `connect`.
 - An app that already has its client calls `github.parse(json, type)` and needs no `connect`.
 
-Tested: an object from the connected payload equals `github.repository("o/r").pullRequest(1)`. The same object without a
-connection does not, and `sameContent` compares the two.
+Tested: an object from the connected payload has the same address as `github.repository("o/r").pullRequest(1)`. The same object
+without a connection has no address, but `equals` still finds the two equal, because their records are the same.
 
 `parse` and `connect` are verbs that send nothing. They are the two exceptions to "verbs send requests".
 
@@ -111,7 +111,7 @@ record StarEvent(String action, String starredAt, GHRepositorySummary repository
 StarEvent event = github.parse(json, StarEvent.class);
 ```
 
-Tested with a record in another package. Its repository equals the one from `github.repository(name)`.
+Tested with a record in another package. Its repository has the same address as the one from `github.repository(name)`.
 
 `parse` also reads JSON that a caller stored earlier, such as a cached `GHPullRequestSummary`.
 

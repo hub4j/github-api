@@ -72,10 +72,10 @@ public class V2ActivityTest extends V2TestBase {
         GHEventInfo push = events.get(0);
         assertThat(push.getId(), is(31502641268L));
         assertThat(push.getType(), is("PushEvent"));
-        assertThat(push.getActor(), is(gitHub.user("octocat")));
-        assertThat(push.getOrganization(), is(gitHub.organization("o")));
+        assertThat(push.getActor(), sameAddressAs(gitHub.user("octocat")));
+        assertThat(push.getOrganization(), sameAddressAs(gitHub.organization("o")));
         assertThat(push.getRepositoryFullName(), is("o/r"));
-        assertThat(push.repository(), is(repository));
+        assertThat(push.repository(), sameAddressAs(repository));
         assertThat(push.getPayloadJson(), is("{\"ref\":\"refs/heads/main\",\"size\":null}"));
         Push details = push.parsePayload(Push.class);
         assertThat(details.ref(), is("refs/heads/main"));
@@ -124,7 +124,7 @@ public class V2ActivityTest extends V2TestBase {
         GHGist gist = gitHub.myself().gists().create(files, o -> o.description("Greetings").publicGist(true));
         gitHub.myself().gists().create(Map.of("a.txt", "hi"));
 
-        assertThat(gist, is(gitHub.gist("a1b2")));
+        assertThat(gist, sameAddressAs(gitHub.gist("a1b2")));
         assertThat(gist.isPublic(), is(false));
         assertThat(requests,
                 sent("POST /gists {\"description\":\"Greetings\",\"public\":true,"
@@ -146,11 +146,11 @@ public class V2ActivityTest extends V2TestBase {
         assertThat(found.getFiles().get("a.txt").getContent(), nullValue());
 
         GHGist full = found.read();
-        assertThat(full, is(found));
+        assertThat(full, sameAddressAs(found));
         assertThat(full.getFiles().get("a.txt").getContent(), is("hi"));
-        assertThat(full.getForkOf(), is(gitHub.gist("ff")));
+        assertThat(full.getForkOf(), sameAddressAs(gitHub.gist("ff")));
         List<GHGistSummary> forks = full.forks().items().toList();
-        assertThat(forks.get(0), is(gitHub.gist("c3")));
+        assertThat(forks.get(0), sameAddressAs(gitHub.gist("c3")));
         assertThat(forks.get(1).getFiles(), nullValue());
     }
 
@@ -166,7 +166,7 @@ public class V2ActivityTest extends V2TestBase {
         gist.star();
         assertThat(gist.checkStarred(), is(true));
         gist.unstar();
-        assertThat(gist.fork(), is(gitHub.gist("ff")));
+        assertThat(gist.fork(), sameAddressAs(gitHub.gist("ff")));
         assertThat(requests,
                 contains("GET /gists/a1b2/star",
                         "PUT /gists/a1b2/star {}",
@@ -203,12 +203,12 @@ public class V2ActivityTest extends V2TestBase {
         assertThat(repository.notifications().query(query).toList(), empty());
 
         GHNotification thread = threads.get(0);
-        assertThat(thread, is(gitHub.notification(7)));
+        assertThat(thread, sameAddressAs(gitHub.notification(7)));
         assertThat(thread.getId(), is(7L));
         assertThat(thread.isUnread(), is(true));
         assertThat(thread.getUpdatedAt(), is(TIME));
         assertThat(thread.getLastReadAt(), nullValue());
-        assertThat(thread.getRepository(), is(repository));
+        assertThat(thread.getRepository(), sameAddressAs(repository));
         assertThat(thread.getTitle(), is("It breaks"));
     }
 
@@ -216,14 +216,14 @@ public class V2ActivityTest extends V2TestBase {
     @Test
     public void notificationSubject() {
         GHNotification issue = readThread("Issue", "'" + API + "/repos/o/r/issues/5'");
-        assertThat(issue.issue(), is(Optional.of(repository.issue(5))));
+        assertThat(issue.issue().orElseThrow(), sameAddressAs(repository.issue(5)));
         assertThat(issue.getSubjectUrl(), is(URI.create(API + "/repos/o/r/issues/5")));
         assertThat(issue.pullRequest(), is(Optional.empty()));
         assertThat(issue.commit(), is(Optional.empty()));
-        assertThat(readThread("PullRequest", "'" + API + "/repos/o/r/pulls/6'").pullRequest(),
-                is(Optional.of(repository.pullRequest(6))));
-        assertThat(readThread("Commit", "'" + API + "/repos/o/r/commits/abc'").commit(),
-                is(Optional.of(repository.commit("abc"))));
+        assertThat(readThread("PullRequest", "'" + API + "/repos/o/r/pulls/6'").pullRequest().orElseThrow(),
+                sameAddressAs(repository.pullRequest(6)));
+        assertThat(readThread("Commit", "'" + API + "/repos/o/r/commits/abc'").commit().orElseThrow(),
+                sameAddressAs(repository.commit("abc")));
         assertThat("GitHub sent no address", readThread("Issue", "null").issue(), is(Optional.empty()));
     }
 
@@ -254,15 +254,15 @@ public class V2ActivityTest extends V2TestBase {
                 .query("fix", q -> q.sort(GHCommitSearchQuery.Sort.AUTHOR_DATE).direction(GHDirection.ASC))
                 .iterator()
                 .next();
-        assertThat(commit.getCommit(), is(repository.commit("abc")));
+        assertThat(commit.getCommit(), sameAddressAs(repository.commit("abc")));
         assertThat(commit.getCommit().getMessage(), is("Fix it"));
-        assertThat(commit.getRepository(), is(repository));
+        assertThat(commit.getRepository(), sameAddressAs(repository));
         assertThat(
                 gitHub.search()
                         .repositories()
                         .query("x", q -> q.sort(GHRepositorySearchQuery.Sort.HELP_WANTED_ISSUES))
                         .toList(),
-                contains(repository));
+                contains(sameAddressAs(repository)));
         assertThat(gitHub.search().users().query("x").readTotalCount(), is(1L));
     }
 
@@ -278,7 +278,7 @@ public class V2ActivityTest extends V2TestBase {
         accepts.clear();
         List<GHStargazer> stargazers = repository.stargazers().items().toList();
         assertThat(stargazers.get(0).getStarredAt(), is(TIME));
-        assertThat(stargazers.get(0).getUser(), is(gitHub.user("octocat")));
+        assertThat(stargazers.get(0).getUser(), sameAddressAs(gitHub.user("octocat")));
         assertThat(stargazers.get(1).getUser(), nullValue());
         assertThat(repository.stargazers().query(q -> q.pageSize(1)).readTotalCount(), is(2L));
         assertThat(accepts, hasSize(3));
@@ -295,7 +295,7 @@ public class V2ActivityTest extends V2TestBase {
         answers.put("GET /notifications/threads/7/subscription", answer);
         answers.put("PUT /notifications/threads/7/subscription", answer);
         answers.put("DELETE /notifications/threads/7/subscription", "");
-        assertThat(reference.read(), is(reference));
+        assertThat(reference.read(), sameAddressAs(reference));
         GHNotificationSubscription blocked = reference.replace(o -> o.ignored(true));
         assertThat(blocked.isIgnored(), is(true));
         blocked.delete();
@@ -319,7 +319,7 @@ public class V2ActivityTest extends V2TestBase {
         answers.put("GET /users/octocat/starred?sort=updated", "[{" + REPO + "}]");
         answers.put("GET /users/octocat/subscriptions", ""); // GitHub answers 204 if there are none
         GHRepositorySubscription watching = repository.subscription().replace(o -> o.subscribed(true));
-        assertThat(watching, is(repository.subscription()));
+        assertThat(watching, sameAddressAs(repository.subscription()));
         watching.delete();
         repository.star();
         assertThat(repository.checkStarred(), is(false));
@@ -329,7 +329,7 @@ public class V2ActivityTest extends V2TestBase {
                         .starredRepositories()
                         .query(q -> q.sort(GHStarredRepositoryQuery.Sort.UPDATED))
                         .toList(),
-                contains(repository));
+                contains(sameAddressAs(repository)));
         assertThat(gitHub.user("octocat").watchedRepositories().items().toList(), empty());
         assertThat(requests,
                 contains("PUT /repos/o/r/subscription {\"subscribed\":true}",

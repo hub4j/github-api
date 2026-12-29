@@ -452,7 +452,7 @@
             <dependency>
               <groupId>${project.groupId}</groupId>
               <artifactId>${project.artifactId}</artifactId>
-              <version>1.325</version>
+              <version>1.331</version>
               <type>jar</type>
             </dependency>
           </oldVersion>

@@ -43,6 +43,10 @@ group. The verb returns what GitHub returns:
 
 - `repo.languages().items()` gives each language, although GitHub sends one object with all of them.
 - `repo.topics().items()` gives each name, and `repo.topics().replace(...)` returns the new names as `GHTopics`.
+- `repo.traffic().topPaths().items()` and `topReferrers().items()` give the pages and the sites. `readViews` and `readClones` stay verbs of
+  `traffic()`, because each reads one object with the totals.
+- `installation.tokens().create(...)` and `repo.sbomReports().create()` make a thing that GitHub does not list, so there is no `items`.
+  `repo.sbomReport(id).read()` reads a report.
 - `issue.assignees().add("octocat")` returns the issue. It has no `items`, because GitHub has no list of them: `issue.read()` has them.
 - `pull.reviewers().remove("octocat")` returns the summary of the pull request. It has no `items`, because GitHub sends users and teams
   in one object, which is not a list of one type. The summary has a getter for each.

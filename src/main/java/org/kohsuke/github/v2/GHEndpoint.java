@@ -590,6 +590,11 @@ final class GHEndpoint {
                 .map(number -> toItem.apply(number.getKey(), number.getValue())));
     }
 
+    /** Prepares a list that GitHub sends all at once, of values without an address. */
+    <D, T> PagedIterable<T> listValues(Class<D[]> type, Function<D, T> toItem) {
+        return listOnce(endpoint -> Arrays.stream(endpoint.read(type, new RequestValues())).map(toItem));
+    }
+
     /**
      * Gets another address with the same key, because GitHub reads some objects at one address and changes them at
      * another. Both templates are below the repository, with braces for the key: {@code git/refs/{}}.

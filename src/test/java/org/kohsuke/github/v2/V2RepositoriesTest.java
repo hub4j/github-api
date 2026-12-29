@@ -248,8 +248,13 @@ public class V2RepositoriesTest extends V2TestBase {
         GHRepositoryTraffic traffic = repository.traffic();
         assertThat(traffic.readViews().getViews().get(0).getTimestamp(), is(WEEK));
         assertThat(traffic.readClones(c -> c.per(GHTrafficOptions.Per.WEEK)).getClones().get(0).getCount(), is(5));
-        assertThat(traffic.readTopPaths().get(0).getPath(), is("/o/r"));
-        assertThat(traffic.readTopReferrers().get(0).getReferrer(), is("Google"));
+        requests.clear();
+        Stream<GHTrafficPath> paths = traffic.topPaths().items().stream();
+        Stream<GHTrafficReferrer> referrers = traffic.topReferrers().items().stream();
+        assertThat("nothing went out before the first item", requests, empty());
+        assertThat(paths.map(GHTrafficPath::getPath).toList(), contains("/o/r"));
+        assertThat(referrers.map(GHTrafficReferrer::getReferrer).toList(), contains("Google"));
+        assertThat(requests, sent("GET /repos/o/r/traffic/popular/paths", "GET /repos/o/r/traffic/popular/referrers"));
         statuses.put("GET /repos/o/x/traffic/views", 403);
         assertThrows(HttpException.class, () -> gitHub.repository("o/x").traffic().readViews());
     }

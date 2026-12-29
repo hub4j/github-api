@@ -375,6 +375,7 @@ org.kohsuke.github.v2.GHReviewProtectionOptions
 org.kohsuke.github.v2.GHRuleActorType
 org.kohsuke.github.v2.GHRulesetSourceType
 org.kohsuke.github.v2.GHRunStatus
+org.kohsuke.github.v2.GHSbomReports
 org.kohsuke.github.v2.GHSecurityAlertsThreshold
 org.kohsuke.github.v2.GHSquashMergeCommitMessage
 org.kohsuke.github.v2.GHSquashMergeCommitTitle

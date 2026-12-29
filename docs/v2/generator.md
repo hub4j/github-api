@@ -114,7 +114,7 @@ More forms, each with an example in the mapping:
 | A webhook payload of an event without actions | leave out `actions` | `GHPushPayload` |
 | The old values that some actions of an event send | `changes` with a `record` and `fields`: the getters go on the payload | `GHIssuePayload` |
 | An option that is an object | `parts` and `optional`, and `map: true` if the caller chooses the keys | `inputs` |
-| A list without pages, below an object | an action with the type of the items | `readTopPaths` |
+| A list without pages whose items have no address | `items` in `actions`, with `operation` and an `expression` | `GHTrafficPaths` |
 | A list that GitHub sends as an object with names as keys and numbers as values | `items` in `actions`, with `operation` and an `expression`. Write the type of the items by hand | `GHLanguages` |
 | A list of texts inside an object | the same | `GHRepositoryTopics` |
 | An object that GitHub sends as a list of values | `row: true` on the type, with the fields in order | `GHCodeFrequency` |

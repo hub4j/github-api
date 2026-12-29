@@ -289,10 +289,11 @@ references:
     doc: "The traffic of a repository in the last 14 days."
     noun: traffic
     path: "/repos/{owner}/{repo}/traffic"
+    nouns:
+      topPaths: { to: GHTrafficPaths, doc: "Gets the pages with the most views." }
+      topReferrers: { to: GHTrafficReferrers, doc: "Gets the sites that sent the most people." }
     actions:
       readClones: { doc: "Reads how often someone cloned the repository.", operation: repos/get-clones, type: GHRepositoryCloneTraffic, options: GHTrafficOptions, returns: "the numbers" }
-      readTopPaths: { doc: "Reads the ten pages with the most views.", operation: repos/get-top-paths, type: GHTrafficPath, returns: "the pages" }
-      readTopReferrers: { doc: "Reads the ten sites that sent the most people.", operation: repos/get-top-referrers, type: GHTrafficReferrer, returns: "the sites" }
       readViews: { doc: "Reads how often someone looked at the repository.", operation: repos/get-views, type: GHRepositoryViewTraffic, options: GHTrafficOptions, returns: "the numbers" }
   GHVulnerabilityAlertsReference:
     doc: "The address of the setting for alerts about dependencies with a vulnerability."
@@ -300,6 +301,16 @@ references:
     exists: repos/check-vulnerability-alerts
 
 collections:
+  GHTrafficPaths:
+    doc: "The pages of one repository with the most views in the last 14 days."
+    noun: pages
+    actions:
+      items: { doc: "Gets the ten pages with the most views.", expression: "endpoint.listValues(TrafficPathRecord[].class, GHTrafficPath::new)", operation: repos/get-top-paths, type: "PagedIterable<GHTrafficPath>", returns: "the pages" }
+  GHTrafficReferrers:
+    doc: "The sites that sent the most people to one repository in the last 14 days."
+    noun: sites
+    actions:
+      items: { doc: "Gets the ten sites that sent the most people.", expression: "endpoint.listValues(TrafficReferrerRecord[].class, GHTrafficReferrer::new)", operation: repos/get-top-referrers, type: "PagedIterable<GHTrafficReferrer>", returns: "the sites" }
   GHRepositoryTopics:
     doc: "The topics of one repository. An object that has the repository has them too: see {@link GHRepositorySummary#getTopics()}."
     noun: topics

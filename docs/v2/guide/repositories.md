@@ -9,7 +9,8 @@
 | `repository.listLanguages()` | `repo.languages().items()`, each with `getName()` and `getSize()` |
 | `repository.listContributors()` | `repo.contributors().items()` |
 | `repository.getStatistics()` | `repo.statistics()` |
-| `getViewTraffic()`, `getTopReferralPaths()` | `repo.traffic().readViews()`, `readTopPaths()` |
+| `getViewTraffic()`, `getCloneTraffic()` | `repo.traffic().readViews()`, `readClones()` |
+| `getTopReferralPaths()`, `getTopReferralSources()` | `repo.traffic().topPaths().items()`, `topReferrers().items()` |
 | `createAutolink()`, `addDeployKey(...)` | `repo.autolinks().create(...)`, `repo.deployKeys().create(...)` |
 | `isVulnerabilityAlertsEnabled()` | `repo.vulnerabilityAlerts().exists()` |
 | `createWebHook(url)`, `createHook(...)` on a repository or an organization | `hooks().create(url, options)` on either |

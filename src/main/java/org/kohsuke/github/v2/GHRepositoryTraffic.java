@@ -2,11 +2,8 @@
 package org.kohsuke.github.v2;
 
 import org.kohsuke.github.v2.internal.records.CloneTrafficRecord;
-import org.kohsuke.github.v2.internal.records.TrafficPathRecord;
-import org.kohsuke.github.v2.internal.records.TrafficReferrerRecord;
 import org.kohsuke.github.v2.internal.records.ViewTrafficRecord;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -44,30 +41,6 @@ public class GHRepositoryTraffic extends GHReference {
     }
 
     /**
-     * Reads the ten pages with the most views. Sends one request.
-     *
-     * @return the pages
-     * @see <a href="https://docs.github.com/rest/metrics/traffic#get-top-referral-paths">GitHub's documentation</a>
-     */
-    public List<GHTrafficPath> readTopPaths() {
-        return map(List.of(endpoint().child("popular", "paths").read(TrafficPathRecord[].class, new RequestValues())),
-                value -> new GHTrafficPath(value));
-    }
-
-    /**
-     * Reads the ten sites that sent the most people. Sends one request.
-     *
-     * @return the sites
-     * @see <a href="https://docs.github.com/rest/metrics/traffic#get-top-referral-sources">GitHub's documentation</a>
-     */
-    public List<GHTrafficReferrer> readTopReferrers() {
-        return map(
-                List.of(endpoint().child("popular", "referrers")
-                        .read(TrafficReferrerRecord[].class, new RequestValues())),
-                value -> new GHTrafficReferrer(value));
-    }
-
-    /**
      * Reads how often someone looked at the repository. Sends one request.
      *
      * @return the numbers
@@ -98,5 +71,23 @@ public class GHRepositoryTraffic extends GHReference {
      */
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
+    }
+
+    /**
+     * Gets the pages with the most views. Sends no request.
+     *
+     * @return the pages
+     */
+    public GHTrafficPaths topPaths() {
+        return new GHTrafficPaths(endpoint().child("popular", "paths"));
+    }
+
+    /**
+     * Gets the sites that sent the most people. Sends no request.
+     *
+     * @return the sites
+     */
+    public GHTrafficReferrers topReferrers() {
+        return new GHTrafficReferrers(endpoint().child("popular", "referrers"));
     }
 }

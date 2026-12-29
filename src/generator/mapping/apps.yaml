@@ -390,8 +390,8 @@ references:
     type: GHInstallation
     read: apps/get-installation
     delete: apps/delete-installation
-    actions:
-      createToken: { doc: "Creates a token, with which the app can use the API as this installation. It works for one hour.", operation: apps/create-installation-access-token, options: GHInstallationTokenCreateOptions, type: GHInstallationToken, returns: "the token" }
+    nouns:
+      tokens: { to: GHInstallationTokens, doc: "Gets the tokens, to create one." }
   GHAccountInstallationReference:
     doc: "The address of the installation that an organization or a user has of the app that the credentials belong to. It can only read, with the JWT of the app: to do more, call a verb on the {@link GHInstallation} that it returns."
     noun: installation
@@ -417,9 +417,8 @@ references:
     nouns:
       installation: { to: GHRepositoryInstallationReference, doc: "Gets the installation that can access this repository, of the app that the credentials belong to." }
       license: { to: GHRepositoryLicenseReference, doc: "Gets the license file of the default branch." }
-      sbomReport: { to: GHSbomReportReference, doc: "Gets a report about the dependencies that you asked for with {@link #generateSbomReport()}.", key: "String id", value: "the id, which is the last part of {@link GHSbomReport#getUrl()}" }
-    actions:
-      generateSbomReport: { doc: "Asks GitHub for a software bill of materials (SBOM), which lists the dependencies of the repository. GitHub makes it later and keeps it for up to a week.", operation: dependency-graph/generate-sbom-report, type: GHSbomReport, returns: "the address of the report" }
+      sbomReport: { to: GHSbomReportReference, doc: "Gets a report about the dependencies that you asked for with {@link #sbomReports()}.", key: "String id", value: "the id, which is the last part of {@link GHSbomReport#getUrl()}" }
+      sbomReports: { to: GHSbomReports, doc: "Gets the reports about the dependencies, to ask for a new one." }
   GHRepositoryLicenseReference:
     doc: "The address of whatever file has the license of a repository. It can only read: to change the file, call a verb on the {@link GHLicenseFile} that it returns."
     noun: license file
@@ -474,6 +473,16 @@ references:
     read: rate-limit/get
 
 collections:
+  GHSbomReports:
+    doc: "The reports about the dependencies of one repository. GitHub does not list them: keep the {@link GHSbomReport} or its id for {@link GHRepositoryReference#sbomReport(String)}."
+    noun: reports
+    actions:
+      create: { doc: "Asks GitHub for a software bill of materials (SBOM), which lists the dependencies of the repository. GitHub makes it later and keeps it for up to a week.", operation: dependency-graph/generate-sbom-report, type: GHSbomReport, returns: "the address of the report" }
+  GHInstallationTokens:
+    doc: "The tokens of one installation. GitHub does not list them. Creating one needs the JWT of the app."
+    noun: tokens
+    actions:
+      create: { doc: "Creates a token, with which the app can use the API as this installation. It works for one hour.", operation: apps/create-installation-access-token, options: GHInstallationTokenCreateOptions, type: GHInstallationToken, returns: "the token" }
   GHInstallations:
     doc: "The installations of one app."
     noun: installations
@@ -526,4 +535,4 @@ omitted:
 settled:
   meta/root: "GitHub.checkApiUrlValidity() sends it by hand, on the connection."
   markdown/render-raw: "markdown/render does the same without options."
-  dependency-graph/export-sbom: "GitHub announced its end for November 2026. generateSbomReport replaces it."
+  dependency-graph/export-sbom: "GitHub announced its end for November 2026. sbomReports().create() replaces it."

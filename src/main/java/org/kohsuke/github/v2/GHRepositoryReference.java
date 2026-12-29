@@ -403,20 +403,6 @@ public class GHRepositoryReference extends GHReference {
     }
 
     /**
-     * Asks GitHub for a software bill of materials (SBOM), which lists the dependencies of the repository. GitHub makes
-     * it later and keeps it for up to a week. Sends one request.
-     *
-     * @return the address of the report
-     * @see <a href=
-     *      "https://docs.github.com/rest/dependency-graph/sboms#request-generation-of-a-software-bill-of-materials-sbom-for-a-repository">GitHub's
-     *      documentation</a>
-     */
-    public GHSbomReport generateSbomReport() {
-        return endpoint().child("dependency-graph", "sbom", "generate-report")
-                .read(GHSbomReport.class, new RequestValues());
-    }
-
-    /**
      * Gets one webhook. Sends no request.
      *
      * @param id
@@ -757,7 +743,7 @@ public class GHRepositoryReference extends GHReference {
     }
 
     /**
-     * Gets a report about the dependencies that you asked for with {@link #generateSbomReport()}. Sends no request.
+     * Gets a report about the dependencies that you asked for with {@link #sbomReports()}. Sends no request.
      *
      * @param id
      *            the id, which is the last part of {@link GHSbomReport#getUrl()}
@@ -765,6 +751,15 @@ public class GHRepositoryReference extends GHReference {
      */
     public GHSbomReportReference sbomReport(String id) {
         return new GHSbomReportReference(root(), endpoint().child("dependency-graph", "sbom", "fetch-report", id));
+    }
+
+    /**
+     * Gets the reports about the dependencies, to ask for a new one. Sends no request.
+     *
+     * @return the reports
+     */
+    public GHSbomReports sbomReports() {
+        return new GHSbomReports(endpoint().child("dependency-graph", "sbom", "generate-report"));
     }
 
     /**

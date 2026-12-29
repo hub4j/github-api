@@ -136,7 +136,7 @@ public class V2AppsTest extends V2TestBase {
         answers.put("DELETE /app/installations/7", "");
         GHPayload payload = gitHub.parse("{\"installation\":{\"id\":7}}", GHPayload.class);
         assertThat(payload.getInstallation().getPermissions(), nullValue());
-        assertThat("all repositories", payload.getInstallation().createToken().getRepositories(), nullValue());
+        assertThat("all repositories", payload.getInstallation().tokens().create().getRepositories(), nullValue());
         payload.getInstallation().delete();
         assertThat(requests.get(requests.size() - 1), is("DELETE /app/installations/7"));
     }
@@ -332,7 +332,7 @@ public class V2AppsTest extends V2TestBase {
     public void sbomReport() {
         answers.put("GET /repos/o/r/dependency-graph/sbom/generate-report", "{'sbom_url':'" + API + REPORT + "'}");
         statuses.put("GET " + REPORT, 202);
-        GHSbomReport report = repository.generateSbomReport();
+        GHSbomReport report = repository.sbomReports().create();
         assertThat(report, is(gitHub.repository("o/r").sbomReport("a-b")));
         assertThat(report.getUrl(), is(URI.create(API + REPORT)));
         assertThat(report.read().getResult(), is(Optional.empty()));
@@ -385,10 +385,10 @@ public class V2AppsTest extends V2TestBase {
         assertThat(installation.read().getPermissions(), is(Map.of("contents", "write")));
         requests.clear();
 
-        GHInstallationToken token = installation
-                .createToken(t -> t.permission("contents", "read").permission("issues", "read").repositoryIds(1, 2));
-        installation.createToken(t -> t.repositories("r"));
-        installation.createToken();
+        GHInstallationToken token = installation.tokens()
+                .create(t -> t.permission("contents", "read").permission("issues", "read").repositoryIds(1, 2));
+        installation.tokens().create(t -> t.repositories("r"));
+        installation.tokens().create();
         String address = "POST /app/installations/7/access_tokens";
         assertThat(requests,
                 sent(address

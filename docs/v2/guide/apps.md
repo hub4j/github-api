@@ -6,7 +6,7 @@ An app signs in with a JWT, finds an installation, and creates a token for it. T
 
 ```java
 GHInstallation installation = github.organization("o").installation().read();      // or user("x"), or repository("o/r")
-GHInstallationToken token = installation.createToken(t -> t.permission("contents", "read").repositories("r"));
+GHInstallationToken token = installation.tokens().create(t -> t.permission("contents", "read").repositories("r"));
 
 GitHub asInstallation = GitHub.of(new org.kohsuke.github.GitHubBuilder().withAppInstallationToken(token.getToken()).build());
 for (GHRepositorySummary accessible : asInstallation.installation().repositories().items()) {
@@ -16,8 +16,8 @@ for (GHRepositorySummary accessible : asInstallation.installation().repositories
 
 - A token works for one hour. For a program that runs longer, the `AppInstallationAuthorizationProvider` of 1.x creates a new one in time. Pass
   it to the `GitHubBuilder`.
-- `createToken()` without options gives the token everything that the installation can do.
-- A webhook has the id of the installation, so `payload.getInstallation().createToken()` needs no read.
+- `tokens().create()` without options gives the token everything that the installation can do.
+- A webhook has the id of the installation, so `payload.getInstallation().tokens().create()` needs no read.
 - `github.app()` is the app of the credentials. Only it has `installations()`, `installation(id)` and `installationRequests()`.
   `github.app("dependabot")` can only read, and needs no JWT.
 - Permissions are a `Map<String, String>`, because GitHub adds some without notice.
@@ -63,7 +63,7 @@ String comment = github.markdown().render("See #42", m -> m.mode(GHMarkdownOptio
 GitHub announced the end of the request behind `getSBOM()`. Now it makes a report in the background, usually within some seconds:
 
 ```java
-GHSbomReport report = repo.generateSbomReport();
+GHSbomReport report = repo.sbomReports().create();
 GHSbom sbom = report.read().await();
 sbom.getPackages().forEach(p -> System.out.println(p.getName() + " " + p.getVersionInfo()));
 
@@ -93,7 +93,7 @@ int left = github.rateLimit().read().getCore().getRemaining();
 | `app.getInstallationById(id)` | `github.app().installation(id).read()` |
 | `app.getInstallationByOrganization(o)`, `ByUser(x)`, `ByRepository(o, r)` | `github.organization(o).installation().read()`, the same on `user` and `repository` |
 | `app.listInstallations(since)` | `github.app().installations().query(q -> q.since(time))` |
-| `installation.createToken(permissions).create()` | `installation.createToken(t -> t.permission(name, value))` |
+| `installation.createToken(permissions).create()` | `installation.tokens().create(t -> t.permission(name, value))` |
 | `installation.deleteInstallation()` | `installation.delete()` |
 | `installation.getMarketplaceAccount()` | `github.marketplace().account(installation.getAccount().getId()).read()` |
 | `github.getInstallation().listRepositories()` | `github.installation().repositories()` |
@@ -104,5 +104,5 @@ int left = github.rateLimit().read().getCore().getRemaining();
 | `license.getPermitted()`, `getRequired()`, `getForbidden()` | `getPermissions()`, `getConditions()`, `getLimitations()` |
 | `repo.getLicenseContent()` | `repo.license().read()` |
 | `github.renderMarkdown(text)`, `repo.renderMarkdown(text, mode)` | `github.markdown().render(text, options)` |
-| `repo.getSBOM()` | `repo.generateSbomReport().read().await()` |
+| `repo.getSBOM()` | `repo.sbomReports().create().read().await()` |
 | `github.getMeta()`, `getRateLimit()` | `github.meta().read()`, `github.rateLimit().read()` |

@@ -20,6 +20,16 @@ public class GHCommitActivity {
     }
 
     /**
+     * Gets the number of commits in the week.
+     *
+     * @return the count, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Integer getCommitsCount() {
+        return data.total();
+    }
+
+    /**
      * Gets the number of commits on each day.
      *
      * @return seven counts from Sunday to Saturday, in a list that cannot change, or null if GitHub did not send it
@@ -27,16 +37,6 @@ public class GHCommitActivity {
     @CheckForNull
     public List<Integer> getDays() {
         return data.days();
-    }
-
-    /**
-     * Gets the number of commits in the week.
-     *
-     * @return the count, or null if GitHub did not send it
-     */
-    @CheckForNull
-    public Integer getTotal() {
-        return data.total();
     }
 
     /**

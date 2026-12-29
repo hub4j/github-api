@@ -310,7 +310,7 @@ release.update(u -> u.draft(false));
 ```java
 GHWorkflowDispatch started = repo.workflow("ci.yml").dispatch("main", d -> d.input("level", "debug")).orElseThrow();
 GHWorkflowRun run = repo.workflowRun(started.getRunId()).read();
-if (run.getStatus() != GHWorkflowStatus.COMPLETED) {
+if (run.getStatus() != GHRunStatus.COMPLETED) {
     run.cancel();                                                             // returns before the run stops
 }
 long failed = repo.workflowRuns().query(q -> q.status(GHWorkflowRunQuery.Status.FAILURE)).readTotalCount();

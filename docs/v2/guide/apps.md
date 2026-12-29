@@ -28,7 +28,7 @@ for (GHRepositorySummary accessible : asInstallation.installation().repositories
 
 ```java
 for (GHMarketplacePlan plan : github.marketplace().plans().items()) {
-    for (GHMarketplaceAccountPlan customer : plan.accounts().items()) {
+    for (GHMarketplaceAccount customer : plan.accounts().items()) {
         System.out.println(customer.getLogin() + " pays next at " + customer.getPurchase().getNextBillingDate());
     }
 }

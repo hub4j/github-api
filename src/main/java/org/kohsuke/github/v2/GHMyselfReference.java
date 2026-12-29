@@ -65,8 +65,8 @@ public class GHMyselfReference extends GHReference {
      *
      * @return the purchases
      */
-    public GHMarketplacePurchases marketplacePurchases() {
-        return new GHMarketplacePurchases(endpoint().child("marketplace_purchases"));
+    public GHMyMarketplacePurchases marketplacePurchases() {
+        return new GHMyMarketplacePurchases(endpoint().child("marketplace_purchases"));
     }
 
     /**

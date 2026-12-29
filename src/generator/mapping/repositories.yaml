@@ -28,7 +28,7 @@ types:
     record: CommitActivityRecord
     fields:
       week: { doc: "Gets when the week starts, on a Sunday in UTC.", returns: "the time", type: Instant }
-      total: { doc: "Gets the number of commits in the week.", returns: "the count" }
+      total: { name: getCommitsCount, doc: "Gets the number of commits in the week.", returns: "the count" }
       days: { doc: "Gets the number of commits on each day.", returns: "seven counts from Sunday to Saturday, in a list that cannot change" }
   GHContributor:
     doc: "Someone who has commits in a repository. GitHub finds the user by the email address of the commits, for the first 500 addresses of a repository. The others are anonymous: they have a name and an email address and no user."
@@ -48,7 +48,7 @@ types:
     record: ContributorStatsRecord
     fields:
       author: { doc: "Gets the user.", returns: "the user" }
-      total: { doc: "Gets the number of commits in all weeks.", returns: "the count" }
+      total: { name: getCommitsCount, doc: "Gets the number of commits in all weeks.", returns: "the count" }
       weeks: { doc: "Gets every week since the first commit in the repository, also the ones without commits of this user.", returns: "the weeks, in a list that cannot change", type: GHContributorWeek }
   GHContributorWeek:
     doc: "What one user did in one week. In a repository with 10,000 or more commits, GitHub sends zero for the lines."
@@ -58,7 +58,7 @@ types:
       w: { component: week, doc: "Gets when the week starts, on a Sunday in UTC.", returns: "the time", type: Instant }
       a: { component: additions, doc: "Gets the number of new lines.", returns: "the count" }
       d: { component: deletions, doc: "Gets the number of deleted lines.", returns: "the count, which is zero or more" }
-      c: { component: commits, doc: "Gets the number of commits.", returns: "the count" }
+      c: { component: commits, name: getCommitsCount, doc: "Gets the number of commits.", returns: "the count" }
   GHDeployKey:
     doc: "An SSH key that gives access to one repository. Nobody can change a key: delete it and create another one."
     schemas: [deploy-key]
@@ -103,8 +103,8 @@ types:
     schemas: [participation-stats]
     record: ParticipationRecord
     fields:
-      all: { name: getAllCommits, doc: "Gets the commits of everyone, with the owner.", returns: "52 counts with the oldest week first, in a list that cannot change" }
-      owner: { name: getOwnerCommits, doc: "Gets the commits of the owner of the repository.", returns: "52 counts with the oldest week first, in a list that cannot change" }
+      all: { name: getAllCommitCounts, doc: "Gets the number of commits of everyone, with the owner.", returns: "52 counts with the oldest week first, in a list that cannot change" }
+      owner: { name: getOwnerCommitCounts, doc: "Gets the number of commits of the owner of the repository.", returns: "52 counts with the oldest week first, in a list that cannot change" }
   GHPunchCardItem:
     doc: "The commits in one hour of the week, over all weeks. The hour is in the time zone of each commit."
     schemas: [code-frequency-stat]
@@ -120,7 +120,7 @@ types:
     record: CloneTrafficRecord
     fields:
       count: { doc: "Gets the number of clones.", returns: "the count" }
-      uniques: { doc: "Gets the number of people who cloned the repository. This is less than the sum of the parts if someone comes back.", returns: "the count" }
+      uniques: { name: getUniquesCount, doc: "Gets the number of people who cloned the repository. This is less than the sum of the parts if someone comes back.", returns: "the count" }
       clones: { doc: "Gets the numbers for each day or week.", returns: "the days or weeks, in a list that cannot change" }
   GHRepositoryViewTraffic:
     doc: "How often someone looked at the pages of a repository in the last 14 days."
@@ -128,12 +128,14 @@ types:
     record: ViewTrafficRecord
     fields:
       count: { doc: "Gets the number of views.", returns: "the count" }
-      uniques: { doc: "Gets the number of visitors. This is less than the sum of the parts if someone comes back.", returns: "the count" }
+      uniques: { name: getUniquesCount, doc: "Gets the number of visitors. This is less than the sum of the parts if someone comes back.", returns: "the count" }
       views: { doc: "Gets the numbers for each day or week.", returns: "the days or weeks, in a list that cannot change" }
   GHTopics:
     doc: "The topics of a repository."
     schemas: [topic]
     record: TopicsRecord
+    reference: GHTopicsReference
+    address: "GHEndpoint.besideRequest(request, \"topics\")"
     fields:
       names: { doc: "Gets the names.", returns: "the names, in a list that cannot change" }
   GHTrafficCount:
@@ -143,7 +145,7 @@ types:
     fields:
       timestamp: { doc: "Gets when the day or the week starts, in UTC. A week starts on a Monday.", returns: "the time" }
       count: { doc: "Gets the number of views or clones.", returns: "the count" }
-      uniques: { doc: "Gets the number of people.", returns: "the count" }
+      uniques: { name: getUniquesCount, doc: "Gets the number of people.", returns: "the count" }
   GHTrafficPath:
     doc: "A page of a repository that many people looked at in the last 14 days."
     schemas: [content-traffic]
@@ -152,7 +154,7 @@ types:
       path: { doc: "Gets the path of the page on the website.", returns: "the path, for example {@code /hub4j/github-api/issues}" }
       title: { doc: "Gets the title of the page.", returns: "the title" }
       count: { doc: "Gets the number of views.", returns: "the count" }
-      uniques: { doc: "Gets the number of visitors.", returns: "the count" }
+      uniques: { name: getUniquesCount, doc: "Gets the number of visitors.", returns: "the count" }
   GHTrafficReferrer:
     doc: "A site that sent people to a repository in the last 14 days."
     schemas: [referrer-traffic]
@@ -160,7 +162,7 @@ types:
     fields:
       referrer: { doc: "Gets the site.", returns: "the name, for example {@code Google} or {@code stackoverflow.com}" }
       count: { doc: "Gets the number of views.", returns: "the count" }
-      uniques: { doc: "Gets the number of visitors.", returns: "the count" }
+      uniques: { name: getUniquesCount, doc: "Gets the number of visitors.", returns: "the count" }
 
 options:
   GHAutolinkCreateOptions:
@@ -295,11 +297,11 @@ references:
       readTopReferrers: { doc: "Reads the ten sites that sent the most people.", operation: repos/get-top-referrers, type: GHTrafficReferrer, returns: "the sites" }
       readViews: { doc: "Reads how often someone looked at the repository.", operation: repos/get-views, type: GHRepositoryViewTraffic, options: GHTrafficOptions, returns: "the numbers" }
   GHTopicsReference:
-    doc: "The address of the topics of a repository."
+    doc: "The address of the topics of a repository. An object that has the repository has them too: see {@link GHRepositorySummary#getTopics()}."
     noun: topics
-    path: "/repos/{owner}/{repo}/topics"
+    type: GHTopics
+    read: repos/get-all-topics
     actions:
-      read: { doc: "Reads the topics. An object that has the repository has them too: see {@link GHRepositorySummary#getTopics()}.", operation: repos/get-all-topics, type: GHTopics, returns: "the topics" }
       replace: { doc: "Sets the topics. This removes every topic that you leave out, and without arguments it removes them all.", operation: repos/replace-all-topics, type: GHTopics, params: { "String... names": "the topics, in lower case and with dashes in place of spaces" }, returns: "the new topics" }
   GHVulnerabilityAlertsReference:
     doc: "The address of the setting for alerts about dependencies with a vulnerability."

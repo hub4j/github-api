@@ -34,7 +34,7 @@ public class GHContributorWeek {
      * @return the count, or null if GitHub did not send it
      */
     @CheckForNull
-    public Integer getCommits() {
+    public Integer getCommitsCount() {
         return data.commits();
     }
 

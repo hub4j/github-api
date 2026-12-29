@@ -17,6 +17,24 @@ public class GHMilestoneUpdateOptions extends GHOptions<GHMilestoneUpdateOptions
     }
 
     /**
+     * Removes the description.
+     *
+     * @return these options
+     */
+    public GHMilestoneUpdateOptions clearDescription() {
+        return clear("description");
+    }
+
+    /**
+     * Removes the due date.
+     *
+     * @return these options
+     */
+    public GHMilestoneUpdateOptions clearDueOn() {
+        return clear("due_on");
+    }
+
+    /**
      * Sets the description.
      *
      * @param description
@@ -28,7 +46,7 @@ public class GHMilestoneUpdateOptions extends GHOptions<GHMilestoneUpdateOptions
     }
 
     /**
-     * Sets the due date. GitHub keeps only the day.
+     * Sets the due date. In a test on github.com, GitHub kept the date and set the time to midnight in UTC.
      *
      * @param time
      *            the time

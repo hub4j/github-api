@@ -54,7 +54,7 @@ types:
       id: { doc: "Gets the id.", returns: "the id" }
       node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
       app: { doc: "Gets the app that owns the suite.", returns: "the app", type: GHApp }
-      status: { doc: "Gets how far the runs got.", returns: "the status", nullWhen: "there are no runs", enum: GHWorkflowStatus }
+      status: { doc: "Gets how far the runs got.", returns: "the status", nullWhen: "there are no runs", enum: GHRunStatus }
       conclusion: { doc: "Gets the result of all runs together.", returns: "the conclusion", nullWhen: "they have not ended", enum: GHWorkflowConclusion }
       head_branch: { doc: "Gets the name of the branch.", returns: "the name", nullWhen: "the branch is in a fork" }
       head_sha: { doc: "Gets the commit.", returns: "the SHA" }

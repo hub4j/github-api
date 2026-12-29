@@ -189,6 +189,27 @@ public class V2ApiTest extends V2TestBase {
         assertThat(requests.get(1), sentOne("POST /repos/o/r/branches/a/b/rename {\"new_name\":\"c\"}"));
     }
 
+    /** GitHub removes some values for null and others for an empty text. The caller does not see which. */
+    @Test
+    public void clearValues() {
+        for (String path : List.of("milestones/3", "releases/5", "releases/assets/7")) {
+            answers.put("PATCH /repos/o/r/" + path, "{}");
+        }
+        answers.put("PATCH /repos/o/r", "{}");
+        answers.put("PATCH /gists/a", "{}");
+        repository.milestone(3).update(m -> m.clearDescription().clearDueOn());
+        repository.update(r -> r.clearHomepage());
+        repository.release(5).update(r -> r.clearBody().clearName());
+        repository.release(5).asset(7).update(a -> a.clearLabel());
+        gitHub.gist("a").update(g -> g.clearDescription());
+        assertThat(requests,
+                sent("PATCH /repos/o/r/milestones/3 {\"description\":null,\"due_on\":null}",
+                        "PATCH /repos/o/r {\"homepage\":null}",
+                        "PATCH /repos/o/r/releases/5 {\"body\":\"\",\"name\":\"\"}",
+                        "PATCH /repos/o/r/releases/assets/7 {\"label\":\"\"}",
+                        "PATCH /gists/a {\"description\":\"\"}"));
+    }
+
     /** GitHub invites most users, and says nothing if a user has access already. */
     @Test
     public void collaborators() {
@@ -239,7 +260,7 @@ public class V2ApiTest extends V2TestBase {
         assertThat(repository.collaborator("b").exists(), is(false));
         assertThrows(GHException.class, () -> repository.collaborator("c").exists());
         GHCollaboratorPermission permission = repository.collaborator("a").readPermission();
-        assertThat(permission.getPermission(), is("write"));
+        assertThat(permission.getPermission(), is(GHPermissionType.WRITE));
         assertThat(permission.getRoleName(), is("maintain"));
         assertThat(permission.getCollaborator().getUser().getLogin(), is("a"));
     }
@@ -572,6 +593,18 @@ public class V2ApiTest extends V2TestBase {
         assertThat(e.getMessage(), containsString("com.fasterxml.jackson.databind.ObjectReader"));
     }
 
+    /** A setter and its clear method decide the same value, so the last call counts. */
+    @Test
+    public void lastOfSetAndClear() {
+        assertThat(new GHReleaseUpdateOptions().body("a").clearBody(),
+                equalTo(new GHReleaseUpdateOptions().clearBody()));
+        assertThat(new GHReleaseUpdateOptions().clearBody().body("a"), equalTo(new GHReleaseUpdateOptions().body("a")));
+        assertThat(new GHMilestoneUpdateOptions().description("a").clearDescription(),
+                equalTo(new GHMilestoneUpdateOptions().clearDescription()));
+        assertThat(new GHMilestoneUpdateOptions().clearDescription().description("a"),
+                equalTo(new GHMilestoneUpdateOptions().description("a")));
+    }
+
     /** Changing a query later does not affect a list that already exists. */
     @Test
     public void listCopiesTheQuery() {
@@ -868,7 +901,6 @@ public class V2ApiTest extends V2TestBase {
         assertThat(labels.toList(), hasSize(2));
         assertThat(requests, hasSize(3));
     }
-
     /** The parts have an update of their own, which keeps what the caller leaves out. */
     @Test
     public void partsOfProtection() {
@@ -888,7 +920,6 @@ public class V2ApiTest extends V2TestBase {
                         "POST " + path + "/required_signatures {}",
                         "DELETE " + path + "/required_signatures"));
     }
-
     /**
      * An app reads the id of the installation first, then creates a client, then acts.
      *
@@ -924,6 +955,7 @@ public class V2ApiTest extends V2TestBase {
         online.getComment().delete();
         assertThat(requests, sent("PATCH" + address + " {\"body\":\"b\"}", "DELETE" + address));
     }
+
     /** The example is from GitHub's documentation. */
     @Test
     public void payloadSignature() {
@@ -936,6 +968,7 @@ public class V2ApiTest extends V2TestBase {
         assertThat(GHPayload.isSignatureValid(secret, null, body), is(false));
         assertThrows(IllegalArgumentException.class, () -> GHPayload.isSignatureValid("", signature, body));
     }
+
     /**
      * An installation has no repository of its own, but a list of them. The repositories have only their names.
      *
@@ -1174,6 +1207,8 @@ public class V2ApiTest extends V2TestBase {
         GHRelease latest = repository.latestRelease().read();
         assertThat(latest, equalTo(repository.release(5)));
         assertThat(repository.releaseByTag("v1/a").read(), equalTo(latest));
+        assertThat(repository.latestRelease(), not(equalTo(repository.releaseByTag("v1/a"))));
+        assertThat(repository.latestRelease().repository(), equalTo(repository));
         assertThat(repository.releaseByTag("none").readOptional().isPresent(), is(false));
         assertThat(latest.getAssets(), contains(latest.asset(7)));
         latest.delete();
@@ -1391,6 +1426,17 @@ public class V2ApiTest extends V2TestBase {
         comment.delete();
         assertThat(requests.get(1), is("DELETE /repos/o/r/issues/comments/9"));
         assertThat("no address", items.get(0), not(repository.issue(5).timeline().items().iterator().next()));
+    }
+
+    /** Code for issues and pull requests can read the timeline of either. GitHub keeps both at the issue. */
+    @Test
+    public void timelineOfEither() {
+        answers.put("GET /repos/o/r/issues/5/timeline", "[{'event':'locked'}]");
+        answers.put("GET /repos/o/r/issues/5", "{'number':5,'url':'" + API + "/repos/o/r/issues/5'}");
+        answers.put("GET /repos/o/r/pulls/5", "{'number':5,'url':'" + API + "/repos/o/r/pulls/5'}");
+        for (GHIssueOrPullRequest item : List.of(repository.issue(5).read(), repository.pullRequest(5).read())) {
+            assertThat(item.timeline().items().iterator().next().getEvent(), is("locked"));
+        }
     }
 
     /** The number of the last page is the total when each page has one item. Without that number nobody knows it. */

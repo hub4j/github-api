@@ -7,9 +7,9 @@ import java.util.Optional;
  * The address of a comparison. A reference holds only an address. Getting one sends no request, so it does not show
  * that the object exists.
  */
-public class GHCompareReference extends GHReference {
+public class GHComparisonReference extends GHReference {
 
-    GHCompareReference(GitHub root, GHEndpoint endpoint) {
+    GHComparisonReference(GitHub root, GHEndpoint endpoint) {
         super(root, endpoint);
     }
 
@@ -18,8 +18,8 @@ public class GHCompareReference extends GHReference {
      *
      * @return the commits
      */
-    public GHCompareCommits commits() {
-        return new GHCompareCommits(endpoint());
+    public GHComparisonCommits commits() {
+        return new GHComparisonCommits(endpoint());
     }
 
     /**
@@ -30,8 +30,8 @@ public class GHCompareReference extends GHReference {
      *             if it does not exist or the credentials do not allow access
      * @see <a href="https://docs.github.com/rest/commits/commits#compare-two-commits">GitHub's documentation</a>
      */
-    public GHCompare read() {
-        return endpoint().read(GHCompare.class);
+    public GHComparison read() {
+        return endpoint().read(GHComparison.class);
     }
 
     /**
@@ -43,8 +43,8 @@ public class GHCompareReference extends GHReference {
      * @return the comparison, or empty if it is not found or not visible
      * @see <a href="https://docs.github.com/rest/commits/commits#compare-two-commits">GitHub's documentation</a>
      */
-    public Optional<GHCompare> readOptional() {
-        return endpoint().readOptional(GHCompare.class);
+    public Optional<GHComparison> readOptional() {
+        return endpoint().readOptional(GHComparison.class);
     }
 
     /**

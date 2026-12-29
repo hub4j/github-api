@@ -20,16 +20,6 @@ enums:
       SUCCESS: "It succeeded."
       TIMED_OUT: "It took longer than its limit."
       UNKNOWN: "A conclusion that this version of the library does not know. You cannot send it."
-  GHCheckRunStatus:
-    doc: "How far a check run got."
-    values:
-      COMPLETED: "It ended. See its conclusion."
-      IN_PROGRESS: "It is running."
-      PENDING: "It waits for another run. Only GitHub Actions sets this."
-      QUEUED: "It has not started."
-      REQUESTED: "GitHub received it, and has not queued it yet. Only GitHub Actions sets this."
-      UNKNOWN: "A status that this version of the library does not know. You cannot send it."
-      WAITING: "It waits for a rule of its environment. Only GitHub Actions sets this."
 
 types:
   GHArtifact:
@@ -74,7 +64,7 @@ types:
       external_id: { doc: "Gets the id that the app gave to the run.", returns: "the id" }
       html_url: { doc: "Gets the address of the web page.", returns: "the address", type: "URI" }
       details_url: { doc: "Gets the address of the details on the site of the app.", returns: "the address", type: "URI" }
-      status: { doc: "Gets how far the run got.", returns: "the status", enum: "GHCheckRunStatus" }
+      status: { doc: "Gets how far the run got.", returns: "the status", enum: "GHRunStatus" }
       conclusion: { doc: "Gets how the run ended.", returns: "the conclusion", nullWhen: "it has not ended", enum: "GHCheckRunConclusion" }
       started_at: { doc: "Gets when the run started.", returns: "the time", nullWhen: "it has not started" }
       completed_at: { doc: "Gets when the run ended.", returns: "the time", nullWhen: "it has not ended" }
@@ -160,7 +150,7 @@ options:
     operations: [checks/create]
     required: [name, head_sha]
     values: &checkRun
-      status: { doc: "Sets how far the run got. GitHub needs a conclusion for {@code COMPLETED}.", value: "{@code QUEUED}, {@code IN_PROGRESS} or {@code COMPLETED}", enum: GHCheckRunStatus }
+      status: { doc: "Sets how far the run got. GitHub needs a conclusion for {@code COMPLETED}.", value: "{@code QUEUED}, {@code IN_PROGRESS} or {@code COMPLETED}", enum: GHRunStatus }
       conclusion: { doc: "Sets how the run ended. This also sets the status to {@code COMPLETED}.", value: "the conclusion", enum: GHCheckRunConclusion }
       started_at: { doc: "Sets when the run started.", param: time, value: "the time" }
       completed_at: { doc: "Sets when the run ended. GitHub needs a conclusion with it.", param: time, value: "the time" }

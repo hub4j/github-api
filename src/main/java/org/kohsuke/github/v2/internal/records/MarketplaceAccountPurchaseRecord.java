@@ -4,7 +4,7 @@ package org.kohsuke.github.v2.internal.records;
 import java.time.Instant;
 
 /** What an account bought. */
-public record MarketplacePurchaseRecord(
+public record MarketplaceAccountPurchaseRecord(
     String billingCycle,
     Instant nextBillingDate,
     Integer unitCount,

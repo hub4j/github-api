@@ -187,12 +187,12 @@ public class V2RepositoriesTest extends V2TestBase {
         assertThat(contributors.get(0).getAuthor(), equalTo(gitHub.user("dependabot[bot]")));
         GHContributorWeek own = contributors.get(0).getWeeks().get(0);
         assertThat(own.getWeek(), is(WEEK));
-        assertThat(List.of(own.getAdditions(), own.getDeletions(), own.getCommits()), contains(1, 2, 3));
+        assertThat(List.of(own.getAdditions(), own.getDeletions(), own.getCommitsCount()), contains(1, 2, 3));
         assertThat("a deleted account", contributors.get(1).getAuthor(), nullValue());
 
         GHParticipation participation = statistics.readParticipation().await();
-        assertThat(participation.getAllCommits(), contains(3, 4));
-        assertThat(participation.getOwnerCommits(), contains(1, 0));
+        assertThat(participation.getAllCommitCounts(), contains(3, 4));
+        assertThat(participation.getOwnerCommitCounts(), contains(1, 0));
     }
 
     /** The repository that has the verb is the template, and the answer is the new one. */
@@ -219,6 +219,20 @@ public class V2RepositoriesTest extends V2TestBase {
                 sent("GET /repos/o/r/topics",
                         "PUT /repos/o/r/topics {\"names\":[\"one\",\"two\"]}",
                         "PUT /repos/o/r/topics {\"names\":[]}"));
+    }
+
+    /** The topics have the address that they came from, so a caller can read them again and compare. */
+    @Test
+    public void topicsAreASnapshot() {
+        answers.put("GET /repos/o/r/topics", "{'names':['java']}");
+        answers.put("PUT /repos/o/r/topics", "{'names':['api']}");
+        GHTopics before = repository.topics().read();
+        GHTopics after = before.replace("api");
+        assertThat(after, equalTo(before));
+        assertThat(after, equalTo(repository.topics()));
+        assertThat(after.sameContent(before), is(false));
+        assertThat(after.read().sameContent(before), is(true));
+        assertThat(gitHub.repository("o/none").topics().readOptional().isPresent(), is(false));
     }
 
     /** GitHub counts by day unless the caller asks for weeks. */

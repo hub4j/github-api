@@ -75,8 +75,8 @@ public class GHUserReference extends GHReference {
      *
      * @return the reference
      */
-    public GHUserInstallationReference installation() {
-        return new GHUserInstallationReference(root(), endpoint().child("installation"));
+    public GHAccountInstallationReference installation() {
+        return new GHAccountInstallationReference(root(), endpoint().child("installation"));
     }
 
     /**

@@ -22,7 +22,7 @@ public class GHOrganizationPlan {
      * @return the count, or null if GitHub did not send it
      */
     @CheckForNull
-    public Integer getFilledSeats() {
+    public Integer getFilledSeatsCount() {
         return data.filledSeats();
     }
 

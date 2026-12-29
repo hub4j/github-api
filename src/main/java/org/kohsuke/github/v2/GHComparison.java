@@ -4,7 +4,7 @@ package org.kohsuke.github.v2;
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import org.kohsuke.github.internal.EnumUtils;
-import org.kohsuke.github.v2.internal.records.CompareRecord;
+import org.kohsuke.github.v2.internal.records.ComparisonRecord;
 
 import java.net.URI;
 import java.util.List;
@@ -15,12 +15,12 @@ import javax.annotation.CheckForNull;
  * What one branch, tag or commit has that another lacks. GitHub starts at the merge base, like
  * {@code git diff base...head}.
  */
-public class GHCompare extends GHCompareReference implements GHSnapshot {
+public class GHComparison extends GHComparisonReference implements GHSnapshot {
 
-    private final CompareRecord data;
+    private final ComparisonRecord data;
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    GHCompare(@JacksonInject GitHub root, CompareRecord data) {
+    GHComparison(@JacksonInject GitHub root, ComparisonRecord data) {
         super(root, GHEndpoint.ofRepositoryPath(root, data.url()));
         this.data = data;
     }
@@ -142,8 +142,8 @@ public class GHCompare extends GHCompareReference implements GHSnapshot {
      * @return the status, or null if GitHub did not send it
      */
     @CheckForNull
-    public GHCompareStatus getStatus() {
-        return EnumUtils.getNullableEnumOrDefault(GHCompareStatus.class, data.status(), GHCompareStatus.UNKNOWN);
+    public GHComparisonStatus getStatus() {
+        return EnumUtils.getNullableEnumOrDefault(GHComparisonStatus.class, data.status(), GHComparisonStatus.UNKNOWN);
     }
 
     @Override

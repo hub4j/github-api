@@ -160,19 +160,11 @@ options:
   GHOrganizationUpdateOptions:
     doc: "Values to change on an organization. Only an owner can change them."
     operations: [orgs/update]
-    enums:
-      DefaultRepositoryPermission:
-        doc: "What members can do in every repository of the organization."
-        values:
-          ADMIN: "Everything."
-          NONE: "Nothing, unless a team or a repository gives them more."
-          READ: "Read."
-          WRITE: "Read and write."
     values:
       billing_email: { doc: "Sets the email address for bills.", value: "the address, which GitHub does not publish", param: address }
       blog: { doc: "Sets the address of the blog.", value: "the address", param: address }
       company: { doc: "Sets the company.", value: "the name", param: name }
-      default_repository_permission: { doc: "Sets what members can do in every repository.", value: "the permission", param: permission, enum: DefaultRepositoryPermission }
+      default_repository_permission: { doc: "Sets what members can do in every repository. A team or a repository can give them more.", value: "the permission", param: permission, enum: GHPermissionType }
       deploy_keys_enabled_for_repositories: { name: deployKeysEnabled, doc: "Sets whether repositories can have deploy keys.", value: "true to allow them", param: enabled }
       description: { doc: "Sets the description.", value: "the description, up to 160 characters" }
       email: { doc: "Sets the public email address.", value: "the address", param: address }

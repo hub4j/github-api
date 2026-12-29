@@ -64,7 +64,8 @@ for (GHContributor contributor : repo.contributors().query(q -> q.anonymous(true
 ```java
 List<String> topics = new ArrayList<>(repo.topics().read().getNames());
 topics.add("java");
-repo.topics().replace(topics.toArray(new String[0]));
+GHTopics replaced = repo.topics().replace(topics.toArray(new String[0]));
+boolean changed = !replaced.read().sameContent(replaced);          // true if someone else replaced them since
 ```
 
 ## Webhooks

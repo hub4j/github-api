@@ -19,8 +19,8 @@ public class GHPullRequestReviewReference extends GHReference {
      *
      * @return the comments
      */
-    public GHReviewComments comments() {
-        return new GHReviewComments(endpoint().child("comments"));
+    public GHPullRequestReviewOwnComments comments() {
+        return new GHPullRequestReviewOwnComments(endpoint().child("comments"));
     }
 
     /**

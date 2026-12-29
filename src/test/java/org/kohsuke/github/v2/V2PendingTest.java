@@ -135,7 +135,7 @@ public class V2PendingTest extends V2TestBase {
         answers.put(first + "&page=2", "[" + thread(1, "05") + "]");
         GHNotificationUpdates updates = pending.await(Duration.ofSeconds(5), AT_ONCE);
         assertThat("the oldest is first",
-                updates.getNotifications().stream().map(GHThread::getId).toList(),
+                updates.getNotifications().stream().map(GHNotification::getId).toList(),
                 contains(1L, 2L));
 
         int before = requests.size();
@@ -147,7 +147,7 @@ public class V2PendingTest extends V2TestBase {
         assertThat("GitHub includes the last second again", next.poll(), is(Optional.empty()));
         answers.put(second, "[" + thread(2, "09") + "," + thread(3, "07") + "," + thread(2, "07") + "]");
         pause();
-        assertThat(next.poll().orElseThrow().getNotifications().stream().map(GHThread::getId).toList(),
+        assertThat(next.poll().orElseThrow().getNotifications().stream().map(GHNotification::getId).toList(),
                 contains(3L, 2L));
     }
 

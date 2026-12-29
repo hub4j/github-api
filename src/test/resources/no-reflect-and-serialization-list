@@ -153,7 +153,6 @@ org.kohsuke.github.v2.GHCheckRunOutputOptions
 org.kohsuke.github.v2.GHCheckRunQuery
 org.kohsuke.github.v2.GHCheckRunQuery$Filter
 org.kohsuke.github.v2.GHCheckRunQuery$Status
-org.kohsuke.github.v2.GHCheckRunStatus
 org.kohsuke.github.v2.GHCheckRunUpdateOptions
 org.kohsuke.github.v2.GHCheckRuns
 org.kohsuke.github.v2.GHChildTeams
@@ -181,8 +180,8 @@ org.kohsuke.github.v2.GHCommitState
 org.kohsuke.github.v2.GHCommitStatusCreateOptions
 org.kohsuke.github.v2.GHCommitStatuses
 org.kohsuke.github.v2.GHCommits
-org.kohsuke.github.v2.GHCompareCommits
-org.kohsuke.github.v2.GHCompareStatus
+org.kohsuke.github.v2.GHComparisonCommits
+org.kohsuke.github.v2.GHComparisonStatus
 org.kohsuke.github.v2.GHContributorQuery
 org.kohsuke.github.v2.GHContributors
 org.kohsuke.github.v2.GHDeployKeyCreateOptions
@@ -259,7 +258,6 @@ org.kohsuke.github.v2.GHMarketplaceAccountQuery$Sort
 org.kohsuke.github.v2.GHMarketplacePlanAccounts
 org.kohsuke.github.v2.GHMarketplacePlans
 org.kohsuke.github.v2.GHMarketplacePriceModel
-org.kohsuke.github.v2.GHMarketplacePurchases
 org.kohsuke.github.v2.GHMemberAddOptions
 org.kohsuke.github.v2.GHMemberAddOptions$Role
 org.kohsuke.github.v2.GHMemberQuery
@@ -284,6 +282,7 @@ org.kohsuke.github.v2.GHMilestones
 org.kohsuke.github.v2.GHMyGists
 org.kohsuke.github.v2.GHMyInstallations
 org.kohsuke.github.v2.GHMyKeys
+org.kohsuke.github.v2.GHMyMarketplacePurchases
 org.kohsuke.github.v2.GHMyMembershipQuery
 org.kohsuke.github.v2.GHMyMemberships
 org.kohsuke.github.v2.GHMyOrganizations
@@ -296,6 +295,7 @@ org.kohsuke.github.v2.GHMyRepositoryQuery$Visibility
 org.kohsuke.github.v2.GHMyTeams
 org.kohsuke.github.v2.GHNotificationMarkAsReadOptions
 org.kohsuke.github.v2.GHNotificationQuery
+org.kohsuke.github.v2.GHNotificationSubscriptionOptions
 org.kohsuke.github.v2.GHNotifications
 org.kohsuke.github.v2.GHOrganizationRepositories
 org.kohsuke.github.v2.GHOrganizationRepositoryCreateOptions
@@ -303,11 +303,11 @@ org.kohsuke.github.v2.GHOrganizationRepositoryQuery
 org.kohsuke.github.v2.GHOrganizationRepositoryQuery$Sort
 org.kohsuke.github.v2.GHOrganizationRepositoryQuery$Type
 org.kohsuke.github.v2.GHOrganizationUpdateOptions
-org.kohsuke.github.v2.GHOrganizationUpdateOptions$DefaultRepositoryPermission
 org.kohsuke.github.v2.GHOutsideCollaboratorQuery
 org.kohsuke.github.v2.GHOutsideCollaboratorQuery$Filter
 org.kohsuke.github.v2.GHOutsideCollaborators
 org.kohsuke.github.v2.GHPatternOperator
+org.kohsuke.github.v2.GHPermissionType
 org.kohsuke.github.v2.GHProjectsV2ItemContentType
 org.kohsuke.github.v2.GHPublicMembers
 org.kohsuke.github.v2.GHPullRequestCommits
@@ -325,6 +325,7 @@ org.kohsuke.github.v2.GHPullRequestReviewCommentUpdateOptions
 org.kohsuke.github.v2.GHPullRequestReviewComments
 org.kohsuke.github.v2.GHPullRequestReviewCreateOptions
 org.kohsuke.github.v2.GHPullRequestReviewEvent
+org.kohsuke.github.v2.GHPullRequestReviewOwnComments
 org.kohsuke.github.v2.GHPullRequestReviewState
 org.kohsuke.github.v2.GHPullRequestReviewSubmitOptions
 org.kohsuke.github.v2.GHPullRequestReviews
@@ -365,11 +366,11 @@ org.kohsuke.github.v2.GHRepositoryTeams
 org.kohsuke.github.v2.GHRepositoryUpdateOptions
 org.kohsuke.github.v2.GHRepositoryVariableUpdateOptions
 org.kohsuke.github.v2.GHRepositoryVariables
-org.kohsuke.github.v2.GHReviewComments
 org.kohsuke.github.v2.GHReviewProtectionOptions
 org.kohsuke.github.v2.GHReviewersRequestOptions
 org.kohsuke.github.v2.GHRuleActorType
 org.kohsuke.github.v2.GHRulesetSourceType
+org.kohsuke.github.v2.GHRunStatus
 org.kohsuke.github.v2.GHSecurityAlertsThreshold
 org.kohsuke.github.v2.GHSquashMergeCommitMessage
 org.kohsuke.github.v2.GHSquashMergeCommitTitle
@@ -402,7 +403,6 @@ org.kohsuke.github.v2.GHTeamUpdateOptions
 org.kohsuke.github.v2.GHTeamUpdateOptions$Permission
 org.kohsuke.github.v2.GHTeams
 org.kohsuke.github.v2.GHTemplateOptions
-org.kohsuke.github.v2.GHThreadSubscriptionOptions
 org.kohsuke.github.v2.GHTimeline
 org.kohsuke.github.v2.GHTrafficOptions
 org.kohsuke.github.v2.GHTrafficOptions$Per
@@ -431,6 +431,5 @@ org.kohsuke.github.v2.GHWorkflowRunQuery$Status
 org.kohsuke.github.v2.GHWorkflowRunRerunOptions
 org.kohsuke.github.v2.GHWorkflowRuns
 org.kohsuke.github.v2.GHWorkflowState
-org.kohsuke.github.v2.GHWorkflowStatus
 org.kohsuke.github.v2.GHWorkflows
 org.kohsuke.github.v2.GHZipball

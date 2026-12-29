@@ -9,9 +9,9 @@ import java.util.function.Consumer;
  * repository does not count. A reference holds only an address. Getting one sends no request, so it does not show that
  * the object exists.
  */
-public class GHThreadSubscriptionReference extends GHReference {
+public class GHNotificationSubscriptionReference extends GHReference {
 
-    GHThreadSubscriptionReference(GitHub root, GHEndpoint endpoint) {
+    GHNotificationSubscriptionReference(GitHub root, GHEndpoint endpoint) {
         super(root, endpoint);
     }
 
@@ -35,8 +35,8 @@ public class GHThreadSubscriptionReference extends GHReference {
      *      "https://docs.github.com/rest/activity/notifications#get-a-thread-subscription-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
-    public GHThreadSubscription read() {
-        return endpoint().read(GHThreadSubscription.class);
+    public GHNotificationSubscription read() {
+        return endpoint().read(GHNotificationSubscription.class);
     }
 
     /**
@@ -50,8 +50,8 @@ public class GHThreadSubscriptionReference extends GHReference {
      *      "https://docs.github.com/rest/activity/notifications#get-a-thread-subscription-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
-    public Optional<GHThreadSubscription> readOptional() {
-        return endpoint().readOptional(GHThreadSubscription.class);
+    public Optional<GHNotificationSubscription> readOptional() {
+        return endpoint().readOptional(GHNotificationSubscription.class);
     }
 
     /**
@@ -61,7 +61,7 @@ public class GHThreadSubscriptionReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/activity/notifications#set-a-thread-subscription">GitHub's
      *      documentation</a>
      */
-    public GHThreadSubscription replace() {
+    public GHNotificationSubscription replace() {
         return replace(options -> {
         });
     }
@@ -70,12 +70,13 @@ public class GHThreadSubscriptionReference extends GHReference {
      * Subscribes you to the thread, or blocks its notifications. Sends one request.
      *
      * @param options
-     *            the optional values, as a lambda or as {@link GHThreadSubscriptionOptions}
+     *            the optional values, as a lambda or as {@link GHNotificationSubscriptionOptions}
      * @return the new subscription
      * @see <a href="https://docs.github.com/rest/activity/notifications#set-a-thread-subscription">GitHub's
      *      documentation</a>
      */
-    public GHThreadSubscription replace(Consumer<GHThreadSubscriptionOptions> options) {
-        return endpoint().put(GHThreadSubscription.class, GHOptions.fill(new GHThreadSubscriptionOptions(), options));
+    public GHNotificationSubscription replace(Consumer<GHNotificationSubscriptionOptions> options) {
+        return endpoint().put(GHNotificationSubscription.class,
+                GHOptions.fill(new GHNotificationSubscriptionOptions(), options));
     }
 }

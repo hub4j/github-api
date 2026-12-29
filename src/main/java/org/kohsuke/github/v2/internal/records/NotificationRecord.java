@@ -4,7 +4,7 @@ package org.kohsuke.github.v2.internal.records;
 import java.time.Instant;
 
 /** Mirrors GitHub's {@code thread} schema. */
-public record ThreadRecord(
+public record NotificationRecord(
     Long id,
     RepositorySummaryRecord repository,
     Subject subject,

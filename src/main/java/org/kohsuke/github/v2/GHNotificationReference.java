@@ -7,9 +7,9 @@ import java.util.Optional;
  * The address of a notification. A reference holds only an address. Getting one sends no request, so it does not show
  * that the object exists.
  */
-public class GHThreadReference extends GHReference {
+public class GHNotificationReference extends GHReference {
 
-    GHThreadReference(GitHub root, GHEndpoint endpoint) {
+    GHNotificationReference(GitHub root, GHEndpoint endpoint) {
         super(root, endpoint);
     }
 
@@ -31,8 +31,8 @@ public class GHThreadReference extends GHReference {
      *             if it does not exist or the credentials do not allow access
      * @see <a href="https://docs.github.com/rest/activity/notifications#get-a-thread">GitHub's documentation</a>
      */
-    public GHThread read() {
-        return endpoint().read(GHThread.class);
+    public GHNotification read() {
+        return endpoint().read(GHNotification.class);
     }
 
     /**
@@ -44,8 +44,8 @@ public class GHThreadReference extends GHReference {
      * @return the notification, or empty if it is not found or not visible
      * @see <a href="https://docs.github.com/rest/activity/notifications#get-a-thread">GitHub's documentation</a>
      */
-    public Optional<GHThread> readOptional() {
-        return endpoint().readOptional(GHThread.class);
+    public Optional<GHNotification> readOptional() {
+        return endpoint().readOptional(GHNotification.class);
     }
 
     /**
@@ -53,7 +53,7 @@ public class GHThreadReference extends GHReference {
      *
      * @return the reference
      */
-    public GHThreadSubscriptionReference subscription() {
-        return new GHThreadSubscriptionReference(root(), endpoint().child("subscription"));
+    public GHNotificationSubscriptionReference subscription() {
+        return new GHNotificationSubscriptionReference(root(), endpoint().child("subscription"));
     }
 }

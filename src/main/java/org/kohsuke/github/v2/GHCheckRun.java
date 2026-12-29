@@ -223,8 +223,8 @@ public class GHCheckRun extends GHCheckRunReference implements GHSnapshot {
      * @return the status, or null if GitHub did not send it
      */
     @CheckForNull
-    public GHCheckRunStatus getStatus() {
-        return EnumUtils.getNullableEnumOrDefault(GHCheckRunStatus.class, data.status(), GHCheckRunStatus.UNKNOWN);
+    public GHRunStatus getStatus() {
+        return EnumUtils.getNullableEnumOrDefault(GHRunStatus.class, data.status(), GHRunStatus.UNKNOWN);
     }
 
     @Override

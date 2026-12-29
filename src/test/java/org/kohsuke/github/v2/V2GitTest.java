@@ -295,10 +295,10 @@ public class V2GitTest extends V2TestBase {
         answers.put("next of GET " + path + "?per_page=1", path + "?per_page=1&page=2");
         answers.put("GET " + path + "?per_page=1&page=2", start + commit("c2") + "]}");
 
-        GHCompareReference reference = repository.comparison("o:main", "fork:feature/x");
-        GHCompare compare = reference.read();
+        GHComparisonReference reference = repository.comparison("o:main", "fork:feature/x");
+        GHComparison compare = reference.read();
         assertThat(compare, equalTo(reference));
-        assertThat(compare.getStatus(), is(GHCompareStatus.DIVERGED));
+        assertThat(compare.getStatus(), is(GHComparisonStatus.DIVERGED));
         assertThat(compare.getAheadCount(), is(2));
         assertThat(compare.getBehindCount(), is(31));
         assertThat(compare.getMergeBaseCommit(), equalTo(repository.commit("m")));

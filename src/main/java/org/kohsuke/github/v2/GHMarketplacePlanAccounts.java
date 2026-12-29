@@ -6,12 +6,12 @@ import java.util.function.Consumer;
 /**
  * The users and organizations that have one plan, including free ones. Getting this object sends no request.
  */
-public class GHMarketplacePlanAccounts extends GHCollection<GHMarketplaceAccountPlan> {
+public class GHMarketplacePlanAccounts extends GHCollection<GHMarketplaceAccount> {
 
     private final GHEndpoint endpoint;
 
     GHMarketplacePlanAccounts(GHEndpoint endpoint) {
-        super(endpoint.list(GHMarketplaceAccountPlan[].class, new RequestValues()));
+        super(endpoint.list(GHMarketplaceAccount[].class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -22,7 +22,7 @@ public class GHMarketplacePlanAccounts extends GHCollection<GHMarketplaceAccount
      * @see <a href="https://docs.github.com/rest/apps/marketplace#list-accounts-for-a-plan">GitHub's documentation</a>
      */
     @Override
-    public PagedIterable<GHMarketplaceAccountPlan> items() {
+    public PagedIterable<GHMarketplaceAccount> items() {
         return super.items();
     }
 
@@ -35,7 +35,7 @@ public class GHMarketplacePlanAccounts extends GHCollection<GHMarketplaceAccount
      * @return the accounts
      * @see <a href="https://docs.github.com/rest/apps/marketplace#list-accounts-for-a-plan">GitHub's documentation</a>
      */
-    public PagedQuery<GHMarketplaceAccountPlan> query(Consumer<GHMarketplaceAccountQuery> query) {
-        return endpoint.list(GHMarketplaceAccountPlan[].class, GHOptions.fill(new GHMarketplaceAccountQuery(), query));
+    public PagedQuery<GHMarketplaceAccount> query(Consumer<GHMarketplaceAccountQuery> query) {
+        return endpoint.list(GHMarketplaceAccount[].class, GHOptions.fill(new GHMarketplaceAccountQuery(), query));
     }
 }

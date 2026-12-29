@@ -245,7 +245,8 @@ record Mapping(
      * An expression says in Java what to send for the value that the caller gives. {@code more} has other methods for
      * the same value, by name. Mistakes are values of an enum that GitHub's description lists and GitHub does not mean.
      * With parts, sends are values that the library adds to the object, as Java expressions, and nulls are values that
-     * it sends as null.
+     * it sends as null. Clear has the text for a method that removes the value: it sends null, or an empty text for the
+     * fields where GitHub does not accept null.
      */
     record Value(
         String name,
@@ -258,6 +259,7 @@ record Mapping(
         boolean owner,
         String type,
         String clear,
+        boolean emptyText,
         boolean map,
         Map<String, String> parts,
         boolean append,
@@ -279,7 +281,7 @@ record Mapping(
 
         private void check(String owner) {
             if (map || !parts.isEmpty() || options != null) {
-                reject(owner + "an object", this, "value type enum csv owner expression clear");
+                reject(owner + "an object", this, "value type enum csv owner expression clear emptyText");
             }
             if (map) {
                 reject(owner + "map", this, "append optional sends nulls options");
@@ -301,6 +303,12 @@ record Mapping(
             }
             if (csv) {
                 reject(owner + "csv", this, "type");
+            }
+            if (clear == null) {
+                reject(owner + "a value without clear", this, "emptyText");
+            }
+            if (emptyText) {
+                reject(owner + "emptyText", this, "type enum csv expression");
             }
         }
     }

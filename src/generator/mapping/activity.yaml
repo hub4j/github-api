@@ -24,11 +24,11 @@ types:
     actions:
       parsePayload: { doc: "Reads the details into a type of your choice. A type for the payload of a webhook, such as {@link GHPullRequestReviewCommentPayload}, fits the event of the same kind. But GitHub leaves out some fields here: the repository, the organization and the sender are only in the event itself.", expression: "get(getPayloadJson(), json -> root().parse(json, type))", type: "<T> T", returns: "the details, or null if GitHub did not send them", params: { "Class<T> type": "a type of this library, or your own with types of this library inside" } }
       repository: { doc: "Gets the repository.", expression: "get(getRepositoryFullName(), name -> root().repository(name))", type: GHRepositoryReference, returns: "the reference, or null if GitHub did not send the name" }
-  GHThread:
-    doc: "A notification. GitHub has one for each issue, pull request or other subject, and updates it when something new happens there."
+  GHNotification:
+    doc: "A notification, which GitHub also calls a thread. It has one for each issue, pull request or other subject, and updates it when something new happens there."
     schemas: [thread]
-    record: ThreadRecord
-    reference: GHThreadReference
+    record: NotificationRecord
+    reference: GHNotificationReference
     address: "get({id}, id -> new GHEndpoint(root, \"/notifications/threads\").child(id))"
     fields:
       id: { doc: "Gets the id.", returns: "the id", type: Long }
@@ -49,12 +49,12 @@ types:
       commit: { doc: "Gets the commit that this is about.", expression: "GHEndpoint.ofSubject(root(), \"Commit\".equals(getSubjectType()), getSubjectUrl()).map(address -> new GHCommitReference(root(), address))", type: GHCommitReference, returns: "the reference", emptyWhen: "it is about something else" }
       issue: { doc: "Gets the issue that this is about.", expression: "GHEndpoint.ofSubject(root(), \"Issue\".equals(getSubjectType()), getSubjectUrl()).map(address -> new GHIssueReference(root(), address))", type: GHIssueReference, returns: "the reference", emptyWhen: "it is about something else. A pull request is not an issue here: see {@link #pullRequest()}" }
       pullRequest: { doc: "Gets the pull request that this is about.", expression: "GHEndpoint.ofSubject(root(), \"PullRequest\".equals(getSubjectType()), getSubjectUrl()).map(address -> new GHPullRequestReference(root(), address))", type: GHPullRequestReference, returns: "the reference", emptyWhen: "it is about something else" }
-  GHThreadSubscription:
+  GHNotificationSubscription:
     doc: "Whether you get notifications for one thread."
     schemas: [thread-subscription]
-    record: ThreadSubscriptionRecord
-    reference: GHThreadSubscriptionReference
-    address: "GHEndpoint.ofThreadSubscription(root, {url})"
+    record: NotificationSubscriptionRecord
+    reference: GHNotificationSubscriptionReference
+    address: "GHEndpoint.ofNotificationSubscription(root, {url})"
     fields:
       url: {}
       subscribed: &subscribed { doc: "Tells whether you get notifications.", returns: "true if you do" }
@@ -149,7 +149,7 @@ options:
     operations: [activity/mark-notifications-as-read, activity/mark-repo-notifications-as-read]
     values:
       last_read_at: { doc: "Leaves notifications unread that changed after a time. Use the time when you last read the list, so that you miss none.", param: time, value: "the time" }
-  GHThreadSubscriptionOptions:
+  GHNotificationSubscriptionOptions:
     doc: "The settings of a subscription to a thread."
     operations: [activity/set-thread-subscription]
     values:
@@ -188,7 +188,7 @@ options:
     doc: "Values to change on a gist. Files that you do not name stay as they are."
     operations: [gists/update]
     values:
-      description: { doc: "Sets the description.", value: "the description" }
+      description: { doc: "Sets the description.", value: "the description", clear: "Removes the description. {@link GHGistSummary#getDescription()} is then empty, not null.", emptyText: true }
       files:
         name: file
         doc: "Sets the content of a file. If the gist has no such file, GitHub creates it."
@@ -242,23 +242,23 @@ options:
       sort: { doc: "Sets the sort order.", value: "the order", enum: Sort }
 
 references:
-  GHThreadReference:
+  GHNotificationReference:
     doc: "The address of a notification."
     noun: notification
-    type: GHThread
+    type: GHNotification
     read: activity/get-thread
     nouns:
-      subscription: { to: GHThreadSubscriptionReference, doc: "Gets your subscription to the thread." }
+      subscription: { to: GHNotificationSubscriptionReference, doc: "Gets your subscription to the thread." }
     actions:
       markAsRead: { doc: "Marks the notification as read.", operation: activity/mark-thread-as-read }
-  GHThreadSubscriptionReference:
+  GHNotificationSubscriptionReference:
     doc: "The address of your subscription to a thread. It exists only if you subscribed to the thread itself. Watching the repository does not count."
     noun: subscription
-    type: GHThreadSubscription
+    type: GHNotificationSubscription
     read: activity/get-thread-subscription-for-authenticated-user
     delete: activity/delete-thread-subscription
     actions:
-      replace: { doc: "Subscribes you to the thread, or blocks its notifications.", operation: activity/set-thread-subscription, options: GHThreadSubscriptionOptions, type: GHThreadSubscription, returns: "the new subscription" }
+      replace: { doc: "Subscribes you to the thread, or blocks its notifications.", operation: activity/set-thread-subscription, options: GHNotificationSubscriptionOptions, type: GHNotificationSubscription, returns: "the new subscription" }
   GHRepositorySubscriptionReference:
     doc: "The address of your subscription to a repository. It exists only if you watch the repository or block its notifications."
     noun: subscription
@@ -316,7 +316,7 @@ collections:
   GHNotifications:
     doc: "The notifications of the user that the credentials belong to, from everywhere or from one repository."
     noun: notifications
-    item: GHThread
+    item: GHNotification
     list: { operation: activity/list-notifications-for-authenticated-user, total: true, options: GHNotificationQuery, doc: "Gets the unread notifications, with the latest change first. For the others too, use {@code query(q -> q.all(true))}." }
     actions:
       markAsRead: { doc: "Marks the notifications as read. If there are many, GitHub does it later and gives no sign of it.", operation: activity/mark-notifications-as-read, options: GHNotificationMarkAsReadOptions }

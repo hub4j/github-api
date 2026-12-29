@@ -37,6 +37,17 @@ public class V2OrganizationsTest extends V2TestBase {
                 + "','type':'organization','organization_id':2";
     }
 
+    /** What GitHub sends for the default permission is also what the options take. */
+    @Test
+    public void copyDefaultRepositoryPermission() {
+        answers.put("GET /orgs/a", "{'login':'a','default_repository_permission':'read'}");
+        answers.put("PATCH /orgs/o", "{'login':'o'}");
+        GHPermissionType permission = gitHub.organization("a").read().getDefaultRepositoryPermission();
+        assertThat(permission, is(GHPermissionType.READ));
+        organization().update(o -> o.defaultRepositoryPermission(permission));
+        assertThat(requests, hasItem("PATCH /orgs/o {\"default_repository_permission\":\"read\"}"));
+    }
+
     /** GitHub has no address for one email, so two of them are never the same object. */
     @Test
     public void emails() {
@@ -377,8 +388,8 @@ public class V2OrganizationsTest extends V2TestBase {
     @Test
     public void updateOrganization() {
         answers.put("PATCH /orgs/o", "{'login':'o','has_organization_projects':true}");
-        GHOrganization updated = organization().update(o -> o.hasOrganizationProjects(true)
-                .defaultRepositoryPermission(GHOrganizationUpdateOptions.DefaultRepositoryPermission.NONE));
+        GHOrganization updated = organization()
+                .update(o -> o.hasOrganizationProjects(true).defaultRepositoryPermission(GHPermissionType.NONE));
         assertThat(updated.hasOrganizationProjects(), is(true));
         assertThat(updated, equalTo(organization()));
         assertThat(requests,

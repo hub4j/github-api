@@ -34,7 +34,7 @@ public class GHRepositoryViewTraffic {
      * @return the count, or null if GitHub did not send it
      */
     @CheckForNull
-    public Integer getUniques() {
+    public Integer getUniquesCount() {
         return data.uniques();
     }
 

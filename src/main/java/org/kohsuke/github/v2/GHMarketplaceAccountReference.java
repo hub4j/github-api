@@ -22,8 +22,8 @@ public class GHMarketplaceAccountReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/apps/marketplace#get-a-subscription-plan-for-an-account">GitHub's
      *      documentation</a>
      */
-    public GHMarketplaceAccountPlan read() {
-        return endpoint().read(GHMarketplaceAccountPlan.class);
+    public GHMarketplaceAccount read() {
+        return endpoint().read(GHMarketplaceAccount.class);
     }
 
     /**
@@ -36,7 +36,7 @@ public class GHMarketplaceAccountReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/apps/marketplace#get-a-subscription-plan-for-an-account">GitHub's
      *      documentation</a>
      */
-    public Optional<GHMarketplaceAccountPlan> readOptional() {
-        return endpoint().readOptional(GHMarketplaceAccountPlan.class);
+    public Optional<GHMarketplaceAccount> readOptional() {
+        return endpoint().readOptional(GHMarketplaceAccount.class);
     }
 }

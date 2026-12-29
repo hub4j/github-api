@@ -99,6 +99,15 @@ public class GHRepositoryUpdateOptions extends GHOptions<GHRepositoryUpdateOptio
     }
 
     /**
+     * Removes the home page.
+     *
+     * @return these options
+     */
+    public GHRepositoryUpdateOptions clearHomepage() {
+        return clear("homepage");
+    }
+
+    /**
      * Sets the default branch.
      *
      * @param branch

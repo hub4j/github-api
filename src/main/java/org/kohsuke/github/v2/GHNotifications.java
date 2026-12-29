@@ -7,12 +7,12 @@ import java.util.function.Consumer;
  * The notifications of the user that the credentials belong to, from everywhere or from one repository. Getting this
  * object sends no request.
  */
-public class GHNotifications extends GHCountedCollection<GHThread> {
+public class GHNotifications extends GHCountedCollection<GHNotification> {
 
     private final GHEndpoint endpoint;
 
     GHNotifications(GHEndpoint endpoint) {
-        super(endpoint.listCounted(GHThread[].class, new RequestValues()));
+        super(endpoint.listCounted(GHNotification[].class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -26,7 +26,7 @@ public class GHNotifications extends GHCountedCollection<GHThread> {
      *      documentation</a>
      */
     @Override
-    public PagedIterable<GHThread> items() {
+    public PagedIterable<GHNotification> items() {
         return super.items();
     }
 
@@ -79,7 +79,7 @@ public class GHNotifications extends GHCountedCollection<GHThread> {
      *      "https://docs.github.com/rest/activity/notifications#list-notifications-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
-    public CountedQuery<GHThread> query(Consumer<GHNotificationQuery> query) {
-        return endpoint.listCounted(GHThread[].class, GHOptions.fill(new GHNotificationQuery(), query));
+    public CountedQuery<GHNotification> query(Consumer<GHNotificationQuery> query) {
+        return endpoint.listCounted(GHNotification[].class, GHOptions.fill(new GHNotificationQuery(), query));
     }
 }

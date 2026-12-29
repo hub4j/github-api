@@ -36,7 +36,7 @@ public class GHContributorStats {
      * @return the count, or null if GitHub did not send it
      */
     @CheckForNull
-    public Integer getTotal() {
+    public Integer getCommitsCount() {
         return data.total();
     }
 

@@ -3,6 +3,7 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
+import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.OrganizationRecord;
 
 import java.net.URI;
@@ -259,13 +260,15 @@ public class GHOrganization extends GHOrganizationSummary {
     }
 
     /**
-     * Gets what members can do in every repository, for example {@code read}.
+     * Gets what members can do in every repository.
      *
      * @return the permission, or null if the credentials do not belong to an owner
      */
     @CheckForNull
-    public String getDefaultRepositoryPermission() {
-        return data.defaultRepositoryPermission();
+    public GHPermissionType getDefaultRepositoryPermission() {
+        return EnumUtils.getNullableEnumOrDefault(GHPermissionType.class,
+                data.defaultRepositoryPermission(),
+                GHPermissionType.UNKNOWN);
     }
 
     /**

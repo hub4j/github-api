@@ -249,6 +249,13 @@ final class GHEndpoint {
         return endpoint == null || apiUrl == null ? null : new GHEndpoint(root, endpoint.path, refOf(apiUrl));
     }
 
+    /** Gets the endpoint of a subscription from its address, which is the only place that has the id of the thread. */
+    @CheckForNull
+    static GHEndpoint ofNotificationSubscription(GitHub root, @CheckForNull String apiUrl) {
+        Matcher matcher = Pattern.compile("/notifications/threads/(\\d+)/subscription").matcher(String.valueOf(apiUrl));
+        return matcher.find() ? new GHEndpoint(root, matcher.group()) : null;
+    }
+
     @CheckForNull
     static GHEndpoint ofOrganization(GitHub root, @CheckForNull String login) {
         return login == null ? null : new GHEndpoint(root, "/orgs").child(login);
@@ -297,13 +304,6 @@ final class GHEndpoint {
     static GHEndpoint ofTeam(GitHub root, @CheckForNull String htmlUrl, @CheckForNull String slug) {
         Matcher matcher = TEAM_PAGE.matcher(htmlUrl == null ? "" : htmlUrl);
         return matcher.find() ? inOrganization(root, matcher.group(1), "teams", slug) : null;
-    }
-
-    /** Gets the endpoint of a subscription from its address, which is the only place that has the id of the thread. */
-    @CheckForNull
-    static GHEndpoint ofThreadSubscription(GitHub root, @CheckForNull String apiUrl) {
-        Matcher matcher = Pattern.compile("/notifications/threads/(\\d+)/subscription").matcher(String.valueOf(apiUrl));
-        return matcher.find() ? new GHEndpoint(root, matcher.group()) : null;
     }
 
     @CheckForNull

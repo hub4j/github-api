@@ -4,13 +4,13 @@ package org.kohsuke.github.v2;
 import java.util.Optional;
 
 /**
- * The address of the release of a tag. It can only read: to change the release, call a verb on the {@link GHRelease}
- * that it returns. A reference holds only an address. Getting one sends no request, so it does not show that the object
- * exists.
+ * The address of a published release without its id: the release of a tag, or whatever release is the latest. It can
+ * only read: to change the release, call a verb on the {@link GHRelease} that it returns. A reference holds only an
+ * address. Getting one sends no request, so it does not show that the object exists.
  */
-public class GHReleaseTagReference extends GHReference {
+public class GHPublishedReleaseReference extends GHReference {
 
-    GHReleaseTagReference(GitHub root, GHEndpoint endpoint) {
+    GHPublishedReleaseReference(GitHub root, GHEndpoint endpoint) {
         super(root, endpoint);
     }
 

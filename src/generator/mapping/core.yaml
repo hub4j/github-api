@@ -176,22 +176,30 @@ enums:
       DISABLED_INACTIVITY: "GitHub disabled it because nothing happened in the repository."
       DISABLED_MANUALLY: "Someone disabled it."
       UNKNOWN: "A state that this version of the library does not know."
-  GHWorkflowStatus:
-    doc: "How far a workflow run, a job or a step got."
+  GHRunStatus:
+    doc: "How far a workflow run, a job, a step, a check run or a check suite got. GitHub shows each job as a check run too, so all have the same values."
     values:
       COMPLETED: "It ended. See its conclusion."
       IN_PROGRESS: "It is running."
-      PENDING: "It waits for another run in its concurrency group."
-      QUEUED: "It waits for a runner."
-      REQUESTED: "GitHub received it, and has not queued it yet."
-      UNKNOWN: "A status that this version of the library does not know."
-      WAITING: "It waits for a rule of its environment, for example an approval."
+      PENDING: "It waits for another run in its concurrency group. Only GitHub Actions sets this."
+      QUEUED: "It has not started. A job waits for a runner."
+      REQUESTED: "GitHub received it, and has not queued it yet. Only GitHub Actions sets this."
+      UNKNOWN: "A status that this version of the library does not know. You cannot send it."
+      WAITING: "It waits for a rule of its environment, for example an approval. Only GitHub Actions sets this."
   GHDiffSide:
     doc: "The sides of a diff."
     values:
       LEFT: "The old file, with the lines that the change removes."
       RIGHT: "The new file, with the lines that the change adds and the ones around them."
       UNKNOWN: "A side that this version of the library does not know. You cannot send it."
+  GHPermissionType:
+    doc: "What someone can do in a repository, in the four steps that GitHub had before it had roles. A role such as {@code maintain} has no value of its own here."
+    values:
+      ADMIN: "Everything."
+      NONE: "Nothing."
+      READ: "Read."
+      UNKNOWN: "A permission that this version of the library does not know. You cannot send it."
+      WRITE: "Read and write."
   GHInvitationPermission:
     doc: "What an invited user will be able to do. GitHub has other names for the same permissions in other places."
     values:
@@ -232,7 +240,7 @@ groups:
     run_number: { doc: "Gets the number of the run in its workflow. The number stays the same when someone runs it again.", returns: "the number" }
     run_attempt: { doc: "Gets which attempt this is, starting at 1.", returns: "the attempt" }
     event: { doc: "Gets the event that started the run, for example {@code push}.", returns: "the event" }
-    status: { doc: "Gets how far the run got.", returns: "the status", enum: "GHWorkflowStatus" }
+    status: { doc: "Gets how far the run got.", returns: "the status", enum: "GHRunStatus" }
     conclusion: { doc: "Gets how the run ended.", returns: "the conclusion", nullWhen: "it has not ended", enum: "GHWorkflowConclusion" }
     head_branch: { doc: "Gets the name of the branch.", returns: "the name", nullWhen: "there is none" }
     head_sha: { doc: "Gets the commit.", returns: "the SHA" }
@@ -264,7 +272,7 @@ types:
       html_url: { doc: "Gets the address of the profile page.", returns: "the address" }
   GHUser:
     doc: "A user with all public fields."
-    schemas: ["public-user"]
+    schemas: ["private-user"]
     record: UserRecord
     summary: GHUserSummary
     fields:
@@ -289,6 +297,7 @@ types:
       total_private_repos: { doc: "Gets the number of private repositories that the user can access.", returns: "the count", name: "getTotalPrivateReposCount", nullWhen: "this is not the account of the credentials" }
       twitter_username: { doc: "Gets the name on X, formerly Twitter.", returns: "the name", nullWhen: "there is none" }
       updated_at: { doc: "Gets when the profile last changed.", returns: "the time" }
+      ldap_dn: { doc: "Gets the distinguished name that the user has in LDAP. Only GitHub Enterprise Server sends it.", returns: "the name" }
   GHOrganizationSummary:
     doc: "The part of an organization that GitHub includes in lists and in other objects."
     schemas: [organization-simple-webhooks, organization-simple]
@@ -319,7 +328,7 @@ types:
       billing_email: { doc: "Gets the email address for bills.", returns: "the address", nullWhen: "the credentials do not belong to an owner" }
       collaborators: { doc: "Gets the number of collaborators on private repositories.", returns: "the count", name: "getCollaboratorsCount", nullWhen: "the credentials do not belong to an owner" }
       default_repository_branch: { doc: "Gets the name of the default branch of new repositories.", returns: "the name", nullWhen: "the credentials do not belong to an owner" }
-      default_repository_permission: { doc: "Gets what members can do in every repository, for example {@code read}.", returns: "the permission", nullWhen: "the credentials do not belong to an owner" }
+      default_repository_permission: { doc: "Gets what members can do in every repository.", returns: "the permission", nullWhen: "the credentials do not belong to an owner", enum: GHPermissionType }
       deploy_keys_enabled_for_repositories: { doc: "Tells whether repositories can have deploy keys.", returns: "true if repositories can have deploy keys", name: "isDeployKeysEnabled", nullWhen: "the credentials do not belong to an owner" }
       disk_usage: { doc: "Gets the space that the repositories use, in kilobytes.", returns: "the size", nullWhen: "the credentials do not belong to an owner" }
       display_commenter_full_name_setting_enabled: { doc: "Tells whether comments in private repositories show the full name of their author.", returns: "true if comments in private repositories show the full name of their author", name: "isCommenterFullNameShown", nullWhen: "the credentials do not belong to an owner" }
@@ -695,7 +704,7 @@ types:
     record: OrganizationPlanRecord
     recordDoc: "The plan of an organization."
     fields:
-      filled_seats: { doc: "Gets the number of seats in use.", returns: "the count" }
+      filled_seats: { name: getFilledSeatsCount, doc: "Gets the number of seats in use.", returns: "the count" }
       name: { doc: "Gets the name.", returns: "the name" }
       private_repos: { doc: "Gets the number of private repositories that the plan allows.", returns: "the count", name: "getPrivateReposCount" }
       seats: { doc: "Gets the number of seats.", returns: "the count", name: "getSeatsCount" }
@@ -892,7 +901,7 @@ types:
       workflow_name: { doc: "Gets the name of the workflow.", returns: "the name" }
       head_branch: { doc: "Gets the name of the branch.", returns: "the name", nullWhen: "there is none" }
       head_sha: { doc: "Gets the commit.", returns: "the SHA" }
-      status: { doc: "Gets how far the job got.", returns: "the status", enum: "GHWorkflowStatus" }
+      status: { doc: "Gets how far the job got.", returns: "the status", enum: "GHRunStatus" }
       conclusion: { doc: "Gets how the job ended.", returns: "the conclusion", nullWhen: "it has not ended", enum: "GHWorkflowConclusion" }
       created_at: { doc: "Gets when the job was created.", returns: "the time" }
       started_at: { doc: "Gets when the job started.", returns: "the time" }
@@ -910,7 +919,7 @@ types:
     fields:
       name: { doc: "Gets the name.", returns: "the name" }
       number: { doc: "Gets the position in the job, starting at 1.", returns: "the number" }
-      status: { doc: "Gets how far the step got.", returns: "the status", enum: "GHWorkflowStatus" }
+      status: { doc: "Gets how far the step got.", returns: "the status", enum: "GHRunStatus" }
       conclusion: { doc: "Gets how the step ended.", returns: "the conclusion", nullWhen: "it has not ended", enum: "GHWorkflowConclusion" }
       started_at: { doc: "Gets when the step started.", returns: "the time", nullWhen: "it has not started" }
       completed_at: { doc: "Gets when the step ended.", returns: "the time", nullWhen: "it has not ended" }
@@ -1175,7 +1184,7 @@ types:
     schemas: [repository-collaborator-permission]
     record: CollaboratorPermissionRecord
     fields:
-      permission: { doc: "Gets the permission in its old form: {@code admin}, {@code write}, {@code read} or {@code none}.", returns: "the permission" }
+      permission: { doc: "Gets the permission in its old form. GitHub sends {@code WRITE} for the role {@code maintain} and {@code READ} for {@code triage}.", returns: "the permission", enum: GHPermissionType }
       role_name: { doc: "Gets the role, which is more exact than the permission.", returns: "the name" }
       user: { doc: "Gets the user, with the permissions in the repository.", returns: "the user", type: GHCollaborator, name: getCollaborator }
   GHRepositoryInvitation:
@@ -1364,7 +1373,7 @@ options:
       has_issues: { doc: "Sets whether the repository has issues.", value: "true if the repository has issues" }
       has_projects: { doc: "Sets whether the repository can have projects.", value: "true if the repository can have projects" }
       has_wiki: { doc: "Sets whether the repository has a wiki.", value: "true if the repository has a wiki" }
-      homepage: { doc: "Sets the home page.", value: "the address" }
+      homepage: { doc: "Sets the home page.", value: "the address", clear: "Removes the home page." }
       is_template: { doc: "Sets whether people can create repositories from this one.", value: "true if people can create repositories from this one", name: "template" }
       merge_commit_message: { doc: "Sets what GitHub proposes as the text of merge commits. GitHub requires {@code merge_commit_title} with it.", value: "the setting", enum: "GHMergeCommitMessage" }
       merge_commit_title: { doc: "Sets what GitHub proposes as the title of merge commits.", value: "the setting", enum: "GHMergeCommitTitle" }
@@ -1602,11 +1611,11 @@ options:
     doc: "Values to change on a release."
     operations: [repos/update-release]
     values:
-      body: { doc: "Sets the text.", value: "the text, in Markdown" }
+      body: { doc: "Sets the text.", value: "the text, in Markdown", clear: "Removes the text. {@link GHRelease#getBody()} is then empty, not null.", emptyText: true }
       discussion_category_name: { doc: "Creates a discussion about the release.", value: "the name of a category that exists", param: "category" }
       draft: { doc: "Sets whether the release is a draft.", value: "true for a draft" }
       make_latest: { doc: "Sets whether the release becomes the latest one.", value: "the setting", enum: "GHReleaseMakeLatest" }
-      name: { doc: "Sets the title.", value: "the title" }
+      name: { doc: "Sets the title.", value: "the title", clear: "Removes the title. {@link GHRelease#getName()} is then empty, not null.", emptyText: true }
       prerelease: { doc: "Sets whether the release is a prerelease.", value: "true for a prerelease" }
       target_commitish: { doc: "Sets where GitHub creates the tag if it does not exist.", value: "a branch or the SHA of a commit" }
       tag_name: { doc: "Sets the tag.", value: "the name of the tag" }
@@ -1620,7 +1629,7 @@ options:
     doc: "Values to change on a file of a release."
     operations: [repos/update-release-asset]
     values:
-      label: { doc: "Sets the text that the web page shows in place of the name.", value: "the text" }
+      label: { doc: "Sets the text that the web page shows in place of the name.", value: "the text", clear: "Removes that text. {@link GHReleaseAsset#getLabel()} is then empty, not null.", emptyText: true }
       name: { doc: "Renames the file.", value: "the new name" }
   GHWorkflowDispatchOptions:
     doc: "Optional values when you start a workflow."
@@ -1825,11 +1834,11 @@ references:
       issues: { to: GHIssues, doc: "Gets the issues." }
       label: { to: GHLabelReference, doc: "Gets one label.", key: "String name", value: "the name" }
       labels: { to: GHLabels, doc: "Gets the labels." }
-      latestRelease: { to: GHLatestReleaseReference, doc: "Gets the latest release that is neither a draft nor a prerelease." }
+      latestRelease: { to: GHPublishedReleaseReference, doc: "Gets the latest release that is neither a draft nor a prerelease.", operation: repos/get-latest-release }
       pullRequest: { to: GHPullRequestReference, doc: "Gets one pull request.", key: "int number", value: "the number" }
       pullRequests: { to: GHPullRequests, doc: "Gets the pull requests." }
       release: { to: GHReleaseReference, doc: "Gets one release.", key: "long id", value: "the id" }
-      releaseByTag: { to: GHReleaseTagReference, doc: "Gets the published release of a tag.", key: "String tag", value: "the name of the tag" }
+      releaseByTag: { to: GHPublishedReleaseReference, doc: "Gets the published release of a tag.", key: "String tag", value: "the name of the tag" }
       releases: { to: GHReleases, doc: "Gets the releases." }
       workflow: { to: GHWorkflowReference, doc: "Gets one workflow by its file.", key: "String fileName", value: "the name of the file without the directory, for example {@code ci.yml}" }
       workflowById: { name: workflow, to: GHWorkflowReference, doc: "Gets one workflow by its id. It does not equal the reference by file name, because the addresses differ.", key: "long id", value: "the id" }
@@ -1912,16 +1921,12 @@ references:
     nouns:
       asset: { to: GHReleaseAssetReference, doc: "Gets one file.", key: "long id", value: "the id" }
       assets: { to: GHReleaseAssets, doc: "Gets the files." }
-  GHLatestReleaseReference:
-    doc: "The address of whatever release is the latest. It can only read: to change the release, call a verb on the {@link GHRelease} that it returns."
-    noun: latest release
-    type: GHRelease
-    read: repos/get-latest-release
-  GHReleaseTagReference:
-    doc: "The address of the release of a tag. It can only read: to change the release, call a verb on the {@link GHRelease} that it returns."
+  GHPublishedReleaseReference:
+    doc: "The address of a published release without its id: the release of a tag, or whatever release is the latest. It can only read: to change the release, call a verb on the {@link GHRelease} that it returns."
     noun: release
     type: GHRelease
     read: repos/get-release-by-tag
+    also: [repos/get-latest-release]
   GHReleaseAssetReference:
     doc: "The address of a file of a release."
     noun: file
@@ -2197,6 +2202,8 @@ omitted:
   "pin*": "Later: undecided how to show pinned comments."
   "*security_and_analysis": "Later: ten settings with a status each need a type."
   stack: "In preview."
+  GHUser.business_plus: "Undocumented."
+  GHUser.two_factor_authentication: "Later: GitHub sends it only for the account of the credentials."
   GHUserSummary.starred_at: "GHStargazer has it."
   "GHIssue*.status": "In preview."
   temp_clone_token: "A credential, which must not end up in logs."

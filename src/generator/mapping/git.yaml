@@ -9,7 +9,7 @@ enums:
       TAG: "An annotated tag."
       TREE: "A directory."
       UNKNOWN: "A type that this version of the library does not know. You cannot send it."
-  GHCompareStatus:
+  GHComparisonStatus:
     doc: "Where the head of a comparison is, seen from its base."
     values:
       AHEAD: "The head has commits that the base lacks."
@@ -218,11 +218,11 @@ types:
           email: { name: getTaggerEmail, doc: "Gets the email address of who created the tag.", returns: "the address" }
           date: { name: getTaggedAt, doc: "Gets when someone created the tag.", returns: "the time", type: Instant }
       verification: { doc: "Gets what GitHub found when it checked the signature.", returns: "the result" }
-  GHCompare:
+  GHComparison:
     doc: "What one branch, tag or commit has that another lacks. GitHub starts at the merge base, like {@code git diff base...head}."
     schemas: [commit-comparison]
-    record: CompareRecord
-    reference: GHCompareReference
+    record: ComparisonRecord
+    reference: GHComparisonReference
     address: "GHEndpoint.ofRepositoryPath(root, {url})"
     fields:
       url: {}
@@ -230,7 +230,7 @@ types:
       permalink_url: { doc: "Gets an address of the web page that names the commits, so that it shows the same after a push.", returns: "the address" }
       diff_url: { doc: "Gets the address of the changes as a diff.", returns: "the address" }
       patch_url: { doc: "Gets the address of the commits as patches.", returns: "the address" }
-      status: { doc: "Gets where the head is, seen from the base.", returns: "the status", enum: GHCompareStatus }
+      status: { doc: "Gets where the head is, seen from the base.", returns: "the status", enum: GHComparisonStatus }
       ahead_by: { name: getAheadCount, doc: "Gets the number of commits that the base lacks.", returns: "the count" }
       behind_by: { name: getBehindCount, doc: "Gets the number of commits that the head lacks.", returns: "the count" }
       total_commits: { name: getCommitsCount, doc: "Gets the number of commits in the comparison, also those that {@link #getCommits()} lacks.", returns: "the count" }
@@ -599,7 +599,7 @@ references:
       blob: { to: GHBlobReference, doc: "Gets the content of a file by its SHA.", key: "String sha", value: "the SHA of the blob, for example from a {@link GHTreeEntry}" }
       blobs: { to: GHBlobs, doc: "Gets the blobs, to create one. GitHub cannot list them." }
       codeownersErrors: { to: GHCodeownersErrors, doc: "Gets the errors in the CODEOWNERS file of the default branch." }
-      comparison: { to: GHCompareReference, doc: "Gets the comparison of two branches, tags or commits. For a fork, write {@code owner:branch}.", params: { base: "where to start: a branch, a tag or a SHA", head: "what to compare with it: a branch, a tag or a SHA" }, endpoint: "endpoint().child(\"compare\", base + \"...\" + head)" }
+      comparison: { to: GHComparisonReference, doc: "Gets the comparison of two branches, tags or commits. For a fork, write {@code owner:branch}.", params: { base: "where to start: a branch, a tag or a SHA", head: "what to compare with it: a branch, a tag or a SHA" }, endpoint: "endpoint().child(\"compare\", base + \"...\" + head)" }
       deployment: { to: GHDeploymentReference, doc: "Gets one deployment.", key: "long id", value: "the id" }
       deployments: { to: GHDeployments, doc: "Gets the deployments." }
       matchingRefs: { to: GHRefs, doc: "Gets the Git references whose names start in the same way.", key: "String prefix", value: "the start of the name without {@code refs/}: {@code heads} for all branches, {@code tags/v1} for the tags that start with v1" }
@@ -655,13 +655,13 @@ references:
     noun: tag object
     type: GHTagObject
     read: git/get-tag
-  GHCompareReference:
+  GHComparisonReference:
     doc: "The address of a comparison."
     noun: comparison
-    type: GHCompare
+    type: GHComparison
     read: repos/compare-commits
     nouns:
-      commits: { to: GHCompareCommits, doc: "Gets the commits that the base lacks.", endpoint: "endpoint()" }
+      commits: { to: GHComparisonCommits, doc: "Gets the commits that the base lacks.", endpoint: "endpoint()" }
   GHReadmeReference:
     doc: "The address of a README. GitHub looks for it in several directories. The file that you read has its own address, so it does not equal this reference."
     noun: README
@@ -717,7 +717,7 @@ collections:
     noun: files
     item: GHCommitFile
     list: { operation: repos/get-commit, within: { items: files }, total: false }
-  GHCompareCommits:
+  GHComparisonCommits:
     doc: "The commits of one comparison."
     noun: commits
     item: GHCommitSummary

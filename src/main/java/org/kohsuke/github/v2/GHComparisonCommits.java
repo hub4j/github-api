@@ -6,12 +6,12 @@ import java.util.function.Consumer;
 /**
  * The commits of one comparison. Getting this object sends no request.
  */
-public class GHCompareCommits extends GHCountedCollection<GHCommitSummary> {
+public class GHComparisonCommits extends GHCountedCollection<GHCommitSummary> {
 
     private final GHEndpoint endpoint;
 
-    GHCompareCommits(GHEndpoint endpoint) {
-        super(endpoint.listCounted(GHCompareCommitsPage.class, GHCommitSummary.class, new RequestValues()));
+    GHComparisonCommits(GHEndpoint endpoint) {
+        super(endpoint.listCounted(GHComparisonCommitsPage.class, GHCommitSummary.class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -36,7 +36,7 @@ public class GHCompareCommits extends GHCountedCollection<GHCommitSummary> {
      * @see <a href="https://docs.github.com/rest/commits/commits#compare-two-commits">GitHub's documentation</a>
      */
     public CountedQuery<GHCommitSummary> query(Consumer<GHPageQuery> query) {
-        return endpoint.listCounted(GHCompareCommitsPage.class,
+        return endpoint.listCounted(GHComparisonCommitsPage.class,
                 GHCommitSummary.class,
                 GHOptions.fill(new GHPageQuery(), query));
     }

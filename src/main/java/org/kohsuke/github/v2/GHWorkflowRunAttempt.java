@@ -237,8 +237,8 @@ public class GHWorkflowRunAttempt extends GHWorkflowRunAttemptReference implemen
      * @return the status, or null if GitHub did not send it
      */
     @CheckForNull
-    public GHWorkflowStatus getStatus() {
-        return EnumUtils.getNullableEnumOrDefault(GHWorkflowStatus.class, data.status(), GHWorkflowStatus.UNKNOWN);
+    public GHRunStatus getStatus() {
+        return EnumUtils.getNullableEnumOrDefault(GHRunStatus.class, data.status(), GHRunStatus.UNKNOWN);
     }
 
     /**

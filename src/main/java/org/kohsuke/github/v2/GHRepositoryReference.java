@@ -227,8 +227,8 @@ public class GHRepositoryReference extends GHReference {
      *            what to compare with it: a branch, a tag or a SHA
      * @return the reference
      */
-    public GHCompareReference comparison(String base, String head) {
-        return new GHCompareReference(root(), endpoint().child("compare", base + "..." + head));
+    public GHComparisonReference comparison(String base, String head) {
+        return new GHComparisonReference(root(), endpoint().child("compare", base + "..." + head));
     }
 
     /**
@@ -532,8 +532,8 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the reference
      */
-    public GHLatestReleaseReference latestRelease() {
-        return new GHLatestReleaseReference(root(), endpoint().child("releases", "latest"));
+    public GHPublishedReleaseReference latestRelease() {
+        return new GHPublishedReleaseReference(root(), endpoint().child("releases", "latest"));
     }
 
     /**
@@ -746,8 +746,8 @@ public class GHRepositoryReference extends GHReference {
      *            the name of the tag
      * @return the reference
      */
-    public GHReleaseTagReference releaseByTag(String tag) {
-        return new GHReleaseTagReference(root(), endpoint().child("releases", "tags", tag));
+    public GHPublishedReleaseReference releaseByTag(String tag) {
+        return new GHPublishedReleaseReference(root(), endpoint().child("releases", "tags", tag));
     }
 
     /**

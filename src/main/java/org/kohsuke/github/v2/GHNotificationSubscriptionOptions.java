@@ -4,12 +4,12 @@ package org.kohsuke.github.v2;
 /**
  * The settings of a subscription to a thread.
  */
-public class GHThreadSubscriptionOptions extends GHOptions<GHThreadSubscriptionOptions> {
+public class GHNotificationSubscriptionOptions extends GHOptions<GHNotificationSubscriptionOptions> {
 
     /**
      * Creates options with nothing set.
      */
-    public GHThreadSubscriptionOptions() {
+    public GHNotificationSubscriptionOptions() {
     }
 
     /**
@@ -19,12 +19,12 @@ public class GHThreadSubscriptionOptions extends GHOptions<GHThreadSubscriptionO
      *            true to block them
      * @return these options
      */
-    public GHThreadSubscriptionOptions ignored(boolean ignored) {
+    public GHNotificationSubscriptionOptions ignored(boolean ignored) {
         return put("ignored", ignored);
     }
 
     @Override
-    GHThreadSubscriptionOptions newInstance() {
-        return new GHThreadSubscriptionOptions();
+    GHNotificationSubscriptionOptions newInstance() {
+        return new GHNotificationSubscriptionOptions();
     }
 }

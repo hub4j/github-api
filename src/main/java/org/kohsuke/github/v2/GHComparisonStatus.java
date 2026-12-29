@@ -4,7 +4,7 @@ package org.kohsuke.github.v2;
 /**
  * Where the head of a comparison is, seen from its base.
  */
-public enum GHCompareStatus {
+public enum GHComparisonStatus {
     /** The head has commits that the base lacks. */
     AHEAD,
     /** The base has commits that the head lacks. */

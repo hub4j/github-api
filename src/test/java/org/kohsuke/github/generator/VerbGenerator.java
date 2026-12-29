@@ -628,15 +628,20 @@ final class VerbGenerator {
         return child(target.substring(path.length() + 1));
     }
 
-    /** Checks that every verb works below the other parents too, and has the same answer there. */
+    /**
+     * Checks that every verb works below the other parents too, and has the same answer there. If all that a class does
+     * is to read its own address, the address can have any form.
+     */
     private void checkAlso(List<String> own, List<String> also) {
         if (also.isEmpty()) {
             return;
         }
         String thing = openApi.operation(own.get(0)).thing();
+        Mapping.Reference reference = mapping.references().get(name);
+        boolean anyForm = reference != null && own.equals(List.of(String.valueOf(reference.read())));
         Function<String, String> task = id -> {
             OpenApi.Operation operation = openApi.operation(id);
-            return operation.task(thing)
+            return (anyForm ? operation.method() + " " + operation.schemas() : operation.task(thing))
                     + (operation.schemas().isEmpty() ? "" : operation.list() ? " list" : " object");
         };
         Set<String> tasks = own.stream().map(task).collect(Collectors.toCollection(TreeSet::new));

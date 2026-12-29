@@ -32,9 +32,9 @@ new ones.
 
 ```java
 Instant start = Instant.now();
-for (GHThread thread : github.notifications().query(q -> q.participating(true))) {
-    System.out.println(thread.getReason() + " " + thread.getTitle());
-    thread.pullRequest().ifPresent(pull -> System.out.println(pull.read().getState()));
+for (GHNotification notification : github.notifications().query(q -> q.participating(true))) {
+    System.out.println(notification.getReason() + " " + notification.getTitle());
+    notification.pullRequest().ifPresent(pull -> System.out.println(pull.read().getState()));
 }
 github.notifications().markAsRead(o -> o.lastReadAt(start));    // leaves newer ones unread
 ```
@@ -45,7 +45,7 @@ To react to new notifications, wait for the next ones. GitHub wants a pause of a
 Instant start = Instant.now();
 GHNotificationUpdates updates = github.notifications().poll(q -> q.since(start)).await();
 while (true) {
-    updates.getNotifications().forEach(thread -> System.out.println(thread.getTitle()));
+    updates.getNotifications().forEach(notification -> System.out.println(notification.getTitle()));
     updates = updates.next().await();
 }
 ```
@@ -54,9 +54,9 @@ while (true) {
   thread. If you set a limit, use more than a minute: `updates.next().await(Duration.ofHours(1))`.
 - [Waiting for GitHub](../user-guide.md#waiting-for-github) describes `GHPending`.
 - `repo.notifications()` has only those of one repository.
-- `read(true)` is now `all(true)`. `thread.isRead()` is `!thread.isUnread()`.
-- `getBoundIssue()` read the issue. `thread.issue()` sends nothing and gives a reference, or empty if the notification is about something else.
-  For a pull request, use `thread.pullRequest()`.
+- `GHThread` is now `GHNotification`. `read(true)` is now `all(true)`. `notification.isRead()` is `!notification.isUnread()`.
+- `getBoundIssue()` read the issue. `notification.issue()` sends nothing and gives a reference, or empty if the notification is about
+  something else. For a pull request, use `notification.pullRequest()`.
 - `markAsRead()` on the stream did nothing in 1.x, because it sent the wrong request. Now it works.
 
 ## Subscriptions, stars and watchers

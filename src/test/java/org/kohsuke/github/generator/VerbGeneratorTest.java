@@ -522,6 +522,16 @@ public class VerbGeneratorTest {
                 "lids/put has path /boxes/{id}/lids/{path}, which is not an action of /boxes/{id}");
     }
 
+    /** A class that only reads its own address serves addresses of any form, if GitHub sends the same object. */
+    @Test
+    public void alsoAtAnotherForm() throws IOException {
+        String read = READ + ", nouns: { byName: { to: GHSeal, doc: \"x\" } } }"
+                + "\n  GHSeal: { doc: \"x\", noun: seal, type: GHLid, read: lids/get, also: [OTHER]";
+        assertThat(generate(read.replace("OTHER", "bags/get-lid"), "name: \"x\"", "GHSeal"),
+                containsString("return endpoint().read(GHLid.class);"));
+        checkFails(read.replace("OTHER", "bags/get"), "name: \"x\"", "there is [get [box] object]");
+    }
+
     /** Two kinds of object can have the same thing at the same place below them. One class serves both. */
     @Test
     public void alsoBelowAnotherParent() throws IOException {

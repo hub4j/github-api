@@ -6,11 +6,11 @@ import java.util.function.Consumer;
 /**
  * The comments on lines of code that belong to one review. Getting this object sends no request.
  */
-public class GHReviewComments extends GHCountedCollection<GHPullRequestReviewCommentSummary> {
+public class GHPullRequestReviewOwnComments extends GHCountedCollection<GHPullRequestReviewCommentSummary> {
 
     private final GHEndpoint endpoint;
 
-    GHReviewComments(GHEndpoint endpoint) {
+    GHPullRequestReviewOwnComments(GHEndpoint endpoint) {
         super(endpoint.listCounted(GHPullRequestReviewCommentSummary[].class, new RequestValues()));
         this.endpoint = endpoint;
     }

@@ -240,7 +240,7 @@ public class V2AppsTest extends V2TestBase {
         assertThat(plan.getPriceModel(), is(GHMarketplacePriceModel.FLAT_RATE));
         assertThat(plan.getUnitName(), nullValue());
 
-        GHMarketplaceAccountPlan customer = plan.accounts()
+        GHMarketplaceAccount customer = plan.accounts()
                 .query(q -> q.sort(GHMarketplaceAccountQuery.Sort.UPDATED).direction(GHDirection.ASC))
                 .iterator()
                 .next();
@@ -262,7 +262,7 @@ public class V2AppsTest extends V2TestBase {
         answers.put("GET /user/marketplace_purchases",
                 "[{'billing_cycle':'yearly','next_billing_date':'2026-01-01T00:00:00.000+13:00','unit_count':null,"
                         + "'account':{" + ACCOUNT + "},'plan':" + PLAN + "}]");
-        GHMarketplaceUserPurchase purchase = gitHub.myself().marketplacePurchases().items().iterator().next();
+        GHMyMarketplacePurchase purchase = gitHub.myself().marketplacePurchases().items().iterator().next();
         assertThat(purchase.getNextBillingDate(), is(Instant.parse("2025-12-31T11:00:00Z")));
         assertThat(purchase.getAccount(), is(gitHub.marketplace().account(4)));
         assertThat(purchase.getPlan().getName(), is("Pro"));
@@ -379,6 +379,8 @@ public class V2AppsTest extends V2TestBase {
         GHInstallation installation = gitHub.organization("o").installation().read();
         assertThat(gitHub.user("o").installation().read(), is(installation));
         assertThat(repository.installation().read(), is(installation));
+        assertThat(gitHub.user("o").installation(), not(gitHub.organization("o").installation()));
+        assertThat(repository.installation().repository(), is(repository));
         assertThat(installation, is(gitHub.app().installation(7)));
         assertThat(installation.read().getPermissions(), is(Map.of("contents", "write")));
         requests.clear();

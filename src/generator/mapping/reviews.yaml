@@ -276,14 +276,14 @@ options:
     required: [title]
     values:
       description: { doc: "Sets the description.", value: "the text" }
-      due_on: { doc: "Sets the due date. GitHub keeps only the day.", param: time, value: "the time" }
+      due_on: { doc: "Sets the due date. In a test on github.com, GitHub kept the date and set the time to midnight in UTC.", param: time, value: "the time" }
       state: { doc: "Sets the state. Without it, the milestone is open.", value: "the state", enum: GHMilestoneState }
   GHMilestoneUpdateOptions:
     doc: "Values to change on a milestone."
     operations: [issues/update-milestone]
     values:
-      description: { doc: "Sets the description.", value: "the text" }
-      due_on: { doc: "Sets the due date. GitHub keeps only the day.", param: time, value: "the time" }
+      description: { doc: "Sets the description.", value: "the text", clear: "Removes the description." }
+      due_on: { doc: "Sets the due date. In a test on github.com, GitHub kept the date and set the time to midnight in UTC.", param: time, value: "the time", clear: "Removes the due date." }
       state: { doc: "Closes or reopens the milestone. Its issues stay as they are.", value: "{@code CLOSED} or {@code OPEN}", enum: GHMilestoneState }
       title: { doc: "Sets the title.", value: "the title" }
   GHMilestoneQuery:
@@ -457,7 +457,7 @@ references:
     read: pulls/get-review
     delete: pulls/delete-pending-review
     nouns:
-      comments: { to: GHReviewComments, doc: "Gets the comments on lines of code that belong to this review." }
+      comments: { to: GHPullRequestReviewOwnComments, doc: "Gets the comments on lines of code that belong to this review." }
     actions:
       dismiss: { doc: "Dismisses the review, so that it no longer counts. It has to approve the changes or ask for others.", operation: pulls/dismiss-review, type: GHPullRequestReview, returns: "the review after the change", params: { message: "why" } }
       submit: { doc: "Submits the review, which has to be pending.", operation: pulls/submit-review, options: GHPullRequestReviewSubmitOptions, type: GHPullRequestReview, returns: "the review after the change", params: { "GHPullRequestReviewEvent event": "what you say about the pull request" } }
@@ -501,7 +501,7 @@ collections:
     item: GHPullRequestReviewComment
     list: { operation: pulls/list-review-comments, total: true, options: GHPullRequestReviewCommentQuery }
     create: { operation: pulls/create-review-comment, noun: a comment, type: GHPullRequestReviewComment, options: GHPullRequestReviewCommentCreateOptions, params: { commit_id: "the commit, usually the latest one of the pull request", path: "the path of the file", "int line": "the line in the file, or the last one if the comment is on several. The diff has to show it.", body: "the text, in Markdown" } }
-  GHReviewComments:
+  GHPullRequestReviewOwnComments:
     doc: "The comments on lines of code that belong to one review."
     noun: comments
     item: GHPullRequestReviewCommentSummary

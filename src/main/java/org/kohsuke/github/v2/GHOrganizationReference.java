@@ -69,8 +69,8 @@ public class GHOrganizationReference extends GHReference {
      *
      * @return the reference
      */
-    public GHOrganizationInstallationReference installation() {
-        return new GHOrganizationInstallationReference(root(), endpoint().child("installation"));
+    public GHAccountInstallationReference installation() {
+        return new GHAccountInstallationReference(root(), endpoint().child("installation"));
     }
 
     /**

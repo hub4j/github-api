@@ -111,7 +111,13 @@ dozen kinds of object have a second selector:
 | Copilot space collaborator | | name or numeric id | one noun |
 
 A noun has the verbs that GitHub accepts at its address. `releases/latest` accepts only `GET`, so `latestRelease()` can only read, and
-`assets()` is on the release that it returns. A workflow accepts its file name everywhere, so `workflow("ci.yml")` has every verb.
+`assets()` is on the release that it returns. A workflow accepts its file name everywhere, so
+`workflow("ci.yml")` has every verb.
+
+Several addresses of one kind of object share a class if they have the same methods: `latestRelease()` and `releaseByTag(tag)` both give a
+`GHPublishedReleaseReference`, and `installation()` gives a `GHAccountInstallationReference` on a user and on an organization. The addresses
+differ, so the references are not equal. On a repository, `installation()` gives a `GHRepositoryInstallationReference`, because only that one
+has `repository()`.
 
 `directory(path).at(ref)` is the one noun on a collection. It selects the branch for the whole directory.
 
@@ -166,7 +172,27 @@ values. Two overloads would make `query(any())` ambiguous in Mockito, and a stub
 - **Options do not know their repository.** One query works for many. `head("fix")` gets its owner when `query()` runs.
 - **Each call copies the values when it starts.** The lambda runs once, before the call returns.
 - **`null` is an error.** To remove a value, call `clearBody()`. Leaving a value out keeps it.
+- **`clearX()` hides what goes over the wire.** GitHub wants null for some fields and an empty text for others, and a caller does not need to
+  know which. The setter and the `clear` method overwrite each other, so the last call counts.
 - **Required values are parameters** of `create`, so the compiler checks them.
+
+### How GitHub removes a value
+
+Its description does not say this, so we tested it on github.com on 2026-12-27: set a value, send null or an empty text, and read it back.
+
+| Field | Null | Empty text | `clear...` sends |
+|---|---|---|---|
+| Description of a milestone | removes it | makes it empty | null |
+| Due date of a milestone | removes it | is an error, and the date stays | null |
+| Home page of a repository | removes it | makes it empty | null |
+| Description of a repository | removes it | removes it | null |
+| Text and title of a release | answers 200 and ignores it | makes it empty | an empty text |
+| Label of a release file | refuses it with 422 | makes it empty | an empty text |
+| Description of a gist | refuses it with 422 | makes it empty | an empty text |
+
+After an empty text, the getter returns an empty text and not null.
+
+Nobody tested the texts of a team or of an organization, so their options have no `clear` methods for texts yet.
 
 ## Lists
 
@@ -349,6 +375,39 @@ A user and an organization with the same login have different addresses, so they
 
 Because every field can be missing, we need no list of the fields each GitHub Enterprise version sends.
 
+### Numbers
+
+A getter for the number of some things ends in `Count`: `getCommitsCount()`. Without it, the name promises the things, as `getCommits()` does.
+
+- `getAdditions()`, `getDeletions()` and `getChanges()` count lines and keep the names of 1.x and of GitHub.
+- `GHReactionCounts` says it in its own name, so it has `getHeart()`.
+- A size, a limit and a position are not numbers of things: `getSize()`, `getRemaining()`, `getLine()`.
+
+### Types that look alike
+
+One set of values in GitHub's description gets one type. Two sets that GitHub describes apart keep two types, also if they have the same
+values today.
+
+- **One: `GHRunStatus`** for check runs, check suites, workflow runs, jobs and steps. GitHub makes a check run for each job, and describes the
+  status of all of them with the same values and almost the same words.
+- **Two: `GHCheckRunConclusion` and `GHWorkflowConclusion`.** Only a workflow run or a check suite can end with `STARTUP_FAILURE`.
+- **Two: `GHIssueState` and `GHMilestoneState`.** Nothing ties a milestone to the states of an issue. A pull request uses `GHIssueState`,
+  because GitHub treats each pull request as an issue.
+- **Two: `GHStatusCheck` and `GHStatusCheckRuleCheck`.** One belongs to the protection of a branch and one to a rule. The two features can
+  change apart, and GitHub already names the app `app_id` in one and `integration_id` in the other.
+
+### Permissions and roles
+
+GitHub has several sets of permissions with overlapping names. An organization can also define roles of its own.
+
+- **`String` where such a role can occur:** the `permission` that adds a collaborator or a repository of a team, `GHTeamSummary.getPermission()`,
+  and every `getRoleName()`. The payload of the event `member` has text too, because GitHub does not describe the values after an edit.
+- **`GHPermissionType` for the old set** of admin, write, read and none: the default permission of an organization, to read and to set, and the
+  permission of a collaborator. The value that a getter returns fits the option.
+- **`GHInvitationPermission` for invitations**, which GitHub describes as a closed set with other names.
+- **An enum inside the options where one request has a set of its own.** A new team accepts pull and push, a change of a team also accepts
+  admin, and the filter for collaborators has six values. One shared enum would offer values that GitHub refuses.
+
 ## Equality
 
 Two objects are equal when their address is equal: the server, the path and the key. This holds for references, summaries and full
@@ -367,19 +426,39 @@ Two addresses of one thing are not equal, because only GitHub knows that they le
 
 To compare, or to use one as the key of a map, use the object that `read()` returns.
 
-- `sameContent(other)` compares the data, to detect changes.
+- `sameContent(other)` compares the data, to detect changes. The snapshots have it: see below.
 - An object without an address equals only itself.
 - An object read before a rename does not equal one read afterwards.
 - JSON parsed without a connection belongs to no server, so it does not equal an object from GitHub.
+
+### Which answers are snapshots
+
+A `GHSnapshot` is what GitHub stores about one thing, at one time. What `read()` returns is one, and so is each item of a collection.
+Both also extend `GHReference`. If GitHub gives the thing no address, it has none and equals only itself, such as a `GHEmail`.
+
+These answers are plain classes, with getters alone:
+
+- **A part of another object**, such as `GHUserPlan`.
+- **What an action did:** `GHBranchSync`, `GHFileChange`, `GHInstallationToken`, `GHPullRequestMergeResult`, `GHWorkflowDispatch`. Nobody can read
+  it again.
+- **What GitHub computes when someone asks:** `GHCollaboratorPermission`, `GHSbom`, and the types of `statistics()` and `traffic()`. No verb
+  changes it, so a caller compares the getters that matter.
+
+`GHTopics` is a snapshot, because `replace` changes it and a caller reads it again.
 
 An object's address comes from the `url` that GitHub sent, which has the current name even if the caller used an old one. A
 repository uses `full_name` first, because webhook payloads put a web address in `url`.
 
 ## Issues and pull requests
 
-`GHIssueOrPullRequest` is a public interface with the shared getters, `comments()`, `labels()` and `issue()`. `GHIssue` and
+`GHIssueOrPullRequest` is a public interface with the shared getters, `comments()`, `labels()`, `timeline()` and `issue()`. `GHIssue` and
 `GHPullRequestSummary` implement it. `issue()` gives the issue with the same number, where GitHub keeps labels, assignees and
 comments.
+
+A pull request has four shortcuts to its issue: `comment(id)`, `comments()`, `labels()` and `timeline()`. They are what most callers of a
+pull request look for on the pull request itself. The rest is only on `issue()`: `addAssignees`, `lock`, `events()`, `reactions()`. A shortcut
+is a second way to do one thing, so we add another only if callers look for it in the wrong place. It has to be a noun, because a
+verb of the issue returns a `GHIssue`.
 
 It is an interface because both types already extend their own reference. Only the library implements it, so later versions can
 add methods.

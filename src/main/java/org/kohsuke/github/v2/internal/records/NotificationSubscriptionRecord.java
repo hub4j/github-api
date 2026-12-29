@@ -4,7 +4,7 @@ package org.kohsuke.github.v2.internal.records;
 import java.time.Instant;
 
 /** Mirrors GitHub's {@code thread-subscription} schema. */
-public record ThreadSubscriptionRecord(
+public record NotificationSubscriptionRecord(
     String url,
     Boolean subscribed,
     Boolean ignored,

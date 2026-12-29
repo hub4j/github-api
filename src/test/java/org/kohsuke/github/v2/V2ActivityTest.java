@@ -199,10 +199,10 @@ public class V2ActivityTest extends V2TestBase {
         answers.put("GET /notifications" + filter, "[" + thread("Release", "null") + "]");
         answers.put("GET /repos/o/r/notifications" + filter, "[]");
         GHNotificationQuery query = new GHNotificationQuery().all(true).since(TIME);
-        List<GHThread> threads = gitHub.notifications().query(query).toList();
+        List<GHNotification> threads = gitHub.notifications().query(query).toList();
         assertThat(repository.notifications().query(query).toList(), empty());
 
-        GHThread thread = threads.get(0);
+        GHNotification thread = threads.get(0);
         assertThat(thread, is(gitHub.notification(7)));
         assertThat(thread.getId(), is(7L));
         assertThat(thread.isUnread(), is(true));
@@ -215,7 +215,7 @@ public class V2ActivityTest extends V2TestBase {
     /** What a notification is about can be many things. The common ones have a reference. */
     @Test
     public void notificationSubject() {
-        GHThread issue = readThread("Issue", "'" + API + "/repos/o/r/issues/5'");
+        GHNotification issue = readThread("Issue", "'" + API + "/repos/o/r/issues/5'");
         assertThat(issue.issue(), is(Optional.of(repository.issue(5))));
         assertThat(issue.getSubjectUrl(), is(URI.create(API + "/repos/o/r/issues/5")));
         assertThat(issue.pullRequest(), is(Optional.empty()));
@@ -288,7 +288,7 @@ public class V2ActivityTest extends V2TestBase {
     /** 1.x sent POST to read the subscription of a thread. */
     @Test
     public void threadSubscription() {
-        GHThreadSubscriptionReference reference = gitHub.notification(7).subscription();
+        GHNotificationSubscriptionReference reference = gitHub.notification(7).subscription();
         assertThat(reference.readOptional(), is(Optional.empty()));
         String answer = "{'subscribed':true,'ignored':true,'reason':null,'created_at':null,'url':'" + API
                 + "/notifications/threads/7/subscription'}";
@@ -296,7 +296,7 @@ public class V2ActivityTest extends V2TestBase {
         answers.put("PUT /notifications/threads/7/subscription", answer);
         answers.put("DELETE /notifications/threads/7/subscription", "");
         assertThat(reference.read(), is(reference));
-        GHThreadSubscription blocked = reference.replace(o -> o.ignored(true));
+        GHNotificationSubscription blocked = reference.replace(o -> o.ignored(true));
         assertThat(blocked.isIgnored(), is(true));
         blocked.delete();
         assertThat(requests,
@@ -304,7 +304,7 @@ public class V2ActivityTest extends V2TestBase {
                         "GET /notifications/threads/7/subscription",
                         "PUT /notifications/threads/7/subscription {\"ignored\":true}",
                         "DELETE /notifications/threads/7/subscription"));
-        GHThreadSubscription stored = gitHub.parse("{}", GHThreadSubscription.class);
+        GHNotificationSubscription stored = gitHub.parse("{}", GHNotificationSubscription.class);
         assertThrows(GHException.class, stored::delete);
     }
 
@@ -341,7 +341,7 @@ public class V2ActivityTest extends V2TestBase {
                         "GET /users/octocat/subscriptions"));
     }
 
-    private GHThread readThread(String type, String url) {
+    private GHNotification readThread(String type, String url) {
         answers.put("GET /notifications/threads/7", thread(type, url));
         return gitHub.notification(7).read();
     }

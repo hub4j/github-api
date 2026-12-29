@@ -19,22 +19,22 @@ public class GHParticipation {
     }
 
     /**
-     * Gets the commits of everyone, with the owner.
+     * Gets the number of commits of everyone, with the owner.
      *
      * @return 52 counts with the oldest week first, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
-    public List<Integer> getAllCommits() {
+    public List<Integer> getAllCommitCounts() {
         return data.all();
     }
 
     /**
-     * Gets the commits of the owner of the repository.
+     * Gets the number of commits of the owner of the repository.
      *
      * @return 52 counts with the oldest week first, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
-    public List<Integer> getOwnerCommits() {
+    public List<Integer> getOwnerCommitCounts() {
         return data.owner();
     }
 }

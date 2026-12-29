@@ -170,4 +170,11 @@ public interface GHIssueOrPullRequest extends GHSnapshot {
      * @return the labels
      */
     GHIssueLabels labels();
+
+    /**
+     * Gets what happened, in order. Sends no request.
+     *
+     * @return the items
+     */
+    GHTimeline timeline();
 }

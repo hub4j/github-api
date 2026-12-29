@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped;
 
 import java.time.Instant;
 
-/** Mirrors GitHub's {@code public-user} schema. */
+/** Mirrors GitHub's {@code private-user} schema. */
 public record UserRecord(
     @JsonUnwrapped UserSummaryRecord summary,
     String name,
@@ -28,5 +28,6 @@ public record UserRecord(
     Integer publicGists,
     Integer totalPrivateRepos,
     String twitterUsername,
-    Instant updatedAt) {
+    Instant updatedAt,
+    String ldapDn) {
 }

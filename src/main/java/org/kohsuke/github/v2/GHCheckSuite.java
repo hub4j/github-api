@@ -163,8 +163,8 @@ public class GHCheckSuite extends GHReference implements GHSnapshot {
      * @return the status, or null if there are no runs
      */
     @CheckForNull
-    public GHWorkflowStatus getStatus() {
-        return EnumUtils.getNullableEnumOrDefault(GHWorkflowStatus.class, data.status(), GHWorkflowStatus.UNKNOWN);
+    public GHRunStatus getStatus() {
+        return EnumUtils.getNullableEnumOrDefault(GHRunStatus.class, data.status(), GHRunStatus.UNKNOWN);
     }
 
     /**

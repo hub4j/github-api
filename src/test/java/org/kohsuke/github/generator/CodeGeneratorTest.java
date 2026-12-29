@@ -89,7 +89,7 @@ public class CodeGeneratorTest {
         Mapping.parse(mapping.replace("FORM, KEY", form));
         for (String key : keys.split(", ")) {
             String value = switch (key) {
-                case "needsOptions", "pending", "upload", "elsewhere", "csv", "owner", "append" -> "true";
+                case "needsOptions", "pending", "upload", "elsewhere", "csv", "owner", "append", "emptyText" -> "true";
                 case "params", "sends", "defaults" -> "{ a: b }";
                 case "more" -> "{ a: { parts: { b: c } } }";
                 case "nulls", "mistakes" -> "[a]";
@@ -163,6 +163,17 @@ public class CodeGeneratorTest {
         assertThat(code, containsString("public Boolean hasWiki()"));
         assertThat(code, containsString("public Boolean isTemplate()"));
         assertThat(code, containsString("public Boolean canMembersFork()"));
+    }
+
+    /** GitHub removes some texts only if it gets an empty one. No number is empty. */
+    @Test
+    public void clearWithAnEmptyText() throws IOException {
+        String start = "    operations: [things/create]\n    required: [name]\n    values:\n      ";
+        String clear = ": { doc: \"Sets it.\", value: \"it\", clear: \"Removes it.\", emptyText: true }\n";
+        String code = options(start + "note" + clear);
+        assertThat(code, containsString("public GHThingOptions clearNote() {\nreturn put(\"note\", \"\");"));
+        assertThat(assertThrows(IllegalStateException.class, () -> options(start + "size" + clear)).getMessage(),
+                containsString("size is no text, so emptyText cannot remove it"));
     }
 
     /**
@@ -270,7 +281,7 @@ public class CodeGeneratorTest {
                 "returns, emptyWhen, pending");
 
         for (String form : List.of("map: true, parts: { key: x }", "parts: { x: y }", "options: GHX")) {
-            checkMisfits(option, form, object, "value, type, enum, csv, owner, expression, clear");
+            checkMisfits(option, form, object, "value, type, enum, csv, owner, expression, clear, emptyText");
         }
         checkMisfits(option,
                 "map: true, parts: { key: x }",
@@ -286,6 +297,11 @@ public class CodeGeneratorTest {
         checkMisfits(option, "value: x", "GHThingOptions.size: a value without enum cannot have ", "mistakes");
         checkMisfits(option, "value: x, enum: X", "GHThingOptions.size: enum cannot have ", "type");
         checkMisfits(option, "value: x, csv: true", "GHThingOptions.size: csv cannot have ", "type");
+        checkMisfits(option, "value: x", "GHThingOptions.size: a value without clear cannot have ", "emptyText");
+        checkMisfits(option,
+                "value: x, clear: x, emptyText: true",
+                "GHThingOptions.size: emptyText cannot have ",
+                "type, enum, csv, expression");
         checkMisfits(more, "parts: { x: y }", "GHThingOptions.act: a value in more cannot have ", "name, more");
         checkMisfits(more, "value: x", "GHThingOptions.act: a value without parts cannot have ", "sends");
 

@@ -596,7 +596,9 @@ public class GeneratedCodeTest {
                 if (entry.getValue().values().containsKey(inside)) {
                     name = inside;
                 }
-                assertThat(method.toString(), text.endsWith("=null}"), is(clear));
+                Mapping.Value value = entry.getValue().values().get(name);
+                String cleared = value != null && value.emptyText() ? "=}" : "=null}";
+                assertThat(method.toString(), text.endsWith(cleared), is(clear));
                 sent.add(name);
                 Class<?> parameter = clear ? void.class : method.getParameterTypes()[0];
                 if (parameter.isEnum()) {
@@ -735,9 +737,10 @@ public class GeneratedCodeTest {
                 }
                 String line = requests.get(0).method().toLowerCase(Locale.ROOT) + " " + requests.get(0).url().getPath();
                 Optional<String> other = also(mapping, tested).stream()
-                        .filter(also -> openApi.operation(also)
-                                .task(thing(mapping, openApi, tested))
-                                .equals(operation.task(thing(mapping, openApi, tested)))
+                        .filter(also -> (operations.get(tested).values().stream().distinct().count() == 1
+                                || openApi.operation(also)
+                                        .task(thing(mapping, openApi, tested))
+                                        .equals(operation.task(thing(mapping, openApi, tested))))
                                 && line.equals(operation.method() + " " + address(openApi.operation(also).path())))
                         .findFirst();
                 if (other.isPresent()) {

@@ -24,8 +24,8 @@ public final class GHNotificationUpdates {
 
         /** GitHub sends the notifications of the last second again, so this leaves out what the caller has. */
         GHPending.Answer<GHNotificationUpdates> ask() {
-            GHEndpoint.TimedList<GHThread> answer = endpoint.readTimed(GHThread[].class, query);
-            List<GHThread> found = answer.items()
+            GHEndpoint.TimedList<GHNotification> answer = endpoint.readTimed(GHNotification[].class, query);
+            List<GHNotification> found = answer.items()
                     .stream()
                     .filter(thread -> !changedAt(thread).equals(seen.get(thread.getId())))
                     .sorted(Comparator.comparing(GHNotificationUpdates::changedAt))
@@ -37,8 +37,8 @@ public final class GHNotificationUpdates {
     }
 
     /** GitHub always sends the time, and its description does not promise that. */
-    private static Instant changedAt(GHThread thread) {
-        return Objects.requireNonNullElse(thread.getUpdatedAt(), Instant.EPOCH);
+    private static Instant changedAt(GHNotification notification) {
+        return Objects.requireNonNullElse(notification.getUpdatedAt(), Instant.EPOCH);
     }
 
     static GHPending<GHNotificationUpdates> poll(GHEndpoint endpoint, GHNotificationQuery query) {
@@ -47,14 +47,14 @@ public final class GHNotificationUpdates {
     }
 
     private final Search following;
-    private final List<GHThread> notifications;
+    private final List<GHNotification> notifications;
     private final long pauseEnd;
 
-    private GHNotificationUpdates(Search search, List<GHThread> all, List<GHThread> found, Duration pause) {
+    private GHNotificationUpdates(Search search, List<GHNotification> all, List<GHNotification> found, Duration pause) {
         Instant last = changedAt(found.get(found.size() - 1));
         Map<Long, Instant> seen = all.stream()
                 .filter(thread -> changedAt(thread).equals(last))
-                .collect(Collectors.toMap(GHThread::getId, GHNotificationUpdates::changedAt, (one, two) -> one));
+                .collect(Collectors.toMap(GHNotification::getId, GHNotificationUpdates::changedAt, (one, two) -> one));
         this.following = new Search(search.endpoint(),
                 GHOptions.fill(new GHNotificationQuery(), search.query()).since(last),
                 seen);
@@ -67,7 +67,7 @@ public final class GHNotificationUpdates {
      *
      * @return the notifications, at least one
      */
-    public List<GHThread> getNotifications() {
+    public List<GHNotification> getNotifications() {
         return notifications;
     }
 

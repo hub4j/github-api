@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 /** Mirrors GitHub's {@code commit-comparison} schema. */
-public record CompareRecord(
+public record ComparisonRecord(
     String url,
     String htmlUrl,
     String permalinkUrl,
@@ -20,7 +20,7 @@ public record CompareRecord(
     List<CommitSummaryRecord> commits,
     List<CommitFileRecord> files) {
 
-    public CompareRecord {
+    public ComparisonRecord {
         commits = commits == null ? null : Collections.unmodifiableList(commits);
         files = files == null ? null : Collections.unmodifiableList(files);
     }

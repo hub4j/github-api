@@ -28,7 +28,7 @@ public class GHMilestoneCreateOptions extends GHOptions<GHMilestoneCreateOptions
     }
 
     /**
-     * Sets the due date. GitHub keeps only the day.
+     * Sets the due date. In a test on github.com, GitHub kept the date and set the time to midnight in UTC.
      *
      * @param time
      *            the time

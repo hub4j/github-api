@@ -128,7 +128,7 @@ public class GHCheckRunCreateOptions extends GHOptions<GHCheckRunCreateOptions> 
      *            {@code QUEUED}, {@code IN_PROGRESS} or {@code COMPLETED}
      * @return these options
      */
-    public GHCheckRunCreateOptions status(GHCheckRunStatus status) {
+    public GHCheckRunCreateOptions status(GHRunStatus status) {
         return put("status", toSnakeCase(status));
     }
 

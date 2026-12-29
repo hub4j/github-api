@@ -13,6 +13,15 @@ public class GHReleaseAssetUpdateOptions extends GHOptions<GHReleaseAssetUpdateO
     }
 
     /**
+     * Removes that text. {@link GHReleaseAsset#getLabel()} is then empty, not null.
+     *
+     * @return these options
+     */
+    public GHReleaseAssetUpdateOptions clearLabel() {
+        return put("label", "");
+    }
+
+    /**
      * Sets the text that the web page shows in place of the name.
      *
      * @param label

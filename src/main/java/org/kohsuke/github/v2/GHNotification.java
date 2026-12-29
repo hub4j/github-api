@@ -3,7 +3,7 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.v2.internal.records.ThreadRecord;
+import org.kohsuke.github.v2.internal.records.NotificationRecord;
 
 import java.net.URI;
 import java.time.Instant;
@@ -12,15 +12,15 @@ import java.util.Optional;
 import javax.annotation.CheckForNull;
 
 /**
- * A notification. GitHub has one for each issue, pull request or other subject, and updates it when something new
- * happens there.
+ * A notification, which GitHub also calls a thread. It has one for each issue, pull request or other subject, and
+ * updates it when something new happens there.
  */
-public class GHThread extends GHThreadReference implements GHSnapshot {
+public class GHNotification extends GHNotificationReference implements GHSnapshot {
 
-    private final ThreadRecord data;
+    private final NotificationRecord data;
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    GHThread(@JacksonInject GitHub root, ThreadRecord data) {
+    GHNotification(@JacksonInject GitHub root, NotificationRecord data) {
         super(root, get(data.id(), id -> new GHEndpoint(root, "/notifications/threads").child(id)));
         this.data = data;
     }
@@ -62,7 +62,7 @@ public class GHThread extends GHThreadReference implements GHSnapshot {
      */
     @CheckForNull
     public URI getLatestCommentUrl() {
-        return parseUri(get(data.subject(), ThreadRecord.Subject::latestCommentUrl));
+        return parseUri(get(data.subject(), NotificationRecord.Subject::latestCommentUrl));
     }
 
     /**
@@ -94,7 +94,7 @@ public class GHThread extends GHThreadReference implements GHSnapshot {
      */
     @CheckForNull
     public String getSubjectType() {
-        return get(data.subject(), ThreadRecord.Subject::type);
+        return get(data.subject(), NotificationRecord.Subject::type);
     }
 
     /**
@@ -105,7 +105,7 @@ public class GHThread extends GHThreadReference implements GHSnapshot {
      */
     @CheckForNull
     public URI getSubjectUrl() {
-        return parseUri(get(data.subject(), ThreadRecord.Subject::url));
+        return parseUri(get(data.subject(), NotificationRecord.Subject::url));
     }
 
     /**
@@ -115,7 +115,7 @@ public class GHThread extends GHThreadReference implements GHSnapshot {
      */
     @CheckForNull
     public String getTitle() {
-        return get(data.subject(), ThreadRecord.Subject::title);
+        return get(data.subject(), NotificationRecord.Subject::title);
     }
 
     /**

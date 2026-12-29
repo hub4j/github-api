@@ -6307,6 +6307,175 @@
         }
       }
     },
+    "private-user" : {
+      "login" : {
+        "type" : "string"
+      },
+      "id" : {
+        "type" : "integer",
+        "format" : "int64"
+      },
+      "user_view_type" : {
+        "type" : "string"
+      },
+      "node_id" : {
+        "type" : "string"
+      },
+      "avatar_url" : {
+        "type" : "string",
+        "format" : "uri"
+      },
+      "gravatar_id" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "url" : {
+        "type" : "string",
+        "format" : "uri"
+      },
+      "html_url" : {
+        "type" : "string",
+        "format" : "uri"
+      },
+      "followers_url" : {
+        "type" : "string",
+        "format" : "uri"
+      },
+      "following_url" : {
+        "type" : "string"
+      },
+      "gists_url" : {
+        "type" : "string"
+      },
+      "starred_url" : {
+        "type" : "string"
+      },
+      "subscriptions_url" : {
+        "type" : "string",
+        "format" : "uri"
+      },
+      "organizations_url" : {
+        "type" : "string",
+        "format" : "uri"
+      },
+      "repos_url" : {
+        "type" : "string",
+        "format" : "uri"
+      },
+      "events_url" : {
+        "type" : "string"
+      },
+      "received_events_url" : {
+        "type" : "string",
+        "format" : "uri"
+      },
+      "type" : {
+        "type" : "string"
+      },
+      "site_admin" : {
+        "type" : "boolean"
+      },
+      "name" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "company" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "blog" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "location" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "email" : {
+        "type" : "string",
+        "format" : "email",
+        "nullable" : true
+      },
+      "notification_email" : {
+        "type" : "string",
+        "format" : "email",
+        "nullable" : true
+      },
+      "hireable" : {
+        "type" : "boolean",
+        "nullable" : true
+      },
+      "bio" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "twitter_username" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "public_repos" : {
+        "type" : "integer"
+      },
+      "public_gists" : {
+        "type" : "integer"
+      },
+      "followers" : {
+        "type" : "integer"
+      },
+      "following" : {
+        "type" : "integer"
+      },
+      "created_at" : {
+        "type" : "string",
+        "format" : "date-time"
+      },
+      "updated_at" : {
+        "type" : "string",
+        "format" : "date-time"
+      },
+      "private_gists" : {
+        "type" : "integer"
+      },
+      "total_private_repos" : {
+        "type" : "integer"
+      },
+      "owned_private_repos" : {
+        "type" : "integer"
+      },
+      "disk_usage" : {
+        "type" : "integer"
+      },
+      "collaborators" : {
+        "type" : "integer"
+      },
+      "two_factor_authentication" : {
+        "type" : "boolean"
+      },
+      "plan" : {
+        "type" : "object",
+        "properties" : {
+          "collaborators" : {
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "space" : {
+            "type" : "integer"
+          },
+          "private_repos" : {
+            "type" : "integer"
+          }
+        },
+        "required" : [ "collaborators", "name", "space", "private_repos" ]
+      },
+      "business_plus" : {
+        "type" : "boolean"
+      },
+      "ldap_dn" : {
+        "type" : "string"
+      }
+    },
     "projects-v2-item" : {
       "id" : {
         "type" : "number",

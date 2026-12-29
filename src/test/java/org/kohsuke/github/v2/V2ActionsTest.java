@@ -89,7 +89,7 @@ public class V2ActionsTest extends V2TestBase {
         GHCheckRun run = repository.checkRuns()
                 .create("lint",
                         "abc",
-                        c -> c.status(GHCheckRunStatus.IN_PROGRESS).startedAt(Instant.parse("2026-01-02T03:04:05Z")));
+                        c -> c.status(GHRunStatus.IN_PROGRESS).startedAt(Instant.parse("2026-01-02T03:04:05Z")));
         assertThat(run, is(repository.checkRun(4)));
         run.update(c -> c.conclusion(GHCheckRunConclusion.TIMED_OUT));
 

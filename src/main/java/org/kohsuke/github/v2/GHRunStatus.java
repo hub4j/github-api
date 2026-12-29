@@ -2,21 +2,22 @@
 package org.kohsuke.github.v2;
 
 /**
- * How far a check run got.
+ * How far a workflow run, a job, a step, a check run or a check suite got. GitHub shows each job as a check run too, so
+ * all have the same values.
  */
-public enum GHCheckRunStatus {
+public enum GHRunStatus {
     /** It ended. See its conclusion. */
     COMPLETED,
     /** It is running. */
     IN_PROGRESS,
-    /** It waits for another run. Only GitHub Actions sets this. */
+    /** It waits for another run in its concurrency group. Only GitHub Actions sets this. */
     PENDING,
-    /** It has not started. */
+    /** It has not started. A job waits for a runner. */
     QUEUED,
     /** GitHub received it, and has not queued it yet. Only GitHub Actions sets this. */
     REQUESTED,
     /** A status that this version of the library does not know. You cannot send it. */
     UNKNOWN,
-    /** It waits for a rule of its environment. Only GitHub Actions sets this. */
+    /** It waits for a rule of its environment, for example an approval. Only GitHub Actions sets this. */
     WAITING
 }

@@ -3,7 +3,7 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.v2.internal.records.ThreadSubscriptionRecord;
+import org.kohsuke.github.v2.internal.records.NotificationSubscriptionRecord;
 
 import java.time.Instant;
 
@@ -12,13 +12,13 @@ import javax.annotation.CheckForNull;
 /**
  * Whether you get notifications for one thread.
  */
-public class GHThreadSubscription extends GHThreadSubscriptionReference implements GHSnapshot {
+public class GHNotificationSubscription extends GHNotificationSubscriptionReference implements GHSnapshot {
 
-    private final ThreadSubscriptionRecord data;
+    private final NotificationSubscriptionRecord data;
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    GHThreadSubscription(@JacksonInject GitHub root, ThreadSubscriptionRecord data) {
-        super(root, GHEndpoint.ofThreadSubscription(root, data.url()));
+    GHNotificationSubscription(@JacksonInject GitHub root, NotificationSubscriptionRecord data) {
+        super(root, GHEndpoint.ofNotificationSubscription(root, data.url()));
         this.data = data;
     }
 

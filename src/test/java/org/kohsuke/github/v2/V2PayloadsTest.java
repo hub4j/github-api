@@ -511,7 +511,7 @@ public class V2PayloadsTest extends V2TestBase {
 
         GHCheckSuite suite = recorded("check-suite", GHCheckSuitePayload.class).getCheckSuite();
         assertThat(suite.getConclusion(), is(GHWorkflowConclusion.SUCCESS));
-        assertThat(suite.getStatus(), is(GHWorkflowStatus.COMPLETED));
+        assertThat(suite.getStatus(), is(GHRunStatus.COMPLETED));
         assertThat(suite.getPullRequests(), hasSize(1));
         assertThat(recorded("check-run", GHCheckRunPayload.class).getCheckRun().getPullRequests(), hasSize(1));
     }

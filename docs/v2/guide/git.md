@@ -59,8 +59,8 @@ repo.refs().create("refs/tags/v1", tag.getSha());
 | `repository.sync("main")` | `repo.syncFork("main")` |
 
 ```java
-GHCompare compare = repo.comparison("main", "octocat:dev").read();
-System.out.println(compare.getAheadCount() + " ahead, " + compare.getFiles().size() + " files");
+GHComparison comparison = repo.comparison("main", "octocat:dev").read();
+System.out.println(comparison.getAheadCount() + " ahead, " + comparison.getFiles().size() + " files");
 
 Optional<GHCommitSummary> merged = repo.merge("main", "dev");       // empty: main has all commits of dev
 ```

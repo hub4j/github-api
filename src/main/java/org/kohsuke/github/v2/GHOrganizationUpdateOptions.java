@@ -6,18 +6,6 @@ package org.kohsuke.github.v2;
  */
 public class GHOrganizationUpdateOptions extends GHOptions<GHOrganizationUpdateOptions> {
 
-    /** What members can do in every repository of the organization. */
-    public enum DefaultRepositoryPermission {
-        /** Everything. */
-        ADMIN,
-        /** Nothing, unless a team or a repository gives them more. */
-        NONE,
-        /** Read. */
-        READ,
-        /** Read and write. */
-        WRITE
-    }
-
     /**
      * Creates options with nothing set.
      */
@@ -58,13 +46,13 @@ public class GHOrganizationUpdateOptions extends GHOptions<GHOrganizationUpdateO
     }
 
     /**
-     * Sets what members can do in every repository.
+     * Sets what members can do in every repository. A team or a repository can give them more.
      *
      * @param permission
      *            the permission
      * @return these options
      */
-    public GHOrganizationUpdateOptions defaultRepositoryPermission(DefaultRepositoryPermission permission) {
+    public GHOrganizationUpdateOptions defaultRepositoryPermission(GHPermissionType permission) {
         return put("default_repository_permission", permission);
     }
 

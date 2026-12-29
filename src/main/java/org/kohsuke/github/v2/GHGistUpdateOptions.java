@@ -15,6 +15,15 @@ public class GHGistUpdateOptions extends GHOptions<GHGistUpdateOptions> {
     }
 
     /**
+     * Removes the description. {@link GHGistSummary#getDescription()} is then empty, not null.
+     *
+     * @return these options
+     */
+    public GHGistUpdateOptions clearDescription() {
+        return put("description", "");
+    }
+
+    /**
      * Deletes a file.
      *
      * @param name

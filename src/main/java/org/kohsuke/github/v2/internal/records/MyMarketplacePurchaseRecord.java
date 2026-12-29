@@ -4,13 +4,13 @@ package org.kohsuke.github.v2.internal.records;
 import java.time.Instant;
 
 /** Mirrors GitHub's {@code user-marketplace-purchase} schema. */
-public record MarketplaceUserPurchaseRecord(
+public record MyMarketplacePurchaseRecord(
     String billingCycle,
     Instant nextBillingDate,
     Integer unitCount,
     Boolean onFreeTrial,
     Instant freeTrialEndsOn,
     Instant updatedAt,
-    MarketplaceAccountRecord account,
+    MarketplaceAccountSummaryRecord account,
     MarketplacePlanRecord plan) {
 }

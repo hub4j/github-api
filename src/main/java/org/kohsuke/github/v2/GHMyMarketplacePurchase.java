@@ -3,21 +3,22 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.v2.internal.records.MarketplaceUserPurchaseRecord;
+import org.kohsuke.github.v2.internal.records.MyMarketplacePurchaseRecord;
 
 import java.time.Instant;
 
 import javax.annotation.CheckForNull;
 
 /**
- * A plan that a user bought, for their own account or for an organization.
+ * A plan that the authenticated user bought, for their own account or for an organization. For the customers of an app,
+ * see {@link GHMarketplaceAccount}.
  */
-public class GHMarketplaceUserPurchase extends GHReference implements GHSnapshot {
+public class GHMyMarketplacePurchase extends GHReference implements GHSnapshot {
 
-    private final MarketplaceUserPurchaseRecord data;
+    private final MyMarketplacePurchaseRecord data;
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    GHMarketplaceUserPurchase(@JacksonInject GitHub root, MarketplaceUserPurchaseRecord data) {
+    GHMyMarketplacePurchase(@JacksonInject GitHub root, MyMarketplacePurchaseRecord data) {
         super(root, null);
         this.data = data;
     }
@@ -28,8 +29,8 @@ public class GHMarketplaceUserPurchase extends GHReference implements GHSnapshot
      * @return the account, or null if GitHub did not send it
      */
     @CheckForNull
-    public GHMarketplaceAccount getAccount() {
-        return get(data.account(), value -> new GHMarketplaceAccount(root(), value));
+    public GHMarketplaceAccountSummary getAccount() {
+        return get(data.account(), value -> new GHMarketplaceAccountSummary(root(), value));
     }
 
     /**

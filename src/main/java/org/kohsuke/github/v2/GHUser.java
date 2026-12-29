@@ -113,6 +113,16 @@ public class GHUser extends GHUserSummary {
     }
 
     /**
+     * Gets the distinguished name that the user has in LDAP. Only GitHub Enterprise Server sends it.
+     *
+     * @return the name, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getLdapDn() {
+        return data.ldapDn();
+    }
+
+    /**
      * Gets the location.
      *
      * @return the location, or null if GitHub did not send it

@@ -111,10 +111,10 @@ types:
       unit_name: { doc: "Gets what a unit is, for example {@code seat}.", returns: "the name", nullWhen: "the price does not depend on units" }
       state: { doc: "Gets the state, for example {@code draft} or {@code published}.", returns: "the state" }
       bullets: { doc: "Gets the features that the listing shows.", returns: "the texts" }
-  GHMarketplaceAccount:
+  GHMarketplaceAccountSummary:
     doc: "A user or an organization on the marketplace."
     schemas: [marketplace-account, marketplace-purchase]
-    record: MarketplaceAccountRecord
+    record: MarketplaceAccountSummaryRecord
     reference: GHMarketplaceAccountReference
     address: "get({id}, id -> new GHEndpoint(root, \"/marketplace_listing/accounts\").child(id))"
     fields:
@@ -123,18 +123,18 @@ types:
       type: { doc: "Gets the type of the account.", returns: "the type", enum: GHUserType }
       email: { doc: "Gets the email address of a user.", returns: "the address", nullWhen: "the account is an organization or the address is not visible" }
       organization_billing_email: { doc: "Gets the email address that an organization has for bills.", returns: "the address", nullWhen: "the account is a user" }
-  GHMarketplaceAccountPlan:
+  GHMarketplaceAccount:
     doc: "An account with the plan that it has."
     schemas: [marketplace-purchase]
-    record: MarketplaceAccountPlanRecord
-    summary: GHMarketplaceAccount
+    record: MarketplaceAccountRecord
+    summary: GHMarketplaceAccountSummary
     fields:
-      marketplace_purchase: { name: getPurchase, doc: "Gets the plan and how the account pays for it.", returns: "the purchase", type: GHMarketplacePurchase }
+      marketplace_purchase: { name: getPurchase, doc: "Gets the plan and how the account pays for it.", returns: "the purchase", type: GHMarketplaceAccountPurchase }
       marketplace_pending_change: { name: getPendingChange, doc: "Gets what changes when the time that the account paid for ends.", returns: "the change", nullWhen: "nothing changes", type: GHMarketplacePendingChange }
-  GHMarketplacePurchase:
-    doc: "What an account bought on the marketplace."
+  GHMarketplaceAccountPurchase:
+    doc: "The plan that one customer has, for the app that sells it. For the plans that you bought yourself, see {@link GHMyMarketplacePurchase}."
     schemas: [marketplace-purchase/marketplace_purchase]
-    record: MarketplacePurchaseRecord
+    record: MarketplaceAccountPurchaseRecord
     recordDoc: "What an account bought."
     fields:
       billing_cycle: { doc: "Gets how often the account pays: {@code monthly} or {@code yearly}.", returns: "the cycle" }
@@ -156,10 +156,10 @@ types:
       unit_count: { doc: "Gets the new number of units.", returns: "the count", nullWhen: "the price does not depend on units" }
       plan: { doc: "Gets the new plan.", returns: "the plan" }
       is_installed: { doc: "Tells whether the account installed the app.", returns: "true if it did" }
-  GHMarketplaceUserPurchase:
-    doc: "A plan that a user bought, for their own account or for an organization."
+  GHMyMarketplacePurchase:
+    doc: "A plan that the authenticated user bought, for their own account or for an organization. For the customers of an app, see {@link GHMarketplaceAccount}."
     schemas: [user-marketplace-purchase]
-    record: MarketplaceUserPurchaseRecord
+    record: MyMarketplacePurchaseRecord
     reference: GHReference
     address: "null"
     fields:
@@ -392,31 +392,27 @@ references:
     delete: apps/delete-installation
     actions:
       createToken: { doc: "Creates a token, with which the app can use the API as this installation. It works for one hour.", operation: apps/create-installation-access-token, options: GHInstallationTokenCreateOptions, type: GHInstallationToken, returns: "the token" }
-  GHOrganizationInstallationReference:
-    doc: "The address of the installation that an organization has of the app that the credentials belong to. It can only read, with the JWT of the app: to do more, call a verb on the {@link GHInstallation} that it returns."
+  GHAccountInstallationReference:
+    doc: "The address of the installation that an organization or a user has of the app that the credentials belong to. It can only read, with the JWT of the app: to do more, call a verb on the {@link GHInstallation} that it returns."
     noun: installation
     type: GHInstallation
     read: apps/get-org-installation
+    also: [apps/get-user-installation]
   GHRepositoryInstallationReference:
     doc: "The address of the installation that can access a repository, of the app that the credentials belong to. It can only read, with the JWT of the app: to do more, call a verb on the {@link GHInstallation} that it returns."
     noun: installation
     type: GHInstallation
     read: apps/get-repo-installation
-  GHUserInstallationReference:
-    doc: "The address of the installation that a user has of the app that the credentials belong to. It can only read, with the JWT of the app: to do more, call a verb on the {@link GHInstallation} that it returns."
-    noun: installation
-    type: GHInstallation
-    read: apps/get-user-installation
   GHOrganizationReference:
     nouns:
-      installation: { to: GHOrganizationInstallationReference, doc: "Gets the installation that this organization has of the app that the credentials belong to." }
+      installation: { to: GHAccountInstallationReference, doc: "Gets the installation that this organization has of the app that the credentials belong to." }
   GHUserReference:
     nouns:
-      installation: { to: GHUserInstallationReference, doc: "Gets the installation that this user has of the app that the credentials belong to." }
+      installation: { to: GHAccountInstallationReference, doc: "Gets the installation that this user has of the app that the credentials belong to.", operation: apps/get-user-installation }
   GHMyselfReference:
     nouns:
       installations: { to: GHMyInstallations, doc: "Gets the installations that this user can access, of the app that made the token." }
-      marketplacePurchases: { to: GHMarketplacePurchases, doc: "Gets the plans that this user bought on the marketplace." }
+      marketplacePurchases: { to: GHMyMarketplacePurchases, doc: "Gets the plans that this user bought on the marketplace." }
   GHRepositoryReference:
     nouns:
       installation: { to: GHRepositoryInstallationReference, doc: "Gets the installation that can access this repository, of the app that the credentials belong to." }
@@ -458,7 +454,7 @@ references:
   GHMarketplaceAccountReference:
     doc: "The address of a customer of an app. It exists only if the user or the organization has a plan."
     noun: customer
-    type: GHMarketplaceAccountPlan
+    type: GHMarketplaceAccount
     read: apps/get-subscription-plan-for-account
   GHMarketplacePlanReference:
     doc: "The address of a plan. GitHub cannot read one plan, so look for it in the list."
@@ -511,12 +507,12 @@ collections:
   GHMarketplacePlanAccounts:
     doc: "The users and organizations that have one plan, including free ones."
     noun: accounts
-    item: GHMarketplaceAccountPlan
+    item: GHMarketplaceAccount
     list: { operation: apps/list-accounts-for-plan, total: false, options: GHMarketplaceAccountQuery }
-  GHMarketplacePurchases:
+  GHMyMarketplacePurchases:
     doc: "The plans that the authenticated user bought."
     noun: purchases
-    item: GHMarketplaceUserPurchase
+    item: GHMyMarketplacePurchase
     list: { operation: apps/list-subscriptions-for-authenticated-user, total: false }
 
 # Why we leave out the rest. A key is a field, or Type.field, and * stands for any text.

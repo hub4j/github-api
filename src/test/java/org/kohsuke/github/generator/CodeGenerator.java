@@ -561,12 +561,18 @@ final class CodeGenerator {
             Argument argument = value.enumName() == null
                     ? argument(key, value, schema, param)
                     : enumArgument(key, value, param);
+            if (value.emptyText() && !argument.type().equals("String")) {
+                throw problem(name, key + " is no text, so emptyText cannot remove it");
+            }
             setter(method,
                     List.of(new VerbGenerator.Param(argument.type(), param, value.value())),
                     put(key, value.expression() == null ? argument.expression() : value.expression()),
                     value.doc());
             if (value.clear() != null) {
-                setter("clear" + capitalize(method), List.of(), "clear(\"" + key + "\")", value.clear());
+                setter("clear" + capitalize(method),
+                        List.of(),
+                        value.emptyText() ? put(key, "\"\"") : "clear(\"" + key + "\")",
+                        value.clear());
             }
         }
 

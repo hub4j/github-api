@@ -7,10 +7,10 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 /**
  * One page of {@link GHCommitSummary}, as GitHub sends it.
  */
-final class GHCompareCommitsPage extends GHPageData<GHCommitSummary> {
+final class GHComparisonCommitsPage extends GHPageData<GHCommitSummary> {
 
     @JsonCreator
-    GHCompareCommitsPage(@JsonProperty("total_commits") long totalCount,
+    GHComparisonCommitsPage(@JsonProperty("total_commits") long totalCount,
             @JsonProperty("commits") GHCommitSummary[] items) {
         super(totalCount, items);
     }

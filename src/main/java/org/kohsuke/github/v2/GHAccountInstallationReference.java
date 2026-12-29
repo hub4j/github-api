@@ -4,13 +4,13 @@ package org.kohsuke.github.v2;
 import java.util.Optional;
 
 /**
- * The address of the installation that an organization has of the app that the credentials belong to. It can only read,
- * with the JWT of the app: to do more, call a verb on the {@link GHInstallation} that it returns. A reference holds
- * only an address. Getting one sends no request, so it does not show that the object exists.
+ * The address of the installation that an organization or a user has of the app that the credentials belong to. It can
+ * only read, with the JWT of the app: to do more, call a verb on the {@link GHInstallation} that it returns. A
+ * reference holds only an address. Getting one sends no request, so it does not show that the object exists.
  */
-public class GHOrganizationInstallationReference extends GHReference {
+public class GHAccountInstallationReference extends GHReference {
 
-    GHOrganizationInstallationReference(GitHub root, GHEndpoint endpoint) {
+    GHAccountInstallationReference(GitHub root, GHEndpoint endpoint) {
         super(root, endpoint);
     }
 

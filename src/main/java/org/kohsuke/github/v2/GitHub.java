@@ -284,13 +284,13 @@ public final class GitHub {
     /**
      * Gets one notification. Sends no request.
      *
-     * @param threadId
-     *            the id of its thread
+     * @param id
+     *            its id
      * @return the reference
      */
     @Nonnull
-    public GHThreadReference notification(long threadId) {
-        return new GHThreadReference(this, new GHEndpoint(this, "/notifications/threads").child(threadId));
+    public GHNotificationReference notification(long id) {
+        return new GHNotificationReference(this, new GHEndpoint(this, "/notifications/threads").child(id));
     }
 
     /**

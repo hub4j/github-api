@@ -3,72 +3,41 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.MarketplaceAccountRecord;
 
 import javax.annotation.CheckForNull;
 
 /**
- * A user or an organization on the marketplace.
+ * An account with the plan that it has.
  */
-public class GHMarketplaceAccount extends GHMarketplaceAccountReference implements GHSnapshot {
+public class GHMarketplaceAccount extends GHMarketplaceAccountSummary {
 
     private final MarketplaceAccountRecord data;
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     GHMarketplaceAccount(@JacksonInject GitHub root, MarketplaceAccountRecord data) {
-        super(root, get(data.id(), id -> new GHEndpoint(root, "/marketplace_listing/accounts").child(id)));
+        super(root, data.summary());
         this.data = data;
     }
 
     /**
-     * Gets the email address of a user.
+     * Gets what changes when the time that the account paid for ends.
      *
-     * @return the address, or null if the account is an organization or the address is not visible
+     * @return the change, or null if nothing changes
      */
     @CheckForNull
-    public String getEmail() {
-        return data.email();
+    public GHMarketplacePendingChange getPendingChange() {
+        return get(data.marketplacePendingChange(), value -> new GHMarketplacePendingChange(root(), value));
     }
 
     /**
-     * Gets the id of the user or the organization.
+     * Gets the plan and how the account pays for it.
      *
-     * @return the id, or null if GitHub did not send it
+     * @return the purchase, or null if GitHub did not send it
      */
     @CheckForNull
-    public Long getId() {
-        return data.id();
-    }
-
-    /**
-     * Gets the login.
-     *
-     * @return the login, or null if GitHub did not send it
-     */
-    @CheckForNull
-    public String getLogin() {
-        return data.login();
-    }
-
-    /**
-     * Gets the email address that an organization has for bills.
-     *
-     * @return the address, or null if the account is a user
-     */
-    @CheckForNull
-    public String getOrganizationBillingEmail() {
-        return data.organizationBillingEmail();
-    }
-
-    /**
-     * Gets the type of the account.
-     *
-     * @return the type, or null if GitHub did not send it
-     */
-    @CheckForNull
-    public GHUserType getType() {
-        return EnumUtils.getNullableEnumOrDefault(GHUserType.class, data.type(), GHUserType.UNKNOWN);
+    public GHMarketplaceAccountPurchase getPurchase() {
+        return get(data.marketplacePurchase(), value -> new GHMarketplaceAccountPurchase(root(), value));
     }
 
     @Override

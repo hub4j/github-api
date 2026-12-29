@@ -139,7 +139,7 @@ public class GHCheckRunUpdateOptions extends GHOptions<GHCheckRunUpdateOptions> 
      *            {@code QUEUED}, {@code IN_PROGRESS} or {@code COMPLETED}
      * @return these options
      */
-    public GHCheckRunUpdateOptions status(GHCheckRunStatus status) {
+    public GHCheckRunUpdateOptions status(GHRunStatus status) {
         return put("status", toSnakeCase(status));
     }
 

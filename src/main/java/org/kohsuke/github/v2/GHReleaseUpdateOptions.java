@@ -24,6 +24,24 @@ public class GHReleaseUpdateOptions extends GHOptions<GHReleaseUpdateOptions> {
     }
 
     /**
+     * Removes the text. {@link GHRelease#getBody()} is then empty, not null.
+     *
+     * @return these options
+     */
+    public GHReleaseUpdateOptions clearBody() {
+        return put("body", "");
+    }
+
+    /**
+     * Removes the title. {@link GHRelease#getName()} is then empty, not null.
+     *
+     * @return these options
+     */
+    public GHReleaseUpdateOptions clearName() {
+        return put("name", "");
+    }
+
+    /**
      * Creates a discussion about the release.
      *
      * @param category

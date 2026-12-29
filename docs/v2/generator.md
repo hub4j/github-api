@@ -79,6 +79,7 @@ More forms, each with an example in the mapping:
 | A new object at another address than the list | `elsewhere: true` in `create` | `GHCommits` |
 | An object that GitHub reads at another address than it changes | `address`: an operation at the address that GitHub sends for it | `GHRefReference` |
 | A noun whose key has two parts | `params` in place of `key`, and `endpoint` | `comparison` |
+| A method that removes a value | `clear` with its text. It sends null. With `emptyText: true` it sends an empty text, for a field where GitHub ignores or refuses null | `clearHomepage`, `clearBody` of `GHReleaseUpdateOptions` |
 | An upload | `upload: true` in `create` | `GHReleaseAssets` |
 | Two nouns with one name | `name` on the second | `workflowById` |
 | An object in the body with settings of its own | `options` on the value, `path` on the inner options, `defaults` | `GHBranchProtectionOptions` |
@@ -95,7 +96,7 @@ More forms, each with an example in the mapping:
 | An `update` without an answer | nothing: the generator sees it | `GHRepositoryVariableReference` |
 | Members that GitHub lists at one address and changes at another | nothing: the generator takes both from the paths | `GHTeamMembers` |
 | An action or a `create` that can return nothing | `emptyWhen`: the method returns `Optional` | `dispatch` |
-| A list inside an object without `total_count` | `within` in `list`: the names of the list and of the total | `GHCompareCommits` |
+| A list inside an object without `total_count` | `within` in `list`: the names of the list and of the total | `GHComparisonCommits` |
 | The same with pages, if the object does not have the total either | `total: false` beside `within` | `GHExternalGroups` |
 | A required value that is an enum | the enum as the type in `params` | `submit`, `GHReactions` |
 | Any number of values of one kind | `String... name` in `params` | `addAssignees` |
@@ -114,13 +115,14 @@ More forms, each with an example in the mapping:
 | A value inside an object, beside the others for the caller | the object and a dot in front of the name, in `values` or `params`: `config.secret` | `GHHookCreateOptions` |
 | A value that goes out in another form | `expression` on the value, in Java | `insecureSsl` |
 | The same thing below another kind of parent | `also` on the reference or the collection, with the operations there | `GHHookReference`, `GHReactions` |
+| The same object at an address of another form, for a reference that can only read | `also` too | `GHPublishedReleaseReference` |
 | The text `1` or `0` as a boolean | `type: Boolean` on the field | `GHHook` |
 | A held object that can be missing | `nullWithout` in `wraps`, with a field that it always has | `GHContributor` |
 | An option that adds an object under a key from the caller | `map: true`, `parts` with `key` and the names of the object, `param` for the name of the key. With `key` alone it sends null | `file` in `GHGistUpdateOptions` |
 | Several methods for one value of the body, such as one for each kind of object in a list | `more` on the value. `sends` and `nulls` have what the library adds to the object | `renameFile`, `deleteFile`, `GHTreeCreateOptions` |
 | An object in an answer whose keys are data | `type` with the type of the values, and `schemas: [thing/field]` on that type. The getter returns a `Map` | `GHGistFile` |
 | A value in an answer that has many shapes | `type: JSON`: the getter returns the text | `getPayloadJson` |
-| A number or a time that GitHub describes as text, or a number that can exceed an `int` | `type: Long` or `type: Instant` | `GHThread`, `GHArtifact` |
+| A number or a time that GitHub describes as text, or a number that can exceed an `int` | `type: Long` or `type: Instant` | `GHNotification`, `GHArtifact` |
 | One collection or reference at several addresses | `operation` on each noun | `GHEvents` |
 | A list that needs a media type | `accept` in `list` | `GHStargazers` |
 | An action on a whole collection | `actions` on the collection | `markAsRead` |

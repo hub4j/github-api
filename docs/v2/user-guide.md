@@ -186,11 +186,13 @@ java.util.concurrent.CompletableFuture.supplyAsync(pending::await);    // waits 
 
 - Without a strategy, the library asks after 1, 2, 4 and 8 seconds and then every 10 seconds. `attempt -> Duration.ofSeconds(3)` is a
   strategy too.
-- If GitHub says how long to wait, the library never asks earlier.
+- The library sends at most one request per second, whatever the strategy or your own loop does. If GitHub asks for a longer pause, that
+  counts. A `poll()` that comes too early sends nothing and returns empty.
 - After the timeout, `await` throws `GHTimeoutException`. You can wait again with the same object.
 - In tests of your own code, use `GHPending.completed(result)`.
 
-[Notifications](guide/activity.md#notifications) use it too: the result is there when something is new.
+[Notifications](guide/activity.md#notifications) use it too: the result is there when something is new. For them, `await()` has no
+time limit.
 
 ## Kinds of object
 
@@ -494,6 +496,9 @@ still compiles and never runs. The same is true for `catch (FileNotFoundExceptio
 | `branch.enableProtection()...enable()` | `repo.branch("main").protection().replace(p -> ...)` |
 | `issue.listEvents()` | `issue.events().items()`. `issue.timeline().items()` has the comments and the commits too. |
 | `run.downloadLogs(...)` | `run.logs().readRaw(...)` |
+| `issue.getRepository()`, `comment.getParent()` | `issue.repository()`, `comment.issue()`. They send nothing. |
+| `commit.listFiles()` | `repo.commit(sha).files().items()`. `getFiles()` has the first 300. |
+| `e.getResponseHeaderFields()` on an exception | `e.getResponseHeaders()` on `HttpException` |
 | a call that returned `null` for a missing object | `readOptional()` |
 | `catch (IOException e)` | `catch (GHException e)` |
 | `catch (GHFileNotFoundException e)` | `catch (GHNotFoundException e)` |

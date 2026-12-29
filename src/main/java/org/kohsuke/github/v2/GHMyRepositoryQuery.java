@@ -10,6 +10,16 @@ import java.time.Instant;
  */
 public class GHMyRepositoryQuery extends GHQuery<GHMyRepositoryQuery> {
 
+    /** How the user got access to a repository. */
+    public enum Affiliation {
+        /** As a collaborator. */
+        COLLABORATOR,
+        /** As a member of an organization. */
+        ORGANIZATION_MEMBER,
+        /** The user owns it. */
+        OWNER
+    }
+
     /** Sort orders. */
     public enum Sort {
         /** By creation time. */
@@ -42,11 +52,11 @@ public class GHMyRepositoryQuery extends GHQuery<GHMyRepositoryQuery> {
      * Selects by how the user got access.
      *
      * @param kinds
-     *            {@code owner}, {@code collaborator} or {@code organization_member}
+     *            the ways. Without this option, all of them count.
      * @return these options
      */
-    public GHMyRepositoryQuery affiliation(String... kinds) {
-        return put("affiliation", String.join(",", kinds));
+    public GHMyRepositoryQuery affiliation(Affiliation... kinds) {
+        return put("affiliation", join(kinds, value -> toSnakeCase(value)));
     }
 
     /**

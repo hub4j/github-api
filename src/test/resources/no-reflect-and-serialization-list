@@ -128,6 +128,7 @@ org.kohsuke.github.v2.PagedIterable
 org.kohsuke.github.v2.PagedIterable$ConvertingIterator
 org.kohsuke.github.v2.PagedQuery
 org.kohsuke.github.v2.RequestValues
+org.kohsuke.github.v2.GHRepositoryByIdReference
 org.kohsuke.github.v2.GHActorOptions
 org.kohsuke.github.v2.GHAlertsThreshold
 org.kohsuke.github.v2.GHAppManifest
@@ -170,6 +171,7 @@ org.kohsuke.github.v2.GHCommitCommentUpdateOptions
 org.kohsuke.github.v2.GHCommitComments
 org.kohsuke.github.v2.GHCommitCreateOptions
 org.kohsuke.github.v2.GHCommitFileStatus
+org.kohsuke.github.v2.GHCommitFiles
 org.kohsuke.github.v2.GHCommitPullRequests
 org.kohsuke.github.v2.GHCommitQuery
 org.kohsuke.github.v2.GHCommitSearch
@@ -213,6 +215,7 @@ org.kohsuke.github.v2.GHGistForks
 org.kohsuke.github.v2.GHGistQuery
 org.kohsuke.github.v2.GHGistUpdateOptions
 org.kohsuke.github.v2.GHGitObjectType
+org.kohsuke.github.v2.GHHashAlgorithm
 org.kohsuke.github.v2.GHHookCreateOptions
 org.kohsuke.github.v2.GHHooks
 org.kohsuke.github.v2.GHInstallationQuery
@@ -237,6 +240,7 @@ org.kohsuke.github.v2.GHIssueSearchQuery
 org.kohsuke.github.v2.GHIssueSearchQuery$Sort
 org.kohsuke.github.v2.GHIssueState
 org.kohsuke.github.v2.GHIssueStateReason
+org.kohsuke.github.v2.GHIssueTypeColor
 org.kohsuke.github.v2.GHIssueTypes
 org.kohsuke.github.v2.GHIssueUpdateOptions
 org.kohsuke.github.v2.GHIssues
@@ -286,6 +290,7 @@ org.kohsuke.github.v2.GHMyOrganizations
 org.kohsuke.github.v2.GHMyRepositories
 org.kohsuke.github.v2.GHMyRepositoryInvitations
 org.kohsuke.github.v2.GHMyRepositoryQuery
+org.kohsuke.github.v2.GHMyRepositoryQuery$Affiliation
 org.kohsuke.github.v2.GHMyRepositoryQuery$Sort
 org.kohsuke.github.v2.GHMyRepositoryQuery$Visibility
 org.kohsuke.github.v2.GHMyTeams
@@ -293,6 +298,7 @@ org.kohsuke.github.v2.GHNotificationMarkAsReadOptions
 org.kohsuke.github.v2.GHNotificationQuery
 org.kohsuke.github.v2.GHNotifications
 org.kohsuke.github.v2.GHOrganizationRepositories
+org.kohsuke.github.v2.GHOrganizationRepositoryCreateOptions
 org.kohsuke.github.v2.GHOrganizationRepositoryQuery
 org.kohsuke.github.v2.GHOrganizationRepositoryQuery$Sort
 org.kohsuke.github.v2.GHOrganizationRepositoryQuery$Type
@@ -341,7 +347,6 @@ org.kohsuke.github.v2.GHReleaseUpdateOptions
 org.kohsuke.github.v2.GHReleases
 org.kohsuke.github.v2.GHRepositoryCommitComments
 org.kohsuke.github.v2.GHRepositoryCreateOptions
-org.kohsuke.github.v2.GHRepositoryCreateOptions$HashAlgorithm
 org.kohsuke.github.v2.GHRepositoryDiscussionState
 org.kohsuke.github.v2.GHRepositoryDiscussionStateReason
 org.kohsuke.github.v2.GHRepositoryDispatchOptions
@@ -354,6 +359,7 @@ org.kohsuke.github.v2.GHRepositoryQuery$Type
 org.kohsuke.github.v2.GHRepositorySearch
 org.kohsuke.github.v2.GHRepositorySearchQuery
 org.kohsuke.github.v2.GHRepositorySearchQuery$Sort
+org.kohsuke.github.v2.GHRepositorySelection
 org.kohsuke.github.v2.GHRepositorySubscriptionOptions
 org.kohsuke.github.v2.GHRepositoryTeams
 org.kohsuke.github.v2.GHRepositoryUpdateOptions

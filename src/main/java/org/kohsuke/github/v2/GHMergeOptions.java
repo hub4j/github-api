@@ -19,7 +19,7 @@ public class GHMergeOptions extends GHOptions<GHMergeOptions> {
      *            the message
      * @return these options
      */
-    public GHMergeOptions commitMessage(String message) {
+    public GHMergeOptions message(String message) {
         return put("commit_message", message);
     }
 

@@ -83,69 +83,123 @@ types:
       user: { doc: "Gets who reacted.", returns: "the user", nullWhen: "the account was deleted" }
       content: { doc: "Gets the kind.", returns: "the kind", enum: GHReactionContent }
       created_at: { doc: "Gets when the user reacted.", returns: "the time" }
-  GHIssueEventSummary:
-    doc: "An event of an issue or a pull request, without the issue. All kinds of event have this type, and {@link #getEvent()} says which one it is. Most getters are for one kind and return null for the others. {@link GHIssueReference#timeline()} has the comments and the commits too."
-    schemas: [issue-event-for-issue, issue-event]
-    record: IssueEventSummaryRecord
+  GHIssueEvent:
+    doc: "An event of an issue or a pull request, such as a new label. Use {@code instanceof} to find out which kind it is. An event that has no more data, or that this version of the library does not know, has this type. {@link GHIssueReference#timeline()} has the comments and the commits too."
+    schemas: [issue-event]
+    record: IssueEventRecord
     reference: GHIssueEventReference
     address: "GHEndpoint.inRepository(root, {url}, \"issues\", \"events\", {id})"
+    subtypes:
+      property: event
+      other: GHIssueEvent
+      types:
+        GHIssueAssignmentEvent: [assigned, unassigned]
+        GHIssueLabelEvent: [labeled, unlabeled]
+        GHIssueLockEvent: [locked, unlocked]
+        GHIssueMilestoneEvent: [milestoned, demilestoned]
+        GHIssueRenameEvent: [renamed]
+        GHIssueReviewDismissalEvent: [review_dismissed]
+        GHIssueReviewRequestEvent: [review_requested, review_request_removed]
+        GHIssueTypeEvent: [issue_type_added, issue_type_changed, issue_type_removed]
     fields:
       id: { doc: "Gets the id.", returns: "the id" }
       node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
       url: {}
       event: { doc: "Gets the kind, in GitHub's spelling, for example {@code labeled}. It is no enum, because GitHub has kinds that it does not document.", returns: "the kind" }
-      actor: { doc: "Gets the user of the event. For {@code assigned} and {@code unassigned} this is the assigned user, and {@link #getAssigner()} is who did it.", returns: "the user", nullWhen: "the account was deleted" }
-      created_at: { doc: "Gets when it happened.", returns: "the time" }
+      actor: { doc: "Gets the user of the event. For a {@link GHIssueAssignmentEvent} this is the assigned user, and {@link GHIssueAssignmentEvent#getAssigner()} is who did it.", returns: "the user", nullWhen: "the account was deleted" }
+      created_at: { doc: "Gets when it happened.", returns: "the time", type: Instant }
       performed_via_github_app: { doc: "Gets the app that acted for the user.", returns: "the app", nullWhen: "the user did it without an app", type: GHApp, name: getApp }
       commit_id: { doc: "Gets the commit that caused it, for example the one that closed the issue.", returns: "the SHA", nullWhen: "no commit did" }
-      assignee: { doc: "Gets the user whom someone assigned or removed.", returns: "the user", nullWhen: "this is another kind of event" }
-      assigner: { doc: "Gets who assigned or removed the user.", returns: "the user", nullWhen: "this is another kind of event" }
+      issue: { doc: "Gets the issue or the pull request, as it is now and not as it was then.", returns: "the issue", nullWhen: "the event comes from the list of one issue" }
+  GHIssueAssignmentEvent:
+    doc: "Someone assigned the issue to a user, or removed the user."
+    schemas: [issue-event]
+    record: IssueAssignmentEventRecord
+    summary: GHIssueEvent
+    fields:
+      assignee: { doc: "Gets the user whom someone assigned or removed.", returns: "the user" }
+      assigner: { doc: "Gets who assigned or removed the user.", returns: "the user" }
+  GHIssueLabelEvent:
+    doc: "Someone added or removed a label."
+    schemas: [issue-event]
+    record: IssueLabelEventRecord
+    summary: GHIssueEvent
+    fields:
       label:
         record: Label
         recordDoc: "The label as it was."
         fields:
-          name: { name: getLabelName, doc: "Gets the name that the label had then.", returns: "the name", nullWhen: "this is another kind of event" }
-          color: { name: getLabelColor, doc: "Gets the color that the label had then.", returns: "the color, as six hexadecimal digits", nullWhen: "this is another kind of event" }
+          name: { name: getLabelName, doc: "Gets the name that the label had then.", returns: "the name" }
+          color: { name: getLabelColor, doc: "Gets the color that the label had then.", returns: "the color, as six hexadecimal digits" }
+  GHIssueLockEvent:
+    doc: "Someone locked or unlocked the conversation."
+    schemas: [issue-event]
+    record: IssueLockEventRecord
+    summary: GHIssueEvent
+    fields:
+      lock_reason: { doc: "Gets why someone locked the conversation, for example {@code off-topic}.", returns: "the reason", nullWhen: "nobody gave one" }
+  GHIssueMilestoneEvent:
+    doc: "Someone added the issue to a milestone, or removed it."
+    schemas: [issue-event]
+    record: IssueMilestoneEventRecord
+    summary: GHIssueEvent
+    fields:
       milestone:
         record: Milestone
         recordDoc: "The milestone as it was."
         fields:
-          title: { name: getMilestoneTitle, doc: "Gets the title that the milestone had then.", returns: "the title", nullWhen: "this is another kind of event" }
+          title: { name: getMilestoneTitle, doc: "Gets the title that the milestone had then.", returns: "the title" }
+  GHIssueRenameEvent:
+    doc: "Someone changed the title."
+    schemas: [issue-event]
+    record: IssueRenameEventRecord
+    summary: GHIssueEvent
+    fields:
       rename:
         record: Rename
         recordDoc: "Both titles."
         fields:
-          from: { name: getOldTitle, doc: "Gets the title before.", returns: "the title", nullWhen: "nobody changed it" }
-          to: { name: getNewTitle, doc: "Gets the title after.", returns: "the title", nullWhen: "nobody changed it" }
-      lock_reason: { doc: "Gets why someone locked the conversation, for example {@code off-topic}.", returns: "the reason", nullWhen: "nobody gave one or this is another kind of event" }
-      review_requester: { doc: "Gets who asked for a review, or took that back.", returns: "the user", nullWhen: "this is another kind of event" }
-      requested_reviewer: { doc: "Gets the user who should review.", returns: "the user", nullWhen: "it was a team or this is another kind of event" }
-      requested_team: { doc: "Gets the team that should review.", returns: "the team", nullWhen: "it was a user or this is another kind of event", type: GHTeamSummary }
+          from: { name: getOldTitle, doc: "Gets the title before.", returns: "the title" }
+          to: { name: getNewTitle, doc: "Gets the title after.", returns: "the title" }
+  GHIssueReviewDismissalEvent:
+    doc: "Someone dismissed a review of the pull request."
+    schemas: [issue-event]
+    record: IssueReviewDismissalEventRecord
+    summary: GHIssueEvent
+    fields:
       dismissed_review:
         record: DismissedReview
         recordDoc: "The review that someone dismissed."
         fields:
-          review_id: { name: getDismissedReviewId, doc: "Gets the review that someone dismissed.", returns: "the id", nullWhen: "this is another kind of event" }
-          state: { name: getDismissedReviewState, doc: "Gets the state that the review had before.", returns: "the state", nullWhen: "this is another kind of event", enum: GHPullRequestReviewState }
-          dismissal_message: { doc: "Gets why someone dismissed the review.", returns: "the text", nullWhen: "nobody said why or this is another kind of event" }
-          dismissal_commit_id: { doc: "Gets the commit that dismissed the review.", returns: "the SHA", nullWhen: "a user did or this is another kind of event" }
+          review_id: { name: getDismissedReviewId, doc: "Gets the review that someone dismissed.", returns: "the id" }
+          state: { name: getDismissedReviewState, doc: "Gets the state that the review had before.", returns: "the state", enum: GHPullRequestReviewState }
+          dismissal_message: { doc: "Gets why someone dismissed the review.", returns: "the text", nullWhen: "nobody said why" }
+          dismissal_commit_id: { doc: "Gets the commit that dismissed the review.", returns: "the SHA", nullWhen: "a user did" }
+  GHIssueReviewRequestEvent:
+    doc: "Someone asked for a review of the pull request, or took that back."
+    schemas: [issue-event]
+    record: IssueReviewRequestEventRecord
+    summary: GHIssueEvent
+    fields:
+      review_requester: { doc: "Gets who asked for a review, or took that back.", returns: "the user" }
+      requested_reviewer: { doc: "Gets the user who should review.", returns: "the user", nullWhen: "it was a team" }
+      requested_team: { doc: "Gets the team that should review.", returns: "the team", nullWhen: "it was a user", type: GHTeamSummary }
+  GHIssueTypeEvent:
+    doc: "Someone set, changed or removed the type of the issue."
+    schemas: [issue-event]
+    record: IssueTypeEventRecord
+    summary: GHIssueEvent
+    fields:
       issue_type:
         record: IssueType
         recordDoc: "A type of issues."
         fields:
-          name: { name: getIssueTypeName, doc: "Gets the type that someone gave the issue.", returns: "the name", nullWhen: "this is another kind of event" }
+          name: { name: getIssueTypeName, doc: "Gets the type that someone gave the issue.", returns: "the name" }
       prev_issue_type:
         record: IssueType
         recordDoc: "A type of issues."
         fields:
-          name: { name: getOldIssueTypeName, doc: "Gets the type that the issue had before.", returns: "the name", nullWhen: "it had none or this is another kind of event" }
-  GHIssueEvent:
-    doc: "An event with its issue."
-    schemas: [issue-event]
-    record: IssueEventRecord
-    summary: GHIssueEventSummary
-    fields:
-      issue: { doc: "Gets the issue or the pull request, as it is now and not as it was then.", returns: "the issue" }
+          name: { name: getOldIssueTypeName, doc: "Gets the type that the issue had before.", returns: "the name", nullWhen: "it had none" }
   GHPullRequestReview:
     doc: "A review of a pull request."
     schemas: [pull-request-review]
@@ -361,6 +415,7 @@ references:
     nouns:
       files: { to: GHPullRequestFiles, doc: "Gets the changed files. GitHub returns at most 3000." }
       review: { to: GHPullRequestReviewReference, doc: "Gets one review.", key: "long id", value: "the id" }
+      reviewComment: { to: GHPullRequestReviewCommentReference, doc: "Gets one comment on a line of code.", key: "long id", value: "the id", endpoint: "endpoint().repository().child(\"pulls\", \"comments\", id)" }
       reviewComments: { to: GHPullRequestReviewComments, doc: "Gets the comments on lines of code." }
       reviews: { to: GHPullRequestReviews, doc: "Gets the reviews." }
     actions:
@@ -422,8 +477,8 @@ collections:
   GHIssueEvents:
     doc: "The events of one issue or pull request."
     noun: events
-    item: GHIssueEventSummary
-    list: { operation: issues/list-events, total: true }
+    item: GHIssueEvent
+    list: { operation: issues/list-events, schema: issue-event-for-issue, total: true }
   GHRepositoryIssueEvents:
     doc: "The events of all issues and pull requests of one repository."
     noun: events
@@ -472,13 +527,20 @@ collections:
     also: [reactions/list-for-issue-comment, reactions/create-for-issue-comment, reactions/delete-for-issue-comment, reactions/list-for-commit-comment, reactions/create-for-commit-comment, reactions/delete-for-commit-comment, reactions/list-for-pull-request-review-comment, reactions/create-for-pull-request-review-comment, reactions/delete-for-pull-request-comment]
 
 omitted:
-  "GHIssueEvent*.author_association": "GitHub does not send it."
-  "GHIssueEvent*.intent": "Undocumented."
-  "GHIssueEvent*.project_card": "GitHub closed the old projects."
-  "GHIssueEvent*.*issue_type.*": "Read the issue for the rest."
-  "GHIssueEvent*.sub_issue": "Later: needs a type for an issue with only six fields."
-  "GHIssueEvent*.parent_issue": "The same."
-  "GHIssueEvent*.block*": "The same."
+  "GHIssueAssignmentEvent.*": "GitHub has one schema for all kinds. A field without a getter shows up for GHIssueEvent."
+  "GHIssueLabelEvent.*": "The same."
+  "GHIssueLockEvent.*": "The same."
+  "GHIssueMilestoneEvent.*": "The same."
+  "GHIssueRenameEvent.*": "The same."
+  "GHIssueReviewDismissalEvent.*": "The same."
+  "GHIssueReviewRequestEvent.*": "The same."
+  "GHIssueTypeEvent.*": "The same."
+  "GHIssueEvent.author_association": "GitHub does not send it."
+  "GHIssueEvent.intent": "Undocumented."
+  "GHIssueEvent.project_card": "GitHub closed the old projects."
+  "GHIssueEvent.sub_issue": "Later: needs a type for an issue with only six fields."
+  "GHIssueEvent.parent_issue": "The same."
+  "GHIssueEvent.block*": "The same."
   "GHPullRequestReview.*copilot*": "In preview."
   "GHPullRequestReviewComment*.original_position": "The old form of the original line."
   "GHPullRequestReviewCommentSummary.*line": "Not in the comments of a review, whatever the description says."

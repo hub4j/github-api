@@ -136,6 +136,15 @@ public class GHIssueComment extends GHIssueCommentReference implements GHSnapsho
         return get(data.user(), value -> new GHUserSummary(root(), value));
     }
 
+    /**
+     * Gets the issue or the pull request that has the comment. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHIssueReference issue() {
+        return new GHIssueReference(root(), GHEndpoint.ofRepositoryPath(root(), data.issueUrl()));
+    }
+
     @Override
     Record record() {
         return data;

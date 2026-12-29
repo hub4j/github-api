@@ -14,6 +14,13 @@
 | `isVulnerabilityAlertsEnabled()` | `repo.vulnerabilityAlerts().exists()` |
 | `createWebHook(url)`, `createHook(...)` on a repository or an organization | `hooks().create(url, options)` on either |
 
+`github.getRepositoryById(id)` is `github.repository(id).read()`. The id survives a new name and a transfer.
+
+When you create a repository, GitHub does not document `has_downloads` on an update, and it does not document `allow_forking` and
+`default_branch` on a create. 2.x leaves these out: update the repository after you create it.
+
+`getUrl()` is gone from all types, like the other getters for API addresses. Use the nouns instead. `getHtmlUrl()` is there.
+
 ## Forks
 
 GitHub accepts the request and creates the fork in the background. 1.x always waited for it. In 2.x you decide:
@@ -75,12 +82,12 @@ hook.ping();
 
 ## Autolinks
 
-GitHub does not say which repository an autolink belongs to. A `GHAutolink` therefore has data and no verbs. Its id leads to the verbs:
+To delete an autolink:
 
 ```java
 for (GHAutolink autolink : repo.autolinks().items()) {
     if ("TICKET-".equals(autolink.getKeyPrefix())) {
-        repo.autolink(autolink.getId()).delete();
+        autolink.delete();
     }
 }
 ```

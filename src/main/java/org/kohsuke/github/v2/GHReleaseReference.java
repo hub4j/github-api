@@ -69,6 +69,15 @@ public class GHReleaseReference extends GHReference {
     }
 
     /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
+
+    /**
      * Changes the release. Sends one request, whatever the number of values.
      *
      * @param options

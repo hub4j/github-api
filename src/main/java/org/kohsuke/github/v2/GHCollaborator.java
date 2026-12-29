@@ -8,16 +8,17 @@ import org.kohsuke.github.v2.internal.records.CollaboratorRecord;
 import javax.annotation.CheckForNull;
 
 /**
- * A user who has access to a repository, with the permissions there. GitHub does not say in which repository. For the
- * verbs, use {@link GHRepositoryReference#collaborator(String)}.
+ * A user who has access to a repository, with the permissions there.
  */
-public class GHCollaborator extends GHReference implements GHSnapshot {
+public class GHCollaborator extends GHCollaboratorReference implements GHSnapshot {
 
     private final CollaboratorRecord data;
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    GHCollaborator(@JacksonInject GitHub root, CollaboratorRecord data) {
-        super(root, null);
+    GHCollaborator(@JacksonInject GitHub root,
+            @CheckForNull @JacksonInject GHEndpoint request,
+            CollaboratorRecord data) {
+        super(root, GHEndpoint.besideRequest(request, "collaborators", data.user().login()));
         this.data = data;
     }
 

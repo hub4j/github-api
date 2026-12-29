@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /**
@@ -54,7 +55,9 @@ record Mapping(
         for (String file : files) {
             merge("", all, new Yaml().load(file));
         }
-        return new ObjectMapper().convertValue(all, Mapping.class);
+        Mapping mapping = new ObjectMapper().convertValue(all, Mapping.class);
+        mapping.check();
+        return mapping;
     }
 
     /** Reads every file of a directory, in the order of their names. */
@@ -76,6 +79,17 @@ record Mapping(
         return list == null ? List.of() : list;
     }
 
+    /** Stops if one of the keys, with spaces between, is there, because the generator would ignore it in this form. */
+    private static void reject(String form, Record spec, String keys) {
+        Map<?, ?> present = new ObjectMapper().convertValue(spec, Map.class);
+        for (String key : keys.split(" ")) {
+            if (!Set.of("null", "false", "{}", "[]").contains(String.valueOf(present.get(key)))) {
+                throw new IllegalStateException(
+                        form + " cannot have " + key + ". Remove it, or see the forms in docs/v2/generator.md");
+            }
+        }
+    }
+
     Mapping {
         enums = orEmpty(enums);
         groups = orEmpty(groups);
@@ -86,6 +100,29 @@ record Mapping(
         omitted = orEmpty(omitted);
         settled = orEmpty(settled);
         descriptions = orEmpty(descriptions);
+    }
+
+    /** Stops if keys do not fit together. */
+    private void check() {
+        types.forEach((name, type) -> type.actions().forEach((key, action) -> action.check(name + "." + key + ": ")));
+        references.forEach((name, reference) -> {
+            reference.nouns().forEach((key, noun) -> noun.check(name + "." + key + ": "));
+            reference.actions().forEach((key, action) -> action.check(name + "." + key + ": "));
+        });
+        collections.forEach((name, collection) -> {
+            collection.nouns().forEach((key, noun) -> noun.check(name + "." + key + ": "));
+            collection.actions().forEach((key, action) -> action.check(name + "." + key + ": "));
+            if (collection.create() != null) {
+                collection.create().check(name + "." + collection.create().verb() + ": ");
+            }
+        });
+        options.forEach((name, spec) -> spec.values().forEach((key, value) -> {
+            value.check(name + "." + key + ": ");
+            value.more().forEach((method, other) -> {
+                reject(name + "." + method + ": a value in more", other, "name more");
+                other.check(name + "." + method + ": ");
+            });
+        }));
     }
 
     /** An enum with a text for each value. */
@@ -239,6 +276,33 @@ record Mapping(
             sends = orEmpty(sends);
             nulls = orEmpty(nulls);
         }
+
+        private void check(String owner) {
+            if (map || !parts.isEmpty() || options != null) {
+                reject(owner + "an object", this, "value type enum csv owner expression clear");
+            }
+            if (map) {
+                reject(owner + "map", this, "append optional sends nulls options");
+            } else if (!parts.isEmpty() || options != null) {
+                reject(owner + "an object without map", this, "param");
+            }
+            if (parts.isEmpty()) {
+                reject(owner + "a value without parts", this, "append optional sends nulls");
+            } else {
+                reject(owner + "parts", this, "defaults");
+            }
+            if (options == null) {
+                reject(owner + "a value without options", this, "defaults");
+            }
+            if (enumName == null) {
+                reject(owner + "a value without enum", this, "mistakes");
+            } else {
+                reject(owner + "enum", this, "type");
+            }
+            if (csv) {
+                reject(owner + "csv", this, "type");
+            }
+        }
     }
 
     /**
@@ -319,6 +383,12 @@ record Mapping(
         Noun {
             params = orEmpty(params);
         }
+
+        private void check(String owner) {
+            if (key != null) {
+                reject(owner + "a noun with key", this, "params");
+            }
+        }
     }
 
     /**
@@ -352,12 +422,40 @@ record Mapping(
             params = orEmpty(params);
             sends = orEmpty(sends);
         }
+
+        private void check(String owner) {
+            if (set != null) {
+                reject(owner + "an action with set",
+                        this,
+                        "operation mutation expression options needsOptions type returns emptyWhen pending params sends nulls endpoint");
+            } else if (expression != null) {
+                reject(owner + "an action with expression", this, "mutation options needsOptions sends nulls endpoint");
+            } else if (mutation != null) {
+                reject(owner + "an action with mutation",
+                        this,
+                        "operation needsOptions type returns emptyWhen pending params nulls endpoint");
+            } else if (pending) {
+                reject(owner + "an action with pending",
+                        this,
+                        "options needsOptions emptyWhen params sends nulls endpoint");
+            } else if ("boolean".equals(type)) {
+                reject(owner + "an action with type boolean",
+                        this,
+                        "options needsOptions emptyWhen params sends nulls");
+            }
+            if (type == null) {
+                reject(owner + "an action without type", this, "emptyWhen");
+            }
+            if (options == null) {
+                reject(owner + "an action without options", this, "needsOptions");
+            }
+        }
     }
 
     /**
-     * Many objects, with the verbs to list, create, add and remove, and actions for all of them. Also lists the
-     * operations that do the same below another parent. GitHub can create some objects that it lists elsewhere or not
-     * at all, and those collections have no list and no item.
+     * Many objects, with the verbs to list, create and remove, and actions for all of them. Also lists the operations
+     * that do the same below another parent. GitHub can create some objects that it lists elsewhere or not at all, and
+     * those collections have no list and no item.
      */
     record Collection(
         String doc,
@@ -365,8 +463,7 @@ record Mapping(
         String item,
         ListVerb list,
         Create create,
-        Change add,
-        Change remove,
+        Remove remove,
         List<String> also,
         Map<String, Noun> nouns,
         Map<String, Action> actions) {
@@ -386,7 +483,6 @@ record Mapping(
             return Stream.concat(
                     Stream.of(list == null ? null : list.operation(),
                             create == null ? null : create.operation(),
-                            add == null ? null : add.operation(),
                             remove == null ? null : remove.operation()),
                     actions.values().stream().map(Action::operation)).filter(Objects::nonNull).toList();
         }
@@ -446,13 +542,26 @@ record Mapping(
             sends = orEmpty(sends);
             verb = verb == null ? "create" : verb;
         }
+
+        private void check(String owner) {
+            if (pending != null) {
+                reject(owner + "pending", this, "key upload emptyWhen");
+            }
+            if (type == null) {
+                reject(owner + "a verb without type", this, "returns emptyWhen pending");
+            }
+            if (key == null) {
+                reject(owner + "a verb without key", this, "keyDoc");
+            } else {
+                reject(owner + "key", this, "upload elsewhere");
+            }
+        }
     }
 
-    /** How to add or remove by name, or by a key of the type that the param names. */
-    record Change(
+    /** How to remove by name, or by a key of the type that the param names. */
+    record Remove(
         String operation,
         String doc,
-        String key,
         String param,
         String value) {
     }

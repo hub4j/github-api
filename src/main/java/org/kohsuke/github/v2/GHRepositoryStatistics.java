@@ -86,4 +86,13 @@ public class GHRepositoryStatistics extends GHReference {
                 .readPending(PunchCardItemRecord[].class,
                         answer -> map(List.of(answer), value -> new GHPunchCardItem(value)));
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

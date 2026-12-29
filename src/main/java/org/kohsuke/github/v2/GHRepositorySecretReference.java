@@ -61,4 +61,13 @@ public class GHRepositorySecretReference extends GHReference {
     public void replace(String encryptedValue, String keyId) {
         endpoint().put(new RequestValues().put("encrypted_value", encryptedValue).put("key_id", keyId));
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

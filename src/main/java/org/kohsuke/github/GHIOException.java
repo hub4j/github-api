@@ -56,7 +56,7 @@ public class GHIOException extends IOException {
      */
     @CheckForNull
     public Map<String, List<String>> getResponseHeaderFields() {
-        return Collections.unmodifiableMap(responseHeaderFields);
+        return responseHeaderFields == null ? null : Collections.unmodifiableMap(responseHeaderFields);
     }
 
     /**

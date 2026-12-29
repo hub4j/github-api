@@ -41,6 +41,16 @@ public class GHCommitReference extends GHReference {
     }
 
     /**
+     * Gets the files that the commit changed, up to 3,000. {@link GHCommit#getFiles()} has the first 300. Sends no
+     * request.
+     *
+     * @return the files
+     */
+    public GHCommitFiles files() {
+        return new GHCommitFiles(endpoint());
+    }
+
+    /**
      * Gets the pull requests that belong to this commit. Sends no request.
      *
      * @return the pull requests
@@ -72,6 +82,15 @@ public class GHCommitReference extends GHReference {
      */
     public Optional<GHCommit> readOptional() {
         return endpoint().readOptional(GHCommit.class);
+    }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
     }
 
     /**

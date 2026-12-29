@@ -101,7 +101,7 @@ public class V2OrganizationsTest extends V2TestBase {
                 "[{'id':1,'node_id':'IT_1','name':'Bug','description':null,'color':'red','is_enabled':true}]");
         GHIssueType type = organization().issueTypes().items().iterator().next();
         assertThat(type.getName(), is("Bug"));
-        assertThat(type.getColor(), is("red"));
+        assertThat(type.getColor(), is(GHIssueTypeColor.RED));
         assertThat(type.isEnabled(), is(true));
     }
 

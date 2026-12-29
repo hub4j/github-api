@@ -115,7 +115,7 @@ types:
     schemas: [gist-simple/files]
     record: GistFileRecord
     fields:
-      filename: { name: getFileName, doc: "Gets the name.", returns: "the name" }
+      filename: { doc: "Gets the name.", returns: "the name" }
       type: { doc: "Gets the media type, for example {@code text/plain}.", returns: "the type" }
       language: { doc: "Gets the programming language.", returns: "the language", nullWhen: "GitHub recognizes none" }
       raw_url: { doc: "Gets the address of the content, on another host than the API.", returns: "the address", type: URI }

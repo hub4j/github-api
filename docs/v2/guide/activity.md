@@ -43,14 +43,15 @@ To react to new notifications, wait for the next ones. GitHub wants a pause of a
 
 ```java
 Instant start = Instant.now();
-GHPending<GHNotificationUpdates> pending = github.notifications().poll(q -> q.since(start));
+GHNotificationUpdates updates = github.notifications().poll(q -> q.since(start)).await();
 while (true) {
-    GHNotificationUpdates updates = pending.await(Duration.ofDays(1));
     updates.getNotifications().forEach(thread -> System.out.println(thread.getTitle()));
-    pending = updates.next();
+    updates = updates.next().await();
 }
 ```
 
+- For notifications, `await()` has no time limit. It ends when something new arrives, when a request fails, or when someone interrupts the
+  thread. If you set a limit, use more than a minute: `updates.next().await(Duration.ofHours(1))`.
 - [Waiting for GitHub](../user-guide.md#waiting-for-github) describes `GHPending`.
 - `repo.notifications()` has only those of one repository.
 - `read(true)` is now `all(true)`. `thread.isRead()` is `!thread.isUnread()`.

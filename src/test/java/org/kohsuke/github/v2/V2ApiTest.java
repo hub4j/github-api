@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -776,6 +777,23 @@ public class V2ApiTest extends V2TestBase {
         assertThrows(NoSuchElementException.class, none::next);
     }
 
+    /** A handler of the caller can throw the exception of 1.x while a loop loads a page. */
+    @Test
+    public void pagesConvertOtherErrors() {
+        var cause = new org.kohsuke.github.GHException("stopped");
+        PagedIterable<String> items = new PagedIterable<>(() -> Stream.of("a", "b").map(item -> {
+            if (item.equals("b")) {
+                throw cause;
+            }
+            return item;
+        }).iterator());
+        Iterator<String> loop = items.iterator();
+        assertThat(loop.next(), is("a"));
+        GHException error = assertThrows(GHException.class, loop::next);
+        assertThat(error.getMessage(), is("stopped"));
+        assertThat(error.getCause(), sameInstance(cause));
+    }
+
     /** Tests can make the results that the library returns. */
     @Test
     public void pagesForTests() {
@@ -1135,6 +1153,18 @@ public class V2ApiTest extends V2TestBase {
         }
     }
 
+    /**
+     * A reference has no data, so it writes null.
+     *
+     * @throws IOException
+     *             if the reference cannot be written
+     */
+    @Test
+    public void referenceWritesNull() throws IOException {
+        ObjectWriter writer = GitHub.getMappingObjectWriter(ObjectWriter.class);
+        assertThat(writer.writeValueAsString(repository.issue(5)), is("null"));
+    }
+
     /** GitHub finds one release in three ways, and sends the address by id for all of them. */
     @Test
     public void releaseAddresses() {
@@ -1240,6 +1270,7 @@ public class V2ApiTest extends V2TestBase {
     public void requestValuesKeepNull() {
         RequestValues values = RequestValues.copyOf(new GHIssueUpdateOptions().clearBody()).orNull("body", "x");
         assertThat(values.toString(), is("RequestValues{body=null, x=null}"));
+        assertThat(values.matches(v -> v.clear("body").clear("x")), is(true));
     }
 
     /** A result for code is a file in a repository. The file has an address, and the result has none. */
@@ -1318,6 +1349,7 @@ public class V2ApiTest extends V2TestBase {
         assertThat(expected.matches(new GHPullRequestQuery().base("main")), is(true));
         assertThat(expected.matches(q -> q.base("dev")), is(false));
         assertThat(expected.matches(null), is(false));
+        assertThat(new GHPullRequestQuery().base("main").hashCode(), is(expected.hashCode()));
         assertThat(PagedIterable.of(List.of("a", "b")).toList(), contains("a", "b"));
         assertThat(PagedIterable.of(List.of("a", "b")).stream().count(), is(2L));
         assertThat(new GHNotFoundException("gone").getStatusCode(), is(404));

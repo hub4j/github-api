@@ -2,6 +2,30 @@
 # CodeGenerator reads this file and openapi.json. After a change, run the generator: see docs/v2/generator.md.
 
 enums:
+  GHRepositorySelection:
+    doc: "Which repositories an app or a token can access."
+    values:
+      ALL: "All repositories of the account."
+      SELECTED: "The repositories that someone chose."
+      UNKNOWN: "A selection that this version of the library does not know."
+  GHHashAlgorithm:
+    doc: "How Git names objects."
+    values:
+      SHA1: "SHA-1."
+      SHA256: "SHA-256."
+      UNKNOWN: "A way that this version of the library does not know. You cannot send it."
+  GHIssueTypeColor:
+    doc: "The color of an issue type."
+    values:
+      BLUE: "Blue."
+      GRAY: "Gray."
+      GREEN: "Green."
+      ORANGE: "Orange."
+      PINK: "Pink."
+      PURPLE: "Purple."
+      RED: "Red."
+      UNKNOWN: "A color that this version of the library does not know."
+      YELLOW: "Yellow."
   GHIssueState:
     doc: "The state of an issue or a pull request."
     values:
@@ -423,6 +447,8 @@ types:
     record: IssueCommentRecord
     reference: GHIssueCommentReference
     address: "GHEndpoint.inRepository(root, {url}, \"issues\", \"comments\", {id})"
+    actions:
+      issue: { doc: "Gets the issue or the pull request that has the comment.", expression: "new GHIssueReference(root(), GHEndpoint.ofRepositoryPath(root(), data.issueUrl()))", type: GHIssueReference, returns: "the reference" }
     fields:
       id: { doc: "Gets the id.", returns: "the id" }
       node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
@@ -433,6 +459,7 @@ types:
       created_at: { doc: "Gets when the comment was written.", returns: "the time" }
       updated_at: { doc: "Gets when the comment last changed.", returns: "the time" }
       author_association: { doc: "Gets how the author relates to the repository.", returns: "the relation", enum: "GHCommentAuthorAssociation" }
+      issue_url: {}
       minimized:
         record: Minimized
         recordDoc: "Why someone hid the comment."
@@ -529,8 +556,8 @@ types:
             record: Signature
             recordDoc: "Who did something, and when."
             fields:
-              name: {}
-              email: {}
+              name: { name: "getCommitterName", doc: "Gets the committer's name from Git.", returns: "the name" }
+              email: { name: "getCommitterEmail", doc: "Gets the committer's email address from Git.", returns: "the address" }
               date: { name: "getCommittedAt", doc: "Gets when the commit was last applied, for example by a rebase.", returns: "the time" }
           comment_count: { doc: "Gets the number of comments on the commit.", returns: "the count", name: "getCommentsCount" }
           tree:
@@ -644,7 +671,7 @@ types:
     record: IssueTypeRecord
     recordDoc: "Mirrors GitHub's {@code issue-type} schema."
     fields:
-      color: { doc: "Gets the name of the color.", returns: "the color" }
+      color: { doc: "Gets the color.", returns: "the color", nullWhen: "there is none", enum: GHIssueTypeColor }
       created_at: { doc: "Gets when the type was created.", returns: "the time" }
       description: { doc: "Gets the description.", returns: "the description", nullWhen: "there is none" }
       id: { doc: "Gets the id.", returns: "the id" }
@@ -920,7 +947,7 @@ types:
     fields:
       id: { doc: "Gets the id.", returns: "the id" }
       actor: { doc: "Gets who caused it.", returns: "the user", nullWhen: "the account is gone" }
-      created_at: { doc: "Gets when it happened.", returns: "the time" }
+      created_at: { doc: "Gets when it happened.", returns: "the time", type: Instant }
       commit_id: { doc: "Gets the commit that caused it, for example the one that closed the issue.", returns: "the SHA", nullWhen: "no commit did" }
   GHTimelineAssignment:
     doc: "Someone assigned the issue to a user, or removed the user."
@@ -966,7 +993,7 @@ types:
     summary: GHTimelineItem
     fields:
       actor: { doc: "Gets who mentioned it.", returns: "the user", nullWhen: "the account is gone" }
-      created_at: { doc: "Gets when it happened.", returns: "the time" }
+      created_at: { doc: "Gets when it happened.", returns: "the time", type: Instant }
       source:
         record: Source
         recordDoc: "Where the mention is."
@@ -1018,7 +1045,7 @@ types:
       user: { doc: "Gets the reviewer.", returns: "the user", nullWhen: "the account is gone" }
       author_association: { doc: "Gets how the reviewer relates to the repository.", returns: "the relation", enum: GHCommentAuthorAssociation }
       body: { doc: "Gets the text, in Markdown.", returns: "the text" }
-      state: { doc: "Gets the result, for example {@code approved}.", returns: "the result" }
+      state: { doc: "Gets the result.", returns: "the result", enum: GHPullRequestReviewState }
       commit_id: { doc: "Gets the commit that the reviewer saw.", returns: "the SHA" }
       html_url: { doc: "Gets the address of the web page.", returns: "the address", type: URI }
       submitted_at: { doc: "Gets when the reviewer sent it.", returns: "the time" }
@@ -1133,11 +1160,11 @@ types:
     fields:
       repository: { doc: "Gets the repository of the file.", returns: "the repository" }
   GHCollaborator:
-    doc: "A user who has access to a repository, with the permissions there. GitHub does not say in which repository. For the verbs, use {@link GHRepositoryReference#collaborator(String)}."
+    doc: "A user who has access to a repository, with the permissions there."
     schemas: [collaborator]
     record: CollaboratorRecord
-    reference: GHReference
-    address: "null"
+    reference: GHCollaboratorReference
+    address: "GHEndpoint.besideRequest(request, \"collaborators\", data.user().login())"
     wraps:
       user: { type: GHUserSummary, doc: "Gets the user.", returns: "the user" }
     fields:
@@ -1223,7 +1250,7 @@ types:
       app_slug: { doc: "Gets the name of the app in addresses.", returns: "the name" }
       events: { doc: "Gets the events that the app receives.", returns: "the names" }
       html_url: { doc: "Gets the address of the web page.", returns: "the address" }
-      repository_selection: { doc: "Gets whether the app can access {@code all} repositories or {@code selected} ones.", returns: "the selection", type: String }
+      repository_selection: { doc: "Gets whether the app can access all repositories.", returns: "the selection", enum: GHRepositorySelection }
       created_at: { doc: "Gets when someone installed the app.", returns: "the time" }
       updated_at: { doc: "Gets when the installation last changed.", returns: "the time" }
       suspended_at: { doc: "Gets when someone blocked the app.", returns: "the time", nullWhen: "nobody did" }
@@ -1267,14 +1294,35 @@ options:
       type: { doc: "Selects by kind.", value: "the kind", enum: "Type" }
   GHRepositoryCreateOptions:
     doc: "Optional values for a new repository."
-    operations: ["repos/create-for-authenticated-user", "repos/create-in-org"]
+    operations: ["repos/create-for-authenticated-user"]
     required: ["name"]
-    enums:
-      HashAlgorithm:
-        doc: "Ways to name Git objects."
-        values:
-          SHA1: "SHA-1."
-          SHA256: "SHA-256."
+    values:
+      auto_init: { doc: "Creates a first commit with an empty README.", value: "true to create it" }
+      description: { doc: "Sets the description.", value: "the description" }
+      private: { name: "privateRepository", doc: "Sets whether the repository is private.", value: "true for private" }
+      allow_auto_merge: { doc: "Sets whether pull requests can use auto-merge.", value: "true if pull requests can use auto-merge" }
+      allow_merge_commit: { doc: "Sets whether pull requests can merge with a merge commit.", value: "true if pull requests can merge with a merge commit" }
+      allow_rebase_merge: { doc: "Sets whether pull requests can merge by rebasing.", value: "true if pull requests can merge by rebasing" }
+      allow_squash_merge: { doc: "Sets whether pull requests can merge by squashing.", value: "true if pull requests can merge by squashing" }
+      delete_branch_on_merge: { doc: "Sets whether GitHub deletes the head branch after a merge.", value: "true if GitHub deletes the head branch after a merge" }
+      has_issues: { doc: "Sets whether the repository has issues.", value: "true if the repository has issues" }
+      has_projects: { doc: "Sets whether the repository can have projects.", value: "true if the repository can have projects" }
+      has_wiki: { doc: "Sets whether the repository has a wiki.", value: "true if the repository has a wiki" }
+      homepage: { doc: "Sets the home page.", value: "the address" }
+      is_template: { doc: "Sets whether people can create repositories from this one.", value: "true if people can create repositories from this one", name: "template" }
+      merge_commit_message: { doc: "Sets what GitHub proposes as the text of merge commits. GitHub requires {@code merge_commit_title} with it.", value: "the setting", enum: "GHMergeCommitMessage" }
+      merge_commit_title: { doc: "Sets what GitHub proposes as the title of merge commits.", value: "the setting", enum: "GHMergeCommitTitle" }
+      squash_merge_commit_message: { doc: "Sets what GitHub proposes as the text of squashed commits. GitHub requires {@code squash_merge_commit_title} with it.", value: "the setting", enum: "GHSquashMergeCommitMessage" }
+      squash_merge_commit_title: { doc: "Sets what GitHub proposes as the title of squashed commits.", value: "the setting", enum: "GHSquashMergeCommitTitle" }
+      gitignore_template: { doc: "Adds a file of patterns that Git ignores.", value: "the name of a template, for example {@code Java}" }
+      has_discussions: { doc: "Sets whether the repository has discussions.", value: "true if the repository has discussions" }
+      has_downloads: { doc: "Sets whether the repository has downloads.", value: "true if the repository has downloads" }
+      hash_algorithm: { doc: "Sets how Git names objects. You cannot change it later.", value: "the algorithm", enum: GHHashAlgorithm }
+      license_template: { doc: "Adds a license.", value: "the key of the license, for example {@code apache-2.0}" }
+  GHOrganizationRepositoryCreateOptions:
+    doc: "Optional values for a new repository of an organization."
+    operations: ["repos/create-in-org"]
+    required: ["name"]
     values:
       auto_init: { doc: "Creates a first commit with an empty README.", value: "true to create it" }
       description: { doc: "Sets the description.", value: "the description" }
@@ -1295,9 +1343,10 @@ options:
       squash_merge_commit_title: { doc: "Sets what GitHub proposes as the title of squashed commits.", value: "the setting", enum: "GHSquashMergeCommitTitle" }
       gitignore_template: { doc: "Adds a file of patterns that Git ignores.", value: "the name of a template, for example {@code Java}" }
       has_downloads: { doc: "Sets whether the repository has downloads.", value: "true if the repository has downloads" }
-      hash_algorithm: { doc: "Sets how Git names objects. You cannot change it later.", value: "the algorithm", enum: "HashAlgorithm" }
+      hash_algorithm: { doc: "Sets how Git names objects. You cannot change it later.", value: "the algorithm", enum: GHHashAlgorithm }
       license_template: { doc: "Adds a license.", value: "the key of the license, for example {@code apache-2.0}" }
-      team_id: { doc: "Gives a team access. Only for a repository of an organization.", value: "the id of the team" }
+      team_id: { doc: "Gives a team access.", value: "the id of the team" }
+      visibility: { doc: "Sets who can see the repository. It can also be internal, unlike with {@link #privateRepository(boolean)}.", value: "the visibility", enum: GHVisibility }
   GHRepositoryUpdateOptions:
     doc: "Values to change on a repository."
     operations: ["repos/update"]
@@ -1352,6 +1401,12 @@ options:
     doc: "Filters for the repositories that the authenticated user can access."
     operations: ["repos/list-for-authenticated-user"]
     enums:
+      Affiliation:
+        doc: "How the user got access to a repository."
+        values:
+          COLLABORATOR: "As a collaborator."
+          ORGANIZATION_MEMBER: "As a member of an organization."
+          OWNER: "The user owns it."
       Sort:
         doc: "Sort orders."
         values:
@@ -1369,7 +1424,7 @@ options:
       direction: { doc: "Sets the sort direction.", value: "the direction", enum: "GHDirection" }
       sort: { doc: "Sets the sort order.", value: "the order", enum: "Sort" }
       visibility: { doc: "Selects by visibility.", value: "the visibility", enum: "Visibility" }
-      affiliation: { doc: "Selects by how the user got access.", value: "{@code owner}, {@code collaborator} or {@code organization_member}", param: "kinds", csv: true }
+      affiliation: { doc: "Selects by how the user got access.", value: "the ways. Without this option, all of them count.", param: "kinds", enum: Affiliation, csv: true }
       before: { doc: "Selects repositories that changed before a time.", value: "the time", param: "time" }
       since: { doc: "Selects repositories that changed after a time.", value: "the time", param: "time" }
   GHLabelCreateOptions:
@@ -1514,22 +1569,22 @@ options:
     operations: [repos/create-or-update-file-contents]
     required: [message, content]
     values:
-      author: { doc: "Sets who wrote the change. Without it, GitHub uses the committer.", parts: { name: "the name", email: "the email address" } }
-      committer: { doc: "Sets who made the commit. Without it, GitHub uses the authenticated user.", parts: { name: "the name", email: "the email address" } }
+      author: { doc: "Sets who wrote the change. Without it, GitHub uses the committer.", optional: date, parts: { name: "the name", email: "the email address", "Instant date": "when. Without it, GitHub uses the current time" } }
+      committer: { doc: "Sets who made the commit. Without it, GitHub uses the authenticated user.", optional: date, parts: { name: "the name", email: "the email address", "Instant date": "when. Without it, GitHub uses the current time" } }
   GHFileUpdateOptions:
     doc: "Optional values for a change to a file."
     operations: [repos/create-or-update-file-contents]
     required: [message, content, sha]
     values:
-      author: { doc: "Sets who wrote the change. Without it, GitHub uses the committer.", parts: { name: "the name", email: "the email address" } }
-      committer: { doc: "Sets who made the commit. Without it, GitHub uses the authenticated user.", parts: { name: "the name", email: "the email address" } }
+      author: { doc: "Sets who wrote the change. Without it, GitHub uses the committer.", optional: date, parts: { name: "the name", email: "the email address", "Instant date": "when. Without it, GitHub uses the current time" } }
+      committer: { doc: "Sets who made the commit. Without it, GitHub uses the authenticated user.", optional: date, parts: { name: "the name", email: "the email address", "Instant date": "when. Without it, GitHub uses the current time" } }
   GHFileDeleteOptions:
     doc: "Optional values when you delete a file."
     operations: [repos/delete-file]
     required: [message, sha]
     values:
-      author: { doc: "Sets who wrote the change. Without it, GitHub uses the committer.", parts: { name: "the name", email: "the email address" } }
-      committer: { doc: "Sets who made the commit. Without it, GitHub uses the authenticated user.", parts: { name: "the name", email: "the email address" } }
+      author: { doc: "Sets who wrote the change. Without it, GitHub uses the committer.", optional: date, parts: { name: "the name", email: "the email address", "Instant date": "when. Without it, GitHub uses the current time" } }
+      committer: { doc: "Sets who made the commit. Without it, GitHub uses the authenticated user.", optional: date, parts: { name: "the name", email: "the email address", "Instant date": "when. Without it, GitHub uses the current time" } }
   GHReleaseCreateOptions:
     doc: "Optional values for a new release."
     operations: [repos/create-release]
@@ -2005,7 +2060,7 @@ collections:
     noun: repositories
     item: GHRepositorySummary
     list: { operation: repos/list-for-org, total: true, options: GHOrganizationRepositoryQuery }
-    create: { <<: *repository, operation: repos/create-in-org }
+    create: { <<: *repository, operation: repos/create-in-org, options: GHOrganizationRepositoryCreateOptions }
   GHLabels:
     doc: "The labels of one repository."
     noun: labels
@@ -2017,8 +2072,8 @@ collections:
     noun: labels
     item: GHLabel
     list: { operation: issues/list-labels-on-issue, total: true }
-    add: { operation: issues/add-labels, key: labels, param: names, value: "the names", doc: "Adds labels and keeps the ones already there. GitHub creates labels that do not exist." }
     remove: { operation: issues/remove-label, param: name, value: "the name", doc: "Removes one label." }
+    actions: { add: { operation: issues/add-labels, type: GHLabel, params: { "String... labels as names": "the names" }, returns: "all labels after the change", doc: "Adds labels and keeps the ones already there. GitHub creates labels that do not exist." } }
   GHIssueComments:
     doc: "The comments on one issue or pull request."
     noun: comments
@@ -2149,6 +2204,7 @@ omitted:
   GHOrganization.type: "Always the same."
   GHUserSummary.email: "Only in a full read."
   GHUserSummary.name: "The same."
+  GHRepositoryCreateOptions.team_id: "Only for a repository of an organization."
   use_squash_pr_title_as_default: "GitHub is closing it down in favor of squash_merge_commit_title."
   user_view_type: "Undocumented."
   watchers: "The same as stargazers_count. For watchers, use subscribers_count."

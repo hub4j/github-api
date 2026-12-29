@@ -75,9 +75,9 @@ public class GHDeploymentStatus extends GHReference implements GHSnapshot {
     }
 
     /**
-     * Gets the address where the deployed software runs.
+     * Gets the address where the deployed software runs. It is empty if there is none.
      *
-     * @return the address. It is empty if there is none, or null if GitHub did not send it
+     * @return the address, or null if GitHub did not send it
      */
     @CheckForNull
     public URI getEnvironmentUrl() {
@@ -95,9 +95,9 @@ public class GHDeploymentStatus extends GHReference implements GHSnapshot {
     }
 
     /**
-     * Gets the address of the log.
+     * Gets the address of the log. It is empty if there is none.
      *
-     * @return the address. It is empty if there is none, or null if GitHub did not send it
+     * @return the address, or null if GitHub did not send it
      */
     @CheckForNull
     public URI getLogUrl() {

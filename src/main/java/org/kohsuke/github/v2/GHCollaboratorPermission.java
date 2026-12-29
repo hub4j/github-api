@@ -25,7 +25,7 @@ public class GHCollaboratorPermission {
      */
     @CheckForNull
     public GHCollaborator getCollaborator() {
-        return GHReference.get(data.user(), value -> new GHCollaborator(root, value));
+        return GHReference.get(data.user(), value -> new GHCollaborator(root, null, value));
     }
 
     /**

@@ -91,7 +91,7 @@ public class GHRepositoryReference extends GHReference {
     /**
      * Gets the blobs, to create one. GitHub cannot list them. Sends no request.
      *
-     * @return the null
+     * @return the blobs
      */
     public GHBlobs blobs() {
         return new GHBlobs(endpoint().child("git", "blobs"));
@@ -858,7 +858,7 @@ public class GHRepositoryReference extends GHReference {
     /**
      * Gets the tag objects, to create one. GitHub cannot list them. Sends no request.
      *
-     * @return the null
+     * @return the tag objects
      */
     public GHTagObjects tagObjects() {
         return new GHTagObjects(endpoint().child("git", "tags"));
@@ -934,7 +934,7 @@ public class GHRepositoryReference extends GHReference {
     /**
      * Gets the trees, to create one. GitHub cannot list them. Sends no request.
      *
-     * @return the null
+     * @return the trees
      */
     public GHTrees trees() {
         return new GHTrees(endpoint().child("git", "trees"));

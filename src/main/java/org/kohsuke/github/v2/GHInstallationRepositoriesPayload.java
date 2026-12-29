@@ -83,13 +83,15 @@ public class GHInstallationRepositoriesPayload extends GHPayload {
     }
 
     /**
-     * Gets whether the app can access {@code all} repositories or {@code selected} ones.
+     * Gets whether the app can access all repositories.
      *
      * @return the selection, or null if GitHub did not send it
      */
     @CheckForNull
-    public String getRepositorySelection() {
-        return data.repositorySelection();
+    public GHRepositorySelection getRepositorySelection() {
+        return EnumUtils.getNullableEnumOrDefault(GHRepositorySelection.class,
+                data.repositorySelection(),
+                GHRepositorySelection.UNKNOWN);
     }
 
     /**

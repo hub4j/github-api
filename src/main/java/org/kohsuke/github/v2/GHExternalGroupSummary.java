@@ -13,13 +13,15 @@ import javax.annotation.CheckForNull;
  * The part of an external group that GitHub includes in lists. It does not say which organization it is for, so read
  * the rest with {@link GHOrganizationReference#externalGroup(long)}.
  */
-public class GHExternalGroupSummary extends GHReference implements GHSnapshot {
+public class GHExternalGroupSummary extends GHExternalGroupReference implements GHSnapshot {
 
     private final ExternalGroupSummaryRecord summary;
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    GHExternalGroupSummary(@JacksonInject GitHub root, ExternalGroupSummaryRecord summary) {
-        super(root, null);
+    GHExternalGroupSummary(@JacksonInject GitHub root,
+            @CheckForNull @JacksonInject GHEndpoint request,
+            ExternalGroupSummaryRecord summary) {
+        super(root, GHEndpoint.besideRequest(request, "external-group", summary.groupId()));
         this.summary = summary;
     }
 

@@ -10,16 +10,17 @@ import java.time.Instant;
 import javax.annotation.CheckForNull;
 
 /**
- * A variable of a repository for GitHub Actions. GitHub does not say in which repository it is. For the verbs, use
- * {@link GHRepositoryReference#variable(String)}.
+ * A variable of a repository for GitHub Actions.
  */
-public class GHRepositoryVariable extends GHReference implements GHSnapshot {
+public class GHRepositoryVariable extends GHRepositoryVariableReference implements GHSnapshot {
 
     private final RepositoryVariableRecord data;
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    GHRepositoryVariable(@JacksonInject GitHub root, RepositoryVariableRecord data) {
-        super(root, null);
+    GHRepositoryVariable(@JacksonInject GitHub root,
+            @CheckForNull @JacksonInject GHEndpoint request,
+            RepositoryVariableRecord data) {
+        super(root, GHEndpoint.besideRequest(request, "actions", "variables", data.name()));
         this.data = data;
     }
 

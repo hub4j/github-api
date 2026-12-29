@@ -84,6 +84,15 @@ public class GHBranchProtectionReference extends GHReference {
     }
 
     /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
+
+    /**
      * Gets the rules for reviews, to change them alone. Sends no request.
      *
      * @return the reference

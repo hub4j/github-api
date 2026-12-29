@@ -5,6 +5,8 @@ import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import org.kohsuke.github.v2.internal.records.TimelineEventRecord;
 
+import java.time.Instant;
+
 import javax.annotation.CheckForNull;
 
 /**
@@ -57,7 +59,7 @@ public class GHTimelineEvent extends GHTimelineItem {
      * @return the time, or null if GitHub did not send it
      */
     @CheckForNull
-    public String getCreatedAt() {
+    public Instant getCreatedAt() {
         return data.createdAt();
     }
 

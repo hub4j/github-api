@@ -61,6 +61,15 @@ public class GHBranchReference extends GHReference {
     }
 
     /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
+
+    /**
      * Gets the rules of rulesets that are active for a branch with this name. The branch does not have to exist. Sends
      * no request.
      *

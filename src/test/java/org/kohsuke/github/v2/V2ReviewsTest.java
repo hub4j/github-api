@@ -103,24 +103,34 @@ public class V2ReviewsTest extends V2TestBase {
                                 ",'dismissed_review':{'review_id':80,'state':'changes_requested',"
                                         + "'dismissal_message':'Old'}")
                         + "," + event("locked", ",'lock_reason':null") + ","
-                        + event("renamed", ",'rename':{'from':'a','to':'b'}") + "]");
+                        + event("renamed", ",'rename':{'from':'a','to':'b'}") + "," + event("new_kind", "") + "]");
         answers.put("GET /repos/o/r/issues/events", "[" + event("locked", ",'issue':" + ISSUE) + "]");
         answers.put("GET /repos/o/r/issues/events/70", event("labeled", ",'issue':" + ISSUE));
 
-        List<GHIssueEventSummary> events = repository.issue(5).events().items().toList();
-        assertThat(events.stream().map(GHIssueEventSummary::getEvent).toList(),
-                contains("labeled", "assigned", "review_requested", "review_dismissed", "locked", "renamed"));
-        assertThat(events.get(0).getLabelName(), is("bug"));
-        assertThat(events.get(0).getAssignee(), nullValue());
-        assertThat(events.get(1).getLabelName(), nullValue());
-        assertThat(events.get(1).getActor(), equalTo(events.get(1).getAssignee()));
-        assertThat(events.get(1).getAssigner().getLogin(), is("octocat"));
-        assertThat(events.get(2).getRequestedTeam().getSlug(), is("core"));
-        assertThat(events.get(3).getDismissedReviewState(), is(GHPullRequestReviewState.CHANGES_REQUESTED));
-        assertThat(events.get(3).getDismissedReviewId(), is(80L));
-        assertThat(events.get(5).getNewTitle(), is("b"));
+        List<GHIssueEvent> events = repository.issue(5).events().items().toList();
+        assertThat(events.stream().map(GHIssueEvent::getEvent).toList(),
+                contains("labeled",
+                        "assigned",
+                        "review_requested",
+                        "review_dismissed",
+                        "locked",
+                        "renamed",
+                        "new_kind"));
+        assertThat(((GHIssueLabelEvent) events.get(0)).getLabelName(), is("bug"));
+        assertThat(events.get(0).getIssue(), nullValue());
+        GHIssueAssignmentEvent assignment = (GHIssueAssignmentEvent) events.get(1);
+        assertThat(assignment.getActor(), equalTo(assignment.getAssignee()));
+        assertThat(assignment.getAssigner().getLogin(), is("octocat"));
+        assertThat(((GHIssueReviewRequestEvent) events.get(2)).getRequestedTeam().getSlug(), is("core"));
+        GHIssueReviewDismissalEvent dismissal = (GHIssueReviewDismissalEvent) events.get(3);
+        assertThat(dismissal.getDismissedReviewState(), is(GHPullRequestReviewState.CHANGES_REQUESTED));
+        assertThat(dismissal.getDismissedReviewId(), is(80L));
+        assertThat(events.get(4), instanceOf(GHIssueLockEvent.class));
+        assertThat(((GHIssueRenameEvent) events.get(5)).getNewTitle(), is("b"));
+        assertThat("later versions can have a type for it", events.get(6).getClass(), is(GHIssueEvent.class));
 
         GHIssueEvent event = events.get(0).read();
+        assertThat(event, instanceOf(GHIssueLabelEvent.class));
         assertThat(event, equalTo(repository.issueEvent(70)));
         assertThat(event.getIssue(), equalTo(repository.issue(5)));
         assertThat(repository.issueEvents().items().toList().get(0).getIssue().getNumber(), is(5));

@@ -65,4 +65,13 @@ public class GHReadmeReference extends GHReference {
     public <T> T readRaw(InputStreamFunction<T> reader) {
         return endpoint().readRaw("application/vnd.github.raw+json", reader);
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

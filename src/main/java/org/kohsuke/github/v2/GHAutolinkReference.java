@@ -50,4 +50,13 @@ public class GHAutolinkReference extends GHReference {
     public Optional<GHAutolink> readOptional() {
         return endpoint().readOptional(GHAutolink.class);
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

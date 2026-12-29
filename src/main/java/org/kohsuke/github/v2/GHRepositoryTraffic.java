@@ -90,4 +90,13 @@ public class GHRepositoryTraffic extends GHReference {
         return new GHRepositoryViewTraffic(endpoint().child("views")
                 .read(ViewTrafficRecord.class, GHOptions.fill(new GHTrafficOptions(), options)));
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

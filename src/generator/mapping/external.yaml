@@ -15,8 +15,8 @@ types:
     doc: "The part of an external group that GitHub includes in lists. It does not say which organization it is for, so read the rest with {@link GHOrganizationReference#externalGroup(long)}."
     schemas: [external-groups/groups]
     record: ExternalGroupSummaryRecord
-    reference: GHReference
-    address: "null"
+    reference: GHExternalGroupReference
+    address: "GHEndpoint.besideRequest(request, \"external-group\", {group_id})"
     fields:
       group_id: { name: getId, doc: "Gets the id of the group.", returns: "the id" }
       group_name: { name: getName, doc: "Gets the name of the group at the identity provider.", returns: "the name" }

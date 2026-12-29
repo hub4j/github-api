@@ -303,8 +303,8 @@ types:
       state: { doc: "Gets the state.", returns: "the state", enum: GHDeploymentState }
       description: { doc: "Gets the description.", returns: "the text" }
       environment: { doc: "Gets the environment.", returns: "the name" }
-      environment_url: { doc: "Gets the address where the deployed software runs.", returns: "the address. It is empty if there is none" }
-      log_url: { doc: "Gets the address of the log.", returns: "the address. It is empty if there is none" }
+      environment_url: { doc: "Gets the address where the deployed software runs. It is empty if there is none.", returns: "the address" }
+      log_url: { doc: "Gets the address of the log. It is empty if there is none.", returns: "the address" }
       creator: { doc: "Gets who reported it.", returns: "the user" }
       created_at: { doc: "Gets when it was reported.", returns: "the time" }
       updated_at: { doc: "Gets when it last changed.", returns: "the time" }
@@ -546,7 +546,7 @@ options:
     operations: [repos/merge]
     required: [base, head]
     values:
-      commit_message: { doc: "Sets the message of the merge commit. Without it, GitHub writes one.", param: message, value: "the message" }
+      commit_message: { name: message, doc: "Sets the message of the merge commit. Without it, GitHub writes one.", param: message, value: "the message" }
   GHCommitStatusCreateOptions:
     doc: "Optional values for a new commit status."
     operations: [repos/create-commit-status]
@@ -624,6 +624,7 @@ references:
       rules: { to: GHBranchRules, doc: "Gets the rules of rulesets that are active for a branch with this name. The branch does not have to exist.", endpoint: "endpoint().moved(\"branches/{}\", \"rules/branches/{}\")" }
   GHCommitReference:
     nouns:
+      files: { to: GHCommitFiles, doc: "Gets the files that the commit changed, up to 3,000. {@link GHCommit#getFiles()} has the first 300.", endpoint: "endpoint()" }
       branchesWhereHead: { to: GHBranchesWhereHead, doc: "Gets the branches that point to this commit." }
       pullRequests: { to: GHCommitPullRequests, doc: "Gets the pull requests that belong to this commit." }
       statuses: { to: GHCommitStatuses, doc: "Gets the statuses that services outside of GitHub reported." }
@@ -696,9 +697,11 @@ collections:
     create: { operation: git/create-commit, elsewhere: true, noun: a commit, type: GHGitCommit, options: GHCommitCreateOptions, doc: "Creates a commit. No branch has it until you move one: see {@link GHRefReference#update(String)}.", params: { message: "the message", tree: "the SHA of the tree with the files, see {@link GHRepositoryReference#trees()}" } }
   GHTrees:
     doc: "The trees of one repository. GitHub cannot list them."
+    noun: trees
     create: { operation: git/create-tree, noun: a tree, type: GHTree, options: GHTreeCreateOptions, doc: "Creates a tree. To put it on a branch, create a commit with it and move the branch." }
   GHBlobs:
     doc: "The blobs of one repository. GitHub cannot list them."
+    noun: blobs
     create: { operation: git/create-blob, noun: a blob, type: GHBlobSummary, params: { "byte[] content": "the content" }, sends: { encoding: '"base64"' } }
   GHTags:
     doc: "The tags of one repository. To create one, use {@link GHRefs#create(String, String)}."
@@ -707,7 +710,13 @@ collections:
     list: { operation: repos/list-tags, total: true }
   GHTagObjects:
     doc: "The tag objects of one repository. GitHub cannot list them."
+    noun: tag objects
     create: { operation: git/create-tag, noun: a tag object, type: GHTagObject, options: GHTagObjectCreateOptions, doc: "Creates the object of an annotated tag. The tag exists only after you create a reference to it: {@code refs().create(\"refs/tags/v1\", object.getSha())}.", params: { tag: "the name, for example {@code v1}", message: "the message", object: "the SHA of the object that the tag is for", "GHGitObjectType type": "the type of that object, which is a commit for most tags" } }
+  GHCommitFiles:
+    doc: "The files that one commit changed."
+    noun: files
+    item: GHCommitFile
+    list: { operation: repos/get-commit, within: { items: files }, total: false }
   GHCompareCommits:
     doc: "The commits of one comparison."
     noun: commits

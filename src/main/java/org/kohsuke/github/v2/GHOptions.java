@@ -3,12 +3,15 @@ package org.kohsuke.github.v2;
 import org.kohsuke.github.internal.EnumUtils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * Values for one kind of request. Options hold only data: they know neither the repository nor the connection, and they
@@ -46,6 +49,11 @@ public abstract class GHOptions<S extends GHOptions<S>> implements Consumer<S> {
     static <O extends GHOptions<O>> O fill(O options, Consumer<O> consumer) {
         consumer.accept(options);
         return options;
+    }
+
+    /** Writes several enums as one text with commas. */
+    static <E extends Enum<?>> String join(E[] values, Function<E, String> spelling) {
+        return Arrays.stream(values).map(spelling).collect(Collectors.joining(","));
     }
 
     /** Writes an enum the way GitHub writes state reasons: {@code not_planned}. */

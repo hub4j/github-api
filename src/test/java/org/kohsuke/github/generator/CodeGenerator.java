@@ -16,7 +16,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -31,6 +30,12 @@ final class CodeGenerator {
     /** Generates one data type and its record. */
     private final class Getters {
 
+        /** The type in the record, the type that the getter returns, and the code between them. */
+        private record Conversion(
+            String stored,
+            String result,
+            String expression) {
+        }
         /** An expression, and whether it is a list. */
         private record Expression(
             String expression,
@@ -38,6 +43,10 @@ final class CodeGenerator {
         }
         private final String name;
         private final Map<String, String> nested = new TreeMap<>();
+        /** What a call of a static method of GHReference needs. A reference inherits those. */
+        private final String prefix;
+        /** The client, as the first argument of a constructor. */
+        private final String root;
         private final Map<String, String> source = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         /** What comes before the fields: the formatter puts enums and static methods first. */
         private String statics = "";
@@ -46,9 +55,11 @@ final class CodeGenerator {
 
         private final List<String> components = new ArrayList<>();
 
-        Getters(String name, Mapping.Type type) throws IOException {
+        Getters(String name, Mapping.Type type) {
             this.name = name;
             this.type = type;
+            this.prefix = type.isPart() ? "GHReference." : "";
+            this.root = type.isPart() ? "root, " : "root(), ";
             this.variable = name.endsWith("Summary") ? "summary" : "data";
             List<Map<String, JsonNode>> schemas = openApi.schemas(type);
             if (type.summary() != null) {
@@ -76,8 +87,7 @@ final class CodeGenerator {
         }
 
         /** Adds the getters of a field and returns its record component. */
-        private String add(String key, Mapping.Field field, JsonNode schema, Expression path, boolean override)
-                throws IOException {
+        private String add(String key, Mapping.Field field, JsonNode schema, Expression path, boolean override) {
             if (!"map".equals(field.type())
                     && (schema.path("additionalProperties").isObject() || JSON.equals(field.type()))) {
                 return addOpen(key, field, path.expression());
@@ -97,7 +107,6 @@ final class CodeGenerator {
                         field,
                         item,
                         new Expression(path.expression(), list || path.list()),
-                        list,
                         override);
             }
             // the mapper expects names such as created_at
@@ -161,7 +170,7 @@ final class CodeGenerator {
                             + "return EnumUtils.getNullableEnumOrDefault(Action.class, getActionName(), Action.UNKNOWN);\n}\n");
         }
 
-        private String addNested(Mapping.Field field, JsonNode schema, Expression path) throws IOException {
+        private String addNested(Mapping.Field field, JsonNode schema, Expression path) {
             String record = type.record() + "." + field.record();
             Map<String, JsonNode> schemas = OpenApi.toMap(schema.path("properties"));
             check(field.fields(), List.of(schemas));
@@ -170,8 +179,8 @@ final class CodeGenerator {
             }
             List<String> parts = new ArrayList<>();
             for (Map.Entry<String, Mapping.Field> child : field.fields().entrySet()) {
-                String step = (isReference() ? "" : "GHReference.") + (path.list() ? "map(" : "get(")
-                        + path.expression() + ", " + record + "::" + component(child.getKey(), child.getValue()) + ")";
+                String step = prefix + (path.list() ? "map(" : "get(") + path.expression() + ", " + record + "::"
+                        + component(child.getKey(), child.getValue()) + ")";
                 parts.add(add(child.getKey(),
                         child.getValue(),
                         schemas.get(child.getKey()),
@@ -188,10 +197,9 @@ final class CodeGenerator {
         }
 
         /** Adds an object whose keys are data, or one whose shape depends on something else. */
-        private String addOpen(String key, Mapping.Field field, String expression) throws IOException {
+        private String addOpen(String key, Mapping.Field field, String expression) {
             boolean json = JSON.equals(field.type());
-            String prefix = isReference() ? "" : "GHReference.";
-            String client = json || !needsClient(type(field.type())) ? "" : isReference() ? "root(), " : "root, ";
+            String client = json || !needsClient(type(field.type())) ? "" : root;
             String getter = getterName(key, field, "Map");
             source.put(getter,
                     javadoc(field.doc(), "@return " + field.returnText()) + "@CheckForNull\npublic "
@@ -217,64 +225,20 @@ final class CodeGenerator {
             });
         }
 
-        private String addValue(String key,
-                Mapping.Field field,
-                JsonNode schema,
-                Expression path,
-                boolean ownList,
-                boolean override) throws IOException {
-            String stored = scalar(key, schema);
-            String result = stored;
-            String expression = path.expression();
-            String target = field.type() == null ? referenced(schema) : field.type();
-            String prefix = isReference() ? "" : "GHReference.";
-            if (field.enumName() != null) {
-                checkEnum(name, field.enumName(), enumSpec(name, field.enumName()), enumValues(schema));
-                result = field.enumName();
-                expression = constants(expression, prefix + (path.list() ? "map(" : "get("), enumValues(schema));
-                String convert = "EnumUtils.getNullableEnumOrDefault(" + result + ".class, @, " + result + ".UNKNOWN)";
-                expression = path.list()
-                        ? prefix + "map(" + expression + ", value -> " + convert.replace("@", "value") + ")"
-                        : convert.replace("@", expression);
-            } else if (target != null && mapping.types().containsKey(target)) {
-                Mapping.Type other = type(target);
-                stored = other.record();
-                result = target;
-                String client = isReference() ? "root(), " : "root, ";
-                expression = prefix + (path.list() ? "map(" : "get(") + expression + ", value -> new " + result + "("
-                        + (needsClient(other) ? client : "") + "value))";
-            } else if ("bytes".equals(target)) {
-                result = "byte[]";
-                expression = prefix + "decode(" + variable + ".encoding(), " + expression + ")";
-            } else if ("Boolean".equals(target) && "String".equals(stored)) {
-                result = target;
-                expression = prefix + "get(" + expression + ", \"1\"::equals)";
-            } else if ("map".equals(target)) {
-                stored = "Map<String, String>";
-                result = stored;
-            } else if (Set.of("Instant", "Long").contains(String.valueOf(target))) {
-                stored = target;
-                result = target;
-            } else if (target != null && !Set.of("String", "URI").contains(target)) {
-                throw problem(name, key + " has unknown type " + target);
-            } else if (field.doc() != null && target == null && key.endsWith("_url") && !schema.has("format")) {
-                throw problem(name, key + " has no format, so it needs type URI or String");
-            } else if (!path.list()
-                    && (target == null ? schema.path("format").asText().equals("uri") : target.equals("URI"))) {
-                result = "URI";
-                expression = prefix + "parseUri(" + expression + ")";
-            } else if (stored == null) {
-                throw problem(name, key + " needs a type or a record");
+        private String addValue(String key, Mapping.Field field, JsonNode schema, Expression path, boolean override) {
+            Conversion value = convert(key, field, schema, path);
+            if (field.returns() != null && field.returns().contains(". ")) {
+                throw problem(name, "the text about null has to fit behind this: " + field.returns());
             }
             if (field.doc() != null) {
-                String getter = getterName(key, field, path.list() ? "List" : result);
+                String getter = getterName(key, field, path.list() ? "List" : value.result());
                 source.put(getter,
                         javadoc(field.doc(), "@return " + field.returnText()) + "@CheckForNull\n"
                                 + (override ? "@Override\n" : "") + "public "
-                                + (path.list() ? "List<" + result + ">" : result) + " " + getter + "() {\nreturn "
-                                + expression + ";\n}\n");
+                                + (path.list() ? "List<" + value.result() + ">" : value.result()) + " " + getter
+                                + "() {\nreturn " + value.expression() + ";\n}\n");
             }
-            return stored;
+            return value.stored();
         }
 
         /** Adds an object whose fields are beside the others, and the getter for it. */
@@ -303,6 +267,75 @@ final class CodeGenerator {
             }
         }
 
+        /** Checks that a field without a type of its own has one in GitHub's description. */
+        private void checkFormat(String key, Mapping.Field field, JsonNode schema, String stored) {
+            if (field.doc() != null && key.endsWith("_url") && !schema.has("format")) {
+                throw problem(name, key + " has no format, so it needs type URI or String");
+            }
+            if (field.doc() != null && key.endsWith("_at") && "String".equals(stored)) {
+                throw problem(name, key + " has no format, so it needs type Instant or String");
+            }
+        }
+
+        private Conversion convert(String key, Mapping.Field field, JsonNode schema, Expression path) {
+            String expression = path.expression();
+            String stored = scalar(key, schema);
+            if (field.enumName() != null) {
+                return convertEnum(stored, field.enumName(), schema, path);
+            }
+            String target = field.type() == null ? referenced(schema) : field.type();
+            if (target == null) {
+                checkFormat(key, field, schema, stored);
+                target = schema.path("format").asText().equals("uri") ? "URI" : "String";
+            }
+            if (mapping.types().containsKey(target)) {
+                return convertObject(target, path);
+            }
+            return switch (target) {
+                case "bytes" -> new Conversion(stored,
+                        "byte[]",
+                        prefix + "decode(" + variable + ".encoding(), " + expression + ")");
+                case "Boolean" -> {
+                    if (!"String".equals(stored)) {
+                        throw problem(name, key + " is no text, so it cannot have the type Boolean");
+                    }
+                    yield new Conversion(stored, target, prefix + "get(" + expression + ", \"1\"::equals)");
+                }
+                case "Instant", "Long" -> new Conversion(target, target, expression);
+                case "map" -> new Conversion("Map<String, String>", "Map<String, String>", expression);
+                case "String", "URI" -> {
+                    if (stored == null) {
+                        throw problem(name, key + " needs a type or a record");
+                    }
+                    yield target.equals("URI") && !path.list()
+                            ? new Conversion(stored, target, prefix + "parseUri(" + expression + ")")
+                            : new Conversion(stored, stored, expression);
+                }
+                default -> throw problem(name, key + " has unknown type " + target);
+            };
+        }
+
+        private Conversion convertEnum(String stored, String type, JsonNode schema, Expression path) {
+            Set<String> values = enumValues(schema);
+            checkEnum(name, type, enumSpec(name, type), values);
+            String expression = constants(path.expression(), prefix + (path.list() ? "map(" : "get("), values);
+            String constant = "EnumUtils.getNullableEnumOrDefault(" + type + ".class, "
+                    + (path.list() ? "value" : expression) + ", " + type + ".UNKNOWN)";
+            return new Conversion(stored,
+                    type,
+                    path.list() ? prefix + "map(" + expression + ", value -> " + constant + ")" : constant);
+        }
+
+        private Conversion convertObject(String target, Expression path) {
+            Mapping.Type other = type(target);
+            // the object inside another one can belong elsewhere, so the request does not say where it is
+            String client = needsClient(other) ? root + (isPlacedByRequest(other) ? "null, " : "") : "";
+            return new Conversion(other.record(),
+                    target,
+                    prefix + (path.list() ? "map(" : "get(") + path.expression() + ", value -> new " + target + "("
+                            + client + "value))");
+        }
+
         /** Tells whether another type wraps this one and gives it an address. */
         private boolean isPlaced() {
             return mapping.types()
@@ -310,10 +343,6 @@ final class CodeGenerator {
                     .stream()
                     .flatMap(other -> other.wraps().values().stream())
                     .anyMatch(wrapped -> name.equals(wrapped.type()) && wrapped.address() != null);
-        }
-
-        private boolean isReference() {
-            return !type.isPart();
         }
 
         private String scalar(String key, JsonNode schema) {
@@ -358,6 +387,7 @@ final class CodeGenerator {
         String classSource() {
             boolean part = type.isPart();
             boolean root = needsClient(type);
+            boolean request = isPlacedByRequest(type);
             String parent = part ? "" : " extends " + (type.summary() == null ? type.reference() : type.summary());
             String interfaces = part || type.summary() != null
                     ? ""
@@ -373,9 +403,14 @@ final class CodeGenerator {
                 body.append("\n" + name + "(" + (root ? "GitHub root, " : "") + type.record() + " " + variable + ") {\n"
                         + (root ? "this.root = root;\n" : ""));
             } else {
-                body.append("\n@JsonCreator(mode = JsonCreator.Mode.DELEGATING)\n" + name
-                        + "(@JacksonInject GitHub root, " + type.record() + " " + variable + ") {\nsuper(root, "
-                        + (type.summary() == null ? address(type.address()) : variable + ".summary()") + ");\n");
+                body.append(
+                        "\n@JsonCreator(mode = JsonCreator.Mode.DELEGATING)\n" + name + "(@JacksonInject GitHub root, "
+                                + (request ? "@CheckForNull @JacksonInject GHEndpoint request, " : "") + type.record()
+                                + " " + variable + ") {\nsuper(root, "
+                                + (type.summary() == null
+                                        ? address(type.address())
+                                        : (request ? "request, " : "") + variable + ".summary()")
+                                + ");\n");
             }
             body.append("this." + variable + " = " + variable + ";\n}\n\n");
             if (isPlaced()) {
@@ -408,6 +443,253 @@ final class CodeGenerator {
             return "/** " + doc + " */\n" + row + "public record " + type.record() + "(" + String.join(", ", components)
                     + ") {\n" + constructor(type.record(), components) + (nested.isEmpty() ? "" : "\n") + secret()
                     + String.join("\n", nested.values()) + "}\n";
+        }
+    }
+
+    /** Generates the methods of one class of options. */
+    private final class Setters {
+
+        /** What the caller gives, and what to send for it. */
+        private record Argument(
+            String type,
+            String expression) {
+        }
+        private final Map<String, String> methods = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        private final String name;
+        private final Mapping.Options options;
+
+        Setters(String name, Mapping.Options options) {
+            this.name = name;
+            this.options = options;
+            for (Map.Entry<String, Mapping.Value> entry : options.values().entrySet()) {
+                add(entry.getKey(), entry.getValue());
+            }
+        }
+
+        private void add(String key, Mapping.Value value) {
+            JsonNode schema = null;
+            for (String operation : options.operations()) {
+                schema = values(options, operation).get(key);
+                if (schema == null) {
+                    throw problem(name, operation + " has no value " + key);
+                }
+            }
+            String method = value.name() == null ? camel(key.substring(key.indexOf('.') + 1)) : value.name();
+            value.more().forEach((other, spec) -> addObject(other, key, spec));
+            if (value.options() != null) {
+                checkNested(key, value);
+            }
+            if (value.map() || !value.parts().isEmpty()) {
+                addObject(method, key, value);
+            } else if (value.options() != null) {
+                addNested(method, key, value);
+            } else {
+                addValue(method, key, value, schema);
+            }
+        }
+
+        /** Adds an entry to an object. The caller chooses the key. */
+        private void addEntry(String method, String key, Mapping.Value value) {
+            if (!value.parts().containsKey("key")) {
+                throw problem(name, key + " needs a text for key");
+            }
+            String chosen = value.param() == null ? "key" : value.param();
+            List<VerbGenerator.Param> params = new ArrayList<>();
+            Map<String, String> entries = new LinkedHashMap<>();
+            value.parts().forEach((part, text) -> {
+                params.add(VerbGenerator.Param.of(part.equals("key") ? chosen : part, text));
+                entries.put(part, part);
+            });
+            entries.remove("key");
+            String start = "(\"" + key + "\", " + chosen;
+            if (entries.isEmpty()) {
+                setter(method, params, "clearIn" + start + ")", value.doc());
+            } else {
+                setter(method,
+                        params,
+                        "putInto" + start + ", " + (entries.containsKey("value") ? "value" : mapOf(entries)) + ")",
+                        value.doc());
+            }
+        }
+
+        /** Adds a method for an object that has only options. GitHub can require some, and those have defaults. */
+        private void addNested(String method, String key, Mapping.Value value) {
+            VerbGenerator.Param inner = VerbGenerator.consumer(value.options(), "options", "the settings");
+            setter(method,
+                    List.of(inner),
+                    "put(\"" + key + "\", " + VerbGenerator.fill(value.options(), "options")
+                            + (value.defaults().isEmpty()
+                                    ? ".snapshot()"
+                                    : ".snapshotWith(" + mapOf(new TreeMap<>(value.defaults())) + ")")
+                            + ")",
+                    value.doc());
+        }
+
+        /**
+         * Adds a method that takes the parts of an object as parameters. There is a second one for the optional part,
+         * or for the options of the object.
+         */
+        private void addObject(String method, String key, Mapping.Value value) {
+            if (value.map()) {
+                addEntry(method, key, value);
+                return;
+            }
+            String start = (value.append() ? "add" : "put") + "(\"" + key + "\", ";
+            List<VerbGenerator.Param> parts = VerbGenerator.params(value.parts());
+            setter(method, parts, start + object(key, value, parts) + ")", value.doc());
+            if (value.optional() != null) {
+                List<VerbGenerator.Param> fewer = parts.stream()
+                        .filter(part -> !part.json().equals(value.optional()))
+                        .toList();
+                setter(method, fewer, start + object(key, value, fewer) + ")", value.doc());
+            }
+            if (value.options() != null) {
+                VerbGenerator.Param inner = VerbGenerator.consumer(value.options(), "options", "the optional values");
+                setter(method,
+                        Stream.concat(parts.stream(), Stream.of(inner)).toList(),
+                        start + VerbGenerator.values(value.options(), "options", puts(key, value, parts))
+                                + ".snapshot())",
+                        value.doc());
+            }
+        }
+
+        private void addValue(String method, String key, Mapping.Value value, JsonNode schema) {
+            if (key.contains(".") && value.clear() != null) {
+                throw problem(name, key + " is inside an object, so clear cannot remove it");
+            }
+            String param = value.param() == null ? method : value.param();
+            Argument argument = value.enumName() == null
+                    ? argument(key, value, schema, param)
+                    : enumArgument(key, value, param);
+            setter(method,
+                    List.of(new VerbGenerator.Param(argument.type(), param, value.value())),
+                    put(key, value.expression() == null ? argument.expression() : value.expression()),
+                    value.doc());
+            if (value.clear() != null) {
+                setter("clear" + capitalize(method), List.of(), "clear(\"" + key + "\")", value.clear());
+            }
+        }
+
+        private Argument argument(String key, Mapping.Value value, JsonNode schema, String param) {
+            if (value.type() != null) {
+                return new Argument(value.type(), param);
+            }
+            if (value.csv()) {
+                return new Argument("String...", "String.join(\",\", " + param + ")");
+            }
+            boolean large = schema.path("format").asText().equals("int64") || key.endsWith("_id");
+            return switch (schema.path("type").asText()) {
+                case "array" -> schema.at("/items/type").asText().equals("integer")
+                        ? new Argument("long...", "LongStream.of(" + param + ").boxed().toList()")
+                        : new Argument("String...", "List.of(" + param + ")");
+                case "boolean" -> new Argument("boolean", param);
+                case "integer" -> new Argument(large ? "long" : "int", param);
+                case "string" -> schema.path("format").asText().equals("date-time")
+                        ? new Argument("Instant", "GitHubClient.printInstant(" + param + ")")
+                        : new Argument("String", param);
+                default -> throw problem(name, key + " needs a type");
+            };
+        }
+
+        /** Checks that options fit the object that they go into. */
+        private void checkNested(String key, Mapping.Value value) {
+            Mapping.Options inner = mapping.options().get(value.options());
+            if (inner == null) {
+                throw problem(name, "the mapping has no options " + value.options());
+            }
+            for (String operation : options.operations()) {
+                Set<String> allowed = openApi.values(operation, pathOf(key)).keySet();
+                if (!allowed.containsAll(inner.values().keySet())) {
+                    throw problem(name, key + " has only " + allowed + ", which does not fit " + value.options());
+                }
+                Set<String> required = openApi.required(operation, pathOf(key));
+                if (!value.parts().isEmpty()) {
+                    Set<String> parts = VerbGenerator.names(VerbGenerator.params(value.parts()));
+                    if (!allowed.containsAll(parts) || !parts.containsAll(required)) {
+                        throw problem(name,
+                                key + " takes " + allowed + " and requires " + required + ", which does not fit "
+                                        + parts);
+                    }
+                } else if (!value.defaults().keySet().equals(required)) {
+                    throw problem(name, key + " requires " + required + ", so it needs a default for each");
+                }
+            }
+        }
+
+        private void checkOptionEnum(String type, Set<String> values) {
+            Mapping.EnumSpec own = options.enums().get(type);
+            checkEnum(name, type, own == null ? enumSpec(name, type) : own, values);
+            Set<String> constants = values.stream().map(CodeGenerator::constant).collect(Collectors.toSet());
+            if (own != null && !constants.containsAll(own.values().keySet())) {
+                throw problem(name, type + " has values that GitHub does not accept: it accepts " + values);
+            }
+        }
+
+        private Argument enumArgument(String key, Mapping.Value value, String param) {
+            String type = value.enumName();
+            if (value.csv()) {
+                // GitHub describes the parts of a text with commas in words only
+                Set<String> values = options.enums()
+                        .get(type)
+                        .values()
+                        .keySet()
+                        .stream()
+                        .map(constant -> constant.toLowerCase(Locale.ROOT))
+                        .collect(Collectors.toSet());
+                return new Argument(type + "...",
+                        "join(" + param + ", value -> " + spelling(type, values, "", "value") + ")");
+            }
+            Set<String> values = Set.of();
+            for (String operation : options.operations()) {
+                values = enumValues(values(options, operation).get(key));
+                if (!values.containsAll(value.mistakes())) {
+                    throw problem(name, key + " accepts only " + values + ", so remove the mistakes from the mapping");
+                }
+                values.removeAll(value.mistakes());
+                checkOptionEnum(type, values);
+            }
+            return new Argument(type, spelling(type, values, "", param));
+        }
+
+        /** Writes an object. Only RequestValues knows how GitHub spells an enum, and Map.of cannot hold null. */
+        private String object(String key, Mapping.Value value, List<VerbGenerator.Param> parts) {
+            if (!value.nulls().isEmpty() || parts.stream().anyMatch(part -> mapping.enums().containsKey(part.type()))) {
+                return VerbGenerator.values(null, null, puts(key, value, parts)) + ".snapshot()";
+            }
+            Map<String, String> entries = new LinkedHashMap<>();
+            parts.forEach(part -> entries.put(part.json(), partExpression(key, part)));
+            entries.putAll(new TreeMap<>(value.sends()));
+            return mapOf(entries);
+        }
+
+        /** Writes one part of an object. The operation decides how to spell an enum. */
+        private String partExpression(String key, VerbGenerator.Param part) {
+            if (!mapping.enums().containsKey(part.type())) {
+                return part.type().equals("Instant") ? "GitHubClient.printInstant(" + part.java() + ")" : part.java();
+            }
+            return enumParameter(name,
+                    part.type(),
+                    part.java(),
+                    openApi.values(options.operations().get(0), pathOf(key)).get(part.json()));
+        }
+
+        private List<String> pathOf(String key) {
+            return Stream.concat(options.path().stream(), Stream.of(key)).toList();
+        }
+
+        private String puts(String key, Mapping.Value value, List<VerbGenerator.Param> parts) {
+            return parts.stream().map(part -> part.put(partExpression(key, part))).collect(Collectors.joining())
+                    + VerbGenerator.sends(value.sends()) + VerbGenerator.nulls(value.nulls());
+        }
+
+        private void setter(String method, List<VerbGenerator.Param> params, String expression, String doc) {
+            VerbGenerator.addMethod(methods,
+                    name,
+                    method,
+                    params,
+                    "return " + expression + ";",
+                    doc,
+                    "@return these options");
         }
     }
 
@@ -558,6 +840,13 @@ final class CodeGenerator {
         return names.containsKey(name.replaceFirst("\\$.*", ""));
     }
 
+    private static String mapOf(Map<String, String> entries) {
+        return "Map.of(" + entries.entrySet()
+                .stream()
+                .map(entry -> "\"" + entry.getKey() + "\", " + entry.getValue())
+                .collect(Collectors.joining(", ")) + ")";
+    }
+
     private static void omit(String omitted, Map<String, Set<String>> missing) {
         Pattern pattern = Pattern.compile(omitted.replace(".", "\\.").replace("*", ".*"));
         boolean used = false;
@@ -600,21 +889,21 @@ final class CodeGenerator {
     /**
      * Says how to send an enum: GHOptions writes {@code long-running} unless told otherwise. A few enums follow no
      * rule, such as one with {@code reactions-+1} and {@code reactions-thinking_face}, or {@code 2fa_disabled}. Those
-     * need a text for each exception.
+     * need a text for each exception. Outside of options, the methods for it need a prefix.
      */
-    private static String spelling(String type, Set<String> values) {
+    private static String spelling(String type, Set<String> values, String prefix, String variable) {
         if (values.stream().allMatch(value -> value.equals(value.toUpperCase(Locale.ROOT)))) {
-            return "toUpperCase(@)";
+            return prefix + "toUpperCase(" + variable + ")";
         }
         boolean snake = values.stream().noneMatch(value -> value.contains("-"))
                 && values.stream().anyMatch(value -> value.contains("_"));
         char separator = snake ? '_' : '-';
         String exceptions = new TreeSet<>(values).stream()
                 .filter(value -> !constant(value).toLowerCase(Locale.ROOT).replace('_', separator).equals(value))
-                .map(value -> "@ == " + type + "." + constant(value) + " ? \"" + value + "\" : ")
+                .map(value -> variable + " == " + type + "." + constant(value) + " ? \"" + value + "\" : ")
                 .collect(Collectors.joining());
         // not a switch, because javac adds a class for a switch on an enum
-        return exceptions + (snake ? "toSnakeCase(@)" : "@");
+        return exceptions + (snake ? prefix + "toSnakeCase(" + variable + ")" : variable);
     }
 
     static String camel(String name) {
@@ -641,6 +930,7 @@ final class CodeGenerator {
                 ? "can" + capitalize(name.replaceFirst("Can(?=[A-Z])", ""))
                 : "is" + capitalize(name);
     }
+
     static String javadoc(String text, String... tags) {
         return "/**\n * " + text + "\n" + (tags.length == 0 ? "" : " *\n")
                 + Pattern.compile("^", Pattern.MULTILINE)
@@ -649,7 +939,6 @@ final class CodeGenerator {
                         .replaceFirst("^ \\* $", "")
                 + (tags.length == 0 ? "" : "\n") + " */\n";
     }
-
     /** Finds where a generated file goes, from its package. */
     static Path path(Map.Entry<String, String> file) {
         String below = packageOf(file.getValue()).substring(PACKAGE.length())
@@ -701,211 +990,12 @@ final class CodeGenerator {
         }
     }
 
-    /**
-     * Generates an option that takes the parts of an object as parameters. It has a second method for the optional
-     * part, or for the options of the object.
-     */
-    private void addObject(Map<String, String> methods,
-            String type,
-            Mapping.Options options,
-            String method,
-            String key,
-            Mapping.Value value) {
-        List<VerbGenerator.Param> all = VerbGenerator.params(value.parts());
-        List<VerbGenerator.Param> fewer = all.stream().filter(part -> !part.json().equals(value.optional())).toList();
-        Function<List<VerbGenerator.Param>, String> puts = parts -> parts.stream()
-                .map(p -> p.put(partExpression(type, options, key, p)))
-                .collect(Collectors.joining()) + VerbGenerator.sends(value.sends()) + VerbGenerator.nulls(value.nulls())
-                + ".snapshot()";
-        String send = "return " + (value.append() ? "add" : "put") + "(\"" + key + "\", ";
-        String inner = value.options();
-        if (inner != null) {
-            Stream<String> tags = all.stream().map(p -> VerbGenerator.param(p.java(), p.doc()));
-            methods.put(method + "(options)",
-                    javadoc(value.doc(),
-                            Stream.concat(tags,
-                                    Stream.of(
-                                            "@param options\n           the optional values, as a lambda or as {@link "
-                                                    + inner + "}",
-                                            "@return these options"))
-                                    .toArray(String[]::new))
-                            + "public " + type + " " + method + "("
-                            + all.stream().map(p -> p.declaration() + ", ").collect(Collectors.joining()) + "Consumer<"
-                            + inner + "> options) {\n" + send + "RequestValues.copyOf(GHOptions.fill(new " + inner
-                            + "(), options))" + puts.apply(all) + ");\n}\n");
-        }
-        for (List<VerbGenerator.Param> parts : Set.copyOf(List.of(all, fewer))) {
-            // only RequestValues knows how GitHub spells an enum, and a map from Map.of cannot hold null
-            Stream<String> entries = Stream.concat(
-                    parts.stream().map(p -> "\"" + p.json() + "\", " + partExpression(type, options, key, p)),
-                    new TreeMap<>(value.sends()).entrySet()
-                            .stream()
-                            .map(e -> "\"" + e.getKey() + "\", " + e.getValue()));
-            String object = !value.nulls().isEmpty()
-                    || parts.stream().anyMatch(part -> mapping.enums().containsKey(part.type()))
-                            ? "new RequestValues()" + puts.apply(parts)
-                            : "Map.of(" + entries.collect(Collectors.joining(", ")) + ")";
-            Stream<String> tags = parts.stream().map(p -> VerbGenerator.param(p.java(), p.doc()));
-            methods.put(method + "(" + parts.size() + ")",
-                    javadoc(value.doc(), Stream.concat(tags, Stream.of("@return these options")).toArray(String[]::new))
-                            + "public " + type + " " + method + "("
-                            + parts.stream().map(VerbGenerator.Param::declaration).collect(Collectors.joining(", "))
-                            + ") {\n" + send + object + ");\n}\n");
-        }
-    }
-
-    private void addOption(Map<String, String> methods,
-            String owner,
-            Mapping.Options options,
-            String key,
-            Mapping.Value value) throws IOException {
-        JsonNode schema = null;
-        Set<String> enumValues = Set.of();
-        for (String operation : options.operations()) {
-            schema = values(options, operation).get(key);
-            if (schema == null) {
-                throw problem(owner, operation + " has no value " + key);
-            }
-            if (value.enumName() != null) {
-                enumValues = enumValues(schema);
-                if (!enumValues.containsAll(value.mistakes())) {
-                    throw problem(owner,
-                            key + " accepts only " + enumValues + ", so remove the mistakes from the mapping");
-                }
-                enumValues.removeAll(value.mistakes());
-                checkOptionEnum(owner, options, value.enumName(), enumValues);
-            }
-        }
-        if (key.contains(".") && value.clear() != null) {
-            throw problem(owner, key + " is inside an object, so clear cannot remove it");
-        }
-        String method = value.name() == null ? camel(key.substring(key.indexOf('.') + 1)) : value.name();
-        value.more().forEach((name, other) -> addParts(methods, owner, options, name, key, other));
-        if (value.options() != null) {
-            checkNested(owner, options, key, value);
-        }
-        if (value.append() || value.map() || !value.parts().isEmpty()) {
-            addParts(methods, owner, options, method, key, value);
-            return;
-        }
-        if (value.options() != null) {
-            String inner = value.options();
-            String defaults = value.defaults().isEmpty()
-                    ? "snapshot()"
-                    : "snapshotWith(Map.of(" + new TreeMap<>(value.defaults()).entrySet()
-                            .stream()
-                            .map(e -> "\"" + e.getKey() + "\", " + e.getValue())
-                            .collect(Collectors.joining(", ")) + "))";
-            methods.put(method,
-                    javadoc(value.doc(),
-                            "@param options\n           the settings, as a lambda or as {@link " + inner + "}",
-                            "@return these options") + "public " + owner + " " + method + "(Consumer<" + inner
-                            + "> options) {\nreturn put(\"" + key + "\", GHOptions.fill(new " + inner + "(), options)."
-                            + defaults + ");\n}\n");
-            return;
-        }
-        String param = value.param() == null ? method : value.param();
-        String type;
-        String expression = param;
-        if (value.enumName() != null) {
-            type = value.enumName();
-            expression = spelling(type, enumValues).replace("@", param);
-        } else if (value.type() != null) {
-            type = value.type();
-        } else if (value.csv()) {
-            type = "String...";
-            expression = "String.join(\",\", " + param + ")";
-        } else if (schema.at("/items/type").asText().equals("integer")) {
-            type = "long...";
-            expression = "LongStream.of(" + param + ").boxed().toList()";
-        } else if (schema.path("type").asText().equals("array")) {
-            type = "String...";
-            expression = "List.of(" + param + ")";
-        } else if (schema.path("format").asText().equals("date-time")) {
-            type = "Instant";
-            expression = "GitHubClient.printInstant(" + param + ")";
-        } else {
-            type = switch (schema.path("type").asText()) {
-                case "boolean" -> "boolean";
-                case "integer" ->
-                    key.endsWith("_id") || schema.path("format").asText().equals("int64") ? "long" : "int";
-                case "string" -> "String";
-                default -> throw problem(owner, key + " needs a type");
-            };
-        }
-        if (value.expression() != null) {
-            expression = value.expression();
-        }
-        String returns = "@return these options";
-        methods.put(method,
-                javadoc(value.doc(), "@param " + param + "\n           " + value.value(), returns) + "public " + owner
-                        + " " + method + "(" + type + " " + param + ") {\nreturn " + put(key, expression) + ";\n}\n");
-        if (value.clear() != null) {
-            String clear = "clear" + capitalize(method);
-            methods.put(clear,
-                    javadoc(value.clear(), returns) + "public " + owner + " " + clear + "() {\nreturn clear(\"" + key
-                            + "\");\n}\n");
-        }
-    }
-
-    /** Generates an option that is an object. The caller gives its parts, and also its key in a map. */
-    private void addParts(Map<String, String> methods,
-            String owner,
-            Mapping.Options options,
-            String method,
-            String key,
-            Mapping.Value value) {
-        if (value.map()) {
-            methods.put(method, mapOption(owner, method, key, value));
-        } else {
-            addObject(methods, owner, options, method, key, value);
-        }
-    }
-
     /** Checks that an enum has a constant for every value that GitHub documents. */
     private void checkEnum(String owner, String name, Mapping.EnumSpec spec, Set<String> values) {
         for (String value : values) {
             if (!spec.values().containsKey(constant(value))) {
                 throw problem(owner, name + " has no value for " + value);
             }
-        }
-    }
-
-    /** Checks that options fit the object that they go into. */
-    private void checkNested(String owner, Mapping.Options options, String key, Mapping.Value value) {
-        Mapping.Options inner = mapping.options().get(value.options());
-        if (inner == null) {
-            throw problem(owner, "the mapping has no options " + value.options());
-        }
-        List<String> path = Stream.concat(options.path().stream(), Stream.of(key)).toList();
-        for (String operation : options.operations()) {
-            Set<String> allowed = openApi.values(operation, path).keySet();
-            if (!allowed.containsAll(inner.values().keySet())) {
-                throw problem(owner, key + " has only " + allowed + ", which does not fit " + value.options());
-            }
-            Set<String> required = openApi.required(operation, path);
-            if (!value.parts().isEmpty()) {
-                Set<String> parts = VerbGenerator.params(value.parts())
-                        .stream()
-                        .map(VerbGenerator.Param::json)
-                        .collect(Collectors.toSet());
-                if (!allowed.containsAll(parts) || !parts.containsAll(required)) {
-                    throw problem(owner,
-                            key + " takes " + allowed + " and requires " + required + ", which does not fit " + parts);
-                }
-            } else if (!value.defaults().keySet().equals(required)) {
-                throw problem(owner, key + " requires " + required + ", so it needs a default for each");
-            }
-        }
-    }
-
-    private void checkOptionEnum(String owner, Mapping.Options options, String name, Set<String> values)
-            throws IOException {
-        Mapping.EnumSpec own = options.enums().get(name);
-        checkEnum(owner, name, own == null ? enumSpec(owner, name) : own, values);
-        Set<String> constants = values.stream().map(CodeGenerator::constant).collect(Collectors.toSet());
-        if (own != null && !constants.containsAll(own.values().keySet())) {
-            throw problem(owner, name + " has values that GitHub does not accept: it accepts " + values);
         }
     }
 
@@ -959,30 +1049,11 @@ final class CodeGenerator {
         return fields;
     }
 
-    /** Generates an option that adds an entry to an object. The caller chooses the key. */
-    private String mapOption(String type, String method, String key, Mapping.Value value) {
-        Set<String> names = value.parts().keySet();
-        if (!names.contains("key")) {
-            throw problem(type, key + " needs a text for key");
-        }
-        String chosen = value.param() == null ? "key" : value.param();
-        List<String> tags = new ArrayList<>();
-        value.parts()
-                .forEach((name, text) -> tags
-                        .add("@param " + (name.equals("key") ? chosen : name) + "\n           " + text));
-        tags.add("@return these options");
-        String signature = names.stream()
-                .map(n -> "String " + (n.equals("key") ? chosen : n))
-                .collect(Collectors.joining(", "));
-        String entries = names.stream()
-                .filter(n -> !n.equals("key"))
-                .map(n -> "\"" + n + "\", " + n)
-                .collect(Collectors.joining(", "));
-        String object = names.contains("value") ? "value" : "Map.of(" + entries + ")";
-        String expression = (entries.isEmpty() ? "clearIn(\"" : "putInto(\"") + key + "\", " + chosen
-                + (entries.isEmpty() ? "" : ", " + object) + ")";
-        return javadoc(value.doc(), tags.toArray(new String[0])) + "public " + type + " " + method + "(" + signature
-                + ") {\nreturn " + expression + ";\n}\n";
+    /** Tells whether GitHub does not say where the object is, so that it needs the address of the request. */
+    private boolean isPlacedByRequest(Mapping.Type type) {
+        return type.summary() != null
+                ? isPlacedByRequest(mapping.types().get(type.summary()))
+                : type.address() != null && type.address().contains("(request, ");
     }
 
     private Set<String> missingFields(String name, Mapping.Type type) {
@@ -1003,7 +1074,7 @@ final class CodeGenerator {
         return fields;
     }
 
-    private String optionsSource(String name, Mapping.Options options) throws IOException {
+    private String optionsSource(String name, Mapping.Options options) {
         for (String operation : options.operations()) {
             for (String required : openApi.required(operation, options.path())) {
                 if (!options.has(required)) {
@@ -1024,25 +1095,9 @@ final class CodeGenerator {
                     .append("\n");
         }
         source.append(javadoc("Creates options with nothing set.") + "public " + name + "() {\n}\n\n");
-        Map<String, String> methods = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-        for (Map.Entry<String, Mapping.Value> entry : options.values().entrySet()) {
-            addOption(methods, name, options, entry.getKey(), entry.getValue());
-        }
-        methods.values().forEach(method -> source.append(method).append("\n"));
+        new Setters(name, options).methods.values().forEach(method -> source.append(method).append("\n"));
         return source + "@Override\n" + name + " newInstance() {\nreturn new " + name + "();\n}\n"
                 + ownerMethod(name, options) + "}\n";
-    }
-
-    /** Writes one part of an object. The operation decides how to spell an enum. */
-    private String partExpression(String owner, Mapping.Options options, String key, VerbGenerator.Param part) {
-        if (!mapping.enums().containsKey(part.type())) {
-            return part.type().equals("Instant") ? "GitHubClient.printInstant(" + part.java() + ")" : part.java();
-        }
-        List<String> path = Stream.concat(options.path().stream(), Stream.of(key)).toList();
-        return enumParameter(owner,
-                part.type(),
-                part.java(),
-                openApi.values(options.operations().get(0), path).get(part.json()));
     }
 
     /** Finds the type for a schema that GitHub refers to by name. */
@@ -1092,7 +1147,7 @@ final class CodeGenerator {
             throw problem(owner, "GitHub lists no values for " + parameter + ", so it cannot be a " + type);
         }
         checkEnum(owner, type, enumSpec(owner, type), values);
-        return spelling(type, values).replaceFirst("^to", "GHOptions.to").replace("@", parameter);
+        return spelling(type, values, "GHOptions.", parameter);
     }
 
     /** Generates every file, by class name. */

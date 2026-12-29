@@ -79,6 +79,16 @@ public class GeneratedCodeTest {
 
     private static final Instant TIME = Instant.parse("2026-01-02T03:04:05Z");
 
+    /** Gets the actions of a reference, a collection or a type. */
+    private static Map<String, Mapping.Action> actions(Mapping mapping, String type) {
+        if (mapping.references().containsKey(type)) {
+            return mapping.references().get(type).actions();
+        }
+        return mapping.collections().containsKey(type)
+                ? mapping.collections().get(type).actions()
+                : mapping.types().get(type).actions();
+    }
+
     /**
      * The first name in an address is "o", and its repository is "r". Other keys have the value that {@link #argument}
      * gives, also if one key is an owner with a repository.
@@ -104,6 +114,9 @@ public class GeneratedCodeTest {
     private static Object argument(Class<?> type) {
         if (type.isEnum()) {
             return type.getEnumConstants()[0];
+        }
+        if (type.isArray() && type.getComponentType().isEnum()) {
+            return type.getComponentType().getEnumConstants();
         }
         byte[] text = "text".getBytes(StandardCharsets.UTF_8);
         InputStreamFunction<byte[]> reader = InputStream::readAllBytes;
@@ -293,9 +306,6 @@ public class GeneratedCodeTest {
         if (spec.create() != null) {
             operations.put(spec.create().verb(), spec.create().operation());
         }
-        if (spec.add() != null) {
-            operations.put("add", spec.add().operation());
-        }
         if (spec.remove() != null) {
             operations.put("remove", spec.remove().operation());
         }
@@ -477,6 +487,7 @@ public class GeneratedCodeTest {
                         "GHPullRequestAutoMergeOptions",
                         "GHQuery",
                         "GHReference",
+                        "GHRepositoryByIdReference",
                         "GHSearch",
                         "GHSearchPage",
                         "GHSearchPages",
@@ -753,8 +764,15 @@ public class GeneratedCodeTest {
                                         ? name + "=" + value.replace("\"", "")
                                         : "\"" + name + "\":" + value));
                     }
-                } else if (verb.getName().equals("add")) {
-                    assertThat(sent, containsString("\"" + collection.add().key() + "\":[\"a\",\"b\"]"));
+                }
+                Mapping.Action action = actions(mapping, tested).get(verb.getName());
+                if (action != null) {
+                    VerbGenerator.params(action.params())
+                            .stream()
+                            .filter(param -> param.type().equals("String..."))
+                            .forEach(param -> assertThat(verb.toString(),
+                                    sent,
+                                    containsString("\"" + param.json() + "\":[\"a\",\"b\"]")));
                 }
                 called.add(verb.getName());
             }

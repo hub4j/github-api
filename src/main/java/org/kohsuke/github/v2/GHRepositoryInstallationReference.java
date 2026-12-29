@@ -42,4 +42,13 @@ public class GHRepositoryInstallationReference extends GHReference {
     public Optional<GHInstallation> readOptional() {
         return endpoint().readOptional(GHInstallation.class);
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

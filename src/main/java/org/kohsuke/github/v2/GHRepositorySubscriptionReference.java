@@ -79,4 +79,13 @@ public class GHRepositorySubscriptionReference extends GHReference {
         return endpoint().put(GHRepositorySubscription.class,
                 GHOptions.fill(new GHRepositorySubscriptionOptions(), options));
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

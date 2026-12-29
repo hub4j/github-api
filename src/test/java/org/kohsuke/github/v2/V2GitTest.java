@@ -388,7 +388,7 @@ public class V2GitTest extends V2TestBase {
     public void merge() {
         String merge = "POST /repos/o/r/merges";
         answers.put(merge, commit("m"));
-        GHCommitSummary commit = repository.merge("main", "dev", m -> m.commitMessage("Merge it")).orElseThrow();
+        GHCommitSummary commit = repository.merge("main", "dev", m -> m.message("Merge it")).orElseThrow();
         assertThat(commit, equalTo(repository.commit("m")));
         assertThat(requests, sent(merge + " {\"base\":\"main\",\"head\":\"dev\",\"commit_message\":\"Merge it\"}"));
         answers.put(merge, "");

@@ -37,4 +37,13 @@ public class GHIssueEventReference extends GHReference {
     public Optional<GHIssueEvent> readOptional() {
         return endpoint().readOptional(GHIssueEvent.class);
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

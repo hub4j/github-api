@@ -357,6 +357,18 @@ public final class GitHub {
     }
 
     /**
+     * Gets a repository by its id. The id stays the same when someone renames or transfers the repository. Sends no
+     * request.
+     *
+     * @param id
+     *            the id: see {@link GHRepositorySummary#getId()}
+     * @return the reference, which can only read
+     */
+    public GHRepositoryByIdReference repository(long id) {
+        return new GHRepositoryByIdReference(this, new GHEndpoint(this, "/repositories").child(id));
+    }
+
+    /**
      * Gets one repository. Sends no request.
      *
      * @param fullName
@@ -417,7 +429,9 @@ public final class GitHub {
 
     private ObjectReader reader() {
         ObjectReader reader = GitHubClient.getMappingObjectReader(connection);
-        ((InjectableValues.Std) reader.getInjectableValues()).addValue(GitHub.class, this);
+        InjectableValues.Std values = (InjectableValues.Std) reader.getInjectableValues();
+        values.addValue(GitHub.class, this);
+        values.addValue(GHEndpoint.class, null); // no request that could tell where an object belongs
         return reader;
     }
 

@@ -131,6 +131,15 @@ public class GHPullRequestReference extends GHReference {
     }
 
     /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
+
+    /**
      * Asks users and teams for a review, and keeps the ones already asked. Sends one request.
      *
      * @param options
@@ -153,6 +162,17 @@ public class GHPullRequestReference extends GHReference {
      */
     public GHPullRequestReviewReference review(long id) {
         return new GHPullRequestReviewReference(root(), endpoint().child("reviews", id));
+    }
+
+    /**
+     * Gets one comment on a line of code. Sends no request.
+     *
+     * @param id
+     *            the id
+     * @return the reference
+     */
+    public GHPullRequestReviewCommentReference reviewComment(long id) {
+        return new GHPullRequestReviewCommentReference(root(), endpoint().repository().child("pulls", "comments", id));
     }
 
     /**

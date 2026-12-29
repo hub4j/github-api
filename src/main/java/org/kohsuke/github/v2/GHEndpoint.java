@@ -153,6 +153,17 @@ final class GHEndpoint {
         return problem.getMessage();
     }
 
+    /**
+     * Gets the endpoint of an object whose data does not say where it is. It belongs to the repository or to the
+     * organization of the request that it came with.
+     *
+     * @return the endpoint, or null if the object did not come with a request
+     */
+    @CheckForNull
+    static GHEndpoint besideRequest(@CheckForNull GHEndpoint request, Object... segments) {
+        return request == null ? null : below(PARENT_PATH, request.root, request.path, segments);
+    }
+
     static <T> T call(Call<T> call) {
         try {
             return call.run();
@@ -163,17 +174,19 @@ final class GHEndpoint {
 
     static GHException convert(IOException e) {
         for (Throwable cause = e; cause != null; cause = cause.getCause()) {
-            if (cause instanceof GHFileNotFoundException) {
-                return new GHNotFoundException(e.getMessage(), HTTP_NOT_FOUND, e);
+            if (cause instanceof GHFileNotFoundException missing) {
+                return new GHNotFoundException(e.getMessage(), HTTP_NOT_FOUND, e)
+                        .withHeaders(missing.getResponseHeaderFields());
             }
             if (cause instanceof org.kohsuke.github.HttpException answer && answer.getResponseCode() > 0) {
                 int status = answer.getResponseCode();
                 if (status < HTTP_MULT_CHOICE && answer.getCause() != null) {
                     return new GHException(unreadable(answer.getUrl(), answer.getCause()), e);
                 }
-                return status == HTTP_GONE
+                HttpException problem = status == HTTP_GONE
                         ? new GHNotFoundException(e.getMessage(), status, e)
                         : new HttpException(e.getMessage(), status, e);
+                return problem.withHeaders(answer.getResponseHeaderFields());
             }
         }
         return new GHException(e.getMessage(), e);
@@ -407,7 +420,7 @@ final class GHEndpoint {
             throw new GHException("This object has no connection to GitHub. If it comes from a webhook, call "
                     + "connect(github) on the payload and use the objects of the payload that it returns");
         }
-        return root.createRequest();
+        return root.createRequest().injectMappingValue(this);
     }
 
     private Requester request(String method) {
@@ -721,8 +734,7 @@ final class GHEndpoint {
                             .append(name)
                             .append('=')
                             .append(URLEncoder.encode(value.toString(), StandardCharsets.UTF_8)));
-            return root.createRequest()
-                    .method("POST")
+            return request().method("POST")
                     .contentType(contentType)
                     .with(content)
                     .withUrlPath(url.toString())

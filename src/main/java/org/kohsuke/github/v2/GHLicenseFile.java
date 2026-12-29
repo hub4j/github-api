@@ -32,9 +32,9 @@ public class GHLicenseFile extends GHFileSummary {
     }
 
     /**
-     * Gets the license.
+     * Gets the license. Its key is {@code other} if GitHub does not know it.
      *
-     * @return the license. Its key is {@code other} if GitHub does not know it, or null if GitHub did not send it
+     * @return the license, or null if GitHub did not send it
      */
     @CheckForNull
     public GHLicenseSummary getLicense() {

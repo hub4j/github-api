@@ -55,7 +55,7 @@ repo.refs().create("refs/tags/v1", tag.getSha());
 |---|---|
 | `repository.getCompare("main", "dev")` | `repo.comparison("main", "dev").read()` |
 | `compare.listCommits()` | `repo.comparison("main", "dev").commits().items()` |
-| `branch.merge("dev", message)` | `repo.merge("main", "dev", m -> m.commitMessage(message))` |
+| `branch.merge("dev", message)` | `repo.merge("main", "dev", m -> m.message(message))` |
 | `repository.sync("main")` | `repo.syncFork("main")` |
 
 ```java

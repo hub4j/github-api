@@ -37,4 +37,13 @@ public class GHCollaboratorReference extends GHReference {
         return new GHCollaboratorPermission(root(),
                 endpoint().child("permission").read(CollaboratorPermissionRecord.class, new RequestValues()));
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

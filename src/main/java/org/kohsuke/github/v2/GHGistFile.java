@@ -44,7 +44,7 @@ public class GHGistFile {
      * @return the name, or null if GitHub did not send it
      */
     @CheckForNull
-    public String getFileName() {
+    public String getFilename() {
         return data.filename();
     }
 

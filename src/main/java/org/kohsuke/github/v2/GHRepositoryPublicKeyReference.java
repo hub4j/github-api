@@ -39,4 +39,13 @@ public class GHRepositoryPublicKeyReference extends GHReference {
     public Optional<GHRepositoryPublicKey> readOptional() {
         return endpoint().readOptional(GHRepositoryPublicKey.class);
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

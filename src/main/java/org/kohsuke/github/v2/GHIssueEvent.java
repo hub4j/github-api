@@ -3,31 +3,124 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import org.kohsuke.github.v2.internal.records.IssueEventRecord;
+
+import java.time.Instant;
 
 import javax.annotation.CheckForNull;
 
 /**
- * An event with its issue.
+ * An event of an issue or a pull request, such as a new label. Use {@code instanceof} to find out which kind it is. An
+ * event that has no more data, or that this version of the library does not know, has this type.
+ * {@link GHIssueReference#timeline()} has the comments and the commits too.
  */
-public class GHIssueEvent extends GHIssueEventSummary {
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME,
+        include = JsonTypeInfo.As.EXISTING_PROPERTY,
+        property = "event",
+        visible = true,
+        defaultImpl = GHIssueEvent.class)
+@JsonSubTypes({ @JsonSubTypes.Type(value = GHIssueAssignmentEvent.class, names = { "assigned", "unassigned" }),
+        @JsonSubTypes.Type(value = GHIssueLabelEvent.class, names = { "labeled", "unlabeled" }),
+        @JsonSubTypes.Type(value = GHIssueLockEvent.class, names = { "locked", "unlocked" }),
+        @JsonSubTypes.Type(value = GHIssueMilestoneEvent.class, names = { "milestoned", "demilestoned" }),
+        @JsonSubTypes.Type(value = GHIssueRenameEvent.class, names = { "renamed" }),
+        @JsonSubTypes.Type(value = GHIssueReviewDismissalEvent.class, names = { "review_dismissed" }),
+        @JsonSubTypes.Type(value = GHIssueReviewRequestEvent.class,
+                names = { "review_requested", "review_request_removed" }),
+        @JsonSubTypes.Type(value = GHIssueTypeEvent.class,
+                names = { "issue_type_added", "issue_type_changed", "issue_type_removed" }) })
+public class GHIssueEvent extends GHIssueEventReference implements GHSnapshot {
 
     private final IssueEventRecord data;
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     GHIssueEvent(@JacksonInject GitHub root, IssueEventRecord data) {
-        super(root, data.summary());
+        super(root, GHEndpoint.inRepository(root, data.url(), "issues", "events", data.id()));
         this.data = data;
+    }
+
+    /**
+     * Gets the user of the event. For a {@link GHIssueAssignmentEvent} this is the assigned user, and
+     * {@link GHIssueAssignmentEvent#getAssigner()} is who did it.
+     *
+     * @return the user, or null if the account was deleted
+     */
+    @CheckForNull
+    public GHUserSummary getActor() {
+        return get(data.actor(), value -> new GHUserSummary(root(), value));
+    }
+
+    /**
+     * Gets the app that acted for the user.
+     *
+     * @return the app, or null if the user did it without an app
+     */
+    @CheckForNull
+    public GHApp getApp() {
+        return get(data.performedViaGithubApp(), value -> new GHApp(root(), value));
+    }
+
+    /**
+     * Gets the commit that caused it, for example the one that closed the issue.
+     *
+     * @return the SHA, or null if no commit did
+     */
+    @CheckForNull
+    public String getCommitId() {
+        return data.commitId();
+    }
+
+    /**
+     * Gets when it happened.
+     *
+     * @return the time, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Instant getCreatedAt() {
+        return data.createdAt();
+    }
+
+    /**
+     * Gets the kind, in GitHub's spelling, for example {@code labeled}. It is no enum, because GitHub has kinds that it
+     * does not document.
+     *
+     * @return the kind, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getEvent() {
+        return data.event();
+    }
+
+    /**
+     * Gets the id.
+     *
+     * @return the id, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public Long getId() {
+        return data.id();
     }
 
     /**
      * Gets the issue or the pull request, as it is now and not as it was then.
      *
-     * @return the issue, or null if GitHub did not send it
+     * @return the issue, or null if the event comes from the list of one issue
      */
     @CheckForNull
     public GHIssue getIssue() {
         return get(data.issue(), value -> new GHIssue(root(), value));
+    }
+
+    /**
+     * Gets the id that GraphQL uses.
+     *
+     * @return the id, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getNodeId() {
+        return data.nodeId();
     }
 
     @Override

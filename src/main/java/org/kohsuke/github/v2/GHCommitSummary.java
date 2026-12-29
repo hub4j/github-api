@@ -96,6 +96,28 @@ public class GHCommitSummary extends GHCommitReference implements GHSnapshot {
     }
 
     /**
+     * Gets the committer's email address from Git.
+     *
+     * @return the address, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getCommitterEmail() {
+        return get(get(summary.commit(), CommitSummaryRecord.GitCommit::committer),
+                CommitSummaryRecord.Signature::email);
+    }
+
+    /**
+     * Gets the committer's name from Git.
+     *
+     * @return the name, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getCommitterName() {
+        return get(get(summary.commit(), CommitSummaryRecord.GitCommit::committer),
+                CommitSummaryRecord.Signature::name);
+    }
+
+    /**
      * Gets the address of the web page.
      *
      * @return the address, or null if GitHub did not send it

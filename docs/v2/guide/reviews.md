@@ -83,7 +83,7 @@ A pull request has its lock, assignees, events and reactions on its issue: `pull
 | `pr.requestReviewers(users)`, `pr.requestTeamReviewers(teams)` | `pr.requestReviewers(r -> r.users("a").teams("b"))` |
 | `comment.getParent()` | `comment.pullRequest()` |
 | `issue.listEvents()` | `issue.events().items()`, or `issue.timeline().items()` for comments too |
-| `event.getRename().getTo()`, `event.getLabel().getName()` | `event.getNewTitle()`, `event.getLabelName()` |
+| `event.getRename().getTo()`, `event.getLabel().getName()` | `getNewTitle()` of `GHIssueRenameEvent`, `getLabelName()` of `GHIssueLabelEvent` |
 | `repo.listIssueEvents()`, `repo.getIssueEvent(id)` | `repo.issueEvents().items()`, `repo.issueEvent(id).read()` |
 | `repo.listMilestones(ALL)` | `repo.milestones().query(q -> q.state(ALL))` |
 | `milestone.reopen()` | `milestone.update(u -> u.state(OPEN))` |
@@ -91,4 +91,14 @@ A pull request has its lock, assignees, events and reactions on its issue: `pull
 | `issue.createReaction(HEART)`, `issue.deleteReaction(r)` | `issue.reactions().add(HEART)`, `issue.reactions().remove(r.getId())` |
 | `commit.createComment(text, path, line, position)` | `commit.comments().create(text, c -> c.path(path).position(position))` |
 
-For the events `assigned` and `unassigned`, `getActor()` is the assigned user and `getAssigner()` is who did it. That is what GitHub sends.
+Each kind of event has a type:
+
+```java
+for (GHIssueEvent event : issue.events().items()) {
+    if (event instanceof GHIssueLabelEvent change) {
+        System.out.println(change.getEvent() + " " + change.getLabelName());
+    }
+}
+```
+
+For a `GHIssueAssignmentEvent`, `getActor()` is the assigned user and `getAssigner()` is who did it. That is what GitHub sends.

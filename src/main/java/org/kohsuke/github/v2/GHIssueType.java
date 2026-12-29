@@ -3,6 +3,7 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
+import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.IssueTypeRecord;
 
 import java.time.Instant;
@@ -23,13 +24,13 @@ public class GHIssueType extends GHReference implements GHSnapshot {
     }
 
     /**
-     * Gets the name of the color.
+     * Gets the color.
      *
-     * @return the color, or null if GitHub did not send it
+     * @return the color, or null if there is none
      */
     @CheckForNull
-    public String getColor() {
-        return data.color();
+    public GHIssueTypeColor getColor() {
+        return EnumUtils.getNullableEnumOrDefault(GHIssueTypeColor.class, data.color(), GHIssueTypeColor.UNKNOWN);
     }
 
     /**

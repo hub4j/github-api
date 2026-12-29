@@ -37,4 +37,13 @@ public class GHTagObjectReference extends GHReference {
     public Optional<GHTagObject> readOptional() {
         return endpoint().readOptional(GHTagObject.class);
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

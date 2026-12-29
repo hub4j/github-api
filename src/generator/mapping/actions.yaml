@@ -103,21 +103,21 @@ types:
       key: { doc: "Gets the key.", returns: "the key, in Base64" }
       key_id: { doc: "Gets the id of the key. GitHub wants it back with each secret.", returns: "the id" }
   GHRepositorySecret:
-    doc: "A secret of a repository for GitHub Actions. GitHub never sends the value, and it does not say in which repository the secret is. For the verbs, use {@link GHRepositoryReference#secret(String)}."
+    doc: "A secret of a repository for GitHub Actions. GitHub never sends the value."
     schemas: [actions-secret]
     record: RepositorySecretRecord
-    reference: GHReference
-    address: "null"
+    reference: GHRepositorySecretReference
+    address: "GHEndpoint.besideRequest(request, \"actions\", \"secrets\", {name})"
     fields:
       name: { doc: "Gets the name.", returns: "the name" }
       created_at: { doc: "Gets when someone created the secret.", returns: "the time" }
       updated_at: { doc: "Gets when the value last changed.", returns: "the time" }
   GHRepositoryVariable:
-    doc: "A variable of a repository for GitHub Actions. GitHub does not say in which repository it is. For the verbs, use {@link GHRepositoryReference#variable(String)}."
+    doc: "A variable of a repository for GitHub Actions."
     schemas: [actions-variable]
     record: RepositoryVariableRecord
-    reference: GHReference
-    address: "null"
+    reference: GHRepositoryVariableReference
+    address: "GHEndpoint.besideRequest(request, \"actions\", \"variables\", {name})"
     fields:
       name: { doc: "Gets the name. GitHub writes it in upper case.", returns: "the name" }
       value: { doc: "Gets the value.", returns: "the value" }

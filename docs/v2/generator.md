@@ -1,7 +1,7 @@
 # github-api 2.x: the code generator
 
-The generator writes records, data types, options, enums, references, collections and the native-image lists. The shared base classes
-`GHIssueOrPullRequest` and `GHBranchProtectionCopy` are by hand.
+The generator writes records, data types, options, enums, references, collections and the native-image lists. `GeneratedCodeTest`
+has the list of public classes that we write by hand.
 
 Records go to `org.kohsuke.github.v2.internal.records`, one component per line. Everything else goes to `org.kohsuke.github.v2`.
 
@@ -70,6 +70,8 @@ More forms, each with an example in the mapping:
 | Something that GitHub first has to make, and answers with status 202 until then | `pending: true` on the action or on `raw`: the method returns `GHPending` | `readContributors`, `GHSbomReportReference` |
 | An object that GitHub creates after its answer | `pending` in `create`: a class that takes what GitHub sent | `GHForks` |
 | An address without an operation of its own, only with nouns or actions | `path` | `GHMarketplace` |
+| An object whose data does not say where it is | `address: "GHEndpoint.besideRequest(request, ...)"` | `GHAutolink` |
+| One text with several values of an enum | `csv: true` beside `enum` | `GHMyRepositoryQuery` |
 | Text in place of JSON | `type: String` on the action | `render` |
 | An action without an answer | leave out `type` | `cancel` |
 | A new object that GitHub does not list there | a collection without `list` and `item` | `GHCheckRuns` |
@@ -97,6 +99,7 @@ More forms, each with an example in the mapping:
 | The same with pages, if the object does not have the total either | `total: false` beside `within` | `GHExternalGroups` |
 | A required value that is an enum | the enum as the type in `params` | `submit`, `GHReactions` |
 | Any number of values of one kind | `String... name` in `params` | `addAssignees` |
+| A parameter with another name than GitHub's value | `labels as names` in `params` | `add` of `GHIssueLabels` |
 | An action that does nothing without options | `needsOptions: true` | `requestReviewers` |
 | A member with an id | a type in the `param` of `remove` | `GHReactions` |
 | Parts of an object that the caller has to give, and options for the rest | `options` beside `parts`, with or without `append` | `comment` of `GHPullRequestReviewCreateOptions`, `output` of `GHCheckRunCreateOptions` |
@@ -185,3 +188,4 @@ Review the changes in `openapi.json` and `unmapped.txt`: they show what GitHub a
 - a reference without an operation and without a `path`, or with both
 - an address without a format, because GitHub's description leaves it out in places
 - a key in the mapping that the generator does not know
+- two keys of one action, noun, `create` or option that do not fit together, such as `pending` and `params`

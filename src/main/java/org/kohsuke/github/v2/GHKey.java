@@ -58,7 +58,7 @@ public class GHKey extends GHKeyReference implements GHSnapshot {
      * @return the time, or null if nobody did
      */
     @CheckForNull
-    public Instant getLastUsed() {
+    public Instant getLastUsedAt() {
         return data.lastUsed();
     }
 

@@ -14,6 +14,7 @@ public record IssueCommentRecord(
     Instant createdAt,
     Instant updatedAt,
     String authorAssociation,
+    String issueUrl,
     Minimized minimized,
     ReactionCountsRecord reactions,
     AppRecord performedViaGithubApp) {

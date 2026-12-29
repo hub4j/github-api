@@ -361,7 +361,7 @@ types:
     fields:
       repositories_added: { doc: "Gets the new repositories. GitHub sends only their id, their name and whether they are private. For the rest, call {@code read()}.", returns: "the repositories", type: GHRepositorySummary }
       repositories_removed: { doc: "Gets the repositories that the app can no longer access. GitHub sends only their id, their name and whether they are private.", returns: "the repositories", type: GHRepositorySummary }
-      repository_selection: { doc: "Gets whether the app can access {@code all} repositories or {@code selected} ones.", returns: "the selection", type: String }
+      repository_selection: { doc: "Gets whether the app can access all repositories.", returns: "the selection", enum: GHRepositorySelection }
       requester: { doc: "Gets who asked for the change.", returns: "the user", nullWhen: "nobody had to ask", type: GHUserSummary }
   GHIssuePayload:
     doc: "Something happened to an issue. For a pull request, GitHub sends {@link GHPullRequestPayload}."

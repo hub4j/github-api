@@ -120,6 +120,15 @@ public class GHWorkflowRunReference extends GHReference {
     }
 
     /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
+
+    /**
      * Asks GitHub to run all jobs again, as a new attempt. Sends one request.
      *
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#re-run-a-workflow">GitHub's documentation</a>

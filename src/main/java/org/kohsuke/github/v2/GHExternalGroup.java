@@ -17,8 +17,10 @@ public class GHExternalGroup extends GHExternalGroupSummary {
     private final ExternalGroupRecord data;
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    GHExternalGroup(@JacksonInject GitHub root, ExternalGroupRecord data) {
-        super(root, data.summary());
+    GHExternalGroup(@JacksonInject GitHub root,
+            @CheckForNull @JacksonInject GHEndpoint request,
+            ExternalGroupRecord data) {
+        super(root, request, data.summary());
         this.data = data;
     }
 

@@ -17,8 +17,8 @@ import javax.annotation.CheckForNull;
  * The address of one GitHub object. Every object from GitHub is also a reference to itself, so whatever a reference can
  * do, the object can do.
  * <p>
- * Methods that start with {@code get} or {@code is} never send a request, and nouns such as {@code comments()} do not
- * either.
+ * Methods that start with {@code get}, {@code is}, {@code has} or {@code can} never send a request, and nouns such as
+ * {@code comments()} do not either.
  */
 public abstract class GHReference {
 

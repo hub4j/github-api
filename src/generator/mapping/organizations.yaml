@@ -135,7 +135,7 @@ types:
       verified: { doc: "Tells whether GitHub verified the key.", returns: "true if GitHub verified it" }
       read_only: { doc: "Tells whether the key can only read.", returns: "true if it can only read" }
       created_at: { doc: "Gets when the user added the key.", returns: "the time" }
-      last_used: { doc: "Gets when someone last used the key.", returns: "the time", nullWhen: "nobody did" }
+      last_used: { name: getLastUsedAt, doc: "Gets when someone last used the key.", returns: "the time", nullWhen: "nobody did" }
   GHUserKey:
     doc: "A public SSH key of any user. GitHub has no address for one key of another user. To change your own keys, use {@link GHMyselfReference#keys()}."
     schemas: [key-simple]
@@ -146,7 +146,7 @@ types:
       id: { doc: "Gets the id.", returns: "the id" }
       key: { doc: "Gets the key, in the form of a line in {@code authorized_keys}.", returns: "the key" }
       created_at: { doc: "Gets when the user added the key.", returns: "the time" }
-      last_used: { doc: "Gets when someone last used the key.", returns: "the time" }
+      last_used: { name: getLastUsedAt, doc: "Gets when someone last used the key.", returns: "the time" }
 
   # An organization lists its types, so one can stand alone.
   GHIssueType:

@@ -44,10 +44,9 @@ public class GHHook extends GHHookReference implements GHSnapshot {
     }
 
     /**
-     * Gets the names of the events that GitHub sends.
+     * Gets the names of the events that GitHub sends. The name {@code *} stands for every event.
      *
-     * @return the names, in a list that cannot change. The name {@code *} stands for every event., or null if GitHub
-     *         did not send it
+     * @return the names, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<String> getEvents() {

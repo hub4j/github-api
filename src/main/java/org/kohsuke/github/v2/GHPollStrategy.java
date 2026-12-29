@@ -3,8 +3,8 @@ package org.kohsuke.github.v2;
 import java.time.Duration;
 
 /**
- * How long to wait before each request while GitHub works on something. If GitHub itself asks for more time, the
- * library waits as long as GitHub asks.
+ * How long to wait before each request while GitHub works on something. The library waits at least a second between two
+ * requests, and longer if GitHub asks for that.
  *
  * @see GHPending#await(Duration, GHPollStrategy)
  */

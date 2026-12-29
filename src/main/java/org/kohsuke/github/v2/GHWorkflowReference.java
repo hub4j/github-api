@@ -94,6 +94,15 @@ public class GHWorkflowReference extends GHReference {
     }
 
     /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
+
+    /**
      * Gets the runs of this workflow. Sends no request.
      *
      * @return the workflow runs

@@ -77,13 +77,15 @@ public class GHTimelineReview extends GHTimelineItem {
     }
 
     /**
-     * Gets the result, for example {@code approved}.
+     * Gets the result.
      *
      * @return the result, or null if GitHub did not send it
      */
     @CheckForNull
-    public String getState() {
-        return data.state();
+    public GHPullRequestReviewState getState() {
+        return EnumUtils.getNullableEnumOrDefault(GHPullRequestReviewState.class,
+                data.state(),
+                GHPullRequestReviewState.UNKNOWN);
     }
 
     /**

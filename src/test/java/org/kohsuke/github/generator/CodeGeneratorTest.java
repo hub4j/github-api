@@ -29,7 +29,7 @@ public class CodeGeneratorTest {
                 "made_at": {"type": "string", "format": "date-time"},
                 "html_url": {"type": "string", "format": "uri"},
                 "state": {"type": "string", "enum": ["open", "not_planned"]},
-                "icon_url": {"type": "string"},
+                "icon_url": {"type": "string"}, "made_up_at": {"type": "string"},
                 "topics": {"type": "array", "items": {"type": "string"}},
                 "owner": {"$ref": "#/components/schemas/nullable-person"},
                 "detail": {"$ref": "#/components/schemas/detail"},
@@ -83,6 +83,25 @@ public class CodeGeneratorTest {
             """;
 
     private static final String DOC = "{ doc: \"Gets it.\", returns: \"it\" }\n";
+
+    /** Adds each key to a form that works, and expects a message with the form and the key. */
+    private static void checkMisfits(String mapping, String form, String message, String keys) {
+        Mapping.parse(mapping.replace("FORM, KEY", form));
+        for (String key : keys.split(", ")) {
+            String value = switch (key) {
+                case "needsOptions", "pending", "upload", "elsewhere", "csv", "owner", "append" -> "true";
+                case "params", "sends", "defaults" -> "{ a: b }";
+                case "more" -> "{ a: { parts: { b: c } } }";
+                case "nulls", "mistakes" -> "[a]";
+                default -> "a";
+            };
+            assertThat(key,
+                    assertThrows(IllegalStateException.class,
+                            () -> Mapping.parse(mapping.replace("FORM", form).replace("KEY", key + ": " + value)))
+                            .getMessage(),
+                    equalTo(message + key + ". Remove it, or see the forms in docs/v2/generator.md"));
+        }
+    }
 
     private static String flat(String source) {
         return source.replaceAll("[\\s*]+", "");
@@ -204,6 +223,73 @@ public class CodeGeneratorTest {
                 contains("issues", "labels"));
         assertThat(assertThrows(IllegalArgumentException.class, () -> Mapping.parse(issues, issues)).getMessage(),
                 is("Two mapping files decide references.GHThing.doc"));
+    }
+
+    /** The generator would ignore a key that does not fit the others, so it stops and names both. */
+    @Test
+    public void keysThatDoNotFit() {
+        String action = "references: { GHThing: { actions: { act: { FORM, KEY } } } }";
+        String create = "collections: { GHThings: { create: { FORM, KEY } } }";
+        String option = "options: { GHThingOptions: { values: { size: { FORM, KEY } } } }";
+        String more = "options: { GHThingOptions: { values: { size: { more: { act: { FORM, KEY } } } } } }";
+        String noun = "references: { GHThing: { nouns: { act: { FORM, KEY } } } }";
+        String act = "GHThing.act: ";
+        String object = "GHThingOptions.size: an object cannot have ";
+        checkMisfits(action,
+                "set: closed()",
+                act + "an action with set cannot have ",
+                "operation, mutation, expression, options, needsOptions, type, returns, emptyWhen, pending, params, sends, nulls, endpoint");
+        checkMisfits(action,
+                "expression: x, type: String",
+                act + "an action with expression cannot have ",
+                "mutation, options, needsOptions, sends, nulls, endpoint");
+        checkMisfits(action,
+                "mutation: x",
+                act + "an action with mutation cannot have ",
+                "operation, needsOptions, type, returns, emptyWhen, pending, params, nulls, endpoint");
+        checkMisfits(action,
+                "operation: x, type: GHX, pending: true",
+                act + "an action with pending cannot have ",
+                "options, needsOptions, emptyWhen, params, sends, nulls, endpoint");
+        checkMisfits(action,
+                "operation: x, type: boolean",
+                act + "an action with type boolean cannot have ",
+                "options, needsOptions, emptyWhen, params, sends, nulls");
+        checkMisfits(action, "operation: x", act + "an action without type cannot have ", "emptyWhen");
+        checkMisfits(action, "operation: x", act + "an action without options cannot have ", "needsOptions");
+
+        checkMisfits(create,
+                "type: GHX, pending: GHY",
+                "GHThings.create: pending cannot have ",
+                "key, upload, emptyWhen");
+        checkMisfits(create, "key: x, type: GHX", "GHThings.create: key cannot have ", "upload, elsewhere");
+        checkMisfits(create, "operation: x", "GHThings.create: a verb without key cannot have ", "keyDoc");
+        checkMisfits(create,
+                "operation: x",
+                "GHThings.create: a verb without type cannot have ",
+                "returns, emptyWhen, pending");
+
+        for (String form : List.of("map: true, parts: { key: x }", "parts: { x: y }", "options: GHX")) {
+            checkMisfits(option, form, object, "value, type, enum, csv, owner, expression, clear");
+        }
+        checkMisfits(option,
+                "map: true, parts: { key: x }",
+                "GHThingOptions.size: map cannot have ",
+                "append, optional, sends, nulls, options");
+        checkMisfits(option, "options: GHX", "GHThingOptions.size: an object without map cannot have ", "param");
+        checkMisfits(option, "options: GHX, parts: { x: y }", "GHThingOptions.size: parts cannot have ", "defaults");
+        checkMisfits(option,
+                "value: x",
+                "GHThingOptions.size: a value without parts cannot have ",
+                "append, optional, sends, nulls");
+        checkMisfits(option, "value: x", "GHThingOptions.size: a value without options cannot have ", "defaults");
+        checkMisfits(option, "value: x", "GHThingOptions.size: a value without enum cannot have ", "mistakes");
+        checkMisfits(option, "value: x, enum: X", "GHThingOptions.size: enum cannot have ", "type");
+        checkMisfits(option, "value: x, csv: true", "GHThingOptions.size: csv cannot have ", "type");
+        checkMisfits(more, "parts: { x: y }", "GHThingOptions.act: a value in more cannot have ", "name, more");
+        checkMisfits(more, "value: x", "GHThingOptions.act: a value without parts cannot have ", "sends");
+
+        checkMisfits(noun, "to: GHX, key: long id", act + "a noun with key cannot have ", "params");
     }
 
     /** GitHub does not say which numbers can be larger than an int. */
@@ -539,6 +625,22 @@ public class CodeGeneratorTest {
         assertThat(code, containsString("String secret"));
         assertThat(code,
                 containsString("public Boolean isSecret() {\nreturn GHReference.get(data.secret(), \"1\"::equals);"));
+        assertThat(
+                assertThrows(IllegalStateException.class,
+                        () -> thing("      size: { doc: \"x\", returns: \"it\", type: Boolean }\n")).getMessage(),
+                containsString("GHThing: size is no text, so it cannot have the type Boolean"));
+    }
+
+    /** GitHub leaves out the format of some times, and the generator puts the null case behind the text. */
+    @Test
+    public void timeWithoutFormatNeedsType() throws IOException {
+        assertThat(assertThrows(IllegalStateException.class, () -> thing("      made_up_at: " + DOC)).getMessage(),
+                containsString("GHThing: made_up_at has no format, so it needs type Instant or String"));
+        assertThat(
+                assertThrows(IllegalStateException.class,
+                        () -> thing("      icon_url: { doc: \"x\", returns: \"it. Or not\", type: URI }\n"))
+                        .getMessage(),
+                containsString("the text about null has to fit behind this: it. Or not"));
     }
 
     /** Types come from the description, and every one can hold null. */

@@ -55,7 +55,7 @@ public class GHFileNotFoundException extends FileNotFoundException {
      */
     @CheckForNull
     public Map<String, List<String>> getResponseHeaderFields() {
-        return Collections.unmodifiableMap(responseHeaderFields);
+        return responseHeaderFields == null ? null : Collections.unmodifiableMap(responseHeaderFields);
     }
 
     /**

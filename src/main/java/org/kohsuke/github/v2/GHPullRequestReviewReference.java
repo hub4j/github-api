@@ -76,6 +76,15 @@ public class GHPullRequestReviewReference extends GHReference {
     }
 
     /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
+
+    /**
      * Submits the review, which has to be pending. Sends one request.
      *
      * @param event

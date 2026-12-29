@@ -49,6 +49,15 @@ public class GHRefReference extends GHReference {
     }
 
     /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
+
+    /**
      * Moves the reference to another commit. Without {@link GHRefUpdateOptions#force}, GitHub refuses if the current
      * commit is not an ancestor of the new one. Sends one request.
      *

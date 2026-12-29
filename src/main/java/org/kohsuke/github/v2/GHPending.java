@@ -38,6 +38,12 @@ public class GHPending<T> {
 
     private static final Duration DEFAULT_TIMEOUT = Duration.ofMinutes(1);
 
+    /** More than a century. The clock counts nanoseconds in a long, so a longer time could overflow. */
+    static final Duration NO_LIMIT = Duration.ofNanos(Long.MAX_VALUE / 2);
+
+    /** The shortest time between two requests, whatever the caller does. */
+    private static final Duration SHORTEST_PAUSE = Duration.ofSeconds(1);
+
     /**
      * Creates one that has its result, for tests.
      *
@@ -48,9 +54,13 @@ public class GHPending<T> {
      * @return the complete object, which sends no requests
      */
     public static <T> GHPending<T> completed(T result) {
-        return new GHPending<>(new Answer<>(Objects.requireNonNull(result, "result"), Duration.ZERO), () -> {
-            throw new IllegalStateException();
-        });
+        Objects.requireNonNull(result, "result");
+        return start(() -> new Answer<>(result, Duration.ZERO));
+    }
+
+    /** Finds the {@link System#nanoTime()} before which the library sends no other request. */
+    private static long earliestAfter(Duration pause) {
+        return System.nanoTime() + (pause.compareTo(SHORTEST_PAUSE) > 0 ? pause : SHORTEST_PAUSE).toNanos();
     }
 
     /** Sends the first request at once. */
@@ -58,27 +68,42 @@ public class GHPending<T> {
         return new GHPending<>(request.get(), request);
     }
 
-    /** The {@link System#nanoTime()} before which GitHub does not want another request. */
+    private final Duration defaultTimeout;
+
+    /** The {@link System#nanoTime()} before which the library sends no other request. */
     private long earliest;
+
+    /** Lets one thread at a time send a request. It is not this object, which callers can lock too. */
+    private final Object lock = new Object();
     private final Supplier<Answer<T>> request;
+    /** Volatile, so that {@link #getResult()} does not wait for the request of another thread. */
     @CheckForNull
-    private T result;
+    private volatile T result;
 
     GHPending(Answer<T> first, Supplier<Answer<T>> request) {
+        this(first, request, DEFAULT_TIMEOUT);
+    }
+
+    GHPending(Answer<T> first, Supplier<Answer<T>> request, Duration defaultTimeout) {
+        this.defaultTimeout = defaultTimeout;
         this.request = request;
-        accept(first);
+        this.result = first.result();
+        this.earliest = earliestAfter(first.pause());
     }
 
     /**
      * Waits for the result for up to a minute. Asks GitHub after one second, then after two, four and eight seconds,
      * and then every ten seconds, or less often if GitHub wants that.
+     * <p>
+     * For {@linkplain GHNotifications#poll notifications}, this has no time limit, because nobody knows when the next
+     * one comes. It ends when there is one, when a request fails, or when someone interrupts the thread.
      *
      * @return the result
      * @throws GHTimeoutException
      *             if GitHub is not ready after a minute
      */
     public T await() {
-        return await(DEFAULT_TIMEOUT);
+        return await(defaultTimeout);
     }
 
     /**
@@ -101,7 +126,7 @@ public class GHPending<T> {
      * @param timeout
      *            how long to wait at most
      * @param strategy
-     *            how long to wait before each request
+     *            how long to wait before each request. The library waits at least a second.
      * @return the result
      * @throws GHTimeoutException
      *             if GitHub is not ready after that time
@@ -126,37 +151,46 @@ public class GHPending<T> {
      *
      * @return the result, or empty if GitHub was not ready
      */
-    public synchronized Optional<T> getResult() {
+    public Optional<T> getResult() {
         return Optional.ofNullable(result);
     }
 
     /**
-     * Asks GitHub once and does not wait. Sends no request if the result is there.
+     * Asks GitHub once and does not wait. Sends no request if the result is there, or if the last request was less than
+     * a second ago. If GitHub asked for a longer pause, that counts.
      *
-     * @return the result, or empty if GitHub is not ready
+     * @return the result, or empty if it is not there or if it is too early to ask
      */
-    public synchronized Optional<T> poll() {
-        if (result == null) {
-            accept(request.get());
+    public Optional<T> poll() {
+        synchronized (lock) {
+            if (result == null && earliest - System.nanoTime() <= 0) {
+                earliest = earliestAfter(SHORTEST_PAUSE); // also if the request fails
+                Answer<T> answer = request.get();
+                result = answer.result();
+                earliest = earliestAfter(answer.pause());
+            }
+            return Optional.ofNullable(result);
         }
-        return getResult();
     }
 
-    private void accept(Answer<T> answer) {
-        result = answer.result();
-        earliest = System.nanoTime() + answer.pause().toNanos();
-    }
-
-    private synchronized long nanosUntilEarliest() {
-        return earliest - System.nanoTime();
+    private long nanosUntilEarliest() {
+        synchronized (lock) {
+            return earliest - System.nanoTime();
+        }
     }
 
     private void sleep(long nanos) {
         try {
-            Thread.sleep(Duration.ofNanos(Math.max(0, nanos)).toMillis());
+            // rounds up, because a request that is too early does not go out
+            Thread.sleep(Duration.ofNanos(Math.max(0, nanos)).plusNanos(999_999).toMillis());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new GHException("Interrupted while waiting for GitHub", e);
         }
+    }
+
+    /** How long {@link #await()} waits. */
+    final Duration defaultTimeout() {
+        return defaultTimeout;
     }
 }

@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -26,8 +27,8 @@ public final class GHNotificationUpdates {
             GHEndpoint.TimedList<GHThread> answer = endpoint.readTimed(GHThread[].class, query);
             List<GHThread> found = answer.items()
                     .stream()
-                    .filter(thread -> !thread.getUpdatedAt().equals(seen.get(thread.getId())))
-                    .sorted(Comparator.comparing(GHThread::getUpdatedAt))
+                    .filter(thread -> !changedAt(thread).equals(seen.get(thread.getId())))
+                    .sorted(Comparator.comparing(GHNotificationUpdates::changedAt))
                     .toList();
             return new GHPending.Answer<>(
                     found.isEmpty() ? null : new GHNotificationUpdates(this, answer.items(), found, answer.pause()),
@@ -35,8 +36,14 @@ public final class GHNotificationUpdates {
         }
     }
 
+    /** GitHub always sends the time, and its description does not promise that. */
+    private static Instant changedAt(GHThread thread) {
+        return Objects.requireNonNullElse(thread.getUpdatedAt(), Instant.EPOCH);
+    }
+
     static GHPending<GHNotificationUpdates> poll(GHEndpoint endpoint, GHNotificationQuery query) {
-        return GHPending.start(new Search(endpoint, query, Map.of())::ask);
+        Search search = new Search(endpoint, query, Map.of());
+        return new GHPending<>(search.ask(), search::ask, GHPending.NO_LIMIT);
     }
 
     private final Search following;
@@ -44,10 +51,10 @@ public final class GHNotificationUpdates {
     private final long pauseEnd;
 
     private GHNotificationUpdates(Search search, List<GHThread> all, List<GHThread> found, Duration pause) {
-        Instant last = found.get(found.size() - 1).getUpdatedAt();
+        Instant last = changedAt(found.get(found.size() - 1));
         Map<Long, Instant> seen = all.stream()
-                .filter(thread -> thread.getUpdatedAt().equals(last))
-                .collect(Collectors.toMap(GHThread::getId, GHThread::getUpdatedAt, (one, two) -> one));
+                .filter(thread -> changedAt(thread).equals(last))
+                .collect(Collectors.toMap(GHThread::getId, GHNotificationUpdates::changedAt, (one, two) -> one));
         this.following = new Search(search.endpoint(),
                 GHOptions.fill(new GHNotificationQuery(), search.query()).since(last),
                 seen);
@@ -66,12 +73,13 @@ public final class GHNotificationUpdates {
 
     /**
      * Prepares the search for what comes after these. Sends no request. GitHub wants a pause between two requests,
-     * usually a minute, and {@code await} respects that. So give it more time than its usual minute.
+     * usually a minute, and {@code await} respects that. {@code next().await()} waits until something new arrives,
+     * without a time limit. If you set a limit, use more than a minute.
      *
      * @return the next notifications, which are ready when there is at least one
      */
     public GHPending<GHNotificationUpdates> next() {
         Duration pause = Duration.ofNanos(Math.max(0, pauseEnd - System.nanoTime()));
-        return new GHPending<>(new GHPending.Answer<>(null, pause), following::ask);
+        return new GHPending<>(new GHPending.Answer<>(null, pause), following::ask, GHPending.NO_LIMIT);
     }
 }

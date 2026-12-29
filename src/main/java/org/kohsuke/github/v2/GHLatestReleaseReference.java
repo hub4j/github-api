@@ -38,4 +38,13 @@ public class GHLatestReleaseReference extends GHReference {
     public Optional<GHRelease> readOptional() {
         return endpoint().readOptional(GHRelease.class);
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

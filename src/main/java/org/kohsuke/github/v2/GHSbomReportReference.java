@@ -42,4 +42,13 @@ public class GHSbomReportReference extends GHReference {
     public <T> GHPending<T> readRaw(InputStreamFunction<T> reader) {
         return endpoint().readRawPending(null, reader);
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

@@ -45,7 +45,8 @@ repo.variable("COLOR").update(v -> v.value("blue"));
 
 - `replace` also creates the secret if it does not exist.
 - GitHub answers these changes with nothing, so they return nothing.
-- GitHub does not say where a variable or a secret is. The objects have only data, and `repo.variable(name)` has the verbs.
+- GitHub does not say where a variable or a secret is. The library takes the repository from the request, so `variable.delete()` works. It
+  does not work for one that you stored as JSON and read again. For that one, use `repo.variable(name)`.
 
 ## Workflows and runs
 

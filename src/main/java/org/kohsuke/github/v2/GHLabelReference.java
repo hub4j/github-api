@@ -49,6 +49,15 @@ public class GHLabelReference extends GHReference {
     }
 
     /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
+
+    /**
      * Changes the label. Sends one request, whatever the number of values.
      *
      * @param options

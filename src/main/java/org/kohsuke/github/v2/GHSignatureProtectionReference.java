@@ -62,4 +62,13 @@ public class GHSignatureProtectionReference extends GHReference {
     public Optional<GHSignatureProtection> readOptional() {
         return endpoint().readOptional(GHSignatureProtection.class);
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

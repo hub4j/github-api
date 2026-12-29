@@ -35,14 +35,15 @@ public class GHOrganizationRepositories extends GHCountedCollection<GHRepository
      * @param name
      *            the name, without the owner
      * @param options
-     *            the optional values, as a lambda or as {@link GHRepositoryCreateOptions}
+     *            the optional values, as a lambda or as {@link GHOrganizationRepositoryCreateOptions}
      * @return the new repository
      * @see <a href="https://docs.github.com/rest/repos/repos#create-an-organization-repository">GitHub's
      *      documentation</a>
      */
-    public GHRepository create(String name, Consumer<GHRepositoryCreateOptions> options) {
+    public GHRepository create(String name, Consumer<GHOrganizationRepositoryCreateOptions> options) {
         return endpoint.post(GHRepository.class,
-                RequestValues.copyOf(GHOptions.fill(new GHRepositoryCreateOptions(), options)).put("name", name));
+                RequestValues.copyOf(GHOptions.fill(new GHOrganizationRepositoryCreateOptions(), options))
+                        .put("name", name));
     }
 
     /**

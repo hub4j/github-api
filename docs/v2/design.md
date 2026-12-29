@@ -61,6 +61,14 @@ GHPullRequestReference      address: read, update, merge, close, comments(), lab
 - `summary.read()` returns the full object. `pull.read()` reads it again.
 - Code that takes a `GHPullRequestSummary` accepts the full type too.
 
+A class ends in `Reference` if its `read()` returns a data object. The suffix tells `GHLabelReference`, the address, from `GHLabel`, the
+data.
+
+- The suffix also marks the address of one object that GitHub cannot read alone, such as `GHMemberReference` with `exists()` and
+  `GHRepositoryInvitationReference` with `update` and `delete`.
+- An address that only offers actions, raw content or several reads has no suffix: `GHMarkdown` renders, `GHTarball` downloads, and
+  `GHRepositoryStatistics` has a verb for each statistic. `GHMarkdownReference` would suggest a `GHMarkdown` to read, and there is none.
+
 | GitHub schema | Summary | Full | Only in the full type |
 |---|---|---|---|
 | `pull-request-simple` | `GHPullRequestSummary` | `GHPullRequest` | mergeable, line counts, who merged it |
@@ -308,7 +316,17 @@ GHTimelineItem                the kind, which is all that every item has
 - A later version can give a kind its own subclass of `GHTimelineEvent`. Code that expects `GHTimelineEvent` still works.
 - Items have no address, so an item equals only itself.
 
-GitHub has two more such lists: the events of an issue, and the rules of a branch.
+GitHub has two more such lists: the events of an issue, and the rules of a branch. Both work the same way. `GHIssueEvent` is the base of
+`GHIssueLabelEvent`, `GHIssueAssignmentEvent` and so on. An issue event has an address, unlike an item of a timeline. `getIssue()` is null
+for the events of one issue, because GitHub sends the issue only with an event of the repository or a single event.
+
+## Objects without an address
+
+GitHub sends some objects without saying where they are, such as an autolink, a variable or a collaborator. The request knows. So the library
+gives its address to the objects in the answer, and `autolink.delete()` works. An object from stored JSON has no request, and its verbs throw
+a `GHException`.
+
+Every reference in a repository has `repository()`, which cuts the address and sends nothing.
 
 ## Organizations
 
@@ -411,7 +429,11 @@ a `GHPending<T>`, and the caller decides whether, how long and how often to ask 
 - A fork is ready when GitHub finds its default branch, because the repository can exist before its commits. This ran only against a fake
   server.
 - GitHub no longer answers 304 for unchanged notifications (checked 2026-12-27), so `poll` uses `since` and leaves out what the caller has.
+- `await()` gives up after a minute. For notifications it has no limit, because GitHub wants a minute between two requests, and nobody knows
+  when the next notification comes. So `updates.next().await()` is enough, and there is no `awaitNext()`.
 - `getResult()` sends nothing, like every getter. `poll()` and `await()` are verbs.
+- At least a second passes between two requests, or longer if GitHub asks for that. The first request and failed ones count. `poll()` never
+  waits, so it returns empty if it is too early.
 
 A question about the user of the credentials that GitHub answers with a status alone is a `check` verb: `gist.checkStarred()`,
 `repo.checkStarred()`, `user.checkFollowed()`. A getter such as `isFollowed()` would look as if it sent nothing.
@@ -507,7 +529,7 @@ These came up and are not solved:
 - **An installation of an enterprise app** has an enterprise as its account. The library shows only its id and its web address.
 - **34 of GitHub's paged lists take a cursor or a last id and no page number.** `GET /repos/{owner}/{repo}/hooks/{hook_id}/deliveries` takes
   `cursor`, Dependabot alerts take `before` and `after`, and `/users` takes `since`. `items()`, `pages()` and `query(q)` would work, because
-  they follow GitHub's links. `pages(from)` and `readPage(n)` cannot. No mapped entity has such a list, and the generator refuses them.
+  they follow GitHub's links. `pages(from)` and `readPage(n)` cannot. So the lists of all users, of all organizations and of all public repositories are missing, and the generator refuses such lists.
   Set aside for now.
 - **The list of a directory calls a submodule a file.** `read()` gives the correct type.
 
@@ -521,8 +543,8 @@ candidates before that can have both.
 Every entity by hand is too much code: pull requests alone take 15 files and 1,121 lines. A generator is part of 2.0.
 [Its guide](generator.md) says how to use it.
 
-**Status, 2026-12-26:** it writes 244 files with 15812 lines from a mapping of 2225 lines. That is every class of this POC except the shared
-base classes, `GHIssueOrPullRequest` and `GHBranchProtectionCopy`. It also writes the native-image lists.
+It writes every class except the shared base classes, `GitHub`, and the few that `GeneratedCodeTest.everyOtherPublicClassIsIntended` lists. It
+also writes the native-image lists.
 
 It found problems that hand-written code hid: `GHIssueStateReason` lacked `DUPLICATE`, and GitHub's description gives no format for the
 avatar address of an organization.
@@ -540,7 +562,8 @@ Removing a field from the description must not remove a getter within 2.x. The b
 
 ## Next steps
 
-1. **All other entities and webhooks**, in groups small enough to review.
+1. **The rest of GitHub's API.** The 2.x API covers what 1.x has, except for three lists with a cursor. New entities come in groups small enough
+   to review.
 2. **Migration recipe.** It must flag `catch (IOException e)` and `catch (FileNotFoundException e)` blocks that still compile but
    never run. Five of the ten projects have them.
 

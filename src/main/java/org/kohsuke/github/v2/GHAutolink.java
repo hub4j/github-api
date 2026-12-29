@@ -10,16 +10,15 @@ import java.time.Instant;
 import javax.annotation.CheckForNull;
 
 /**
- * A rule that turns a text such as {@code TICKET-123} into a link. GitHub does not say which repository it belongs to.
- * To delete it, use {@link GHRepositoryReference#autolink(long)}.
+ * A rule that turns a text such as {@code TICKET-123} into a link.
  */
-public class GHAutolink extends GHReference implements GHSnapshot {
+public class GHAutolink extends GHAutolinkReference implements GHSnapshot {
 
     private final AutolinkRecord data;
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    GHAutolink(@JacksonInject GitHub root, AutolinkRecord data) {
-        super(root, null);
+    GHAutolink(@JacksonInject GitHub root, @CheckForNull @JacksonInject GHEndpoint request, AutolinkRecord data) {
+        super(root, GHEndpoint.besideRequest(request, "autolinks", data.id()));
         this.data = data;
     }
 

@@ -21,4 +21,13 @@ public class GHAssigneeReference extends GHReference {
     public boolean exists() {
         return endpoint().exists();
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

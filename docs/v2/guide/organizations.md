@@ -76,3 +76,7 @@ The invitations in the list have the verbs of the sender, `update` and `delete`.
 | `user.listFollows()` | `user.following()` |
 | `user.getKeys()`, `myself.getPublicKeys()` | `user.keys()`, `github.myself().keys()` |
 | `myself.getEmails2()` | `github.myself().emails()` |
+
+- `org.getTeam(id)` has no counterpart, because GitHub closes down the requests with an id. Look for the id in `org.teams().items()`, and store
+  the slug from then on.
+- `github.listUsers()`, `listOrganizations()` and `listAllPublicRepositories()` are not in 2.x yet.

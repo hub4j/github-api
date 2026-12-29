@@ -2,11 +2,11 @@
 
 types:
   GHAutolink:
-    doc: "A rule that turns a text such as {@code TICKET-123} into a link. GitHub does not say which repository it belongs to. To delete it, use {@link GHRepositoryReference#autolink(long)}."
+    doc: "A rule that turns a text such as {@code TICKET-123} into a link."
     schemas: [autolink]
     record: AutolinkRecord
-    reference: GHReference
-    address: "null"
+    reference: GHAutolinkReference
+    address: "GHEndpoint.besideRequest(request, \"autolinks\", {id})"
     fields:
       id: { doc: "Gets the id.", returns: "the id" }
       key_prefix: { doc: "Gets the text that starts a reference.", returns: "the text, for example {@code TICKET-}" }
@@ -88,7 +88,7 @@ types:
       name: { doc: "Gets the name of the service that receives the events.", returns: "{@code web}, or another name for an old service hook" }
       type: { doc: "Gets what the webhook belongs to.", returns: "the kind, for example {@code Repository} or {@code Organization}" }
       active: { doc: "Tells whether GitHub sends events.", returns: "true if it does" }
-      events: { doc: "Gets the names of the events that GitHub sends.", returns: "the names, in a list that cannot change. The name {@code *} stands for every event." }
+      events: { doc: "Gets the names of the events that GitHub sends. The name {@code *} stands for every event.", returns: "the names, in a list that cannot change" }
       config:
         record: Config
         recordDoc: "Where and how GitHub sends the events."

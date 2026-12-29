@@ -6,12 +6,12 @@ import java.util.function.Consumer;
 /**
  * The events of one issue or pull request. Getting this object sends no request.
  */
-public class GHIssueEvents extends GHCountedCollection<GHIssueEventSummary> {
+public class GHIssueEvents extends GHCountedCollection<GHIssueEvent> {
 
     private final GHEndpoint endpoint;
 
     GHIssueEvents(GHEndpoint endpoint) {
-        super(endpoint.listCounted(GHIssueEventSummary[].class, new RequestValues()));
+        super(endpoint.listCounted(GHIssueEvent[].class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -22,7 +22,7 @@ public class GHIssueEvents extends GHCountedCollection<GHIssueEventSummary> {
      * @see <a href="https://docs.github.com/rest/issues/events#list-issue-events">GitHub's documentation</a>
      */
     @Override
-    public PagedIterable<GHIssueEventSummary> items() {
+    public PagedIterable<GHIssueEvent> items() {
         return super.items();
     }
 
@@ -35,7 +35,7 @@ public class GHIssueEvents extends GHCountedCollection<GHIssueEventSummary> {
      * @return the events
      * @see <a href="https://docs.github.com/rest/issues/events#list-issue-events">GitHub's documentation</a>
      */
-    public CountedQuery<GHIssueEventSummary> query(Consumer<GHPageQuery> query) {
-        return endpoint.listCounted(GHIssueEventSummary[].class, GHOptions.fill(new GHPageQuery(), query));
+    public CountedQuery<GHIssueEvent> query(Consumer<GHPageQuery> query) {
+        return endpoint.listCounted(GHIssueEvent[].class, GHOptions.fill(new GHPageQuery(), query));
     }
 }

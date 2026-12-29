@@ -63,4 +63,13 @@ public class GHArtifactReference extends GHReference {
     public <T> T readRaw(InputStreamFunction<T> reader) {
         return endpoint().child("zip").readRaw(null, reader);
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

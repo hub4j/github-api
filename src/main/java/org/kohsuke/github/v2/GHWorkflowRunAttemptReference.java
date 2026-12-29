@@ -48,4 +48,13 @@ public class GHWorkflowRunAttemptReference extends GHReference {
     public Optional<GHWorkflowRunAttempt> readOptional() {
         return endpoint().readOptional(GHWorkflowRunAttempt.class);
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

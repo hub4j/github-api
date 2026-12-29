@@ -10,16 +10,17 @@ import java.time.Instant;
 import javax.annotation.CheckForNull;
 
 /**
- * A secret of a repository for GitHub Actions. GitHub never sends the value, and it does not say in which repository
- * the secret is. For the verbs, use {@link GHRepositoryReference#secret(String)}.
+ * A secret of a repository for GitHub Actions. GitHub never sends the value.
  */
-public class GHRepositorySecret extends GHReference implements GHSnapshot {
+public class GHRepositorySecret extends GHRepositorySecretReference implements GHSnapshot {
 
     private final RepositorySecretRecord data;
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    GHRepositorySecret(@JacksonInject GitHub root, RepositorySecretRecord data) {
-        super(root, null);
+    GHRepositorySecret(@JacksonInject GitHub root,
+            @CheckForNull @JacksonInject GHEndpoint request,
+            RepositorySecretRecord data) {
+        super(root, GHEndpoint.besideRequest(request, "actions", "secrets", data.name()));
         this.data = data;
     }
 

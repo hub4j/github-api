@@ -6,14 +6,6 @@ package org.kohsuke.github.v2;
  */
 public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptions> {
 
-    /** Ways to name Git objects. */
-    public enum HashAlgorithm {
-        /** SHA-1. */
-        SHA1,
-        /** SHA-256. */
-        SHA256
-    }
-
     /**
      * Creates options with nothing set.
      */
@@ -109,6 +101,17 @@ public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptio
     }
 
     /**
+     * Sets whether the repository has discussions.
+     *
+     * @param hasDiscussions
+     *            true if the repository has discussions
+     * @return these options
+     */
+    public GHRepositoryCreateOptions hasDiscussions(boolean hasDiscussions) {
+        return put("has_discussions", hasDiscussions);
+    }
+
+    /**
      * Sets whether the repository has downloads.
      *
      * @param hasDownloads
@@ -126,7 +129,7 @@ public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptio
      *            the algorithm
      * @return these options
      */
-    public GHRepositoryCreateOptions hashAlgorithm(HashAlgorithm hashAlgorithm) {
+    public GHRepositoryCreateOptions hashAlgorithm(GHHashAlgorithm hashAlgorithm) {
         return put("hash_algorithm", hashAlgorithm);
     }
 
@@ -239,17 +242,6 @@ public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptio
      */
     public GHRepositoryCreateOptions squashMergeCommitTitle(GHSquashMergeCommitTitle squashMergeCommitTitle) {
         return put("squash_merge_commit_title", toUpperCase(squashMergeCommitTitle));
-    }
-
-    /**
-     * Gives a team access. Only for a repository of an organization.
-     *
-     * @param teamId
-     *            the id of the team
-     * @return these options
-     */
-    public GHRepositoryCreateOptions teamId(long teamId) {
-        return put("team_id", teamId);
     }
 
     /**

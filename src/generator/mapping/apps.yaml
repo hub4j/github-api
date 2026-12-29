@@ -51,7 +51,7 @@ types:
       token: { doc: "Gets the token.", returns: "the token", secret: true }
       expires_at: { doc: "Gets when the token stops working.", returns: "the time", type: Instant }
       permissions: { doc: "Gets what the token can do: the name of each permission, with {@code read}, {@code write} or {@code admin}.", returns: "the permissions", type: map }
-      repository_selection: { doc: "Gets whether the token can access {@code all} repositories of the installation or {@code selected} ones.", returns: "the selection", type: String }
+      repository_selection: { doc: "Gets whether the token can access all repositories of the installation.", returns: "the selection", enum: GHRepositorySelection }
       repositories: { doc: "Gets the repositories that the token can access.", returns: "the repositories", nullWhen: "the request named none" }
   GHInstallationRequest:
     doc: "A request to install an app, from someone who may not install it. An owner of the organization has to answer."
@@ -92,7 +92,7 @@ types:
     fields:
       encoding: {}
       content: { doc: "Gets the content. Every call returns a new array.", returns: "the bytes", type: bytes }
-      license: { doc: "Gets the license.", returns: "the license. Its key is {@code other} if GitHub does not know it" }
+      license: { doc: "Gets the license. Its key is {@code other} if GitHub does not know it.", returns: "the license" }
   GHMarketplacePlan:
     doc: "A plan that an app sells on the marketplace."
     schemas: [marketplace-listing-plan]

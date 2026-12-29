@@ -369,6 +369,8 @@ public class VerbGeneratorTest {
                 "checkMarked: { doc: \"x\", operation: boxes/is-marked, type: boolean, returns: \"true if it is\" }",
                 "GHBoxReference"),
                 containsString("public boolean checkMarked() { return endpoint().child(\"mark\").exists(); }"));
+        checkActionFails("hide: { doc: \"x\", operation: boxes/hide, type: boolean, returns: \"x\" }",
+                "boxes/hide is put, not get");
     }
 
     /** GitHub cannot read some objects at all, so the mapping gives the address. */
@@ -440,6 +442,8 @@ public class VerbGeneratorTest {
                 "PAGING",
                 "{\"name\": \"page\", \"in\": \"query\"}",
                 "weights/list has pages, so it needs a collection and not an action");
+        checkActionFails(lids + ", emptyWhen: \"x\" }",
+                "lids returns a list, which is never missing. Remove emptyWhen");
     }
 
     /** GitHub requires some values that it also accepts as null. The library sends those, and the caller need not. */
@@ -507,6 +511,11 @@ public class VerbGeneratorTest {
         assertThat(action(weigh + ", params: { \"String... scale_name\": \"the scales\" } }", "GHBoxReference"),
                 allOf(containsString("weigh(String... scaleName)"),
                         containsString(".put(\"scale_name\", List.of(scaleName))")));
+        assertThat("the caller sees another name than GitHub",
+                action(weigh + ", params: { \"String... scale_name as names\": \"the scales\" } }", "GHBoxReference"),
+                allOf(containsString("@param names * the scales"),
+                        containsString("weigh(String... names)"),
+                        containsString(".put(\"scale_name\", List.of(names))")));
 
         checkActionFails(weigh + " }", "boxes/weigh requires [scale_name]");
         checkActionFails("lid: { doc: \"x\", operation: lids/put }",

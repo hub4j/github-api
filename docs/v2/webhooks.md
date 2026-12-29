@@ -82,7 +82,7 @@ if (payload.getOldTitle() != null) {
 - The getters are on the payload, so there is no `getChanges()`. A type for each event would add 14 classes, most with one to three
   getters, and callers would check for null twice. 1.x has eight such classes with classes inside.
 - One type for all events would have getters that most events never fill.
-- `getOldTitle()` and `getNewTitle()` are also the names in `GHIssueEventSummary`. `from` and `to` are GitHub's names, and 1.x had them.
+- `getOldTitle()` and `getNewTitle()` are also the names in `GHIssueRenameEvent`. `from` and `to` are GitHub's names, and 1.x had them.
 - There is a getter for the new value only if the object in the payload does not have it, such as `getNewPermission()` of a member.
 - Null says that the edit did not change the value, or that it was empty. GitHub sends an explicit null for the second case in a few
   places, such as the home page of a repository. A caller who needs the difference reads `getJson()`.

@@ -3,12 +3,14 @@ package org.kohsuke.github.v2.internal.records;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 
+import java.time.Instant;
+
 /** What every event has that someone caused. */
 public record TimelineEventRecord(
     @JsonUnwrapped TimelineItemRecord summary,
     Long id,
     UserSummaryRecord actor,
-    String createdAt,
+    Instant createdAt,
     String commitId,
     AppRecord performedViaGithubApp) {
 }

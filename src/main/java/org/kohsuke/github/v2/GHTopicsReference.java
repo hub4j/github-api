@@ -38,4 +38,13 @@ public class GHTopicsReference extends GHReference {
     public GHTopics replace(String... names) {
         return new GHTopics(endpoint().put(TopicsRecord.class, new RequestValues().put("names", List.of(names))));
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

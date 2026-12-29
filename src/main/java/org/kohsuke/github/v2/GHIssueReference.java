@@ -164,6 +164,15 @@ public class GHIssueReference extends GHReference {
     }
 
     /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
+
+    /**
      * Gets what happened, in order. Sends no request.
      *
      * @return the items

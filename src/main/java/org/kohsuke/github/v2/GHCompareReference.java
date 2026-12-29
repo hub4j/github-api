@@ -46,4 +46,13 @@ public class GHCompareReference extends GHReference {
     public Optional<GHCompare> readOptional() {
         return endpoint().readOptional(GHCompare.class);
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

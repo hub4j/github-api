@@ -23,6 +23,11 @@ public class V2PendingTest extends V2TestBase {
     private static final String FORK_BRANCH = "GET /repos/team/copy/branches/dev/main";
     private static final String PUNCH_CARD = "GET /repos/o/r/stats/punch_card";
 
+    /** Waits until the library may send the next request. */
+    private static void pause() throws InterruptedException {
+        Thread.sleep(1010);
+    }
+
     private static String thread(int id, String updated) {
         return "{'id':'" + id + "','updated_at':'2026-01-02T03:04:" + updated + "Z'}";
     }
@@ -69,7 +74,9 @@ public class V2PendingTest extends V2TestBase {
         assertThat(fork.getResult(), is(Optional.empty()));
         assertThat("the caller did not ask yet", requests, hasSize(1));
 
-        assertThat("GitHub has not copied the commits", fork.poll(), is(Optional.empty()));
+        assertThrows("GitHub has not copied the commits",
+                GHTimeoutException.class,
+                () -> fork.await(Duration.ofMillis(1500), AT_ONCE));
         answers.put(FORK_BRANCH, "{'name':'dev/main'}");
         answers.put("GET /repos/team/copy", FORK);
         GHRepository copy = fork.await(Duration.ofSeconds(5), AT_ONCE);
@@ -88,9 +95,13 @@ public class V2PendingTest extends V2TestBase {
         retryAfter.put(PUNCH_CARD, "30");
         GHPending<List<GHPunchCardItem>> pending = repository.statistics().readPunchCard();
         assertThrows(GHTimeoutException.class, () -> pending.await(Duration.ofMillis(20), AT_ONCE));
+        assertThat(pending.poll(), is(Optional.empty()));
         assertThat(requests, hasSize(1));
+
         retryAfter.put(PUNCH_CARD, "Fri, 31 Dec 1999 23:59:59 GMT");
-        assertThat("a date is allowed in HTTP, and GitHub does not send one", pending.poll(), is(Optional.empty()));
+        assertThat("a date is allowed in HTTP, and GitHub does not send one",
+                repository.statistics().readPunchCard().getResult(),
+                is(Optional.empty()));
     }
 
     /** A thread that waits can be stopped. */
@@ -105,9 +116,14 @@ public class V2PendingTest extends V2TestBase {
         assertThat(problem.getCause(), instanceOf(InterruptedException.class));
     }
 
-    /** The result is there as soon as something is new, and leads to the next one. */
+    /**
+     * The result is there as soon as something is new, and leads to the next one.
+     *
+     * @throws InterruptedException
+     *             if someone stops the test
+     */
     @Test
-    public void notifications() {
+    public void notifications() throws InterruptedException {
         String first = "GET /notifications?all=true&since=2026-01-02T03%3A04%3A00Z";
         answers.put(first, "[]");
         pollInterval.put(first, "0");
@@ -127,19 +143,81 @@ public class V2PendingTest extends V2TestBase {
         GHPending<GHNotificationUpdates> next = updates.next();
         assertThat("this sends nothing", requests, hasSize(before));
         answers.put(second, "[" + thread(2, "07") + "]");
+        pause();
         assertThat("GitHub includes the last second again", next.poll(), is(Optional.empty()));
         answers.put(second, "[" + thread(2, "09") + "," + thread(3, "07") + "," + thread(2, "07") + "]");
+        pause();
         assertThat(next.poll().orElseThrow().getNotifications().stream().map(GHThread::getId).toList(),
                 contains(3L, 2L));
     }
 
-    /** The caller decides whether and how to wait. */
+    /**
+     * GitHub wants a minute between two requests for notifications, so a limit of a minute would always end the wait
+     * before the request. Nobody knows when the next notification comes, so there is no limit.
+     *
+     * @throws Exception
+     *             if the wait ends in the wrong way
+     */
     @Test
-    public void statistics() {
+    public void notificationsHaveNoTimeLimit() throws Exception {
+        String first = "GET /notifications?since=2026-01-02T03%3A04%3A00Z";
+        answers.put(first, "[" + thread(1, "05") + "]");
+        pollInterval.put(first, "0");
+        GHPending<GHNotificationUpdates> pending = gitHub.notifications()
+                .poll(q -> q.since(Instant.parse("2026-01-02T03:04:00Z")));
+        assertThat(pending.defaultTimeout(), greaterThan(Duration.ofDays(36500)));
+        GHPending<GHNotificationUpdates> next = pending.await().next();
+        assertThat(next.defaultTimeout(), greaterThan(Duration.ofDays(36500)));
+
+        answers.put("GET /notifications?since=2026-01-02T03%3A04%3A05Z", "[" + thread(2, "07") + "]");
+        assertThat(next.await().getNotifications().get(0).getId(), is(2L));
+    }
+
+    /**
+     * A caller can poll in a tight loop. The library sends at most one request per second, also after an error.
+     *
+     * @throws InterruptedException
+     *             if someone stops the test
+     */
+    @Test
+    public void pollsAtMostOncePerSecond() throws InterruptedException {
+        statuses.put(PUNCH_CARD, 202);
+        GHPending<List<GHPunchCardItem>> pending = repository.statistics().readPunchCard();
+        answers.put(PUNCH_CARD, "[[0,13,5]]");
+        for (int i = 0; i < 100; i++) {
+            assertThat("the first request counts", pending.poll(), is(Optional.empty()));
+        }
+        assertThat(requests, hasSize(1));
+
+        answers.remove(PUNCH_CARD);
+        statuses.put(PUNCH_CARD, 422);
+        pause();
+        assertThrows(HttpException.class, pending::poll);
+        assertThat("a request that failed counts too", pending.poll(), is(Optional.empty()));
+        assertThat(requests, hasSize(2));
+
+        answers.put(PUNCH_CARD, "[[0,13,5]]");
+        long start = System.nanoTime();
+        assertThat(pending.await(Duration.ofSeconds(20), AT_ONCE), hasSize(1));
+        assertThat("a strategy cannot be faster",
+                Duration.ofNanos(System.nanoTime() - start).toMillis(),
+                greaterThan(800L));
+        assertThat(requests, hasSize(3));
+    }
+
+    /**
+     * The caller decides whether and how to wait.
+     *
+     * @throws InterruptedException
+     *             if someone stops the test
+     */
+    @Test
+    public void statistics() throws InterruptedException {
         statuses.put(PUNCH_CARD, 202);
         GHPending<List<GHPunchCardItem>> pending = repository.statistics().readPunchCard();
         assertThat(pending.getResult(), is(Optional.empty()));
         assertThat("this sends nothing", requests, hasSize(1));
+        pause();
         assertThat(pending.poll(), is(Optional.empty()));
         assertThat(requests, hasSize(2));
         GHTimeoutException late = assertThrows(GHTimeoutException.class, () -> pending.await(Duration.ZERO));

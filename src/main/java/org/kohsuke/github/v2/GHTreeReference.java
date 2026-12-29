@@ -48,4 +48,13 @@ public class GHTreeReference extends GHReference {
     public GHTree readRecursive() {
         return endpoint().read(GHTree.class, new RequestValues().put("recursive", "1"));
     }
+
+    /**
+     * Gets the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryReference repository() {
+        return new GHRepositoryReference(root(), endpoint().repository());
+    }
 }

@@ -59,7 +59,7 @@ public class GHUserKey extends GHReference implements GHSnapshot {
      * @return the time, or null if GitHub did not send it
      */
     @CheckForNull
-    public Instant getLastUsed() {
+    public Instant getLastUsedAt() {
         return data.lastUsed();
     }
 

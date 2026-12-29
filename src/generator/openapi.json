@@ -20285,6 +20285,30 @@
         }
       }
     },
+    "pulls/remove-requested-reviewers" : {
+      "method" : "delete",
+      "path" : "/repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers",
+      "documentation" : "https://docs.github.com/rest/pulls/review-requests#remove-requested-reviewers-from-a-pull-request",
+      "list" : false,
+      "schemas" : [ "pull-request-simple" ],
+      "required" : [ "reviewers" ],
+      "values" : {
+        "reviewers" : {
+          "type" : "array",
+          "description" : "An array of user `login`s that will be removed.",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "team_reviewers" : {
+          "type" : "array",
+          "description" : "An array of team `slug`s that will be removed.",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
     "pulls/request-reviewers" : {
       "method" : "post",
       "path" : "/repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers",

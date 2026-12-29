@@ -4,14 +4,14 @@ package org.kohsuke.github.v2;
 import java.util.List;
 
 /**
- * The users and the teams who should review a pull request.
+ * The users and the teams whom you add to the requested reviewers of a pull request, or remove from them.
  */
-public class GHReviewersRequestOptions extends GHOptions<GHReviewersRequestOptions> {
+public class GHPullRequestReviewersOptions extends GHOptions<GHPullRequestReviewersOptions> {
 
     /**
      * Creates options with nothing set.
      */
-    public GHReviewersRequestOptions() {
+    public GHPullRequestReviewersOptions() {
     }
 
     /**
@@ -21,7 +21,7 @@ public class GHReviewersRequestOptions extends GHOptions<GHReviewersRequestOptio
      *            their names in addresses
      * @return these options
      */
-    public GHReviewersRequestOptions teams(String... slugs) {
+    public GHPullRequestReviewersOptions teams(String... slugs) {
         return put("team_reviewers", List.of(slugs));
     }
 
@@ -32,12 +32,12 @@ public class GHReviewersRequestOptions extends GHOptions<GHReviewersRequestOptio
      *            their logins
      * @return these options
      */
-    public GHReviewersRequestOptions users(String... logins) {
+    public GHPullRequestReviewersOptions users(String... logins) {
         return put("reviewers", List.of(logins));
     }
 
     @Override
-    GHReviewersRequestOptions newInstance() {
-        return new GHReviewersRequestOptions();
+    GHPullRequestReviewersOptions newInstance() {
+        return new GHPullRequestReviewersOptions();
     }
 }

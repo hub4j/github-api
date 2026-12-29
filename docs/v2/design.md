@@ -24,7 +24,7 @@ Counts are from `main` at c021b563c.
 
 ## The rules
 
-1. **Plural nouns are collections.** `repo.pullRequests()` has `items`, `pages`, `query`, `readPage` and `create`.
+1. **Plural nouns are groups, and their verbs sit on them.** `repo.pullRequests()` has `items`, `pages`, `query`, `readPage` and `create`.
 2. **Singular nouns are references.** Most have a key: `repo.pullRequest(5)` has `read`, `readOptional`, `update` and `delete`.
    `repo.latestRelease()` has none, because there is only one.
 3. **Nouns, getters and `query` never send a request.** Getters start with `get`, `is`, `has` or `can`. Other verbs always send one.
@@ -34,9 +34,18 @@ Counts are from `main` at c021b563c.
 6. **Null means that GitHub did not send the field.** An empty list means that GitHub sent an empty list.
 7. **Actions return what GitHub returns**, as a type.
 
-There is one way to do each thing. The four verbs are `create`, `read`, `update` and `delete`. Other verbs are for two cases
-only: `add` and `remove` change membership, such as the labels on an issue, and named actions such as `merge` and `close` create no
-object. `readOptional`, `readRaw`, `readPage`, `readTotalCount` and `exists` are forms of `read`.
+There is one way to do each thing. The four verbs are `create`, `read`, `update` and `delete`. Named actions such as `merge` and `close`
+create no object. `readOptional`, `readRaw`, `readPage`, `readTotalCount` and `exists` are forms of `read`.
+
+A verb that lists or changes a group sits on the plural noun of the group, whatever GitHub answers with. The noun has `items` if GitHub
+can list the things, and `create`, `add` or `remove` for changes. `create` makes a thing, and `add` and `remove` change what belongs to the
+group. The verb returns what GitHub returns:
+
+- `repo.languages().items()` gives each language, although GitHub sends one object with all of them.
+- `repo.topics().items()` gives each name, and `repo.topics().replace(...)` returns the new names as `GHTopics`.
+- `issue.assignees().add("octocat")` returns the issue. It has no `items`, because GitHub has no list of them: `issue.read()` has them.
+- `pull.reviewers().remove("octocat")` returns the summary of the pull request. It has no `items`, because GitHub sends users and teams
+  in one object, which is not a list of one type. The summary has a getter for each.
 
 One named action is for settings: `replace`. `update` keeps what the caller leaves out, and `replace` turns it off. GitHub decides which
 of the two an address has, and the name of the verb says so.
@@ -167,6 +176,8 @@ repo.pullRequests().query(closed.andThen(q -> q.base("main")));        // closed
 
 Each method has one signature, `query(Consumer<GHPullRequestQuery>)`. An options instance is itself a `Consumer` that copies its
 values. Two overloads would make `query(any())` ambiguous in Mockito, and a stub for one form would miss the other.
+`add` and `remove` of `pull.reviewers()` are the exception: they take logins, or options for teams too. A stub of the
+second form needs `any(Consumer.class)`.
 
 - **Options hold only data.** They cannot send anything, so there is no `done()` to forget.
 - **Options do not know their repository.** One query works for many. `head("fix")` gets its owner when `query()` runs.
@@ -439,12 +450,10 @@ Both also extend `GHReference`. If GitHub gives the thing no address, it has non
 These answers are plain classes, with getters alone:
 
 - **A part of another object**, such as `GHUserPlan`.
-- **What an action did:** `GHBranchSync`, `GHFileChange`, `GHInstallationToken`, `GHPullRequestMergeResult`, `GHWorkflowDispatch`. Nobody can read
+- **What an action did:** `GHBranchSync`, `GHFileChange`, `GHInstallationToken`, `GHPullRequestMergeResult`, `GHTopics`, `GHWorkflowDispatch`. Nobody can read
   it again.
-- **What GitHub computes when someone asks:** `GHCollaboratorPermission`, `GHSbom`, and the types of `statistics()` and `traffic()`. No verb
+- **What GitHub computes when someone asks:** `GHCollaboratorPermission`, `GHSbom`, `GHLanguage`, and the types of `statistics()` and `traffic()`. No verb
   changes it, so a caller compares the getters that matter.
-
-`GHTopics` is a snapshot, because `replace` changes it and a caller reads it again.
 
 An object's address comes from the `url` that GitHub sent, which has the current name even if the caller used an old one. A
 repository uses `full_name` first, because webhook payloads put a web address in `url`.
@@ -456,9 +465,9 @@ repository uses `full_name` first, because webhook payloads put a web address in
 comments.
 
 A pull request has four shortcuts to its issue: `comment(id)`, `comments()`, `labels()` and `timeline()`. They are what most callers of a
-pull request look for on the pull request itself. The rest is only on `issue()`: `addAssignees`, `lock`, `events()`, `reactions()`. A shortcut
-is a second way to do one thing, so we add another only if callers look for it in the wrong place. It has to be a noun, because a
-verb of the issue returns a `GHIssue`.
+pull request look for on the pull request itself. The rest is only on `issue()`: `assignees()`, `lock`, `events()`, `reactions()`. A shortcut
+is a second way to do one thing, so we add another only if callers look for it in the wrong place. Its verbs must
+not return the issue: `issue.assignees().add` returns a `GHIssue`, and the caller of a shortcut would lose the pull request.
 
 It is an interface because both types already extend their own reference. Only the library implements it, so later versions can
 add methods.

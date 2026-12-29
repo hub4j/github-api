@@ -16,10 +16,12 @@ review.dismiss("Fixed in the last commit");
 
 - A line is a line of the file, and the diff has to show it. For a line that the change removes, add `side(GHDiffSide.LEFT)`.
 - A pending review has no `getSubmittedAt()`. GitHub deletes a review only while it is pending.
-- `requestReviewers` takes users and teams in one request. A team has its name from the address, such as `core`.
+- `reviewers().add` takes logins, or options with users and teams. A team has its name from the address, such as `core`.
+- `reviewers()` has no `items()`: the pull request has `getRequestedReviewers()` and `getRequestedTeams()`.
 
 ```java
-repo.pullRequest(5).requestReviewers(r -> r.users("octocat").teams("core"));
+repo.pullRequest(5).reviewers().add("octocat");
+repo.pullRequest(5).reviewers().remove(r -> r.users("octocat").teams("core"));
 repo.pullRequest(5).updateBranch(u -> u.expectedHeadSha(pull.getHead().getSha()));
 ```
 
@@ -45,12 +47,13 @@ GHMilestone milestone = repo.milestones().create("2.0", m -> m.dueOn(Instant.par
 issue.update(u -> u.milestone(milestone.getNumber()));
 milestone.close();
 if (repo.assignee("octocat").exists()) {
-    repo.issue(5).addAssignees("octocat");
+    repo.issue(5).assignees().add("octocat");
 }
 ```
 
-`milestones().items()` has only the open ones. `addAssignees` ignores users whom GitHub cannot assign, and returns the issue with the users
-that it has now.
+`milestones().items()` has only the open ones. `assignees().add` ignores users whom GitHub cannot assign, and returns
+the issue with the users that it has now. `issue.assignees()` has no `items()`, because GitHub has no list for it: use
+`issue.read().getAssignees()`. `repo.assignees()` lists the users whom you can assign.
 
 ## Reactions
 
@@ -80,13 +83,17 @@ A pull request has its lock, assignees, events and reactions on its issue: `pull
 | `pr.listReviewComments()` | `pr.reviewComments().items()` |
 | `pr.createReviewComment()...create()` | `pr.reviewComments().create(sha, path, line, body)` |
 | `pr.listFiles()` | `pr.files().items()`, with the type `GHCommitFile` |
-| `pr.requestReviewers(users)`, `pr.requestTeamReviewers(teams)` | `pr.requestReviewers(r -> r.users("a").teams("b"))` |
+| `pr.requestReviewers(users)`, `pr.requestTeamReviewers(teams)` | `pr.reviewers().add(r -> r.users("a").teams("b"))` |
 | `comment.getParent()` | `comment.pullRequest()` |
 | `issue.listEvents()` | `issue.events().items()`, or `issue.timeline().items()` for comments too |
 | `event.getRename().getTo()`, `event.getLabel().getName()` | `getNewTitle()` of `GHIssueRenameEvent`, `getLabelName()` of `GHIssueLabelEvent` |
 | `repo.listIssueEvents()`, `repo.getIssueEvent(id)` | `repo.issueEvents().items()`, `repo.issueEvent(id).read()` |
 | `repo.listMilestones(ALL)` | `repo.milestones().query(q -> q.state(ALL))` |
 | `milestone.reopen()` | `milestone.update(u -> u.state(OPEN))` |
+| `issue.assignTo(user)`, `issue.setAssignees(users)` | `issue.update(u -> u.assignees(logins))` |
+| `issue.addAssignees(users)` | `issue.assignees().add(logins)` |
+| `issue.removeAssignees(users)` | `issue.assignees().remove(logins)` |
+| `repo.listAssignees()` | `repo.assignees().items()` |
 | `repo.hasAssignee(user)` | `repo.assignee(login).exists()` |
 | `issue.createReaction(HEART)`, `issue.deleteReaction(r)` | `issue.reactions().add(HEART)`, `issue.reactions().remove(r.getId())` |
 | `commit.createComment(text, path, line, position)` | `commit.comments().create(text, c -> c.path(path).position(position))` |

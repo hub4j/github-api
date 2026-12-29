@@ -27,10 +27,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import javax.annotation.CheckForNull;
 import javax.annotation.Nonnull;
@@ -391,6 +393,11 @@ final class GHEndpoint {
         return root.getApiUrl() + String.join("/", parts) + (ref == null ? "" : "?ref=" + ref);
     }
 
+    /** Prepares a list. The stream sends the request when somebody asks its iterator for an item. */
+    private <T> PagedIterable<T> listOnce(Function<GHEndpoint, Stream<T>> read) {
+        return new PagedIterable<>(() -> Stream.of(this).flatMap(read).iterator());
+    }
+
     /** Prepares the request for one page, with the default size unless the caller chose one. */
     private Requester page(GHOptions<?> query, int number) {
         RequestValues values = RequestValues.copyOf(query);
@@ -568,6 +575,19 @@ final class GHEndpoint {
     /** Prepares a list for which GitHub links to the last page, and so tells the total. */
     <T> CountedQuery<T> listCounted(Class<T[]> type, GHOptions<?> query) {
         return new CountedQuery<>(source(type, query));
+    }
+
+    /** Prepares a list of values that GitHub sends inside an object, and all at once. */
+    <D, T> PagedIterable<T> listInside(Class<D> type, Function<D, List<T>> toItems) {
+        return listOnce(endpoint -> Stream.ofNullable(toItems.apply(endpoint.read(type))).flatMap(List::stream));
+    }
+
+    /** Prepares a list that GitHub sends as an object, with names as keys and numbers as values. Keeps the order. */
+    <T> PagedIterable<T> listNumbers(BiFunction<String, Long, T> toItem) {
+        return listOnce(endpoint -> endpoint.readNumbers()
+                .entrySet()
+                .stream()
+                .map(number -> toItem.apply(number.getKey(), number.getValue())));
     }
 
     /**

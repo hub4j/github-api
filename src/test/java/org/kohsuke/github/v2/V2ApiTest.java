@@ -1300,6 +1300,13 @@ public class V2ApiTest extends V2TestBase {
         assertThat(unnamed.getOwner(), nullValue());
     }
 
+    /** GitHub can require a value that the caller left out. */
+    @Test
+    public void requestValuesHaveDefaults() {
+        RequestValues values = new RequestValues().put("a", 1).orDefault("a", 2).orDefault("b", 3);
+        assertThat(values.toString(), is("RequestValues{a=1, b=3}"));
+    }
+
     /** A value that a caller clears stays cleared beside the values that the library adds. */
     @Test
     public void requestValuesKeepNull() {

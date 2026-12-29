@@ -63,6 +63,9 @@ public class GHNotifications extends GHCountedCollection<GHNotification> {
      *            the filters, as a lambda or as {@link GHNotificationQuery}. Set {@code since}, or the first result has
      *            all notifications that match.
      * @return the notifications. See {@link GHPending} for how to wait
+     * @see <a href=
+     *      "https://docs.github.com/rest/activity/notifications#list-notifications-for-the-authenticated-user">GitHub's
+     *      documentation</a>
      */
     public GHPending<GHNotificationUpdates> poll(Consumer<GHNotificationQuery> query) {
         return GHNotificationUpdates.poll(endpoint, GHOptions.fill(new GHNotificationQuery(), query));

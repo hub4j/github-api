@@ -140,20 +140,6 @@ public class GHPullRequestReference extends GHReference {
     }
 
     /**
-     * Asks users and teams for a review, and keeps the ones already asked. Sends one request.
-     *
-     * @param options
-     *            the values, as a lambda or as {@link GHReviewersRequestOptions}
-     * @return the pull request after the change
-     * @see <a href="https://docs.github.com/rest/pulls/review-requests#request-reviewers-for-a-pull-request">GitHub's
-     *      documentation</a>
-     */
-    public GHPullRequestSummary requestReviewers(Consumer<GHReviewersRequestOptions> options) {
-        return endpoint().child("requested_reviewers")
-                .post(GHPullRequestSummary.class, GHOptions.fill(new GHReviewersRequestOptions(), options));
-    }
-
-    /**
      * Gets one review. Sends no request.
      *
      * @param id
@@ -182,6 +168,15 @@ public class GHPullRequestReference extends GHReference {
      */
     public GHPullRequestReviewComments reviewComments() {
         return new GHPullRequestReviewComments(endpoint().child("comments"));
+    }
+
+    /**
+     * Gets the requested reviewers, to add or remove some. Sends no request.
+     *
+     * @return the reviewers
+     */
+    public GHPullRequestReviewers reviewers() {
+        return new GHPullRequestReviewers(endpoint().child("requested_reviewers"));
     }
 
     /**

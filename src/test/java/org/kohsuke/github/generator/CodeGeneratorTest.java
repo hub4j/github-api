@@ -263,25 +263,25 @@ public class CodeGeneratorTest {
         checkMisfits(action,
                 "set: closed()",
                 act + "an action with set cannot have ",
-                "operation, mutation, expression, options, needsOptions, type, returns, emptyWhen, pending, params, sends, nulls, endpoint");
+                "operation, mutation, expression, options, needsOptions, type, returns, emptyWhen, pending, params, sends, nulls, defaults, endpoint");
         checkMisfits(action,
                 "expression: x, type: String",
                 act + "an action with expression cannot have ",
-                "mutation, options, needsOptions, sends, nulls, endpoint");
+                "mutation, options, needsOptions, sends, nulls, defaults, endpoint");
         checkMisfits(action,
                 "mutation: x",
                 act + "an action with mutation cannot have ",
-                "operation, needsOptions, type, returns, emptyWhen, pending, params, nulls, endpoint");
+                "operation, needsOptions, type, returns, emptyWhen, pending, params, nulls, defaults, endpoint");
         checkMisfits(action,
                 "operation: x, type: GHX, pending: true",
                 act + "an action with pending cannot have ",
-                "options, needsOptions, emptyWhen, params, sends, nulls, endpoint");
+                "options, needsOptions, emptyWhen, params, sends, nulls, defaults, endpoint");
         checkMisfits(action,
                 "operation: x, type: boolean",
                 act + "an action with type boolean cannot have ",
-                "options, needsOptions, emptyWhen, params, sends, nulls");
+                "options, needsOptions, emptyWhen, params, sends, nulls, defaults");
         checkMisfits(action, "operation: x", act + "an action without type cannot have ", "emptyWhen");
-        checkMisfits(action, "operation: x", act + "an action without options cannot have ", "needsOptions");
+        checkMisfits(action, "operation: x", act + "an action without options cannot have ", "needsOptions, defaults");
 
         checkMisfits(create,
                 "type: GHX, pending: GHY",

@@ -58,8 +58,8 @@ public class V2ReviewsTest extends V2TestBase {
         assertThat(repository.assignee("octocat").exists(), is(true));
         assertThat(repository.assignee("nobody").exists(), is(false));
         requests.clear();
-        assertThat(repository.issue(5).addAssignees("dependabot[bot]", "octocat").getAssignees(), hasSize(1));
-        assertThat(repository.pullRequest(5).issue().removeAssignees("octocat").getAssignees(), empty());
+        assertThat(repository.issue(5).assignees().add("dependabot[bot]", "octocat").getAssignees(), hasSize(1));
+        assertThat(repository.pullRequest(5).issue().assignees().remove("octocat").getAssignees(), empty());
         assertThat(requests,
                 sent("POST /repos/o/r/issues/5/assignees {\"assignees\":[\"dependabot[bot]\",\"octocat\"]}",
                         "DELETE /repos/o/r/issues/5/assignees {\"assignees\":[\"octocat\"]}"));
@@ -240,11 +240,32 @@ public class V2ReviewsTest extends V2TestBase {
     @Test
     public void requestedReviewers() {
         answers.put("POST /repos/o/r/pulls/5/requested_reviewers", PULL);
-        GHPullRequestSummary pull = repository.pullRequest(5).requestReviewers(r -> r.users("octocat").teams("core"));
+        answers.put("DELETE /repos/o/r/pulls/5/requested_reviewers", PULL);
+        GHPullRequestReviewers reviewers = repository.pullRequest(5).reviewers();
+        GHPullRequestSummary pull = reviewers.add(r -> r.users("octocat").teams("core"));
         assertThat(pull.getRequestedReviewers(), hasSize(1));
+        assertThat(reviewers.add("alice", "bob"), equalTo(pull));
+        assertThat(reviewers.remove("alice"), equalTo(pull));
+        String users = "\"reviewers\":[\"octocat\"]";
+        String teams = "\"team_reviewers\":[\"core\"]";
+        reviewers.remove(r -> r.users("octocat").teams("core"));
         assertThat(requests,
-                sent("POST /repos/o/r/pulls/5/requested_reviewers "
-                        + "{\"reviewers\":[\"octocat\"],\"team_reviewers\":[\"core\"]}"));
+                sent("POST /repos/o/r/pulls/5/requested_reviewers {" + users + "," + teams + "}",
+                        "POST /repos/o/r/pulls/5/requested_reviewers {\"reviewers\":[\"alice\",\"bob\"]}",
+                        "DELETE /repos/o/r/pulls/5/requested_reviewers {\"reviewers\":[\"alice\"]}",
+                        "DELETE /repos/o/r/pulls/5/requested_reviewers {" + users + "," + teams + "}"));
+    }
+
+    /** GitHub requires the users when a request goes away, also if there are only teams. */
+    @Test
+    public void requestedTeams() {
+        answers.put("POST /repos/o/r/pulls/5/requested_reviewers", PULL);
+        answers.put("DELETE /repos/o/r/pulls/5/requested_reviewers", PULL);
+        repository.pullRequest(5).reviewers().add(r -> r.teams("core"));
+        repository.pullRequest(5).reviewers().remove(r -> r.teams("core"));
+        assertThat(requests,
+                sent("POST /repos/o/r/pulls/5/requested_reviewers {\"team_reviewers\":[\"core\"]}",
+                        "DELETE /repos/o/r/pulls/5/requested_reviewers {\"team_reviewers\":[\"core\"],\"reviewers\":[]}"));
     }
 
     /** The comments of one review lack the line. A comment leads to its pull request, which answers need. */

@@ -86,6 +86,9 @@ More forms, each with an example in the mapping:
 | An object in the body with settings of its own | `options` on the value, `path` on the inner options, `defaults` | `GHBranchProtectionOptions` |
 | An option that adds to a list of objects | `append: true`, `parts`, `optional` | `check` |
 | Values that GitHub requires and accepts as null | `nulls` on the action | `replace` |
+| Values that GitHub requires and the caller can leave out | `defaults` on the action, as Java expressions | `add` of `GHPullRequestReviewers` |
+| Two forms of one verb, such as names alone or options | two actions, with `name` on the second | `add` of `GHPullRequestReviewers` |
+| A group that GitHub changes and does not list | a collection with `actions` alone | `GHIssueAssignees` |
 | A method that sends nothing and is written by hand | `expression` on the action, with `params` and `emptyWhen` if it needs them | `toOptions`, `parsePayload`, `pullRequest` |
 | A type that GitHub describes in two schemas | `schemas: [first+second]` | `GHPullRequestRule` |
 | A list with several types | `subtypes` on the base type | `GHTimelineItem` |
@@ -100,9 +103,9 @@ More forms, each with an example in the mapping:
 | A list inside an object without `total_count` | `within` in `list`: the names of the list and of the total | `GHComparisonCommits` |
 | The same with pages, if the object does not have the total either | `total: false` beside `within` | `GHExternalGroups` |
 | A required value that is an enum | the enum as the type in `params` | `submit`, `GHReactions` |
-| Any number of values of one kind | `String... name` in `params` | `addAssignees` |
+| Any number of values of one kind | `String... name` in `params` | `add` of `GHIssueAssignees` |
 | A parameter with another name than GitHub's value | `labels as names` in `params` | `add` of `GHIssueLabels` |
-| An action that does nothing without options | `needsOptions: true` | `requestReviewers` |
+| An action that does nothing without options | `needsOptions: true` | `add` of `GHPullRequestReviewers` |
 | A member with an id | a type in the `param` of `remove` | `GHReactions` |
 | Parts of an object that the caller has to give, and options for the rest | `options` beside `parts`, with or without `append` | `comment` of `GHPullRequestReviewCreateOptions`, `output` of `GHCheckRunCreateOptions` |
 | An enum value that GitHub lists by mistake | `mistakes` on the value | `start_side` |
@@ -111,7 +114,9 @@ More forms, each with an example in the mapping:
 | A webhook payload of an event without actions | leave out `actions` | `GHPushPayload` |
 | The old values that some actions of an event send | `changes` with a `record` and `fields`: the getters go on the payload | `GHIssuePayload` |
 | An option that is an object | `parts` and `optional`, and `map: true` if the caller chooses the keys | `inputs` |
-| A list or numbers without pages, below an object | an action: the type of the items, or no `type` for an object with names as keys and numbers as values | `readTopPaths`, `readLanguages` |
+| A list without pages, below an object | an action with the type of the items | `readTopPaths` |
+| A list that GitHub sends as an object with names as keys and numbers as values | `items` in `actions`, with `operation` and an `expression`. Write the type of the items by hand | `GHLanguages` |
+| A list of texts inside an object | the same | `GHRepositoryTopics` |
 | An object that GitHub sends as a list of values | `row: true` on the type, with the fields in order | `GHCodeFrequency` |
 | A value inside an object, beside the others for the caller | the object and a dot in front of the name, in `values` or `params`: `config.secret` | `GHHookCreateOptions` |
 | A value that goes out in another form | `expression` on the value, in Java | `insecureSsl` |

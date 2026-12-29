@@ -99,6 +99,8 @@ public class VerbGeneratorTest {
               "/boxes/{id}/log/colors": {
                 "get": {"operationId": "log/colors", "responses": {"200": {"content": {"application/json": {"schema":
                   {"$ref": "#/components/schemas/color"}}}}}}},
+              "/boxes/{id}/log/old": {
+                "delete": {"operationId": "log/clear", "responses": {"204": {}}}},
               "/boxes/{id}/mark": {
                 "get": {"operationId": "boxes/is-marked", "responses": {"204": {}}}},
               "/marked/{id}": {
@@ -246,7 +248,7 @@ public class VerbGeneratorTest {
                 create: { operation: lids/put, noun: a lid, type: GHLid, LID }
             references:
               GHKeeper: { doc: "x", noun: a keeper, exists: keepers/check }
-              GHLog: { doc: "x", noun: log, path: "/boxes/{id}/log", actions: { colors: { doc: "x", operation: log/colors, returns: "x" } } }
+              GHLog: { doc: "x", noun: log, path: "/boxes/{id}/log", actions: { clear: { doc: "x", operation: log/clear } } }
               GHShelf: { doc: "x", noun: shelf, path: "/boxes/{id}/shelves/{shelf_id}", nouns: { lids: { to: GHLids, doc: "x", endpoint: 'endpoint().child("lids")' } } }
               GHPhoto: { doc: "x", noun: photo, raw: { operation: boxes/photo, doc: "Reads the photo." } }
               GHLidReference: { doc: "x", noun: lid, type: GHLid, read: lids/get }
@@ -358,6 +360,18 @@ public class VerbGeneratorTest {
                 mapping).generate();
     }
 
+    /** Code by hand can use an operation. The caller gets the link to what GitHub says about it. */
+    @Test
+    public void actionByHandWithOperation() throws IOException {
+        assertThat(action(
+                "weigh: { doc: \"x\", operation: boxes/weigh, expression: \"y()\", type: String, returns: \"x\" }",
+                "GHBoxReference"),
+                containsString("GitHub's documentation</a> */ public String weigh() { return y(); }"));
+        assertThat(action(
+                "all: { doc: \"x\", operation: boxes/weigh, expression: \"y()\", type: PagedIterable<String>, returns: \"x\" }",
+                "GHBoxReference"), containsString("the only request goes out when you reach the first item."));
+    }
+
     /** Some actions have an address of their own, and some only ask for a status. */
     @Test
     public void actionElsewhere() throws IOException {
@@ -453,14 +467,11 @@ public class VerbGeneratorTest {
         assertThat(action(weigh, "GHBoxReference"), containsString("new RequestValues().orNull(\"scale_name\")"));
     }
 
-    /** Some objects have keys that GitHub does not list. */
+    /** Some objects have keys that GitHub does not list. The mapping needs an expression for them. */
     @Test
-    public void actionWithNumbers() throws IOException {
-        assertThat(
-                action("colors: { doc: \"x\", operation: log/colors, returns: \"the number of each\" }",
-                        "GHBoxReference"),
-                containsString("public Map<String, Long> colors() { return endpoint().child(\"log\", \"colors\")"
-                        + ".readNumbers(); }"));
+    public void actionWithNumbers() {
+        checkActionFails("colors: { doc: \"x\", operation: log/colors }",
+                "log/colors returns [color], so colors needs a type");
     }
 
     /** Without a type, an action returns nothing. The answer has to be empty, or the caller would miss it. */
@@ -489,6 +500,18 @@ public class VerbGeneratorTest {
         checkActionFails(describe + " }", "boxes/describe answers with text, so describe needs the type String");
         checkActionFails("open: { doc: \"x\", operation: boxes/open, returns: \"x\", type: String }",
                 "boxes/open does not answer with text, so open cannot have the type String");
+    }
+
+    /** One verb can take names alone or options. GitHub can require a value that the options leave out. */
+    @Test
+    public void actionWithTwoForms() throws IOException {
+        String weigh = "operation: boxes/weigh, type: GHWeight, returns: \"x\", ";
+        String code = action("weigh: { doc: \"x\", " + weigh + "params: { scale_name: \"x\" } }, "
+                + "weighAll: { name: weigh, doc: \"x\", " + weigh + "options: GHWeighOptions, needsOptions: true, "
+                + "defaults: { scale_name: \"\\\"kitchen\\\"\" } }", "GHBoxReference");
+        assertThat(code, containsString("GHWeight weigh(String scaleName)"));
+        assertThat(code, containsString("GHWeight weigh(Consumer<GHWeighOptions> options)"));
+        assertThat(code, containsString(".orDefault(\"scale_name\", \"kitchen\")"));
     }
 
     /** The caller gives some required values and the library sends the others. Null needs an explanation. */
@@ -678,6 +701,23 @@ public class VerbGeneratorTest {
                         create + "weigh: { doc: \"x\", expression: \"e\", type: GHWeight, returns: \"x\" }",
                         "GHBoxes"),
                 containsString("GHBoxes(GitHub root, GHEndpoint endpoint)"));
+    }
+
+    /** GitHub can change who belongs to something without a list of them. The actions then give the path. */
+    @Test
+    public void collectionWithActionsAlone() throws IOException {
+        String yaml = """
+                types:
+                  GHWeight: { doc: "x", schemas: [weight], record: WeightRecord, fields: { grams: {} } }
+                references:
+                  GHBoxReference: { doc: "x", noun: box, path: "/boxes/{id}", nouns: { scales: { to: GHScales, doc: "x" } } }
+                collections:
+                  GHScales: { doc: "x", noun: scales, actions: { add: { doc: "x", operation: boxes/weigh, type: GHWeight,
+                    returns: "x", params: { scale_name: "x" } } } }
+                """;
+        Map<String, String> files = types(yaml);
+        assertThat(files.get("GHBoxReference"), containsString("new GHScales(root(), endpoint().child(\"weigh\"))"));
+        assertThat(files.get("GHScales"), containsString("endpoint.post("));
     }
 
     /** With a key, the caller chooses the address of the new object. */
@@ -1324,8 +1364,7 @@ public class VerbGeneratorTest {
                 "name: \"x\"",
                 "GHBoxReference");
         assertThat(code, containsString("return new GHLog(root(), endpoint().child(\"log\"));"));
-        assertThat(generate(READ, "name: \"x\"", "GHLog"),
-                containsString("return endpoint().child(\"colors\").readNumbers();"));
+        assertThat(generate(READ, "name: \"x\"", "GHLog"), containsString("endpoint().child(\"old\").delete();"));
     }
 
     /** A search needs its terms, and its pages say whether GitHub found everything. */

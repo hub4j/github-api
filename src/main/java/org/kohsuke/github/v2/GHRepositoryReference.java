@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import org.kohsuke.github.v2.internal.records.BranchSyncRecord;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -528,6 +527,15 @@ public class GHRepositoryReference extends GHReference {
     }
 
     /**
+     * Gets the languages of the code. Sends no request.
+     *
+     * @return the languages
+     */
+    public GHLanguages languages() {
+        return new GHLanguages(endpoint().child("languages"));
+    }
+
+    /**
      * Gets the latest release that is neither a draft nor a prerelease. Sends no request.
      *
      * @return the reference
@@ -673,17 +681,6 @@ public class GHRepositoryReference extends GHReference {
      */
     public GHRepository read() {
         return endpoint().read(GHRepository.class);
-    }
-
-    /**
-     * Reads how much code the repository has in each language. Sends one request.
-     *
-     * @return the number of bytes by the name of the language, in the order that GitHub sends and in a map that cannot
-     *         change
-     * @see <a href="https://docs.github.com/rest/repos/repos#list-repository-languages">GitHub's documentation</a>
-     */
-    public Map<String, Long> readLanguages() {
-        return endpoint().child("languages").readNumbers();
     }
 
     /**
@@ -903,12 +900,12 @@ public class GHRepositoryReference extends GHReference {
     }
 
     /**
-     * Gets the topics, to read or replace them. Sends no request.
+     * Gets the topics, to list or replace them. Sends no request.
      *
-     * @return the reference
+     * @return the topics
      */
-    public GHTopicsReference topics() {
-        return new GHTopicsReference(root(), endpoint().child("topics"));
+    public GHRepositoryTopics topics() {
+        return new GHRepositoryTopics(root(), endpoint().child("topics"));
     }
 
     /**

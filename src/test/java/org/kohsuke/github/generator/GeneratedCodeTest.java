@@ -309,7 +309,7 @@ public class GeneratedCodeTest {
         if (spec.remove() != null) {
             operations.put("remove", spec.remove().operation());
         }
-        spec.actions().forEach((name, action) -> operations.put(name, action.operation()));
+        spec.actions().forEach((key, action) -> operations.put(action.method(key), action.operation()));
         return operations;
     }
 
@@ -332,7 +332,7 @@ public class GeneratedCodeTest {
             operations.put("delete", spec.delete());
         }
         spec.actions()
-                .forEach((name, action) -> operations.put(name,
+                .forEach((key, action) -> operations.put(action.method(key),
                         action.operation() == null ? spec.update() : action.operation()));
         return operations;
     }
@@ -475,6 +475,7 @@ public class GeneratedCodeTest {
                         "GHCountedCollection",
                         "GHException",
                         "GHIssueOrPullRequest",
+                        "GHLanguage",
                         "GHNotFoundException",
                         "GHNotificationUpdates",
                         "GHOptions",
@@ -683,7 +684,7 @@ public class GeneratedCodeTest {
         mapping.references().forEach((name, spec) -> operations.put(name, operations(spec)));
         mapping.collections().forEach((name, spec) -> {
             OpenApi.Operation list = openApi.operation(spec.operation());
-            operations.put(name, operations(spec, list.paging() != null, list.search()));
+            operations.put(name, operations(spec, spec.list() != null && list.paging() != null, list.search()));
         });
         assertThat("every reference and collection can be reached",
                 targets.keySet().stream().filter(name -> !name.contains(ELSEWHERE)).collect(Collectors.toSet()),
@@ -702,8 +703,9 @@ public class GeneratedCodeTest {
                 OpenApi.Operation operation = openApi.operation(id);
                 requests.clear();
                 bodies.clear();
-                boolean list = operation.list() || List.of("items", "query").contains(verb.getName());
                 Mapping.Collection collection = collection(mapping, tested);
+                boolean list = operation.list() || collection != null && collection.list() != null
+                        && List.of("items", "query").contains(verb.getName());
                 Mapping.Within within = collection == null || collection.list() == null
                         ? null
                         : collection.list().within();
@@ -769,7 +771,7 @@ public class GeneratedCodeTest {
                     }
                 }
                 Mapping.Action action = actions(mapping, tested).get(verb.getName());
-                if (action != null) {
+                if (action != null && verb.isVarArgs()) { // one name can have a form with options too
                     VerbGenerator.params(action.params())
                             .stream()
                             .filter(param -> param.type().equals("String..."))

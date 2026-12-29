@@ -11490,6 +11490,21 @@
     "allDeclaredClasses": true
   },
   {
+    "name": "org.kohsuke.github.v2.GHRepositoryTopics",
+    "allPublicFields": true,
+    "allDeclaredFields": true,
+    "queryAllPublicConstructors": true,
+    "queryAllDeclaredConstructors": true,
+    "allPublicConstructors": true,
+    "allDeclaredConstructors": true,
+    "queryAllPublicMethods": true,
+    "queryAllDeclaredMethods": true,
+    "allPublicMethods": true,
+    "allDeclaredMethods": true,
+    "allPublicClasses": true,
+    "allDeclaredClasses": true
+  },
+  {
     "name": "org.kohsuke.github.v2.GHRepositoryTraffic",
     "allPublicFields": true,
     "allDeclaredFields": true,
@@ -12241,21 +12256,6 @@
   },
   {
     "name": "org.kohsuke.github.v2.GHTopics",
-    "allPublicFields": true,
-    "allDeclaredFields": true,
-    "queryAllPublicConstructors": true,
-    "queryAllDeclaredConstructors": true,
-    "allPublicConstructors": true,
-    "allDeclaredConstructors": true,
-    "queryAllPublicMethods": true,
-    "queryAllDeclaredMethods": true,
-    "allPublicMethods": true,
-    "allDeclaredMethods": true,
-    "allPublicClasses": true,
-    "allDeclaredClasses": true
-  },
-  {
-    "name": "org.kohsuke.github.v2.GHTopicsReference",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,

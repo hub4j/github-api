@@ -131,11 +131,9 @@ types:
       uniques: { name: getUniquesCount, doc: "Gets the number of visitors. This is less than the sum of the parts if someone comes back.", returns: "the count" }
       views: { doc: "Gets the numbers for each day or week.", returns: "the days or weeks" }
   GHTopics:
-    doc: "The topics of a repository."
+    doc: "The topics of a repository after a change."
     schemas: [topic]
     record: TopicsRecord
-    reference: GHTopicsReference
-    address: "GHEndpoint.besideRequest(request, \"topics\")"
     fields:
       names: { doc: "Gets the names.", returns: "the names" }
   GHTrafficCount:
@@ -245,13 +243,13 @@ references:
       forks: { to: GHForks, doc: "Gets the forks." }
       hook: { to: GHHookReference, doc: "Gets one webhook.", key: "long id", value: "the id" }
       hooks: { to: GHHooks, doc: "Gets the webhooks." }
+      languages: { to: GHLanguages, doc: "Gets the languages of the code." }
       statistics: { to: GHRepositoryStatistics, doc: "Gets the numbers of commits and changed lines." }
-      topics: { to: GHTopicsReference, doc: "Gets the topics, to read or replace them." }
+      topics: { to: GHRepositoryTopics, doc: "Gets the topics, to list or replace them." }
       traffic: { to: GHRepositoryTraffic, doc: "Gets the numbers of views and clones. Only users who can push can read them." }
       vulnerabilityAlerts: { to: GHVulnerabilityAlertsReference, doc: "Gets the setting for alerts about dependencies with a vulnerability." }
     actions:
       createFromTemplate: { doc: "Creates a repository with the files of this one, which has to be a template: see {@link GHRepositorySummary#isTemplate()}. GitHub can add the files after it answers.", operation: repos/create-using-template, type: GHRepository, options: GHTemplateOptions, params: { name: "the name of the new repository, without the owner" }, returns: "the new repository" }
-      readLanguages: { doc: "Reads how much code the repository has in each language.", operation: repos/list-languages, returns: "the number of bytes by the name of the language, in the order that GitHub sends and in a map that cannot change" }
   GHOrganizationReference:
     nouns:
       hook: { to: GHHookReference, doc: "Gets one webhook.", key: "long id", value: "the id", operation: orgs/get-webhook }
@@ -296,19 +294,23 @@ references:
       readTopPaths: { doc: "Reads the ten pages with the most views.", operation: repos/get-top-paths, type: GHTrafficPath, returns: "the pages" }
       readTopReferrers: { doc: "Reads the ten sites that sent the most people.", operation: repos/get-top-referrers, type: GHTrafficReferrer, returns: "the sites" }
       readViews: { doc: "Reads how often someone looked at the repository.", operation: repos/get-views, type: GHRepositoryViewTraffic, options: GHTrafficOptions, returns: "the numbers" }
-  GHTopicsReference:
-    doc: "The address of the topics of a repository. An object that has the repository has them too: see {@link GHRepositorySummary#getTopics()}."
-    noun: topics
-    type: GHTopics
-    read: repos/get-all-topics
-    actions:
-      replace: { doc: "Sets the topics. This removes every topic that you leave out, and without arguments it removes them all.", operation: repos/replace-all-topics, type: GHTopics, params: { "String... names": "the topics, in lower case and with dashes in place of spaces" }, returns: "the new topics" }
   GHVulnerabilityAlertsReference:
     doc: "The address of the setting for alerts about dependencies with a vulnerability."
     noun: a repository with these alerts
     exists: repos/check-vulnerability-alerts
 
 collections:
+  GHRepositoryTopics:
+    doc: "The topics of one repository. An object that has the repository has them too: see {@link GHRepositorySummary#getTopics()}."
+    noun: topics
+    actions:
+      items: { doc: "Gets the names of all topics.", expression: "endpoint.listInside(TopicsRecord.class, TopicsRecord::names)", operation: repos/get-all-topics, type: "PagedIterable<String>", returns: "the names" }
+      replace: { doc: "Sets the topics. This removes every topic that you leave out, and without arguments it removes them all.", operation: repos/replace-all-topics, type: GHTopics, params: { "String... names": "the topics, in lower case and with dashes in place of spaces" }, returns: "the new topics" }
+  GHLanguages:
+    doc: "The languages of the code in one repository."
+    noun: languages
+    actions:
+      items: { doc: "Gets all languages, in the order that GitHub sends. Its documentation does not describe the order.", expression: "endpoint.listNumbers(GHLanguage::new)", operation: repos/list-languages, type: "PagedIterable<GHLanguage>", returns: "the languages" }
   GHAutolinks:
     doc: "The autolinks of one repository."
     noun: autolinks

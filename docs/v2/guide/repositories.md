@@ -5,8 +5,8 @@
 | `repository.fork()`, `createFork()` | `repo.forks().create(options)` |
 | `repository.listForks(sort)` | `repo.forks().query(q -> q.sort(...))` |
 | `github.createRepository(name).fromTemplateRepository(...)` | `template.createFromTemplate(name, options)` |
-| `repository.listTopics()`, `setTopics(...)` | `repo.topics().read()`, `repo.topics().replace(...)` |
-| `repository.listLanguages()` | `repo.readLanguages()` |
+| `repository.listTopics()`, `setTopics(...)` | `repo.topics().items()`, `repo.topics().replace(...)` |
+| `repository.listLanguages()` | `repo.languages().items()`, each with `getName()` and `getSize()` |
 | `repository.listContributors()` | `repo.contributors().items()` |
 | `repository.getStatistics()` | `repo.statistics()` |
 | `getViewTraffic()`, `getTopReferralPaths()` | `repo.traffic().readViews()`, `readTopPaths()` |
@@ -18,6 +18,13 @@
 
 When you create a repository, GitHub does not document `has_downloads` on an update, and it does not document `allow_forking` and
 `default_branch` on a create. 2.x leaves these out: update the repository after you create it.
+
+1.x returned the languages as a map. To get one from the items, in the order that GitHub sends:
+
+```java
+Map<String, Long> sizes = new LinkedHashMap<>();
+repo.languages().items().forEach(language -> sizes.put(language.getName(), language.getSize()));
+```
 
 `getUrl()` is gone from all types, like the other getters for API addresses. Use the nouns instead. `getHtmlUrl()` is there.
 
@@ -62,10 +69,9 @@ for (GHContributor contributor : repo.contributors().query(q -> q.anonymous(true
 `replace` removes every topic that you leave out. To add one, send the others too:
 
 ```java
-List<String> topics = new ArrayList<>(repo.topics().read().getNames());
+List<String> topics = new ArrayList<>(repo.topics().items().toList());
 topics.add("java");
-GHTopics replaced = repo.topics().replace(topics.toArray(new String[0]));
-boolean changed = !replaced.read().sameContent(replaced);          // true if someone else replaced them since
+List<String> saved = repo.topics().replace(topics.toArray(new String[0])).getNames();
 ```
 
 ## Webhooks

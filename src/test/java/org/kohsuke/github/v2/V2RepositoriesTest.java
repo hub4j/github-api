@@ -3,9 +3,10 @@ package org.kohsuke.github.v2;
 import org.junit.Test;
 
 import java.time.Instant;
+import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -108,16 +109,22 @@ public class V2RepositoriesTest extends V2TestBase {
         assertThrows(HttpException.class, () -> repository.forks().create());
     }
 
-    /** GitHub chooses the keys, and sends the largest number first. */
+    /** GitHub sends one object with the names as keys. The items keep its order, and each loop asks again. */
     @Test
     public void languages() {
         answers.put("GET /repos/o/r/languages", "{'Java':3000000000,'C++':20,'Ada':1}");
-        Map<String, Long> languages = repository.readLanguages();
-        assertThat(languages.get("Java"), is(3000000000L));
-        assertThat(languages.keySet(), contains("Java", "C++", "Ada"));
-        assertThrows(UnsupportedOperationException.class, languages::clear);
+        PagedIterable<GHLanguage> languages = repository.languages().items();
+        Iterator<GHLanguage> loop = languages.iterator();
+        Stream<GHLanguage> stream = languages.stream();
+        assertThat("nothing went out before the first item", requests, empty());
+        assertThat(loop.next().getSize(), is(3000000000L));
+        assertThat(stream.map(GHLanguage::getName).toList(), contains("Java", "C++", "Ada"));
+        assertThat(requests, sent("GET /repos/o/r/languages", "GET /repos/o/r/languages"));
+
         answers.put("GET /repos/o/r/languages", "{}");
-        assertThat(repository.readLanguages(), anEmptyMap());
+        assertThat(languages.toList(), empty());
+        answers.remove("GET /repos/o/r/languages");
+        assertThrows(GHNotFoundException.class, languages::toList);
     }
 
     /** Callers log their options, and the secret must not end up there. GitHub still gets it. */
@@ -212,27 +219,21 @@ public class V2RepositoriesTest extends V2TestBase {
     public void topics() {
         answers.put("GET /repos/o/r/topics", "{'names':['java','api']}");
         answers.put("PUT /repos/o/r/topics", "{'names':[]}");
-        assertThat(repository.topics().read().getNames(), contains("java", "api"));
+        PagedIterable<String> topics = repository.topics().items();
+        Stream<String> stream = topics.stream();
+        assertThat("nothing went out before the first item", requests, empty());
+        assertThat(stream.toList(), contains("java", "api"));
         assertThat(repository.topics().replace("one", "two").getNames(), empty());
         repository.topics().replace();
         assertThat(requests,
                 sent("GET /repos/o/r/topics",
                         "PUT /repos/o/r/topics {\"names\":[\"one\",\"two\"]}",
                         "PUT /repos/o/r/topics {\"names\":[]}"));
-    }
 
-    /** The topics have the address that they came from, so a caller can read them again and compare. */
-    @Test
-    public void topicsAreASnapshot() {
-        answers.put("GET /repos/o/r/topics", "{'names':['java']}");
-        answers.put("PUT /repos/o/r/topics", "{'names':['api']}");
-        GHTopics before = repository.topics().read();
-        GHTopics after = before.replace("api");
-        assertThat(after, equalTo(before));
-        assertThat(after, equalTo(repository.topics()));
-        assertThat(after.sameContent(before), is(false));
-        assertThat(after.read().sameContent(before), is(true));
-        assertThat(gitHub.repository("o/none").topics().readOptional().isPresent(), is(false));
+        answers.put("GET /repos/o/r/topics", "{'names':[]}");
+        assertThat(topics.toList(), empty());
+        answers.remove("GET /repos/o/r/topics");
+        assertThrows(GHNotFoundException.class, topics::toList);
     }
 
     /** GitHub counts by day unless the caller asks for weeks. */

@@ -103,6 +103,9 @@ final class VerbGenerator {
     /** What a verb does that starts something and returns at once. */
     private static final String NO_WAIT = " Sends one request and does not wait.";
 
+    /** What a verb does that lists things without pages. */
+    private static final String ONE_LIST = " Sends no request: the only request goes out when you reach the first item.";
+
     /** Writes a call. It leaves out empty arguments. */
     private static String call(String method, String... arguments) {
         return "." + method + "("
@@ -159,6 +162,14 @@ final class VerbGenerator {
     /** The parameter for options, which the caller fills. */
     static Param consumer(String options, String name, String text) {
         return new Param("Consumer<" + options + ">", name, text + ", as a lambda or as {@link " + options + "}");
+    }
+
+    /** Sends values that GitHub requires, if the caller left them out. */
+    static String defaults(Map<String, String> defaults) {
+        return new TreeMap<>(defaults).entrySet()
+                .stream()
+                .map(value -> ".orDefault(\"" + value.getKey() + "\", " + value.getValue() + ")")
+                .collect(Collectors.joining());
     }
 
     /** Creates options and lets the caller fill them. */
@@ -283,8 +294,11 @@ final class VerbGenerator {
                 action,
                 params(spec.params()),
                 "return " + spec.expression() + ";",
-                spec.doc() + (spec.pending() ? NO_WAIT : " Sends no request."),
-                returns(spec.returns(), spec.emptyWhen()));
+                spec.doc() + (spec.pending()
+                        ? NO_WAIT
+                        : type.startsWith("PagedIterable<") ? ONE_LIST : " Sends no request."),
+                returns(spec.returns(), spec.emptyWhen()),
+                spec.operation() == null ? null : see(spec.operation()));
     }
 
     /** Generates the items of a list, and the query. The other methods are in the superclass. */
@@ -356,7 +370,7 @@ final class VerbGenerator {
                 "items",
                 List.of(),
                 "return " + lister(list) + call("listAll", response) + ";",
-                itemsDoc(spec) + " Sends no request: the only request goes out when you reach the first item.",
+                itemsDoc(spec) + ONE_LIST,
                 returns,
                 see(list.operation()));
         return Superclass.NONE;
@@ -508,6 +522,7 @@ final class VerbGenerator {
         Set<String> sent = names(params);
         sent.addAll(spec.sends().keySet());
         sent.addAll(spec.nulls());
+        sent.addAll(spec.defaults().keySet());
         checkRequired(spec.operation(), sent);
         Param options = spec.options() == null
                 ? null
@@ -517,15 +532,13 @@ final class VerbGenerator {
         String method = requestMethod(operation, spec.type());
         String values = values(spec.options(),
                 "options",
-                puts(params, spec.operation()) + sends(spec.sends()) + nulls(spec.nulls()));
+                puts(params, spec.operation()) + sends(spec.sends()) + nulls(spec.nulls()) + defaults(spec.defaults()));
         if (sent.isEmpty() && options != null) {
             values = fill(spec.options(), "options");
-        } else if (sent.isEmpty() && Set.of("exists", "readNumbers", "delete").contains(method)) {
+        } else if (sent.isEmpty() && Set.of("exists", "delete").contains(method)) {
             values = "";
         }
-        Answer answer = answer(operation.numbers() ? "Map<String, Long>" : spec.type(),
-                operation.list(),
-                spec.emptyWhen() != null);
+        Answer answer = answer(spec.type(), operation.list(), spec.emptyWhen() != null);
         verb(action,
                 params,
                 options,
@@ -666,7 +679,7 @@ final class VerbGenerator {
                     ? " does not answer with text, so " + action + " cannot have the type String"
                     : " answers with text, so " + action + " needs the type String"));
         }
-        if (spec.type() == null && !operation.numbers() && !operation.isSilent()) {
+        if (spec.type() == null && !operation.isSilent()) {
             throw problem(spec.operation() + " returns " + operation.schemas() + ", so " + action + " needs a type");
         }
         if (operation.list() && spec.emptyWhen() != null) {
@@ -916,9 +929,6 @@ final class VerbGenerator {
         if ("boolean".equals(type)) {
             return "exists";
         }
-        if (operation.numbers()) {
-            return "readNumbers";
-        }
         return operation.text()
                 ? operation.method() + "Text"
                 : operation.method().equals("get") ? "read" : operation.method();
@@ -970,11 +980,8 @@ final class VerbGenerator {
     /** Generates the verbs that need the data of an object, by method. Some objects have no address. */
     Map<String, String> actions(Mapping.Type spec) {
         spec.actions()
-                .forEach((action, target) -> addAction(action,
-                        target,
-                        target.operation() == null ? null : pathOf(referenceOf(spec)),
-                        null,
-                        null));
+                .forEach((action, target) -> addAction(target.method(
+                        action), target, target.operation() == null ? null : pathOf(referenceOf(spec)), null, null));
         return methods;
     }
 
@@ -989,7 +996,7 @@ final class VerbGenerator {
             addRemove(spec, path);
         }
         spec.nouns().forEach((noun, target) -> addNoun(noun, target, path));
-        spec.actions().forEach((action, target) -> addAction(action, target, path, null, null));
+        spec.actions().forEach((action, target) -> addAction(target.method(action), target, path, null, null));
         boolean root = needsRoot(name);
         return classSource(spec.doc() + " Getting this object sends no request.",
                 parent.declaration(),
@@ -1053,7 +1060,7 @@ final class VerbGenerator {
                     see(spec.delete()));
         }
         spec.nouns().forEach((noun, target) -> addNoun(noun, target, path));
-        spec.actions().forEach((action, target) -> addAction(action, target, path, spec.type(), what));
+        spec.actions().forEach((action, target) -> addAction(target.method(action), target, path, spec.type(), what));
         boolean elsewhere = spec.also().stream().anyMatch(id -> !openApi.operation(id).path().startsWith(REPOSITORY));
         if (path.startsWith(REPOSITORY) && !elsewhere) {
             method("GHRepositoryReference",

@@ -22,6 +22,11 @@ final class RequestValues extends GHOptions<RequestValues> {
         return new RequestValues();
     }
 
+    /** Sends this value if the caller left it out, because GitHub requires it. */
+    RequestValues orDefault(String name, Object value) {
+        return snapshot().containsKey(name) ? this : put(name, value);
+    }
+
     /** Sends null for each of these values that the caller left out, because GitHub requires them. */
     RequestValues orNull(String... names) {
         for (String name : names) {

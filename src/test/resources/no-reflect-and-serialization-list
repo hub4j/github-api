@@ -98,6 +98,7 @@ org.kohsuke.github.v2.GHEndpoint$Call
 org.kohsuke.github.v2.GHEndpoint$TimedList
 org.kohsuke.github.v2.GHException
 org.kohsuke.github.v2.GHIssueOrPullRequest
+org.kohsuke.github.v2.GHLanguage
 org.kohsuke.github.v2.GHNotFoundException
 org.kohsuke.github.v2.GHNotificationUpdates
 org.kohsuke.github.v2.GHNotificationUpdates$Search
@@ -223,6 +224,7 @@ org.kohsuke.github.v2.GHInstallationRequests
 org.kohsuke.github.v2.GHInstallationTokenCreateOptions
 org.kohsuke.github.v2.GHInstallations
 org.kohsuke.github.v2.GHInvitationPermission
+org.kohsuke.github.v2.GHIssueAssignees
 org.kohsuke.github.v2.GHIssueCommentQuery
 org.kohsuke.github.v2.GHIssueCommentUpdateOptions
 org.kohsuke.github.v2.GHIssueComments
@@ -247,6 +249,7 @@ org.kohsuke.github.v2.GHKeyCreateOptions
 org.kohsuke.github.v2.GHLabelCreateOptions
 org.kohsuke.github.v2.GHLabelUpdateOptions
 org.kohsuke.github.v2.GHLabels
+org.kohsuke.github.v2.GHLanguages
 org.kohsuke.github.v2.GHLicenseQuery
 org.kohsuke.github.v2.GHLicenses
 org.kohsuke.github.v2.GHMarkdown
@@ -328,6 +331,8 @@ org.kohsuke.github.v2.GHPullRequestReviewEvent
 org.kohsuke.github.v2.GHPullRequestReviewOwnComments
 org.kohsuke.github.v2.GHPullRequestReviewState
 org.kohsuke.github.v2.GHPullRequestReviewSubmitOptions
+org.kohsuke.github.v2.GHPullRequestReviewers
+org.kohsuke.github.v2.GHPullRequestReviewersOptions
 org.kohsuke.github.v2.GHPullRequestReviews
 org.kohsuke.github.v2.GHPullRequestUpdateBranchOptions
 org.kohsuke.github.v2.GHPullRequestUpdateOptions
@@ -367,7 +372,6 @@ org.kohsuke.github.v2.GHRepositoryUpdateOptions
 org.kohsuke.github.v2.GHRepositoryVariableUpdateOptions
 org.kohsuke.github.v2.GHRepositoryVariables
 org.kohsuke.github.v2.GHReviewProtectionOptions
-org.kohsuke.github.v2.GHReviewersRequestOptions
 org.kohsuke.github.v2.GHRuleActorType
 org.kohsuke.github.v2.GHRulesetSourceType
 org.kohsuke.github.v2.GHRunStatus

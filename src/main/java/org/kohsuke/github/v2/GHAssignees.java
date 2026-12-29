@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 
 /**
  * The users whom you can assign to the issues of one repository. For the users of one issue, see
- * {@link GHIssueReference#addAssignees(String...)}. Getting this object sends no request.
+ * {@link GHIssueReference#assignees()}. Getting this object sends no request.
  */
 public class GHAssignees extends GHCountedCollection<GHUserSummary> {
 

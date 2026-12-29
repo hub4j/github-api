@@ -408,13 +408,15 @@ record Mapping(
      * A named action: a fixed update, or an operation of its own. An action without a type returns nothing. One with
      * the type String returns the text that GitHub sends in place of JSON, and one of type boolean asks for a status
      * only. Params are required values of the caller, and sends are values that the library adds, as Java expressions.
-     * Nulls are values that GitHub requires, so the library sends null if the caller leaves them out. An action with an
-     * expression sends nothing. The endpoint is for an address that is not below the object. An action that needs
-     * options does nothing without them, so it has no method without them. A mutation goes to GraphQL, which GitHub's
-     * description does not have, so its options are by hand. A pending action answers with status 202 until GitHub has
-     * the result, and the caller gets something to wait with.
+     * Nulls are values that GitHub requires, so the library sends null if the caller leaves them out. Defaults are the
+     * same with another value than null, as Java expressions. An action with an expression sends nothing. The endpoint
+     * is for an address that is not below the object. An action that needs options does nothing without them, so it has
+     * no method without them. A mutation goes to GraphQL, which GitHub's description does not have, so its options are
+     * by hand. A pending action answers with status 202 until GitHub has the result, and the caller gets something to
+     * wait with.
      */
     record Action(
+        String name,
         String doc,
         String set,
         String operation,
@@ -428,39 +430,48 @@ record Mapping(
         Map<String, String> params,
         Map<String, String> sends,
         List<String> nulls,
+        Map<String, String> defaults,
         String expression,
         String endpoint) {
         Action {
             nulls = orEmpty(nulls);
+            defaults = orEmpty(defaults);
             params = orEmpty(params);
             sends = orEmpty(sends);
+        }
+
+        /** The name of the method. The key is another one if two actions have the same name. */
+        String method(String key) {
+            return name == null ? key : name;
         }
 
         private void check(String owner) {
             if (set != null) {
                 reject(owner + "an action with set",
                         this,
-                        "operation mutation expression options needsOptions type returns emptyWhen pending params sends nulls endpoint");
+                        "operation mutation expression options needsOptions type returns emptyWhen pending params sends nulls defaults endpoint");
             } else if (expression != null) {
-                reject(owner + "an action with expression", this, "mutation options needsOptions sends nulls endpoint");
+                reject(owner + "an action with expression",
+                        this,
+                        "mutation options needsOptions sends nulls defaults endpoint");
             } else if (mutation != null) {
                 reject(owner + "an action with mutation",
                         this,
-                        "operation needsOptions type returns emptyWhen pending params nulls endpoint");
+                        "operation needsOptions type returns emptyWhen pending params nulls defaults endpoint");
             } else if (pending) {
                 reject(owner + "an action with pending",
                         this,
-                        "options needsOptions emptyWhen params sends nulls endpoint");
+                        "options needsOptions emptyWhen params sends nulls defaults endpoint");
             } else if ("boolean".equals(type)) {
                 reject(owner + "an action with type boolean",
                         this,
-                        "options needsOptions emptyWhen params sends nulls");
+                        "options needsOptions emptyWhen params sends nulls defaults");
             }
             if (type == null) {
                 reject(owner + "an action without type", this, "emptyWhen");
             }
             if (options == null) {
-                reject(owner + "an action without options", this, "needsOptions");
+                reject(owner + "an action without options", this, "needsOptions defaults");
             }
         }
     }
@@ -468,7 +479,7 @@ record Mapping(
     /**
      * Many objects, with the verbs to list, create and remove, and actions for all of them. Also lists the operations
      * that do the same below another parent. GitHub can create some objects that it lists elsewhere or not at all, and
-     * those collections have no list and no item.
+     * those collections have no list and no item. With actions alone, the first one gives the path.
      */
     record Collection(
         String doc,
@@ -488,7 +499,7 @@ record Mapping(
 
         /** The operation that gives the path. */
         String operation() {
-            return list == null ? create.operation() : list.operation();
+            return operations().stream().findFirst().orElse(null);
         }
 
         /** The operations of all verbs. */

@@ -370,9 +370,9 @@ options:
       direction: { doc: "Sets the sort direction. GitHub ignores it without {@link #sort(Sort)}.", value: "the direction", enum: GHDirection }
       since: { doc: "Selects comments that changed at or after a time.", param: time, value: "the time" }
       sort: { doc: "Sets the sort order.", value: "the order", enum: Sort }
-  GHReviewersRequestOptions:
-    doc: "The users and the teams who should review a pull request."
-    operations: [pulls/request-reviewers]
+  GHPullRequestReviewersOptions:
+    doc: "The users and the teams whom you add to the requested reviewers of a pull request, or remove from them."
+    operations: [pulls/request-reviewers, pulls/remove-requested-reviewers]
     values:
       reviewers: { name: users, doc: "Sets the users.", param: logins, value: "their logins" }
       team_reviewers: { name: teams, doc: "Sets the teams. The organization has to own the repository.", param: slugs, value: "their names in addresses" }
@@ -398,11 +398,10 @@ references:
       comments: { to: GHCommitComments, doc: "Gets the comments on this commit.", endpoint: "endpoint().child(\"comments\")" }
   GHIssueReference:
     nouns:
+      assignees: { to: GHIssueAssignees, doc: "Gets the users who are assigned, to add or remove some." }
       events: { to: GHIssueEvents, doc: "Gets the events, such as a new label. {@link #timeline()} has the comments and the commits too." }
       reactions: { to: GHReactions, doc: "Gets the reactions to the text of the issue, to list or change them.", operation: reactions/list-for-issue }
     actions:
-      addAssignees: { doc: "Assigns users and keeps the ones already there. An issue can have 10. GitHub ignores users whom it cannot assign: see {@link GHRepositoryReference#assignee(String)}.", operation: issues/add-assignees, type: GHIssue, returns: "the issue after the change", params: { "String... assignees": "the logins" } }
-      removeAssignees: { doc: "Takes the issue away from users.", operation: issues/remove-assignees, type: GHIssue, returns: "the issue after the change", params: { "String... assignees": "the logins" } }
       lock: { doc: "Locks the conversation, so that only collaborators can comment.", operation: issues/lock, options: GHIssueLockOptions }
       unlock: { doc: "Unlocks the conversation.", operation: issues/unlock }
   GHIssueCommentReference:
@@ -417,9 +416,9 @@ references:
       review: { to: GHPullRequestReviewReference, doc: "Gets one review.", key: "long id", value: "the id" }
       reviewComment: { to: GHPullRequestReviewCommentReference, doc: "Gets one comment on a line of code.", key: "long id", value: "the id", endpoint: "endpoint().repository().child(\"pulls\", \"comments\", id)" }
       reviewComments: { to: GHPullRequestReviewComments, doc: "Gets the comments on lines of code." }
+      reviewers: { to: GHPullRequestReviewers, doc: "Gets the requested reviewers, to add or remove some." }
       reviews: { to: GHPullRequestReviews, doc: "Gets the reviews." }
     actions:
-      requestReviewers: { doc: "Asks users and teams for a review, and keeps the ones already asked.", operation: pulls/request-reviewers, options: GHReviewersRequestOptions, needsOptions: true, type: GHPullRequestSummary, returns: "the pull request after the change" }
       updateBranch: { doc: "Asks GitHub to merge the base branch into the head branch. GitHub does it later: use {@link #read()} to see the new commit.", operation: pulls/update-branch, options: GHPullRequestUpdateBranchOptions }
   GHAssigneeReference:
     doc: "The address of a user as someone to assign. The user can lack the access for that."
@@ -464,10 +463,24 @@ references:
 
 collections:
   GHAssignees:
-    doc: "The users whom you can assign to the issues of one repository. For the users of one issue, see {@link GHIssueReference#addAssignees(String...)}."
+    doc: "The users whom you can assign to the issues of one repository. For the users of one issue, see {@link GHIssueReference#assignees()}."
     noun: users
     item: GHUserSummary
     list: { operation: issues/list-assignees, total: true }
+  GHIssueAssignees:
+    doc: "The users who are assigned to one issue. GitHub has no list of them: {@code issue.read().getAssignees()} has them. For the users whom you can assign, see {@link GHRepositoryReference#assignees()}."
+    noun: users
+    actions:
+      add: { doc: "Assigns users and keeps the ones already there. An issue can have 10. GitHub ignores users whom it cannot assign: see {@link GHRepositoryReference#assignee(String)}.", operation: issues/add-assignees, type: GHIssue, returns: "the issue after the change", params: { "String... assignees as logins": "the logins" } }
+      remove: { doc: "Takes the issue away from users.", operation: issues/remove-assignees, type: GHIssue, returns: "the issue after the change", params: { "String... assignees as logins": "the logins" } }
+  GHPullRequestReviewers:
+    doc: "The users and teams whom someone asked to review one pull request. They are in {@link GHPullRequestSummary#getRequestedReviewers()} and {@link GHPullRequestSummary#getRequestedTeams()}. A user who submits a review is no longer one of them: see {@link GHPullRequestReference#reviews()}."
+    noun: reviewers
+    actions:
+      add: { doc: "Asks users for a review, and keeps the ones already asked.", operation: pulls/request-reviewers, type: GHPullRequestSummary, returns: "the pull request after the change", params: { "String... reviewers as logins": "the logins" } }
+      addWithTeams: { name: add, doc: "Asks users and teams for a review, and keeps the ones already asked.", operation: pulls/request-reviewers, options: GHPullRequestReviewersOptions, needsOptions: true, type: GHPullRequestSummary, returns: "the pull request after the change" }
+      remove: { doc: "Takes back the requests to users.", operation: pulls/remove-requested-reviewers, type: GHPullRequestSummary, returns: "the pull request after the change", params: { "String... reviewers as logins": "the logins" } }
+      removeWithTeams: { name: remove, doc: "Takes back the requests to users and teams.", operation: pulls/remove-requested-reviewers, options: GHPullRequestReviewersOptions, needsOptions: true, defaults: { reviewers: "List.of()" }, type: GHPullRequestSummary, returns: "the pull request after the change" }
   GHMilestones:
     doc: "The milestones of one repository."
     noun: milestones

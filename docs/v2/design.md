@@ -36,6 +36,7 @@ Counts are from `main` at c021b563c.
 
 There is one way to do each thing. The four verbs are `create`, `read`, `update` and `delete`. Named actions such as `merge` and `close`
 create no object. `readOptional`, `readRaw`, `readPage`, `readTotalCount` and `exists` are forms of `read`.
+`check` sends a request and returns a primitive boolean. It is for endpoints that GitHub answers with 204 (true) or 404 (false), and a check never returns a data object, so `read` is never used for a boolean.
 
 A verb that lists or changes a group sits on the plural noun of the group, whatever GitHub answers with. The noun has `items` if GitHub
 can list the things, and `create`, `add` or `remove` for changes. `create` makes a thing, and `add` and `remove` change what belongs to the

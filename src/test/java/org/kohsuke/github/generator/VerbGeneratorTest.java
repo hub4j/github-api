@@ -383,14 +383,10 @@ public class VerbGeneratorTest {
         assertThat(action(check.replace("ENDPOINT", "endpoint()"), "GHBoxReference"),
                 containsString(
                         "public boolean checkFollow(String login) { return endpoint().child(login).exists(); }"));
-        String yaml = BASE.replace("OPTION", LABELS)
-                .replace("TOTAL", "total: true")
-                .replace("SEARCH", SEARCH)
-                .replace("READ", READ)
-                .replace("PARAMS }", "name: \"x\" } }")
-                .replace("doc: \"Boxes.\"",
-                        "doc: \"Boxes.\"\n    actions: { " + check.replace("ENDPOINT", "endpoint") + " }");
-        assertThat(types(yaml).get("GHBoxes").replaceAll("\\s+", " "),
+        String collection = generate(READ,
+                "name: \"x\" } }\n    actions: { " + check.replace("ENDPOINT", "endpoint"),
+                "GHBoxes");
+        assertThat(collection.replaceAll("\\s+", " "),
                 containsString("public boolean checkFollow(String login) { return endpoint.child(login).exists(); }"));
     }
 
@@ -737,12 +733,9 @@ public class VerbGeneratorTest {
                         "GHBoxes"),
                 containsString(
                         "public GHBox open() {\nreturn endpoint.post(GHBox.class, new RequestValues().put(\"name\", n));"));
-        // a part can need the client, so the collection holds it
-        assertThat(
-                generate(READ,
-                        create + "weigh: { doc: \"x\", expression: \"e\", type: GHWeight, returns: \"x\" }",
-                        "GHBoxes"),
-                containsString("GHBoxes(GitHub root, GHEndpoint endpoint)"));
+        // a weight holds no other object, so the collection needs no client
+        String weigh = create + "weigh: { doc: \"x\", expression: \"e\", type: GHWeight, returns: \"x\" }";
+        assertThat(generate(READ, weigh, "GHBoxes"), not(containsString("root")));
     }
 
     /** GitHub can change who belongs to something without a list of them. The actions then give the path. */
@@ -758,8 +751,15 @@ public class VerbGeneratorTest {
                     returns: "x", params: { scale_name: "x" } } } }
                 """;
         Map<String, String> files = types(yaml);
-        assertThat(files.get("GHBoxReference"), containsString("new GHScales(root(), endpoint().child(\"weigh\"))"));
+        // the weight has only a number, so nobody needs the client
+        assertThat(files.get("GHBoxReference"), containsString("new GHScales(endpoint().child(\"weigh\"))"));
         assertThat(files.get("GHScales"), containsString("endpoint.post("));
+        assertThat(files.get("GHScales"), not(containsString("root")));
+        // a part that holds another object needs the client, so the collection has it
+        String holding = yaml.replace("grams: {}", "grams: { type: GHBox }")
+                .replace("types:\n",
+                        "types:\n  GHBox: { doc: x, schemas: [box], record: BoxRecord, reference: GHBoxReference, address: a }\n");
+        assertThat(types(holding).get("GHScales"), containsString("GHScales(GitHub root, GHEndpoint endpoint)"));
     }
 
     /** With a key, the caller chooses the address of the new object. */

@@ -897,7 +897,7 @@ public class GHRepositoryReference extends GHReference {
      * @return the topics
      */
     public GHRepositoryTopics topics() {
-        return new GHRepositoryTopics(root(), endpoint().child("topics"));
+        return new GHRepositoryTopics(endpoint().child("topics"));
     }
 
     /**

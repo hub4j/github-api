@@ -13,11 +13,8 @@ public class GHRepositoryTopics {
 
     private final GHEndpoint endpoint;
 
-    private final GitHub root;
-
-    GHRepositoryTopics(GitHub root, GHEndpoint endpoint) {
+    GHRepositoryTopics(GHEndpoint endpoint) {
         this.endpoint = endpoint;
-        this.root = root;
     }
 
     /**

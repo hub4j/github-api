@@ -829,7 +829,7 @@ final class VerbGenerator {
                         spec.actions().values().stream().map(Mapping.Action::type))
                 .filter(Objects::nonNull)
                 .map(mapping.types()::get)
-                .anyMatch(type -> type != null && type.isPart());
+                .anyMatch(type -> type != null && type.isPart() && generator.needsClient(type));
     }
 
     /** Finds an operation, and checks that it does what the mapping says. */

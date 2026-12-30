@@ -2,6 +2,7 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.kohsuke.github.internal.GitHubClient;
 
 import java.net.URI;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 
 import javax.annotation.CheckForNull;
 
@@ -26,12 +28,34 @@ import javax.annotation.CheckForNull;
 public abstract class GHReference {
 
     /** The fields of a record, with the names that GitHub uses. Two records of different types have the same names. */
-    private static JsonNode fields(Record record) {
-        return GitHub.offline().parse(toJson(record), JsonNode.class);
+    private static ObjectNode fields(Record record) {
+        return GitHub.offline().parse(toJson(record), ObjectNode.class);
     }
 
     private static boolean missing(JsonNode value) {
         return value.isNull() || value.isMissingNode() || value.isArray() && value.isEmpty();
+    }
+
+    /** Compares the values that both sides have, also inside objects and lists. */
+    private static boolean sameWhereBothHave(JsonNode left, JsonNode right) {
+        if (missing(left) || missing(right)) {
+            return true;
+        }
+        if (left.isObject() && right.isObject()) {
+            Iterator<String> names = left.fieldNames();
+            while (names.hasNext()) {
+                String name = names.next();
+                if (!sameWhereBothHave(left.path(name), right.path(name))) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        if (left.isArray() && right.isArray()) {
+            return left.size() == right.size()
+                    && IntStream.range(0, left.size()).allMatch(i -> sameWhereBothHave(left.get(i), right.get(i)));
+        }
+        return left.equals(right);
     }
 
     /**
@@ -91,8 +115,9 @@ public abstract class GHReference {
     /**
      * Compares the fields that both objects have, like {@code ==} in JavaScript. The addresses must be the same. For
      * each field that both objects have a value for, the values must be equal. A field that is null on one side is
-     * missing there, and so is an empty list. A reference has no fields, so it corresponds to any object at its
-     * address.
+     * missing there, and so is an empty list. The same applies to the fields of nested objects. Lists with items on
+     * both sides must have the same number of them. A reference has no fields, so it corresponds to any object at its
+     * address. An object without an address corresponds only to itself.
      * <p>
      * This is a comparison for code, not for sets or maps. It is not transitive. It does not use {@link #hashCode()},
      * and it does not change what {@link #hashCode()} returns, which is based only on the address and the record, as
@@ -103,7 +128,10 @@ public abstract class GHReference {
      * @return true if the addresses are the same and no field that both have is different
      */
     public final boolean correspondsTo(@CheckForNull GHReference other) {
-        if (other == null || !isAddressEqual(other)) {
+        if (this == other) {
+            return true;
+        }
+        if (!isAddressEqual(other)) {
             return false;
         }
         Record mine = record();
@@ -111,16 +139,9 @@ public abstract class GHReference {
         if (mine == null || theirs == null) {
             return true;
         }
-        JsonNode right = fields(theirs);
-        Iterator<Map.Entry<String, JsonNode>> left = fields(mine).fields();
-        while (left.hasNext()) {
-            Map.Entry<String, JsonNode> field = left.next();
-            JsonNode value = right.path(field.getKey());
-            if (!missing(field.getValue()) && !missing(value) && !field.getValue().equals(value)) {
-                return false;
-            }
-        }
-        return true;
+        // The addresses are the same already, and GitHub writes one address in several ways: a push has the web address
+        // of its repository in this field, and a commit from Git has the address of the Git data
+        return sameWhereBothHave(fields(mine).without("url"), fields(theirs).without("url"));
     }
 
     /**

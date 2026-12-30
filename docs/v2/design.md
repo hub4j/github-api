@@ -431,11 +431,12 @@ the same address, and never an object that has data. A summary never equals a fu
 `equals` and `hashCode` decide whether an object is already in a set, so use `equals` for sets and maps.
 
 `correspondsTo(other)` is the soft comparison, for code. The addresses must be the same, and for each field that both objects have a value
-for, the values must be equal. A null field counts as missing, and so does an empty list. A reference, a summary and a full item of one
+for, the values must be equal. A null field counts as missing, and so does an empty list, also inside nested objects. The field `url` does
+not count, because the addresses are the same already and GitHub writes one address in several ways. A reference, a summary and a full item of one
 issue correspond. `correspondsTo` is not transitive and does not change `hashCode`, so do not use it for sets or maps.
 
 `isAddressEqual(other)` is true when both have the same address: the server, the path and the key. It compares no data. GitHub ignores
-case in owners and repository names, and so does the comparison.
+case in logins and repository names, and so does the comparison.
 
 | Address | `isAddressEqual` with what GitHub returns for it? |
 |---|---|
@@ -445,8 +446,8 @@ case in owners and repository names, and so does the comparison.
 | `file("a").at("main")` | yes |
 | `file("a")` | no, GitHub adds the name of the default branch |
 
-To use objects as the keys of a set or a map, use the objects that `read()` returns. A set of references keeps one reference for each
-address, because references at one address are equal.
+For one entry per GitHub object in a set or a map, use references as the keys, because references at one address are equal. A set of the
+objects that `read()` returns keeps one entry per content: two reads around a change make two entries.
 
 - An object read before a rename is not equal to one read afterwards, because their data differs. It does not correspond either, when both have the name.
 - JSON parsed without a connection belongs to no server. It has no address, so it equals only itself and does not correspond to the object from GitHub.

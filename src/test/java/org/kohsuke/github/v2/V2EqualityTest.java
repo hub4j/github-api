@@ -96,6 +96,24 @@ public class V2EqualityTest extends V2TestBase {
         assertThat(first, equalTo(first));
     }
 
+    /** What Git stores and what GitHub shows of one commit have an address and people of different kinds. */
+    @Test
+    public void gitCommitCorrespondsToTheCommitReadFromIt() {
+        answers.put("POST /repos/o/r/git/commits",
+                "{'sha':'abc','url':'" + API + "/repos/o/r/git/commits/abc','message':'Fix it','tree':{'sha':'t'},"
+                        + "'author':{'name':'A','email':'a@example.com','date':'2026-01-02T03:04:05Z'},"
+                        + "'parents':[{'sha':'p'}]}");
+        answers.put("GET /repos/o/r/commits/abc",
+                "{" + COMMIT.replace("'author':null", "'author':" + BOT)
+                        .replace("'parents':[]", "'parents':[{'sha':'p'}]") + "}");
+        GHGitCommit stored = repository.commits().create("Fix it", "t", c -> c.parents("p"));
+        GHCommit shown = stored.read();
+
+        assertThat(stored.isAddressEqual(shown), is(true));
+        assertThat(stored.correspondsTo(shown), is(true));
+        assertThat(shown.correspondsTo(stored), is(true));
+    }
+
     /** Hash codes of equal objects are equal, for references and for snapshots. */
     @Test
     public void hashCodeAgreesWithEquals() {
@@ -108,7 +126,7 @@ public class V2EqualityTest extends V2TestBase {
         assertThat(repository.issue(5).hashCode(), is(repository.issue(5).hashCode()));
     }
 
-    /** Different addresses are not the same, including a different server. */
+    /** Different addresses are not the same. */
     @Test
     public void isAddressEqualIsFalseForOtherAddresses() {
         GHLabelReference bug = repository.label("kind/bug");
@@ -116,6 +134,22 @@ public class V2EqualityTest extends V2TestBase {
         assertThat(bug.isAddressEqual(repository.label("kind/feature")), is(false));
         assertThat(bug.isAddressEqual(gitHub.repository("fork/r").label("kind/bug")), is(false));
         assertThat(bug.isAddressEqual(null), is(false));
+    }
+
+    /** GitHub ignores case in logins, wherever they are in the address. Names of files keep their case. */
+    @Test
+    public void loginsIgnoreCase() {
+        GHOrganizationReference organization = gitHub.organization("o");
+
+        assertThat(repository.collaborator("OctoCat"), isAddressEqualTo(repository.collaborator("octocat")));
+        assertThat(repository.assignee("OctoCat"), isAddressEqualTo(repository.assignee("octocat")));
+        assertThat(organization.member("OctoCat"), isAddressEqualTo(organization.member("octocat")));
+        assertThat(organization.membership("OctoCat"), isAddressEqualTo(organization.membership("octocat")));
+        assertThat(organization.publicMember("OctoCat"), isAddressEqualTo(organization.publicMember("octocat")));
+        assertThat(organization.team("t").membership("OctoCat"),
+                isAddressEqualTo(organization.team("t").membership("octocat")));
+        assertThat(repository.file("collaborators/A"), not(isAddressEqualTo(repository.file("collaborators/a"))));
+        assertThat(repository.label("A"), not(isAddressEqualTo(repository.label("a"))));
     }
 
     /** A field that is null on one side is missing there, and empty lists count as missing in correspondsTo only. */
@@ -132,6 +166,41 @@ public class V2EqualityTest extends V2TestBase {
         assertThat(summary, not(equalTo(full)));
     }
 
+    /** A field that only one side has does not count, also inside objects and lists. */
+    @Test
+    public void missingNestedFieldsDoNotCountAsDifferent() {
+        String plain = LABEL.replace("'description':null", "'description':'A bug'");
+        answers.put("GET /repos/o/r/issues/5",
+                issue(5, 50, "Broken", ",'user':{'id':1,'login':'a'},'labels':[" + LABEL + "]"));
+        GHIssue some = repository.issue(5).read();
+        answers.put("GET /repos/o/r/issues/5",
+                issue(5, 50, "Broken", ",'user':{'id':1,'login':'a','type':'User'},'labels':[" + plain + "]"));
+        GHIssue more = repository.issue(5).read();
+        answers.put("GET /repos/o/r/issues/5",
+                issue(5, 50, "Broken", ",'user':{'id':2,'login':'a'},'labels':[" + LABEL + "]"));
+        GHIssue otherUser = repository.issue(5).read();
+        answers.put("GET /repos/o/r/issues/5",
+                issue(5, 50, "Broken", ",'user':{'id':1,'login':'a'},'labels':[" + LABEL + "," + LABEL + "]"));
+        GHIssue moreLabels = repository.issue(5).read();
+
+        assertThat(some.correspondsTo(more), is(true));
+        assertThat(more.correspondsTo(some), is(true));
+        assertThat(some.correspondsTo(otherUser), is(false));
+        assertThat(some.correspondsTo(moreLabels), is(false));
+        assertThat(moreLabels.correspondsTo(some), is(false));
+    }
+
+    /** An object without an address is still itself. */
+    @Test
+    public void objectWithoutAddressCorrespondsToItself() {
+        answers.put("GET /user/emails", "[{'email':'a@example.com','primary':true,'verified':true}]");
+        List<GHEmail> first = gitHub.myself().emails().items().toList();
+        List<GHEmail> second = gitHub.myself().emails().items().toList();
+
+        assertThat(first.get(0).correspondsTo(first.get(0)), is(true));
+        assertThat(first.get(0).correspondsTo(second.get(0)), is(false));
+    }
+
     /** A reference is not equal to the object read from it, but both have the same address. */
     @Test
     public void referenceIsNotEqualToTheObjectReadFromIt() {
@@ -145,9 +214,9 @@ public class V2EqualityTest extends V2TestBase {
         assertThat(label.isAddressEqual(reference), is(true));
     }
 
-    /** A reference, a summary and a full item of one issue correspond, but no two of them are equal. */
+    /** A reference, an item of a list and a full item of one issue correspond, but no two of them are equal. */
     @Test
-    public void referenceSummaryAndFullItemCorrespondButAreNotEqual() {
+    public void referenceListedAndFullItemCorrespondButAreNotEqual() {
         answers.put("GET /repos/o/r/issues", "[" + issue(5, 50, "Broken", ",'labels':[]") + "]");
         answers.put("GET /repos/o/r/issues/5", issue(5, 50, "Broken", ",'body':'text','labels':[" + LABEL + "]"));
         GHIssueReference reference = repository.issue(5);
@@ -195,9 +264,22 @@ public class V2EqualityTest extends V2TestBase {
         assertThat(labels, hasSize(2));
     }
 
-    /** A summary and a full object are never equal, because their records have different types. */
+    /** A summary and a full object do not correspond when a field that both have is different. */
     @Test
-    public void summaryAndFullObjectAreNotEqual() {
+    public void summaryAndChangedFullObjectDoNotCorrespond() {
+        answers.put("GET /repos/o/r/commits", "[{" + COMMIT + "}]");
+        answers.put("GET /repos/o/r/commits/abc", "{" + COMMIT.replace("Fix it", "Fix that") + "}");
+        GHCommitSummary summary = repository.commits().items().toList().get(0);
+        GHCommit full = repository.commit("abc").read();
+
+        assertThat(full.isAddressEqual(summary), is(true));
+        assertThat(full.correspondsTo(summary), is(false));
+        assertThat(summary.correspondsTo(full), is(false));
+    }
+
+    /** A summary and a full object are never equal, because their records have different types. They can correspond. */
+    @Test
+    public void summaryAndFullObjectCorrespondButAreNotEqual() {
         answers.put("GET /repos/o/r/commits", "[{" + COMMIT + "}]");
         answers.put("GET /repos/o/r/commits/abc", "{" + COMMIT + "}");
         GHCommitSummary summary = repository.commits().items().toList().get(0);
@@ -206,6 +288,8 @@ public class V2EqualityTest extends V2TestBase {
         assertThat(full, not(equalTo(summary)));
         assertThat(summary, not(equalTo(full)));
         assertThat(full.isAddressEqual(summary), is(true));
+        assertThat(full.correspondsTo(summary), is(true));
+        assertThat(summary.correspondsTo(full), is(true));
     }
 
     /** Two references to one address are equal, because each one has the same address and no data. */

@@ -549,6 +549,24 @@ public class V2PayloadsTest extends V2TestBase {
     }
 
     /**
+     * The repository of a push has a web address where the API has its own, and it is still the same repository.
+     *
+     * @throws IOException
+     *             if a recorded payload is missing
+     */
+    @Test
+    public void repositoryOfPushCorrespondsToTheOneThatWasRead() throws IOException {
+        GHRepositorySummary pushed = recorded("push", GHPushPayload.class).connect(gitHub).getRepository();
+        answers.put("GET /repos/baxterthehacker/public-repo",
+                "{'id':" + pushed.getId() + ",'name':'public-repo','full_name':'baxterthehacker/public-repo','url':'"
+                        + API + "/repos/baxterthehacker/public-repo'}");
+        GHRepository read = pushed.read();
+
+        assertThat(pushed.correspondsTo(read), is(true));
+        assertThat(read.correspondsTo(pushed), is(true));
+    }
+
+    /**
      * Getters with the same name return the same as in the old API, except where the old one was wrong or GitHub sent
      * nothing.
      *

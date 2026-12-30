@@ -19,9 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Iterator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -71,6 +69,11 @@ final class GHEndpoint {
         List<T> items,
         Duration pause) {
     }
+
+    /** The part of an address up to the last login or repository name. GitHub ignores case in it. */
+    private static final Pattern IGNORES_CASE = Pattern.compile("/repos/[^/]+/[^/]+(/(collaborators|assignees)/[^/]+)?"
+            + "|/orgs/[^/]+(/(teams/[^/]+/)?(members|memberships|public_members)/[^/]+)?|/users/[^/]+"
+            + "|/user/memberships/orgs/[^/]+");
 
     /** Finds the number of the last page in a {@code Link} header. */
     private static final Pattern LAST_PAGE = Pattern.compile("[?&]page=(\\d+)[^>]*>; rel=\"last\"");
@@ -356,7 +359,7 @@ final class GHEndpoint {
     }
 
     /**
-     * Compares the server, the path and the branch. GitHub ignores case in owners and in repository names.
+     * Compares the server, the path and the branch. GitHub ignores case in logins and in repository names.
      */
     @Override
     public boolean equals(Object o) {
@@ -390,14 +393,9 @@ final class GHEndpoint {
     }
 
     private String key() {
-        List<String> parts = Arrays.asList(path.split("/"));
-        int ignoringCase = path.startsWith("/repos/")
-                ? 4
-                : path.startsWith("/users/") || path.startsWith("/orgs/") ? 3 : 0;
-        for (int i = 0; i < ignoringCase; i++) {
-            parts.set(i, parts.get(i).toLowerCase(Locale.ROOT));
-        }
-        return root.getApiUrl() + String.join("/", parts) + (ref == null ? "" : "?ref=" + ref);
+        Matcher names = IGNORES_CASE.matcher(path);
+        String same = names.lookingAt() ? names.group().toLowerCase(Locale.ROOT) + path.substring(names.end()) : path;
+        return root.getApiUrl() + same + (ref == null ? "" : "?ref=" + ref);
     }
 
     /** Prepares a list. The stream sends the request when somebody asks its iterator for an item. */
@@ -588,10 +586,10 @@ final class GHEndpoint {
 
     /** Prepares a list that GitHub sends as an object, with names as keys and numbers as values. Keeps the order. */
     <T> PagedIterable<T> listNumbers(BiFunction<String, Long, T> toItem) {
-        return listOnce(endpoint -> endpoint.readNumbers()
-                .entrySet()
+        return listOnce(endpoint -> endpoint.read(JsonNode.class)
+                .properties()
                 .stream()
-                .map(number -> toItem.apply(number.getKey(), number.getValue())));
+                .map(number -> toItem.apply(number.getKey(), number.getValue().longValue())));
     }
 
     /** Prepares a list that GitHub sends all at once, of values without an address. */
@@ -674,14 +672,6 @@ final class GHEndpoint {
 
     <T> T read(Class<T> type, GHOptions<?> options) {
         return call(() -> request("GET", options).fetch(type));
-    }
-
-    /** Reads an object whose keys GitHub chooses, and whose values are numbers. Keeps the order. */
-    Map<String, Long> readNumbers() {
-        Map<String, Long> numbers = new LinkedHashMap<>();
-        read(JsonNode.class).fields()
-                .forEachRemaining(field -> numbers.put(field.getKey(), field.getValue().longValue()));
-        return Collections.unmodifiableMap(numbers);
     }
 
     <T> Optional<T> readOptional(Class<T> type) {

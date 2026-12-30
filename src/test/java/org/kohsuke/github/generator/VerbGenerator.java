@@ -238,6 +238,18 @@ final class VerbGenerator {
         }
     }
 
+    /** Generates a method that asks whether an object exists. */
+    private void addCheck(Mapping.Reference spec, String path) {
+        operation(spec.check(), "get", path, null, false);
+        method("boolean",
+                "check",
+                List.of(),
+                "return endpoint().exists();",
+                "Asks whether this is " + spec.noun() + "." + ONE_REQUEST,
+                "@return true if it is, false if it is not or the credentials do not allow access",
+                see(spec.check()));
+    }
+
     private void addCreate(Mapping.Create spec, String path) {
         String verb = spec.verb();
         OpenApi.Operation operation = operation(spec.operation(),
@@ -273,18 +285,6 @@ final class VerbGenerator {
                         + (spec.pending() == null ? ONE_REQUEST : NO_WAIT),
                 createReturns(spec),
                 see(spec.operation()));
-    }
-
-    /** Generates a method that asks whether an object exists. */
-    private void addExists(Mapping.Reference spec, String path) {
-        operation(spec.exists(), "get", path, null, false);
-        method("boolean",
-                "exists",
-                List.of(),
-                "return endpoint().exists();",
-                "Asks whether this is " + spec.noun() + "." + ONE_REQUEST,
-                "@return true if it is, false if it is not or the credentials do not allow access",
-                see(spec.exists()));
     }
 
     /** Generates a method that sends nothing. Its own type parameter can be in the result. */
@@ -1082,8 +1082,8 @@ final class VerbGenerator {
         if (spec.read() != null) {
             addRead(spec, path);
         }
-        if (spec.exists() != null) {
-            addExists(spec, path);
+        if (spec.check() != null) {
+            addCheck(spec, path);
         }
         if (spec.raw() != null) {
             addRaw(spec.raw(), path);

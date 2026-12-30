@@ -259,9 +259,9 @@ public class V2ApiTest extends V2TestBase {
         answers.put("GET /repos/o/r/collaborators/a/permission",
                 "{'permission':'write','role_name':'maintain','user':{'login':'a','url':'" + API + "/users/a'}}");
         statuses.put("GET /repos/o/r/collaborators/c", 403);
-        assertThat(repository.collaborator("a").exists(), is(true));
-        assertThat(repository.collaborator("b").exists(), is(false));
-        assertThrows(GHException.class, () -> repository.collaborator("c").exists());
+        assertThat(repository.collaborator("a").check(), is(true));
+        assertThat(repository.collaborator("b").check(), is(false));
+        assertThrows(GHException.class, () -> repository.collaborator("c").check());
         GHCollaboratorPermission permission = repository.collaborator("a").readPermission();
         assertThat(permission.getPermission(), is(GHPermissionType.WRITE));
         assertThat(permission.getRoleName(), is("maintain"));

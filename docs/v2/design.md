@@ -35,8 +35,8 @@ Counts are from `main` at c021b563c.
 7. **Actions return what GitHub returns**, as a type.
 
 There is one way to do each thing. The four verbs are `create`, `read`, `update` and `delete`. Named actions such as `merge` and `close`
-create no object. `readOptional`, `readRaw`, `readPage`, `readTotalCount` and `exists` are forms of `read`.
-`check` sends a request and returns a primitive boolean. It is for endpoints that GitHub answers with 204 (true) or 404 (false), and a check never returns a data object, so `read` is never used for a boolean.
+create no object. `readOptional`, `readRaw`, `readPage` and `readTotalCount` are forms of `read`.
+`check` answers a status with a boolean: it sends a request and returns a primitive boolean. It is for endpoints that GitHub answers with 204 (true) or 404 (false), and a check never returns a data object, so `read` is never used for a boolean.
 
 A verb that lists or changes a group sits on the plural noun of the group, whatever GitHub answers with. The noun has `items` if GitHub
 can list the things, and `create`, `add` or `remove` for changes. `create` makes a thing, and `add` and `remove` change what belongs to the
@@ -78,7 +78,7 @@ GHPullRequestReference      address: read, update, merge, close, comments(), lab
 A class ends in `Reference` if its `read()` returns a data object. The suffix tells `GHLabelReference`, the address, from `GHLabel`, the
 data.
 
-- The suffix also marks the address of one object that GitHub cannot read alone, such as `GHMemberReference` with `exists()` and
+- The suffix also marks the address of one object that GitHub cannot read alone, such as `GHMemberReference` with `check()` and
   `GHRepositoryInvitationReference` with `update` and `delete`.
 - An address that only offers actions, raw content or several reads has no suffix: `GHMarkdown` renders, `GHTarball` downloads, and
   `GHRepositoryStatistics` has a verb for each statistic. `GHMarkdownReference` would suggest a `GHMarkdown` to read, and there is none.
@@ -277,11 +277,11 @@ Some collections hold objects that exist without them. `add` and `remove` change
 
 ```java
 Optional<GHRepositoryInvitation> invitation = repo.collaborators().add("octocat", c -> c.permission("triage"));
-boolean member = repo.collaborator("octocat").exists();
+boolean member = repo.collaborator("octocat").check();
 repo.collaborators().remove("octocat");
 ```
 
-- GitHub has no object for one collaborator. It answers with status 204 or 404, so the reference has `exists()` and no `read()`. Other `GET`
+- GitHub has no object for one collaborator. It answers with status 204 or 404, so the reference has `check()` and no `read()`. Other `GET`
   operations answer with a status only, too.
 - `add` returns what GitHub returns (rule 7): an `Optional` with the invitation, which is empty if the user needs none. A verb whose answer
   can be missing returns `Optional`, like `readOptional`. Getters return null instead, because most of their values can be missing.
@@ -603,7 +603,7 @@ generator produce it.
 | Protection | No check of an app means "any app" when reading, and "choose one" when writing | `toOptions()` sends -1, GitHub's number for any |
 | Timeline | Many types in one list, some undocumented | Subtypes, and a type for the rest |
 | Timeline | A comment in it is a whole object | `getComment()` returns a `GHIssueComment` |
-| Collaborators | GitHub says with a status only that one exists | `exists()` |
+| Collaborators | GitHub says with a status only that one exists | `check()` |
 | Collaborators | Adding one creates an invitation, or nothing | `add` returns an `Optional` |
 | Collaborators | An invitation has verbs but no read, and its address has the id of the repository | A reference without `read`, and an address from the name |
 | Search | Each page can be incomplete, and the results end at 1,000 | `GHSearchResults`, whose `pages()` say so |

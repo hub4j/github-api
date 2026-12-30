@@ -18,7 +18,7 @@ public class GHAssigneeReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/issues/assignees#check-if-a-user-can-be-assigned">GitHub's
      *      documentation</a>
      */
-    public boolean exists() {
+    public boolean check() {
         return endpoint().exists();
     }
 

@@ -298,7 +298,7 @@ references:
   GHVulnerabilityAlertsReference:
     doc: "The address of the setting for alerts about dependencies with a vulnerability."
     noun: a repository with these alerts
-    exists: repos/check-vulnerability-alerts
+    check: repos/check-vulnerability-alerts
 
 collections:
   GHTrafficPaths:

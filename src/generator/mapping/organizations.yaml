@@ -326,11 +326,11 @@ references:
   GHMemberReference:
     doc: "The address of a user as a member of an organization. The user can be no member. If the credentials belong to no member either, GitHub tells only about public members."
     noun: a member
-    exists: orgs/check-membership-for-user
+    check: orgs/check-membership-for-user
   GHPublicMemberReference:
     doc: "The address of a user as a public member of an organization. The user can be a member whom only other members see."
     noun: a public member
-    exists: orgs/check-public-membership-for-user
+    check: orgs/check-public-membership-for-user
     actions:
       publicize: { doc: "Shows the membership to everyone. Users can do this only for themselves.", operation: orgs/set-public-membership-for-authenticated-user }
       conceal: { doc: "Shows the membership only to other members. Users can do this only for themselves.", operation: orgs/remove-public-membership-for-authenticated-user }

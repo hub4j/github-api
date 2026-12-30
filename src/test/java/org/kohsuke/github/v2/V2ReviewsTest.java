@@ -55,8 +55,8 @@ public class V2ReviewsTest extends V2TestBase {
         answers.put("DELETE /repos/o/r/issues/5/assignees", ISSUE.replace("[" + BOT + "]", "[]"));
 
         assertThat(repository.assignees().items().toList().get(0).getLogin(), is("dependabot[bot]"));
-        assertThat(repository.assignee("octocat").exists(), is(true));
-        assertThat(repository.assignee("nobody").exists(), is(false));
+        assertThat(repository.assignee("octocat").check(), is(true));
+        assertThat(repository.assignee("nobody").check(), is(false));
         requests.clear();
         assertThat(repository.issue(5).assignees().add("dependabot[bot]", "octocat").getAssignees(), hasSize(1));
         assertThat(repository.pullRequest(5).issue().assignees().remove("octocat").getAssignees(), empty());

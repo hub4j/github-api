@@ -8,14 +8,14 @@ for (GHUserSummary owner : org.members().query(q -> q.role(GHMemberQuery.Role.AD
     System.out.println(owner.getLogin());
 }
 GHMembership invited = org.members().add("octocat", m -> m.role(GHMemberAddOptions.Role.MEMBER));
-boolean member = org.member("octocat").exists();
+boolean member = org.member("octocat").check();
 GHMembershipRole role = org.membership("octocat").read().getRole();
 org.members().remove("octocat");
 ```
 
 - `add` invites a user, and also changes the role of a member. Without a role, an owner becomes a plain member.
-- `exists()` returns false only if GitHub finds nothing. Any other error throws. 1.x answered `false` for those too.
-- `org.publicMember("octocat")` has `exists()`, and `publicize()` and `conceal()` for yourself.
+- `check()` returns false only if GitHub finds nothing. Any other error throws. 1.x answered `false` for those too.
+- `org.publicMember("octocat")` has `check()`, and `publicize()` and `conceal()` for yourself.
 - `org.membership("octocat").readOptional()` is empty for a stranger. For an invitation, `getState()` is `PENDING`.
 
 ## Teams
@@ -60,7 +60,7 @@ The invitations in the list have the verbs of the sender, `update` and `delete`.
 | 1.x | 2.x |
 |---|---|
 | `org.listMembersWithFilter("2fa_disabled")` | `org.members().query(q -> q.filter(GHMemberQuery.Filter.TWO_FACTOR_DISABLED))` |
-| `org.hasMember(user)`, `user.isMemberOf(org)` | `org.member(login).exists()` |
+| `org.hasMember(user)`, `user.isMemberOf(org)` | `org.member(login).check()` |
 | `org.add(user, role)`, `org.remove(user)` | `org.members().add(login, m -> m.role(role))`, `org.members().remove(login)` |
 | `org.enableOrganizationProjects(true)` | `org.update(o -> o.hasOrganizationProjects(true))` |
 | `org.listSecurityManagers()` | none: GitHub removes this list, and has roles of an organization in its place |

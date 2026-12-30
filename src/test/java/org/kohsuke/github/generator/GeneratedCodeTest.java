@@ -331,8 +331,8 @@ public class GeneratedCodeTest {
             operations.put("read", spec.read());
             operations.put("readOptional", spec.read());
         }
-        if (spec.exists() != null) {
-            operations.put("exists", spec.exists());
+        if (spec.check() != null) {
+            operations.put("check", spec.check());
         }
         if (spec.raw() != null) {
             operations.put("readRaw", spec.raw().operation());

@@ -201,10 +201,10 @@ public class V2OrganizationsTest extends V2TestBase {
         answers.put("DELETE /orgs/o/public_members/octocat", "");
         answers.put("GET /orgs/o/public_members", "[{" + USER + "}]");
         statuses.put("GET /orgs/o/members/x", 500);
-        assertThat(organization().member("octocat").exists(), is(true));
-        assertThat(organization().member("other").exists(), is(false));
-        assertThat(organization().publicMember("octocat").exists(), is(false));
-        assertThrows(HttpException.class, () -> organization().member("x").exists());
+        assertThat(organization().member("octocat").check(), is(true));
+        assertThat(organization().member("other").check(), is(false));
+        assertThat(organization().publicMember("octocat").check(), is(false));
+        assertThrows(HttpException.class, () -> organization().member("x").check());
         assertThat(organization().publicMembers().items().toList(), hasSize(1));
         requests.clear();
         organization().publicMember("octocat").publicize();

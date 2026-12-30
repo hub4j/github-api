@@ -333,7 +333,7 @@ record Mapping(
         String address,
         String read,
         Raw raw,
-        String exists,
+        String check,
         String update,
         String updateOptions,
         String delete,
@@ -349,7 +349,7 @@ record Mapping(
         /** The operations of all verbs. */
         List<String> operations() {
             return Stream
-                    .concat(Stream.of(address, read, raw == null ? null : raw.operation(), exists, update, delete),
+                    .concat(Stream.of(address, read, raw == null ? null : raw.operation(), check, update, delete),
                             actions.values().stream().map(Action::operation))
                     .filter(Objects::nonNull)
                     .distinct()
@@ -358,7 +358,7 @@ record Mapping(
 
         /** The operation that gives the path, or null if there is none. */
         String reader() {
-            return Stream.of(address, read, raw == null ? null : raw.operation(), exists, update)
+            return Stream.of(address, read, raw == null ? null : raw.operation(), check, update)
                     .filter(Objects::nonNull)
                     .findFirst()
                     .orElse(null);

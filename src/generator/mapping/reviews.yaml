@@ -423,7 +423,7 @@ references:
   GHAssigneeReference:
     doc: "The address of a user as someone to assign. The user can lack the access for that."
     noun: someone whom you can assign to issues
-    exists: issues/check-user-can-be-assigned
+    check: issues/check-user-can-be-assigned
   GHMilestoneReference:
     doc: "The address of a milestone."
     noun: milestone

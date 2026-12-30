@@ -369,7 +369,7 @@ Test for `GHTimelineEvent` last, because other types extend it. A kind that the 
 
 ```java
 Optional<GHRepositoryInvitation> invitation = repo.collaborators().add("octocat", c -> c.permission("triage"));
-boolean member = repo.collaborator("octocat").exists();
+boolean member = repo.collaborator("octocat").check();
 String role = repo.collaborator("octocat").readPermission().getRoleName();
 repo.collaborators().remove("octocat");
 ```

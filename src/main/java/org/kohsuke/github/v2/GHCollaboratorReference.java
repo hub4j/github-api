@@ -21,7 +21,7 @@ public class GHCollaboratorReference extends GHReference {
      *      "https://docs.github.com/rest/collaborators/collaborators#check-if-a-user-is-a-repository-collaborator">GitHub's
      *      documentation</a>
      */
-    public boolean exists() {
+    public boolean check() {
         return endpoint().exists();
     }
 

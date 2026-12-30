@@ -262,11 +262,11 @@ public class V2RepositoriesTest extends V2TestBase {
     /** GitHub answers with a status only. */
     @Test
     public void vulnerabilityAlerts() {
-        assertThat(repository.vulnerabilityAlerts().exists(), is(false));
+        assertThat(repository.vulnerabilityAlerts().check(), is(false));
         answers.put("GET /repos/o/r/vulnerability-alerts", "");
-        assertThat(repository.vulnerabilityAlerts().exists(), is(true));
+        assertThat(repository.vulnerabilityAlerts().check(), is(true));
         statuses.put("GET /repos/o/x/vulnerability-alerts", 500);
-        assertThrows(GHException.class, () -> gitHub.repository("o/x").vulnerabilityAlerts().exists());
+        assertThrows(GHException.class, () -> gitHub.repository("o/x").vulnerabilityAlerts().check());
     }
 
     /** One type serves repositories and organizations, and each webhook knows where it belongs. */

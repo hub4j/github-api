@@ -2037,7 +2037,7 @@ references:
   GHCollaboratorReference:
     doc: "The address of a user as a collaborator of a repository. The user can have no access there."
     noun: a collaborator
-    exists: repos/check-collaborator
+    check: repos/check-collaborator
     actions:
       readPermission: { doc: "Reads what the user can do in the repository.", operation: repos/get-collaborator-permission-level, type: GHCollaboratorPermission, returns: "the permission" }
   GHRepositoryInvitationReference:

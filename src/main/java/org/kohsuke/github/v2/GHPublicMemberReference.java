@@ -12,6 +12,17 @@ public class GHPublicMemberReference extends GHReference {
     }
 
     /**
+     * Asks whether this is a public member. Sends one request.
+     *
+     * @return true if it is, false if it is not or the credentials do not allow access
+     * @see <a href="https://docs.github.com/rest/orgs/members#check-public-organization-membership-for-a-user">GitHub's
+     *      documentation</a>
+     */
+    public boolean check() {
+        return endpoint().exists();
+    }
+
+    /**
      * Shows the membership only to other members. Users can do this only for themselves. Sends one request.
      *
      * @see <a href=
@@ -20,17 +31,6 @@ public class GHPublicMemberReference extends GHReference {
      */
     public void conceal() {
         endpoint().delete();
-    }
-
-    /**
-     * Asks whether this is a public member. Sends one request.
-     *
-     * @return true if it is, false if it is not or the credentials do not allow access
-     * @see <a href="https://docs.github.com/rest/orgs/members#check-public-organization-membership-for-a-user">GitHub's
-     *      documentation</a>
-     */
-    public boolean exists() {
-        return endpoint().exists();
     }
 
     /**

@@ -94,7 +94,7 @@ More forms, each with an example in the mapping:
 | A list with several types | `subtypes` on the base type | `GHTimelineItem` |
 | A type that holds another one from the same JSON | `wraps` | `GHTimelineComment` |
 | An address for the object it holds | `address` in `wraps` | `GHCodeSearchResult` |
-| A verb that asks for a status only | `exists` on the reference | `GHCollaboratorReference` |
+| A verb that asks for a status only | `check` on the reference | `GHCollaboratorReference` |
 | Another verb than `create` | `verb`, `doc`, `returns` and `emptyWhen` in `create` | `GHCollaborators` |
 | A `create` without an answer | leave out `type` | `GHTeamRepositories` |
 | An `update` without an answer | nothing: the generator sees it | `GHRepositoryVariableReference` |

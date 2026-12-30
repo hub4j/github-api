@@ -46,7 +46,7 @@ GitHub leaves the line out of the comments of one review. They have a type of th
 GHMilestone milestone = repo.milestones().create("2.0", m -> m.dueOn(Instant.parse("2027-03-01T00:00:00Z")));
 issue.update(u -> u.milestone(milestone.getNumber()));
 milestone.close();
-if (repo.assignee("octocat").exists()) {
+if (repo.assignee("octocat").check()) {
     repo.issue(5).assignees().add("octocat");
 }
 ```
@@ -94,7 +94,7 @@ A pull request has its lock, assignees, events and reactions on its issue: `pull
 | `issue.addAssignees(users)` | `issue.assignees().add(logins)` |
 | `issue.removeAssignees(users)` | `issue.assignees().remove(logins)` |
 | `repo.listAssignees()` | `repo.assignees().items()` |
-| `repo.hasAssignee(user)` | `repo.assignee(login).exists()` |
+| `repo.hasAssignee(user)` | `repo.assignee(login).check()` |
 | `issue.createReaction(HEART)`, `issue.deleteReaction(r)` | `issue.reactions().add(HEART)`, `issue.reactions().remove(r.getId())` |
 | `commit.createComment(text, path, line, position)` | `commit.comments().create(text, c -> c.path(path).position(position))` |
 

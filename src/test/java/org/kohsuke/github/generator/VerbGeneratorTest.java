@@ -250,7 +250,7 @@ public class VerbGeneratorTest {
                 list: { operation: lids/list }
                 create: { operation: lids/put, noun: a lid, type: GHLid, LID }
             references:
-              GHKeeper: { doc: "x", noun: a keeper, exists: keepers/check }
+              GHKeeper: { doc: "x", noun: a keeper, check: keepers/check }
               GHLog: { doc: "x", noun: log, path: "/boxes/{id}/log", actions: { clear: { doc: "x", operation: log/clear } } }
               GHShelf: { doc: "x", noun: shelf, path: "/boxes/{id}/shelves/{shelf_id}", nouns: { lids: { to: GHLids, doc: "x", endpoint: 'endpoint().child("lids")' } } }
               GHPhoto: { doc: "x", noun: photo, raw: { operation: boxes/photo, doc: "Reads the photo." } }
@@ -720,6 +720,14 @@ public class VerbGeneratorTest {
         checkDescriptionFails("empty-object", "box", "notes/create returns [box], so create needs a type");
     }
 
+    /** GitHub answers some questions with a status only. */
+    @Test
+    public void check() throws IOException {
+        String code = generate(READ, "name: \"x\"", "GHKeeper");
+        assertThat(code, containsString("public boolean check()"));
+        assertThat(code, not(containsString(" read()")));
+    }
+
     /** Verbs come from operations, and link to GitHub's documentation. */
     @Test
     public void collection() throws IOException {
@@ -902,14 +910,6 @@ public class VerbGeneratorTest {
                 assertThrows(IllegalStateException.class, () -> types(yaml.replace("GHMark mark", "GHMark detailed")))
                         .getMessage(),
                 containsString("GitHub lists no values for detailed, so it cannot be a GHMark"));
-    }
-
-    /** GitHub answers some questions with a status only. */
-    @Test
-    public void exists() throws IOException {
-        String code = generate(READ, "name: \"x\"", "GHKeeper");
-        assertThat(code, containsString("public boolean exists()"));
-        assertThat(code, not(containsString(" read()")));
     }
 
     /** GitHub puts some lists in an object with the total. They need a class for the page. */

@@ -12,7 +12,7 @@
 | `getViewTraffic()`, `getCloneTraffic()` | `repo.traffic().readViews()`, `readClones()` |
 | `getTopReferralPaths()`, `getTopReferralSources()` | `repo.traffic().topPaths().items()`, `topReferrers().items()` |
 | `createAutolink()`, `addDeployKey(...)` | `repo.autolinks().create(...)`, `repo.deployKeys().create(...)` |
-| `isVulnerabilityAlertsEnabled()` | `repo.vulnerabilityAlerts().exists()` |
+| `isVulnerabilityAlertsEnabled()` | `repo.vulnerabilityAlerts().check()` |
 | `createWebHook(url)`, `createHook(...)` on a repository or an organization | `hooks().create(url, options)` on either |
 
 `github.getRepositoryById(id)` is `github.repository(id).read()`. The id survives a new name and a transfer.

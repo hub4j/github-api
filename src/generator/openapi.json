@@ -4018,6 +4018,20 @@
         "$ref" : "#/components/schemas/hook-response"
       }
     },
+    "hook-response" : {
+      "code" : {
+        "type" : "integer",
+        "nullable" : true
+      },
+      "status" : {
+        "type" : "string",
+        "nullable" : true
+      },
+      "message" : {
+        "type" : "string",
+        "nullable" : true
+      }
+    },
     "installation" : {
       "id" : {
         "description" : "The ID of the installation.",

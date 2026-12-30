@@ -64,6 +64,16 @@ public class GHHook extends GHHookReference implements GHSnapshot {
     }
 
     /**
+     * Gets how the last delivery went. GitHub sends this for the webhooks of a repository.
+     *
+     * @return the answer of the server, or null if the webhook belongs to an organization
+     */
+    @CheckForNull
+    public GHHookResponse getLastResponse() {
+        return get(data.lastResponse(), value -> new GHHookResponse(value));
+    }
+
+    /**
      * Gets the name of the service that receives the events.
      *
      * @return {@code web}, or another name for an old service hook, or null if GitHub did not send it

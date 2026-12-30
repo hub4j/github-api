@@ -15,7 +15,8 @@ public record HookRecord(
     List<String> events,
     Config config,
     Instant createdAt,
-    Instant updatedAt) {
+    Instant updatedAt,
+    HookResponseRecord lastResponse) {
 
     public HookRecord {
         events = events == null ? null : Collections.unmodifiableList(events);

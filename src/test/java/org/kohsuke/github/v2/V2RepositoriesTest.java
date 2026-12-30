@@ -127,6 +127,21 @@ public class V2RepositoriesTest extends V2TestBase {
         assertThrows(GHNotFoundException.class, languages::toList);
     }
 
+    /** GitHub tells how the last delivery went for a webhook of a repository, and not for one of an organization. */
+    @Test
+    public void lastResponseOfAWebhook() {
+        String hook = hook("/repos/o/r");
+        answers.put("GET /repos/o/r/hooks/7",
+                hook.substring(0, hook.length() - 1)
+                        + ",'last_response':{'code':413,'status':null,'message':'Invalid HTTP Response: 413'}}");
+        answers.put("GET /orgs/o/hooks/7", hook("/orgs/o"));
+        GHHookResponse last = gitHub.repository("o/r").hook(7).read().getLastResponse();
+        assertThat(last.getCode(), is(413));
+        assertThat(last.getMessage(), is("Invalid HTTP Response: 413"));
+        assertThat(last.getStatus(), nullValue());
+        assertThat(gitHub.organization("o").hook(7).read().getLastResponse(), nullValue());
+    }
+
     /** Callers log their options, and the secret must not end up there. GitHub still gets it. */
     @Test
     public void secretsStaySecret() {

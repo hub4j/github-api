@@ -98,6 +98,15 @@ types:
           insecure_ssl: { doc: "Tells whether GitHub sends events without a check of the certificate of the server.", returns: "true if it does not check", type: Boolean }
       created_at: { doc: "Gets when someone created the webhook.", returns: "the time" }
       updated_at: { doc: "Gets when someone last changed the webhook.", returns: "the time" }
+      last_response: { doc: "Gets how the last delivery went. GitHub sends this for the webhooks of a repository.", returns: "the answer of the server", nullWhen: "the webhook belongs to an organization", onlyIn: [hook], type: GHHookResponse }
+  GHHookResponse:
+    doc: "How the server of a webhook answered the last event."
+    schemas: [hook-response]
+    record: HookResponseRecord
+    fields:
+      code: { doc: "Gets the HTTP status.", returns: "the status", nullWhen: "GitHub has sent no event yet" }
+      message: { doc: "Gets what GitHub says about the answer, for example {@code Invalid HTTP Response: 413}.", returns: "the text", nullWhen: "there is none" }
+      status: { doc: "Gets the state in one word: {@code unused} before the first event.", returns: "the word" }
   GHParticipation:
     doc: "The number of commits in each of the last 52 weeks. The last week ends today."
     schemas: [participation-stats]

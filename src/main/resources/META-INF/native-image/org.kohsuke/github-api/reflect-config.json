@@ -9345,6 +9345,21 @@
     "allDeclaredClasses": true
   },
   {
+    "name": "org.kohsuke.github.v2.GHHookResponse",
+    "allPublicFields": true,
+    "allDeclaredFields": true,
+    "queryAllPublicConstructors": true,
+    "queryAllDeclaredConstructors": true,
+    "allPublicConstructors": true,
+    "allDeclaredConstructors": true,
+    "queryAllPublicMethods": true,
+    "queryAllDeclaredMethods": true,
+    "allPublicMethods": true,
+    "allDeclaredMethods": true,
+    "allPublicClasses": true,
+    "allDeclaredClasses": true
+  },
+  {
     "name": "org.kohsuke.github.v2.GHInstallation",
     "allPublicFields": true,
     "allDeclaredFields": true,
@@ -14248,6 +14263,22 @@
   },
   {
     "name": "org.kohsuke.github.v2.internal.records.HookRecord$Config",
+    "allPublicFields": true,
+    "allDeclaredFields": true,
+    "queryAllPublicConstructors": true,
+    "queryAllDeclaredConstructors": true,
+    "allPublicConstructors": true,
+    "allDeclaredConstructors": true,
+    "queryAllPublicMethods": true,
+    "queryAllDeclaredMethods": true,
+    "allPublicMethods": true,
+    "allDeclaredMethods": true,
+    "allPublicClasses": true,
+    "allDeclaredClasses": true,
+    "allRecordComponents": true
+  },
+  {
+    "name": "org.kohsuke.github.v2.internal.records.HookResponseRecord",
     "allPublicFields": true,
     "allDeclaredFields": true,
     "queryAllPublicConstructors": true,

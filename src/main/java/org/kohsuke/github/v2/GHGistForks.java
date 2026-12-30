@@ -16,6 +16,16 @@ public class GHGistForks extends GHCountedCollection<GHGistSummary> {
     }
 
     /**
+     * Copies the gist to your account. Sends one request.
+     *
+     * @return the new gist, without the content of its files
+     * @see <a href="https://docs.github.com/rest/gists/gists#fork-a-gist">GitHub's documentation</a>
+     */
+    public GHGistSummary create() {
+        return endpoint.post(GHGistSummary.class, new RequestValues());
+    }
+
+    /**
      * Gets all forks. Sends no request: each page loads when you reach it.
      *
      * @return the forks

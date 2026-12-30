@@ -34,16 +34,6 @@ public class GHGistReference extends GHReference {
     }
 
     /**
-     * Copies the gist to your account. Sends one request.
-     *
-     * @return the new gist, without the content of its files
-     * @see <a href="https://docs.github.com/rest/gists/gists#fork-a-gist">GitHub's documentation</a>
-     */
-    public GHGistSummary fork() {
-        return endpoint().child("forks").post(GHGistSummary.class, new RequestValues());
-    }
-
-    /**
      * Gets the forks. Sends no request.
      *
      * @return the forks

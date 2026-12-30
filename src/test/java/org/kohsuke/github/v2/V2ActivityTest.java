@@ -166,7 +166,7 @@ public class V2ActivityTest extends V2TestBase {
         gist.star();
         assertThat(gist.checkStarred(), is(true));
         gist.unstar();
-        assertThat(gist.fork(), isAddressEqualTo(gitHub.gist("ff")));
+        assertThat(gist.forks().create(), isAddressEqualTo(gitHub.gist("ff")));
         assertThat(requests,
                 contains("GET /gists/a1b2/star",
                         "PUT /gists/a1b2/star {}",

@@ -88,7 +88,7 @@ for (GHGistSummary found : github.user("octocat").gists().items()) {
 
 - A list has the names and the sizes of the files, but no content. Call `read()` for that.
 - `updateFile(name, newName, content)` is now `file(name, content).renameFile(name, newName)`.
-- `gist.fork()` returns a `GHGistSummary`, because GitHub leaves out the content there too.
+- `gist.forks().create()` returns a `GHGistSummary`, because GitHub leaves out the content there too.
 
 ## Searches
 

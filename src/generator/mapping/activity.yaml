@@ -279,7 +279,6 @@ references:
       forks: { to: GHGistForks, doc: "Gets the forks." }
     actions:
       checkStarred: { doc: "Asks whether you starred the gist.", operation: gists/check-is-starred, type: boolean, returns: "true if you did, false if you did not or the credentials do not allow access" }
-      fork: { doc: "Copies the gist to your account.", operation: gists/fork, type: GHGistSummary, returns: "the new gist, without the content of its files" }
       star: { doc: "Stars the gist.", operation: gists/star }
       unstar: { doc: "Takes your star away.", operation: gists/unstar }
   GHMyselfReference:
@@ -357,6 +356,7 @@ collections:
     noun: forks
     item: GHGistSummary
     list: { operation: gists/list-forks, total: true }
+    create: { operation: gists/fork, noun: a fork, type: GHGistSummary, returns: "the new gist, without the content of its files", doc: "Copies the gist to your account." }
   GHCommitSearch:
     doc: "The search for commits."
     noun: results

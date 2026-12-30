@@ -381,6 +381,13 @@ references:
       repositoryInvitation: { to: GHMyRepositoryInvitationReference, doc: "Gets one invitation to a repository, to accept or decline it.", key: "long id", value: "the id: see {@link GHRepositoryInvitation#getId()}" }
       repositoryInvitations: { to: GHMyRepositoryInvitations, doc: "Gets the invitations to repositories that wait for an answer." }
       teams: { to: GHMyTeams, doc: "Gets the teams of all organizations of the user." }
+      following: { to: GHMyFollowingReference, doc: "Gets the users whom you follow, and asks about one of them." }
+  GHMyFollowingReference:
+    doc: "The users whom the authenticated user follows. Getting this object sends no request."
+    noun: following
+    path: "/user/following"
+    actions:
+      check: { doc: "Asks whether you follow the user with this login.", operation: users/check-person-is-followed-by-authenticated, type: boolean, params: { "String username": "the login of the user" }, returns: "true if you do, false if you do not or the credentials do not allow access" }
   GHKeyReference:
     doc: "The address of a public SSH key of the authenticated user."
     noun: key

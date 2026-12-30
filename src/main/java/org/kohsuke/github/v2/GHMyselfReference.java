@@ -23,6 +23,15 @@ public class GHMyselfReference extends GHReference {
     }
 
     /**
+     * Gets the users whom you follow, and asks about one of them. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHMyFollowingReference following() {
+        return new GHMyFollowingReference(root(), endpoint().child("following"));
+    }
+
+    /**
      * Gets the gists of this user, including secret ones. Sends no request.
      *
      * @return the gists

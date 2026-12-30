@@ -92,11 +92,14 @@ public class GeneratedCodeTest {
 
     /**
      * The first name in an address is "o", and its repository is "r". Other keys have the value that {@link #argument}
-     * gives, also if one key is an owner with a repository.
+     * gives, also if one key is an owner with a repository. A verb with arguments has its own key for
+     * {@code user/following}, so that key is not "o".
      */
-    private static String address(String template) {
-        return template.replaceFirst("^/(users|orgs|user/following)/\\{\\w+}", "/$1/o")
-                .replaceFirst("^/(repos|user/starred)/\\{owner}/\\{repo}", "/$1/o/r")
+    private static String address(String template, boolean keyed) {
+        String first = keyed && template.startsWith("/user/following/")
+                ? template
+                : template.replaceFirst("^/(users|orgs|user/following)/\\{\\w+}", "/$1/o");
+        return first.replaceFirst("^/(repos|user/starred)/\\{owner}/\\{repo}", "/$1/o/r")
                 .replace("{owner}/{repo}", "text")
                 .replace("{basehead}", "text...text")
                 .replace("{workflow_id}", "text") // a file name or an id, and the file name comes first
@@ -732,7 +735,8 @@ public class GeneratedCodeTest {
                 assertThat(verb.toString(), requests, hasSize(1));
                 Mapping.Create create = collection != null && collection.create() != null
                         && collection.create().verb().equals(verb.getName()) ? collection.create() : null;
-                String path = address(operation.path());
+                boolean keyed = verb.getParameterCount() > 0;
+                String path = address(operation.path(), keyed);
                 if (create != null && openApi.operation(collection.operation()).path().equals(operation.path())
                         && create.key() != null) {
                     path += "/text"; // the new object is below the target, and GitHub has one name for both
@@ -747,7 +751,8 @@ public class GeneratedCodeTest {
                                 || openApi.operation(also)
                                         .task(thing(mapping, openApi, tested))
                                         .equals(operation.task(thing(mapping, openApi, tested))))
-                                && line.equals(operation.method() + " " + address(openApi.operation(also).path())))
+                                && line.equals(
+                                        operation.method() + " " + address(openApi.operation(also).path(), keyed)))
                         .findFirst();
                 if (other.isPresent()) {
                     elsewhere.add(other.get());

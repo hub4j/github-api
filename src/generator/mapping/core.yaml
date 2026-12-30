@@ -2243,3 +2243,19 @@ omitted:
   "GHInstallation.target_*": "The same as the id and the type of the account."
   GHPullRequestReviewComment.subject_type: "Later."
   "GHPullRequestReviewComment.*copilot*": "In preview."
+
+# Keys that GitHub's examples have and that a record drops, although no schema of the type explains it above. V2ExamplesReplayTest stops at
+# any other key, and at a reason here that no example needs.
+droppedFromExamples:
+  "GHRepositorySummary.allow_*_merge": "Only in a full read. More than 3,000 recorded repositories in lists and in other objects lack it. Some webhook payloads of a pull request have it."
+  GHRepositorySummary.allow_merge_commit: "The same."
+  GHRepositorySummary.network_count: "Only in a full read. More than 3,000 recorded repositories in lists and in other objects lack it."
+  GHRepositorySummary.subscribers_count: "The same."
+  GHRepositorySummary.score: "Only in a search, and it means nothing outside the search."
+  GHUserSummary.score: "The same."
+  GHIssue.score: "The same."
+  GHIssueSearchPage.search_type: "In preview, as for GHIssueSearchQuery."
+  "GHTeam.organization.*": "Read the organization for the rest."
+  GHTeamSummary.parent: "Lists have it, and a team inside another object does not. Read the team for its parent."
+  GHStatusCheckProtection.enforcement_level: "Only in the answer for a branch. The address of the protection does not send it."
+  GHActors.apps.owner.description: "Only in GitHub's example, and not verified."

@@ -531,6 +531,9 @@ omitted:
   GHInstallationQuery.outdated: "Undocumented."
   GHRateLimit.rate: "The same as core. GitHub is closing it down."
 
+droppedFromExamples:
+  GHMyMarketplacePurchase.account.node_id: "The recorded purchases lack it."
+
 # Operations that 1.x reaches and that need no mapping.
 settled:
   meta/root: "GitHub.checkApiUrlValidity() sends it by hand, on the connection."

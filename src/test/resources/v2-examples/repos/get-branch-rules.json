@@ -1,0 +1,1 @@
+[{"type":"commit_message_pattern","ruleset_source_type":"Repository","ruleset_source":"monalisa/my-repo","ruleset_id":42,"parameters":{"operator":"starts_with","pattern":"issue"}},{"type":"commit_author_email_pattern","ruleset_source_type":"Organization","ruleset_source":"my-org","ruleset_id":73,"parameters":{"operator":"contains","pattern":"github"}}]

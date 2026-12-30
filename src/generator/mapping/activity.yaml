@@ -390,3 +390,6 @@ omitted:
   "GHGist*.forks": "The list at forks() has them, with more fields."
   "GHGist*.history": "Later: needs a type for a revision."
   "GHCommitSearchResult.*": "Only with a media type that the library does not request, or a score that means nothing outside the search."
+
+droppedFromExamples:
+  GHEventInfo.actor.display_login: "The login, without the end [bot] that an app has."

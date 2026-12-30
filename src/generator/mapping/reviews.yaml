@@ -564,3 +564,6 @@ omitted:
   "GHPullRequestReviewCommentCreateOptions.position": "The old form of the line."
   "GHPullRequestReviewCommentCreateOptions.subject_type": "Later: a comment on a whole file has no line, so it needs a method of its own."
   "GHCommitCommentCreateOptions.line": "GitHub is closing it down in favor of position."
+
+droppedFromExamples:
+  GHIssueEvent.label: "The example gives a label to the closing of an issue. In the recorded events only labeled and unlabeled have one, and GHIssueLabelEvent has it."

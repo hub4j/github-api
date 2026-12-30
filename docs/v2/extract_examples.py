@@ -2,9 +2,13 @@
 
 Usage: python3 -I docs/v2/extract_examples.py OAS_JSON MAPPING_DIR V2_SOURCE_DIR OUT_DIR
 
-Writes OUT_DIR/<operationId>.json for each kept operation, and OUT_DIR/index.json, which lists for each
-operation the v2 type that the mapping reads it as, whether the body is an array, and the keys that the mapping
-says are omitted on purpose. The examples are GitHub's public documentation data (github/rest-api-description, MIT).
+Writes each example to OUT_DIR/<operationId>.json, or OUT_DIR/<operationId>.<name>.json if GitHub has several for the
+operation. OUT_DIR/index.json lists for each example the v2 type that the mapping reads it as, and the shape of the
+body: an object, an array, or a page, which is an object with a list inside. The examples are GitHub's public
+documentation data (github/rest-api-description, MIT).
+
+It uses every example, except for those in SKIPPED, and prints what it leaves out. It stops at an example that fits no
+v2 type and has no reason in SKIPPED.
 
 The mapping is YAML. The files use only block mappings, block sequences, and quoted or plain scalars in flow
 style, so a small reader for that subset is enough here. It has no third-party dependencies, so it runs with -I.
@@ -16,29 +20,15 @@ import shutil
 import sys
 
 
-# The operations whose examples the replay covers. An operation the mapping reads but that is not here gets no example.
-REPLAY_OPERATIONS = frozenset(
-    (
-        "actions/get-job-for-workflow-run", "actions/get-workflow", "actions/get-workflow-run",
-        "actions/get-workflow-run-attempt", "activity/get-repo-subscription", "activity/get-thread",
-        "activity/get-thread-subscription-for-authenticated-user", "activity/list-notifications-for-authenticated-user",
-        "apps/get-authenticated", "apps/get-by-slug", "apps/get-installation", "apps/get-org-installation",
-        "apps/get-repo-installation", "apps/get-subscription-plan-for-account", "dependency-graph/generate-sbom-report",
-        "gists/get", "git/get-blob", "git/get-ref", "git/get-tag", "git/get-tree", "issues/get", "issues/get-comment",
-        "issues/get-event", "issues/get-label", "issues/get-milestone", "licenses/get", "licenses/get-for-repo",
-        "meta/get", "orgs/get", "orgs/get-membership-for-authenticated-user", "orgs/get-membership-for-user",
-        "pulls/get", "pulls/get-review", "pulls/get-review-comment", "rate-limit/get", "repos/compare-commits",
-        "repos/get", "repos/get-autolink", "repos/get-branch", "repos/get-branch-protection", "repos/get-clones",
-        "repos/get-code-frequency-stats", "repos/get-collaborator-permission-level", "repos/get-commit",
-        "repos/get-commit-activity-stats", "repos/get-commit-comment", "repos/get-commit-signature-protection",
-        "repos/get-content", "repos/get-contributors-stats", "repos/get-deploy-key", "repos/get-deployment",
-        "repos/get-participation-stats", "repos/get-pull-request-review-protection", "repos/get-punch-card-stats",
-        "repos/get-readme", "repos/get-release", "repos/get-release-asset", "repos/get-release-by-tag",
-        "repos/get-status-checks-protection", "repos/get-top-paths", "repos/get-top-referrers", "repos/get-views",
-        "repos/get-webhook", "teams/get-by-name", "teams/get-membership-for-user-in-org", "users/get-authenticated",
-        "users/get-by-username", "users/get-public-ssh-key-for-authenticated-user"
-    )
-)
+# Why the replay leaves out an example, by the operation, or by the operation and the name of the example.
+SKIPPED = {
+    "activity/list-stargazers-for-repo.default-response":
+        "The answer without the media type that the library asks for. The other example has that one.",
+    "repos/list-languages":
+        "An object with the languages as keys, which the library reads without a record. V2RepositoriesTest covers it.",
+    "search/issues-and-pull-requests.lexical-fallback":
+        'A sketch: its only item is the text "...".',
+}
 
 
 def strip_comment(text):
@@ -239,30 +229,6 @@ def walk(node, parent=None, found=None):
     return found
 
 
-def record_types(node, found):
-    """Maps each record class of the mapping to the v2 type that wraps it."""
-    if isinstance(node, dict):
-        for key, child in node.items():
-            if isinstance(child, dict) and isinstance(child.get("record"), str):
-                found[child["record"]] = key
-            record_types(child, found)
-    elif isinstance(node, list):
-        for child in node:
-            record_types(child, found)
-    return found
-
-
-def omitted_notes(node, notes):
-    """Collects the keys of every omitted: section of the mapping."""
-    if isinstance(node, dict):
-        for key, child in node.items():
-            if key == "omitted" and isinstance(child, dict):
-                notes.update(child)
-            else:
-                omitted_notes(child, notes)
-    return notes
-
-
 def resolve(node, root):
     """Follows local references such as #/components/examples/issue."""
     while isinstance(node, dict) and "$ref" in node:
@@ -284,19 +250,67 @@ def body_of(node, root):
     return node
 
 
-def example_of(operation, root):
+def examples_of(operation, root):
+    """Lists the names and the bodies of the examples of the first response that has some."""
     for response in (operation.get("responses") or {}).values():
-        content = resolve(response, root).get("content") or {}
-        media = content.get("application/json")
+        media = (resolve(response, root).get("content") or {}).get("application/json")
         if media is None:
             continue
         if "example" in media:
-            return body_of(media["example"], root), True
-        for named in (media.get("examples") or {}).values():
-            named = resolve(named, root)
-            if isinstance(named, dict) and "value" in named:
-                return body_of(named["value"], root), True
-    return None, False
+            return [("default", body_of(media["example"], root))]
+        named = [(name, resolve(example, root)) for name, example in (media.get("examples") or {}).items()]
+        found = [(name, body_of(example["value"], root)) for name, example in named if "value" in example]
+        if found:
+            return found
+    return []
+
+
+def page_types(source_dir):
+    """Maps each item type, with the key of the list that holds the items, to the class of the page."""
+    pages = {}
+    for name in sorted(os.listdir(source_dir)):
+        if name.endswith("Page.java"):
+            with open(os.path.join(source_dir, name), encoding="utf-8") as handle:
+                found = re.search(r'@JsonProperty\("(\w+)"\)\s+(\w+)\[\] items', handle.read())
+            if found:
+                pages[found.group(2), found.group(1)] = name[: -len(".java")]
+    return pages
+
+
+def matches(example, candidates, pages):
+    """Gives the type and the shape for each candidate that fits the example.
+
+    GitHub sends an array for some operations that the mapping reads as one object, such as the statistics. Then the
+    candidates are the types of the items.
+    """
+    if isinstance(example, list):
+        types = [t for t, is_array in candidates if is_array] or [t for t, _ in candidates]
+        return [(t, "array") for t in types]
+    found = [(t, "object") for t, is_array in candidates if not is_array]
+    for type_name, is_array in candidates:
+        for key, value in example.items():
+            if is_array and isinstance(value, list) and (type_name, key) in pages:
+                found.append((pages[type_name, key], "page"))
+    return found
+
+
+def reads_of(mapping_dir, source_dir):
+    """Maps each operation of the mapping to the v2 types that read it, and whether as a list. Also lists the
+    operations that no v2 type reads, such as those that answer with a text or only with a status."""
+    reads = {}
+    others = set()
+    for _, document in mapping_files(mapping_dir):
+        for operation, type_name, is_array, _ in walk(document):
+            if type_name.startswith("PagedIterable<") and type_name.endswith(">"):
+                type_name = type_name[len("PagedIterable<") : -1]
+                is_array = True
+            if re.fullmatch(r"GH[A-Za-z]+", type_name) and os.path.exists(
+                os.path.join(source_dir, type_name + ".java")
+            ):
+                reads.setdefault(operation, set()).add((type_name, is_array))
+            else:
+                others.add(operation)
+    return reads, others - set(reads)
 
 
 def main(argv):
@@ -304,86 +318,61 @@ def main(argv):
     with open(oas_path, encoding="utf-8") as handle:
         oas = json.load(handle)
     get_operations = {}
-    for path, methods in oas["paths"].items():
+    for methods in oas["paths"].values():
         get = methods.get("get")
         if isinstance(get, dict) and "operationId" in get:
             get_operations[get["operationId"]] = get
-
-    reads = {}
-    notes = {}
-    records = {}
-    for name, document in mapping_files(mapping_dir):
-        omitted_notes(document, notes)
-        record_types(document, records)
-        for operation, type_name, is_array, origin in walk(document):
-            if type_name.startswith("PagedIterable<") and type_name.endswith(">"):
-                type_name = type_name[len("PagedIterable<") : -1]
-                is_array = True
-            if not re.fullmatch(r"GH[A-Za-z]+", type_name):
-                continue
-            if not os.path.exists(os.path.join(source_dir, type_name + ".java")):
-                continue
-            reads.setdefault(operation, set()).add((type_name, is_array))
+    pages = page_types(source_dir)
+    reads, others = reads_of(mapping_dir, source_dir)
 
     if os.path.isdir(out_dir):
         shutil.rmtree(out_dir)
     os.makedirs(out_dir)
     index = []
-    skipped = {"not a GET in the description": 0, "no example": 0, "no candidate of the example's shape": 0}
-    total = 0
-    conflicts = []
+    unused = set(SKIPPED)
+    unmatched = []
+    left_out = {"not a GET in the description": [], "no example in the description": [], "read as no v2 type": []}
+    for operation in sorted(others):
+        if operation in get_operations:
+            left_out["read as no v2 type"].append(operation)
     for operation in sorted(reads):
-        candidates = sorted(reads[operation])
-        if operation not in REPLAY_OPERATIONS:
-            continue
         get = get_operations.get(operation)
         if get is None:
-            skipped["not a GET in the description"] += 1
+            left_out["not a GET in the description"].append(operation)
             continue
-        example, found = example_of(get, oas)
-        if not found:
-            skipped["no example"] += 1
-            continue
-        # The example's shape picks the candidate. An array example takes the array candidates. Without one, the
-        # candidates that are not arrays are the item type, since GitHub sends a list for them. Any other candidate
-        # disagrees with the example, so it is skipped with a line.
-        is_list = isinstance(example, list)
-        array_candidates = [c for c in candidates if c[1]]
-        if is_list and array_candidates:
-            matching = array_candidates
-        elif is_list:
-            matching = [(t, True) for t, _ in candidates]
-        else:
-            matching = [c for c in candidates if not c[1]]
-        shape = "an array" if is_list else "an object"
-        for type_name, is_array in candidates:
-            if (type_name, is_array) not in matching and (type_name, True) not in matching:
-                print("skipped candidate: %s %s, the example is %s" % (operation, type_name, shape))
-        if not matching:
-            skipped["no candidate of the example's shape"] += 1
-            continue
-        if len(matching) > 1:
-            conflicts.append((operation, matching))
-        type_name, is_array = matching[0]
-        target = os.path.join(out_dir, operation + ".json")
-        os.makedirs(os.path.dirname(target), exist_ok=True)
-        text = json.dumps(example, ensure_ascii=False, separators=(",", ":"))
-        with open(target, "w", encoding="utf-8") as handle:
-            handle.write(text)
-        total += len(text.encode("utf-8"))
-        index.append({"operationId": operation, "type": type_name, "array": is_array,
-                      "file": operation + ".json"})
+        examples = examples_of(get, oas)
+        if not examples:
+            left_out["no example in the description"].append(operation)
+        for name, example in examples:
+            label = operation if len(examples) == 1 else operation + "." + name
+            reasons = [key for key in (operation, label) if key in SKIPPED]
+            if reasons:
+                unused.difference_update(reasons)
+                print("skipped %s: %s" % (label, SKIPPED[reasons[0]]))
+                continue
+            found = matches(example, sorted(reads[operation]), pages)
+            if not found:
+                unmatched.append("%s %s" % (label, sorted(reads[operation])))
+                continue
+            target = os.path.join(out_dir, label + ".json")
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "w", encoding="utf-8") as handle:
+                json.dump(example, handle, ensure_ascii=False, separators=(",", ":"))
+            for type_name, shape in found:
+                index.append({"name": label, "type": type_name, "shape": shape})
 
     with open(os.path.join(out_dir, "index.json"), "w", encoding="utf-8") as handle:
-        json.dump({"omitted": dict(sorted(notes.items())), "recordTypes": dict(sorted(records.items())), "reads": index}, handle, indent=1, ensure_ascii=False)
+        json.dump(index, handle, indent=1, ensure_ascii=False)
         handle.write("\n")
-    print("operations the mapping reads: %d" % len(reads))
-    print("examples written: %d, bytes: %d" % (len(index), total))
-    for reason, count in skipped.items():
-        print("skipped (%s): %d" % (reason, count))
-    for operation, candidates in conflicts:
-        print("more than one type: %s %s (first one used)" % (operation, candidates))
+    for reason, operations in left_out.items():
+        print("%s: %d\n  %s" % (reason, len(operations), " ".join(operations)))
+    print("examples written: %d, reads: %d" % (len({entry["name"] for entry in index}), len(index)))
+    for label in unmatched:
+        print("no v2 type fits, so give a reason in SKIPPED: " + label)
+    for label in sorted(unused):
+        print("a reason in SKIPPED matches no example: " + label)
+    return 1 if unmatched or unused else 0
 
 
 if __name__ == "__main__":
-    main(sys.argv)
+    sys.exit(main(sys.argv))

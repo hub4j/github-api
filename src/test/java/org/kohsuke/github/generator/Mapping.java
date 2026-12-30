@@ -17,7 +17,9 @@ import java.util.stream.Stream;
 
 /**
  * What GitHub's description does not say. Unknown keys are errors, so that a typing mistake does not go unnoticed.
- * Descriptions name another description of GitHub for the operations and schemas that the first one lacks.
+ * Descriptions name another description of GitHub for the operations and schemas that the first one lacks. The
+ * generator cannot check {@code droppedFromExamples}, because GitHub does not describe those keys for the type. The
+ * test that replays GitHub's examples does.
  */
 record Mapping(
     Map<String, EnumSpec> enums,
@@ -27,6 +29,7 @@ record Mapping(
     Map<String, Reference> references,
     Map<String, Collection> collections,
     Map<String, String> omitted,
+    Map<String, String> droppedFromExamples,
     Map<String, String> settled,
     Map<String, String> descriptions) {
 
@@ -98,6 +101,7 @@ record Mapping(
         references = orEmpty(references);
         collections = orEmpty(collections);
         omitted = orEmpty(omitted);
+        droppedFromExamples = orEmpty(droppedFromExamples);
         settled = orEmpty(settled);
         descriptions = orEmpty(descriptions);
     }

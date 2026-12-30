@@ -34,13 +34,24 @@ Counts are from `main` at c021b563c.
 6. **Null means that GitHub did not send the field.** An empty list means that GitHub sent an empty list.
 7. **Actions return what GitHub returns**, as a type.
 
-There is one way to do each thing. The four verbs are `create`, `read`, `update` and `delete`. Named actions such as `merge` and `close`
-create no object. `readOptional`, `readRaw`, `readPage` and `readTotalCount` are forms of `read`.
-`check` answers a status with a boolean: it sends a request and returns a primitive boolean. It is for endpoints that GitHub answers with 204 (true) or 404 (false), and a check never returns a data object, so `read` is never used for a boolean.
+There is one way to do each thing, and a verb means the same everywhere:
+
+| Verb | Meaning |
+|---|---|
+| `create` | Makes a thing. |
+| `read` | Gets data. `readOptional`, `readRaw`, `readPage` and `readTotalCount` are forms of it. |
+| `update` | Changes what the caller names, and keeps the rest. |
+| `replace` | Changes what the caller names, and turns off the rest. GitHub decides whether an address has this or `update`. |
+| `delete` | Deletes a thing. |
+| `add`, `remove` | Change what belongs to a group. |
+| `check` | Asks a question that GitHub answers with a status alone: 204 is true and 404 is false. It never returns data, and `read` never returns a boolean. |
+
+Named actions, such as `merge` and `close`, create no object.
+
+A check run is a thing at GitHub, so `checkRuns()` and `checkRun(id)` are nouns. They look like the verb `check`, but they send nothing.
 
 A verb that lists or changes a group sits on the plural noun of the group, whatever GitHub answers with. The noun has `items` if GitHub
-can list the things, and `create`, `add` or `remove` for changes. `create` makes a thing, and `add` and `remove` change what belongs to the
-group. The verb returns what GitHub returns:
+can list the things, and `create`, `add` or `remove` for changes. The verb returns what GitHub returns:
 
 - `repo.languages().items()` gives each language, although GitHub sends one object with all of them.
 - `repo.topics().items()` gives each name, and `repo.topics().replace(...)` returns the new names as `GHTopics`.
@@ -51,9 +62,6 @@ group. The verb returns what GitHub returns:
 - `issue.assignees().add("octocat")` returns the issue. It has no `items`, because GitHub has no list of them: `issue.read()` has them.
 - `pull.reviewers().remove("octocat")` returns the summary of the pull request. It has no `items`, because GitHub sends users and teams
   in one object, which is not a list of one type. The summary has a getter for each.
-
-One named action is for settings: `replace`. `update` keeps what the caller leaves out, and `replace` turns it off. GitHub decides which
-of the two an address has, and the name of the verb says so.
 
 ## References
 
@@ -551,6 +559,8 @@ The new API is in `org.kohsuke.github.v2`, and no class of the old API changed f
 `GitHub`, so both APIs share the credentials, the rate limit checks and the HTTP client. A Jenkins plugin that gets a `GitHub` from another plugin can
 move to the new API by itself.
 
+- **Both packages have a `GitHub`, a `GHIssue` and so on.** Import the 2.x types by their full names. If a file needs both types of one name, import
+  one and write the full name of the other in the code, such as `org.kohsuke.github.GitHub`.
 - **Two packages.** `org.kohsuke.github.v2` has what callers use. `org.kohsuke.github.v2.internal.records` has the data.
 - **The engine is shared.** `GHEndpoint` calls `org.kohsuke.github.internal`, and no other class of the new API sends requests.
 - **Helpers have no `public`.** They stay in the package of the API, because a move to an internal package would make them public.

@@ -8,6 +8,9 @@ org.kohsuke.github.GitHub connection = new org.kohsuke.github.GitHubBuilder().wi
 GitHub both = GitHub.of(connection);
 ```
 
+Many types have the same name in both packages. Import the 2.x types by their full names, such as `import org.kohsuke.github.v2.GHIssue;`. If a
+file needs both types of one name, import one and write the full name of the other in the code, as above.
+
 ## The pattern
 
 ```java
@@ -28,6 +31,7 @@ stale.delete();
 - **Singular nouns with a key**, such as `label("stale")`, have `read`, `readOptional`, `update` and `delete`.
 - **Nouns and getters never send a request.** A getter starts with `get`, `is`, `has` or `can`. Verbs do. `items`, `pages` and
   `query` send theirs when you loop.
+- **`checkRuns()` is a noun.** It looks like the verb `check`, which asks GitHub a question, but it sends nothing.
 - **A few actions have their own verb:** `merge`, `close` and `cancel`, and `add` and `remove` for the labels on an issue.
 
 You need no read before a change. This sends one request:

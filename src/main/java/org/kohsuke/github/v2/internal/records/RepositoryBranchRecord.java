@@ -7,11 +7,5 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public record RepositoryBranchRecord(
     String name,
     @JsonProperty("protected") Boolean isProtected,
-    Commit commit) {
-
-    /** The latest commit. */
-    public record Commit(
-        String sha,
-        String url) {
-    }
+    CommitSummaryRecord commit) {
 }

@@ -16262,22 +16262,6 @@
     "allRecordComponents": true
   },
   {
-    "name": "org.kohsuke.github.v2.internal.records.RepositoryBranchRecord$Commit",
-    "allPublicFields": true,
-    "allDeclaredFields": true,
-    "queryAllPublicConstructors": true,
-    "queryAllDeclaredConstructors": true,
-    "allPublicConstructors": true,
-    "allDeclaredConstructors": true,
-    "queryAllPublicMethods": true,
-    "queryAllDeclaredMethods": true,
-    "allPublicMethods": true,
-    "allDeclaredMethods": true,
-    "allPublicClasses": true,
-    "allDeclaredClasses": true,
-    "allRecordComponents": true
-  },
-  {
     "name": "org.kohsuke.github.v2.internal.records.RepositoryDiscussionCategoryRecord",
     "allPublicFields": true,
     "allDeclaredFields": true,

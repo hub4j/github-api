@@ -275,6 +275,32 @@ public class V2ApiTest extends V2TestBase {
         assertThat(permission.getCollaborator().getUser().getLogin(), is("a"));
     }
 
+    /**
+     * A single read of a branch has the commit, but not its line counts and files. A list has only its SHA and address.
+     *
+     * @throws IOException
+     *             if a recording is missing
+     */
+    @Test
+    public void commitOfABranch() throws IOException {
+        String recordings = "GHOrganizationTest/wiremock/testCreateRepositoryWithTemplateAndIncludeAllBranches/__files/";
+        answers.put("GET /repos/o/r/branches/test/timeout",
+                recorded(
+                        "RequesterRetryTest/wiremock/testSocketConnectionAndRetry/__files/4-r_h_g_branches_test_timeout.json"));
+        GHBranch branch = gitHub.repository("o/r").branch("test/timeout").read();
+        GHCommitSummary commit = branch.getCommit();
+        assertThat(commit.getSha(), is(branch.getCommitSha()));
+        assertThat(commit.getMessage(), not(emptyOrNullString()));
+        assertThat(commit.getParentShas(), not(empty()));
+        assertThat(commit, not(instanceOf(GHCommit.class)));
+
+        answers.put("GET /repos/o/r/branches", recorded(recordings + "6-r_h_g_branches.json"));
+        GHBranch listed = gitHub.repository("o/r").branches().items().iterator().next();
+        assertThat(listed.getCommitSha(), notNullValue());
+        assertThat(listed.getCommit().getSha(), is(listed.getCommitSha()));
+        assertThat(listed.getCommit().getMessage(), nullValue());
+    }
+
     /** Commits: the summary leaves out what lists leave out. */
     @Test
     public void commits() {
@@ -913,7 +939,6 @@ public class V2ApiTest extends V2TestBase {
         assertThat(labels.toList(), hasSize(2));
         assertThat(requests, hasSize(3));
     }
-
     /** The parts have an update of their own, which keeps what the caller leaves out. */
     @Test
     public void partsOfProtection() {
@@ -968,6 +993,7 @@ public class V2ApiTest extends V2TestBase {
         online.getComment().delete();
         assertThat(requests, sent("PATCH" + address + " {\"body\":\"b\"}", "DELETE" + address));
     }
+
     /** The example is from GitHub's documentation. */
     @Test
     public void payloadSignature() {

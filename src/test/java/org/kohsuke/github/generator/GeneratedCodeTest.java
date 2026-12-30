@@ -527,6 +527,7 @@ public class GeneratedCodeTest {
             List<Method> getters = getters(type).stream()
                     .filter(m -> entry.getValue().event() == null
                             || !Set.of("getAction", "getEventName").contains(m.getName()))
+                    .filter(m -> !entry.getValue().actions().containsKey(m.getName())) // an expression is no field
                     .toList();
             Map<String, JsonNode> expected = new TreeMap<>();
             fields.forEach((key, field) -> expect(key, field, schema.get(key), json.get(key), expected));

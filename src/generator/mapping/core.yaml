@@ -1082,20 +1082,17 @@ types:
       teams: { doc: "Gets the teams.", returns: "the teams", type: GHTeamSummary }
       apps: { doc: "Gets the apps.", returns: "the apps", type: GHApp }
   GHBranch:
-    doc: "A branch. A single read returns more about its commit and its protection: read those instead."
+    doc: "A branch. A single read returns more about its protection: read that instead."
     schemas: [short-branch, branch-with-protection]
     record: RepositoryBranchRecord
     reference: GHBranchReference
-    address: "GHEndpoint.inRepository(root, get({commit}, RepositoryBranchRecord.Commit::url), \"branches\", {name})"
+    address: "GHEndpoint.inRepository(root, get({commit}, CommitSummaryRecord::url), \"branches\", {name})"
     fields:
       name: { doc: "Gets the name.", returns: "the name" }
       protected: { doc: "Tells whether a rule protects it. That can be a protection of this branch, or a ruleset.", returns: "true if it is protected" }
-      commit:
-        record: Commit
-        recordDoc: "The latest commit."
-        fields:
-          sha: { name: "getCommitSha", doc: "Gets the latest commit.", returns: "the SHA" }
-          url: {}
+      commit: { doc: "Gets the latest commit. A single read of the branch has the message, the author and the parents too. A list of branches has only the SHA, so read the commit for the rest.", returns: "the commit", type: GHCommitSummary }
+    actions:
+      getCommitSha: { doc: "Gets the SHA of the latest commit.", expression: "get(data.commit(), CommitSummaryRecord::sha)", type: String, returns: "the SHA, or null if GitHub did not send it" }
   GHBranchProtection:
     doc: "The protection of a branch."
     schemas: [branch-protection, protected-branch]

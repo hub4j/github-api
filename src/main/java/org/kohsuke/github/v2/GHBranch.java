@@ -3,12 +3,13 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
+import org.kohsuke.github.v2.internal.records.CommitSummaryRecord;
 import org.kohsuke.github.v2.internal.records.RepositoryBranchRecord;
 
 import javax.annotation.CheckForNull;
 
 /**
- * A branch. A single read returns more about its commit and its protection: read those instead.
+ * A branch. A single read returns more about its protection: read that instead.
  */
 public class GHBranch extends GHBranchReference implements GHSnapshot {
 
@@ -17,21 +18,28 @@ public class GHBranch extends GHBranchReference implements GHSnapshot {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     GHBranch(@JacksonInject GitHub root, RepositoryBranchRecord data) {
         super(root,
-                GHEndpoint.inRepository(root,
-                        get(data.commit(), RepositoryBranchRecord.Commit::url),
-                        "branches",
-                        data.name()));
+                GHEndpoint.inRepository(root, get(data.commit(), CommitSummaryRecord::url), "branches", data.name()));
         this.data = data;
     }
 
     /**
-     * Gets the latest commit.
+     * Gets the latest commit. A single read of the branch has the message, the author and the parents too. A list of
+     * branches has only the SHA, so read the commit for the rest.
+     *
+     * @return the commit, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public GHCommitSummary getCommit() {
+        return get(data.commit(), value -> new GHCommitSummary(root(), value));
+    }
+
+    /**
+     * Gets the SHA of the latest commit. Sends no request.
      *
      * @return the SHA, or null if GitHub did not send it
      */
-    @CheckForNull
     public String getCommitSha() {
-        return get(data.commit(), RepositoryBranchRecord.Commit::sha);
+        return get(data.commit(), CommitSummaryRecord::sha);
     }
 
     /**

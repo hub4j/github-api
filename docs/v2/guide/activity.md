@@ -66,7 +66,7 @@ while (true) {
 | `repo.subscribe(true, false)` | `repo.subscription().replace(o -> o.subscribed(true))` |
 | `repo.getSubscription()`, which can be null | `repo.subscription().readOptional()` |
 | `thread.subscribe(true, true)` | `thread.subscription().replace(o -> o.ignored(true))` |
-| `repo.star()`, `repo.unstar()` | the same, and `repo.starred().read()` |
+| `repo.star()`, `repo.unstar()` | the same, and `repo.starred().check()` |
 | `repo.listStargazers2()` | `repo.stargazers().items()`, with the time of each star |
 | `repo.listStargazers()` | the same list: take `getUser()` |
 | `repo.listSubscribers()` | `repo.subscribers().items()` |
@@ -79,7 +79,7 @@ while (true) {
 GHGist gist = github.myself().gists().create(Map.of("hello.txt", "Hello"), o -> o.description("A greeting").publicGist(true));
 gist.update(o -> o.file("hello.txt", "Hello again").renameFile("hello.txt", "greeting.txt").deleteFile("old.txt"));
 gist.star();
-boolean starred = gist.starred().read();                          // one request
+boolean starred = gist.starred().check();                          // one request
 
 for (GHGistSummary found : github.user("octocat").gists().items()) {
     found.read().getFiles().forEach((name, file) -> System.out.println(name + ": " + file.getContent()));

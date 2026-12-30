@@ -19,7 +19,7 @@ public class GHRepositoryStarredReference extends GHReference {
      *      "https://docs.github.com/rest/activity/starring#check-if-a-repository-is-starred-by-the-authenticated-user">GitHub's
      *      documentation</a>
      */
-    public boolean read() {
+    public boolean check() {
         return endpoint().exists();
     }
 }

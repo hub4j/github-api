@@ -17,7 +17,7 @@ public class GHGistStarredReference extends GHReference {
      * @return true if you did, false if you did not or the credentials do not allow access
      * @see <a href="https://docs.github.com/rest/gists/gists#check-if-a-gist-is-starred">GitHub's documentation</a>
      */
-    public boolean read() {
+    public boolean check() {
         return endpoint().exists();
     }
 }

@@ -272,13 +272,13 @@ references:
     noun: starred
     path: "/user/starred/{owner}/{repo}"
     actions:
-      read: { doc: "Asks whether you starred the repository.", operation: activity/check-repo-is-starred-by-authenticated-user, type: boolean, returns: "true if you did, false if you did not or the credentials do not allow access" }
+      check: { doc: "Asks whether you starred the repository.", operation: activity/check-repo-is-starred-by-authenticated-user, type: boolean, returns: "true if you did, false if you did not or the credentials do not allow access" }
   GHGistStarredReference:
     doc: "The address of your star on a gist. It exists only if you starred the gist."
     noun: starred
     path: "/gists/{gist_id}/star"
     actions:
-      read: { doc: "Asks whether you starred the gist.", operation: gists/check-is-starred, type: boolean, returns: "true if you did, false if you did not or the credentials do not allow access" }
+      check: { doc: "Asks whether you starred the gist.", operation: gists/check-is-starred, type: boolean, returns: "true if you did, false if you did not or the credentials do not allow access" }
   GHGistReference:
     doc: "The address of a gist."
     noun: gist

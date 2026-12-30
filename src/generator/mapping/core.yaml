@@ -606,7 +606,7 @@ types:
       ref: { doc: "Gets the name of the branch.", returns: "the name" }
       sha: { doc: "Gets the commit at the tip of the branch.", returns: "the SHA" }
       label: { doc: "Gets the owner and the branch, for example {@code hub4j:main}.", returns: "the label" }
-      repo: { name: getRepository, doc: "Gets the repository of the branch.", returns: "the repository", nullWhen: "someone deleted the fork" }
+      repo: { name: getRepository, doc: "Gets the repository of the branch.", returns: "the repository", nullWhen: "someone deleted the fork", type: "GHRepository" }
       user: { doc: "Gets the owner of the repository of the branch.", returns: "the user", nullWhen: "the account no longer exists" }
   GHPullRequestMergeResult:
     doc: "What GitHub answered to a merge."

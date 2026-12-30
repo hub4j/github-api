@@ -247,6 +247,7 @@ public class V2PayloadsTest extends V2TestBase {
         documented.put("GHPullRequestReviewComment", Set.of("/repos/o/r/pulls/comments/7"));
         documented.put("GHPullRequestSummary", Set.of("/repos/o/r/pulls/7"));
         documented.put("GHRelease", Set.of("/repos/o/r/releases/7"));
+        documented.put("GHRepository", Set.of("/repos/o/r"));
         documented.put("GHRepositoryDiscussion", Set.of(none));
         documented.put("GHRepositoryDiscussionComment", Set.of(none));
         documented.put("GHRepositorySummary", Set.of("/repos/o/r"));

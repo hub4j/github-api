@@ -6,6 +6,6 @@ public record BranchRecord(
     String ref,
     String sha,
     String label,
-    RepositorySummaryRecord repo,
+    RepositoryRecord repo,
     UserSummaryRecord user) {
 }

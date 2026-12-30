@@ -7,6 +7,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.kohsuke.github.GHWorkflowRun.Conclusion;
 import org.kohsuke.github.GHWorkflowRun.Status;
 import org.kohsuke.github.function.InputStreamFunction;
+import org.kohsuke.github.internal.GitHubClient;
 
 import java.io.IOException;
 import java.net.URL;

@@ -2,6 +2,7 @@ package org.kohsuke.github;
 
 import org.kohsuke.github.GHWorkflowRun.Conclusion;
 import org.kohsuke.github.GHWorkflowRun.Status;
+import org.kohsuke.github.internal.GHWorkflowRunsPage;
 
 // TODO: Auto-generated Javadoc
 /**

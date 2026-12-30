@@ -4,6 +4,7 @@ import com.google.common.collect.Iterables;
 import org.junit.Assert;
 import org.junit.Test;
 import org.kohsuke.github.example.dataobject.ReadOnlyObjects;
+import org.kohsuke.github.internal.GitHubClient;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

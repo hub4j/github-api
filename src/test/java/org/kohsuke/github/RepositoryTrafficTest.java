@@ -3,6 +3,7 @@ package org.kohsuke.github;
 import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.kohsuke.github.GHRepositoryTraffic.DailyInfo;
+import org.kohsuke.github.internal.GitHubClient;
 
 import java.io.IOException;
 import java.util.Arrays;

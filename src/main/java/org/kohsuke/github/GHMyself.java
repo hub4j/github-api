@@ -1,5 +1,7 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.internal.GHAppInstallationsPage;
+
 import java.io.IOException;
 import java.util.Collections;
 import java.util.HashSet;

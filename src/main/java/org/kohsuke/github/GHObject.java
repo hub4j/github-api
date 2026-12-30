@@ -5,6 +5,8 @@ import com.infradna.tool.bridge_method_injector.WithBridgeMethods;
 import org.apache.commons.lang3.builder.ReflectionToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
+import org.kohsuke.github.internal.GitHubClient;
+import org.kohsuke.github.internal.SkipFromToString;
 
 import java.io.IOException;
 import java.lang.reflect.Field;

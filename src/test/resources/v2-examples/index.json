@@ -417,7 +417,7 @@
   },
   {
    "operationId": "activity/list-notifications-for-authenticated-user",
-   "type": "GHNotificationUpdates",
+   "type": "GHNotification",
    "array": true,
    "file": "activity/list-notifications-for-authenticated-user.json"
   },

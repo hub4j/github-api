@@ -16,6 +16,31 @@ import shutil
 import sys
 
 
+# The operations whose examples the replay covers. An operation the mapping reads but that is not here gets no example.
+REPLAY_OPERATIONS = frozenset(
+    (
+        "actions/get-job-for-workflow-run", "actions/get-workflow", "actions/get-workflow-run",
+        "actions/get-workflow-run-attempt", "activity/get-repo-subscription", "activity/get-thread",
+        "activity/get-thread-subscription-for-authenticated-user", "activity/list-notifications-for-authenticated-user",
+        "apps/get-authenticated", "apps/get-by-slug", "apps/get-installation", "apps/get-org-installation",
+        "apps/get-repo-installation", "apps/get-subscription-plan-for-account", "dependency-graph/generate-sbom-report",
+        "gists/get", "git/get-blob", "git/get-ref", "git/get-tag", "git/get-tree", "issues/get", "issues/get-comment",
+        "issues/get-event", "issues/get-label", "issues/get-milestone", "licenses/get", "licenses/get-for-repo",
+        "meta/get", "orgs/get", "orgs/get-membership-for-authenticated-user", "orgs/get-membership-for-user",
+        "pulls/get", "pulls/get-review", "pulls/get-review-comment", "rate-limit/get", "repos/compare-commits",
+        "repos/get", "repos/get-autolink", "repos/get-branch", "repos/get-branch-protection", "repos/get-clones",
+        "repos/get-code-frequency-stats", "repos/get-collaborator-permission-level", "repos/get-commit",
+        "repos/get-commit-activity-stats", "repos/get-commit-comment", "repos/get-commit-signature-protection",
+        "repos/get-content", "repos/get-contributors-stats", "repos/get-deploy-key", "repos/get-deployment",
+        "repos/get-participation-stats", "repos/get-pull-request-review-protection", "repos/get-punch-card-stats",
+        "repos/get-readme", "repos/get-release", "repos/get-release-asset", "repos/get-release-by-tag",
+        "repos/get-status-checks-protection", "repos/get-top-paths", "repos/get-top-referrers", "repos/get-views",
+        "repos/get-webhook", "teams/get-by-name", "teams/get-membership-for-user-in-org", "users/get-authenticated",
+        "users/get-by-username", "users/get-public-ssh-key-for-authenticated-user"
+    )
+)
+
+
 def strip_comment(text):
     """Removes a trailing comment that is not inside quotes."""
     quote = None
@@ -205,8 +230,8 @@ def walk(node, parent=None, found=None):
         if "operation" in node and isinstance(node["operation"], str) and "type" in node:
             found.append((node["operation"], node["type"], False, "action"))
         for key, child in node.items():
-            if key == "list" and isinstance(child, dict) and "operation" in child and parent and "item" in parent:
-                found.append((child["operation"], parent["item"], True, "list"))
+            if key == "list" and isinstance(child, dict) and "operation" in child and "item" in node:
+                found.append((child["operation"], node["item"], True, "list"))
             walk(child, node, found)
     elif isinstance(node, list):
         for child in node:
@@ -304,14 +329,13 @@ def main(argv):
         shutil.rmtree(out_dir)
     os.makedirs(out_dir)
     index = []
-    skipped = {"not a GET in the description": 0, "no example": 0, "example is not an array": 0}
+    skipped = {"not a GET in the description": 0, "no example": 0, "no candidate of the example's shape": 0}
     total = 0
     conflicts = []
     for operation in sorted(reads):
         candidates = sorted(reads[operation])
-        if len(candidates) > 1:
-            conflicts.append((operation, candidates))
-        type_name, is_array = candidates[0]
+        if operation not in REPLAY_OPERATIONS:
+            continue
         get = get_operations.get(operation)
         if get is None:
             skipped["not a GET in the description"] += 1
@@ -320,11 +344,27 @@ def main(argv):
         if not found:
             skipped["no example"] += 1
             continue
-        if isinstance(example, list) and not is_array:
-            is_array = True  # GitHub sends a list: the mapping's type is the type of each item
-        if is_array and not isinstance(example, list):
-            skipped["example is not an array"] += 1
+        # The example's shape picks the candidate. An array example takes the array candidates. Without one, the
+        # candidates that are not arrays are the item type, since GitHub sends a list for them. Any other candidate
+        # disagrees with the example, so it is skipped with a line.
+        is_list = isinstance(example, list)
+        array_candidates = [c for c in candidates if c[1]]
+        if is_list and array_candidates:
+            matching = array_candidates
+        elif is_list:
+            matching = [(t, True) for t, _ in candidates]
+        else:
+            matching = [c for c in candidates if not c[1]]
+        shape = "an array" if is_list else "an object"
+        for type_name, is_array in candidates:
+            if (type_name, is_array) not in matching and (type_name, True) not in matching:
+                print("skipped candidate: %s %s, the example is %s" % (operation, type_name, shape))
+        if not matching:
+            skipped["no candidate of the example's shape"] += 1
             continue
+        if len(matching) > 1:
+            conflicts.append((operation, matching))
+        type_name, is_array = matching[0]
         target = os.path.join(out_dir, operation + ".json")
         os.makedirs(os.path.dirname(target), exist_ok=True)
         text = json.dumps(example, ensure_ascii=False, separators=(",", ":"))

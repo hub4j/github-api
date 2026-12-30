@@ -34,15 +34,15 @@ public class GHMemberPayload extends GHPayload {
     }
 
     /**
-     * Connects this payload to GitHub. Sends no request.
+     * Binds this payload to a client. Sends no request.
      *
      * @param github
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
     @Override
-    public GHMemberPayload connect(GitHub github) {
-        return connect(github, GHMemberPayload.class);
+    public GHMemberPayload bind(GitHub github) {
+        return bind(github, GHMemberPayload.class);
     }
 
     /**

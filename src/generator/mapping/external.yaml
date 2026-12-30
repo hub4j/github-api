@@ -88,5 +88,5 @@ collections:
     item: GHExternalGroupSummary
     list: { operation: teams/list-linked-external-idp-groups-to-team-for-org, within: { items: groups }, doc: "Gets the external group of the team. The list is empty if there is none, and never has more than one. GitHub answers with status 400 for a team that has members of its own." }
     actions:
-      connect: { doc: "Connects the team to an external group. A team can have only one. GitHub refuses a team that has members of its own with status 400.", operation: teams/link-external-idp-group-to-team-for-org, params: { "long group_id": "the id of the group: see {@link GHExternalGroupSummary#getId()}" }, type: GHExternalGroup, returns: "the group" }
+      link: { doc: "Links the team to an external group. A team can have only one. GitHub refuses a team that has members of its own with status 400.", operation: teams/link-external-idp-group-to-team-for-org, params: { "long group_id": "the id of the group: see {@link GHExternalGroupSummary#getId()}" }, type: GHExternalGroup, returns: "the group" }
       disconnect: { doc: "Removes the connection. The team and the group stay.", operation: teams/unlink-external-idp-group-from-team-for-org }

@@ -413,11 +413,11 @@ if (payload instanceof GHPullRequestReviewCommentPayload review
 }
 ```
 
-The objects in it have no connection, because you need the id of the installation to create a client. Then connect the payload:
+The objects in it have no connection, because you need the id of the installation to create a client. Then bind the payload to the client:
 
 ```java
 long installation = payload.getInstallation().getId();
-payload.connect(github).getRepository().issue(42).comments().create("Thanks");
+payload.bind(github).getRepository().issue(42).comments().create("Thanks");
 ```
 
 - An event that the library does not know is a plain `GHPayload`. `getJson()` has everything.

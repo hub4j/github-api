@@ -38,15 +38,15 @@ public class GHTeamPayload extends GHPayload {
     }
 
     /**
-     * Connects this payload to GitHub. Sends no request.
+     * Binds this payload to a client. Sends no request.
      *
      * @param github
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
     @Override
-    public GHTeamPayload connect(GitHub github) {
-        return connect(github, GHTeamPayload.class);
+    public GHTeamPayload bind(GitHub github) {
+        return bind(github, GHTeamPayload.class);
     }
 
     /**

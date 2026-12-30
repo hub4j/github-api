@@ -1,6 +1,6 @@
 # github-api 2.x: webhook design
 
-Status: 2026-12-27. `payload.connect(github)` and the signature check are approved. The POC has a type for each of the 34 events that 1.x has.
+Status: 2026-12-27. `payload.bind(github)` and the signature check are approved. The POC has a type for each of the 34 events that 1.x has.
 The old values have getters on the payload, in place of `getChanges()`: see [What changed](#what-changed). The package `webhook` is not built.
 The other 44 events are plain payloads. The [guide](guide/payloads.md) is for callers.
 The [API design](design.md) has the rules for everything else.
@@ -41,25 +41,25 @@ This works because null means that GitHub did not send the field. In 1.x a small
 Tested: we read the 181 repositories, pull requests, issues, users, comments, labels and organizations in the library's 71 recorded
 payloads as these types. None failed, and neither did any of the 2,533 getter calls on them.
 
-### Parse first, then connect
+### Parse first, then bind
 
 An app must read the installation id before it can create a client. So a payload starts without a connection:
 
 ```java
 GHPullRequestPayload payload = GitHub.offline().parse(json, GHPullRequestPayload.class);
 GitHub github = clientFor(payload.getInstallation().getId());
-payload.connect(github).getPullRequest().comments().create("Thanks");
+payload.bind(github).getPullRequest().comments().create("Thanks");
 ```
 
-- `connect` returns a new payload. Every object in it uses the new client.
+- `bind` returns a new payload. Every object in it uses the new client.
 - It parses the JSON again, so the payload keeps the JSON. `getJson()` returns it.
-- Without `connect`, getters work and requests throw a `GHException` that names `connect`.
-- An app that already has its client calls `github.parse(json, type)` and needs no `connect`.
+- Without `bind`, getters work and requests throw a `GHException` that names `bind`.
+- An app that already has its client calls `github.parse(json, type)` and needs no `bind`.
 
-Tested: an object from the connected payload has the same address as `github.repository("o/r").pullRequest(1)`. The same object
+Tested: an object from the bound payload has the same address as `github.repository("o/r").pullRequest(1)`. The same object
 without a connection has no address, so it is neither equal nor `correspondsTo` to it, although its data is the same.
 
-`parse` and `connect` are verbs that send nothing. They are the two exceptions to "verbs send requests".
+`parse` and `bind` are verbs that send nothing. They are the two exceptions to "verbs send requests".
 
 ### One type for each event
 

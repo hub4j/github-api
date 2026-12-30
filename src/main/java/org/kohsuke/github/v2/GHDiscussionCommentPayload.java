@@ -34,15 +34,15 @@ public class GHDiscussionCommentPayload extends GHPayload {
     }
 
     /**
-     * Connects this payload to GitHub. Sends no request.
+     * Binds this payload to a client. Sends no request.
      *
      * @param github
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
     @Override
-    public GHDiscussionCommentPayload connect(GitHub github) {
-        return connect(github, GHDiscussionCommentPayload.class);
+    public GHDiscussionCommentPayload bind(GitHub github) {
+        return bind(github, GHDiscussionCommentPayload.class);
     }
 
     /**

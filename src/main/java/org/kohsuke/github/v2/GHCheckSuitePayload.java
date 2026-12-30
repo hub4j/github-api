@@ -34,15 +34,15 @@ public class GHCheckSuitePayload extends GHPayload {
     }
 
     /**
-     * Connects this payload to GitHub. Sends no request.
+     * Binds this payload to a client. Sends no request.
      *
      * @param github
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
     @Override
-    public GHCheckSuitePayload connect(GitHub github) {
-        return connect(github, GHCheckSuitePayload.class);
+    public GHCheckSuitePayload bind(GitHub github) {
+        return bind(github, GHCheckSuitePayload.class);
     }
 
     /**

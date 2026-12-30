@@ -612,7 +612,7 @@ generator produce it.
 | Search | Each page can be incomplete, and the results end at 1,000 | `GHSearchResults`, whose `pages()` say so |
 | Search | The address of a found file has the id of the repository | The result gives the file its address |
 | Search | One enum mixes `reactions-+1` and `reactions-thinking_face` | The generator writes the exceptions |
-| Webhooks | An app needs the payload before it has a client | `GHPayload.parse`, then `connect(github)` |
+| Webhooks | An app needs the payload before it has a client | `GHPayload.parse`, then `bind(github)` |
 | Webhooks | The text of the action is in the parent, and its values belong to the event | `getActionName()` on the parent, `getAction()` with an enum on the event |
 | Webhooks | A field can be in some actions only | A payload has the fields of all its actions. Null covers the rest |
 | Webhooks | Ids over 2,147,483,647, which the description does not mark as 64 bits | Every id is a `Long` |

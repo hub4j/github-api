@@ -1272,7 +1272,7 @@ public class VerbGeneratorTest {
         assertThat(box, containsString("public enum Action {"));
         assertThat(box, containsString("UNKNOWN"));
         assertThat(box, containsString("public String getKey()"));
-        assertThat(box, containsString("return connect(github, GHBoxPayload.class);"));
+        assertThat(box, containsString("return bind(github, GHBoxPayload.class);"));
         assertThat(
                 assertThrows(IllegalStateException.class, () -> types(yaml.replace(", OPENED: \"x\"", "")))
                         .getMessage(),

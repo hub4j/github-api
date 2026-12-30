@@ -22,15 +22,15 @@ public class GHCreatePayload extends GHPayload {
     }
 
     /**
-     * Connects this payload to GitHub. Sends no request.
+     * Binds this payload to a client. Sends no request.
      *
      * @param github
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
     @Override
-    public GHCreatePayload connect(GitHub github) {
-        return connect(github, GHCreatePayload.class);
+    public GHCreatePayload bind(GitHub github) {
+        return bind(github, GHCreatePayload.class);
     }
 
     @Override

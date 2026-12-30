@@ -129,11 +129,11 @@ final class CodeGenerator {
             if (type.event() == null && events.isEmpty()) {
                 return;
             }
-            source.put("connect",
-                    javadoc("Connects this payload to GitHub. Sends no request.",
+            source.put("bind",
+                    javadoc("Binds this payload to a client. Sends no request.",
                             "@param github\n           the client",
                             "@return a payload with the same content, whose objects can send requests")
-                            + "@Override\npublic " + name + " connect(GitHub github) {\nreturn connect(github, " + name
+                            + "@Override\npublic " + name + " bind(GitHub github) {\nreturn bind(github, " + name
                             + ".class);\n}\n");
             if (type.event() == null) {
                 statics = "/** Finds the type for an event. An event that nobody mapped is a plain payload. */\nstatic Class<? extends "

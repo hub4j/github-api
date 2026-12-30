@@ -30,15 +30,15 @@ public class GHDeploymentStatusPayload extends GHPayload {
     }
 
     /**
-     * Connects this payload to GitHub. Sends no request.
+     * Binds this payload to a client. Sends no request.
      *
      * @param github
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
     @Override
-    public GHDeploymentStatusPayload connect(GitHub github) {
-        return connect(github, GHDeploymentStatusPayload.class);
+    public GHDeploymentStatusPayload bind(GitHub github) {
+        return bind(github, GHDeploymentStatusPayload.class);
     }
 
     /**

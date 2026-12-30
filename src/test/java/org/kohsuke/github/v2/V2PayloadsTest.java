@@ -277,7 +277,7 @@ public class V2PayloadsTest extends V2TestBase {
                 sent("POST /repos/o/r/issues/5/comments {\"body\":\"Done\"}", "DELETE /repos/o/r/issues/comments/9"));
         GHIssueCommentPayload offline = GitHub.offline().parse(payload.getJson(), GHIssueCommentPayload.class);
         assertThat(assertThrows(GHException.class, () -> offline.getComment().delete()).getMessage(),
-                containsString("connect(github)"));
+                containsString("bind(github)"));
     }
 
     /**
@@ -293,7 +293,7 @@ public class V2PayloadsTest extends V2TestBase {
         for (String file : recordings()) {
             String event = event(file);
             GHPayload offline = GHPayload.parse(event, read(file));
-            GHPayload online = offline.connect(gitHub);
+            GHPayload online = offline.bind(gitHub);
             for (GHPayload payload : List.of(offline, online)) {
                 assertThat(file, payload.getEventName(), is(event));
                 assertThat(file, payload.getClass() == GHPayload.class, is(!OLD.containsKey(event)));
@@ -404,7 +404,7 @@ public class V2PayloadsTest extends V2TestBase {
         GHRepositoryPayload moved = recorded("repository_transferred_to_org", GHRepositoryPayload.class);
         assertThat(moved.getOldOwnerUser(), isAddressEqualTo(GitHub.offline().user("eleanorgoh")));
         assertThat(moved.getOldOwnerOrganization(), nullValue());
-        moved = recorded("repository_transferred_to_user", GHRepositoryPayload.class).connect(gitHub);
+        moved = recorded("repository_transferred_to_user", GHRepositoryPayload.class).bind(gitHub);
         assertThat(moved.getOldOwnerOrganization(), isAddressEqualTo(gitHub.organization("EJG-Organization")));
         assertThat(moved.getOldOwnerUser(), nullValue());
 
@@ -499,7 +499,7 @@ public class V2PayloadsTest extends V2TestBase {
      */
     @Test
     public void pullRequestsOfRuns() throws IOException {
-        GHWorkflowRun run = recorded("workflow_run_pull_request", GHWorkflowRunPayload.class).connect(gitHub)
+        GHWorkflowRun run = recorded("workflow_run_pull_request", GHWorkflowRunPayload.class).bind(gitHub)
                 .getWorkflowRun();
         assertThat(run.getHeadCommit().getSha(), is(run.getHeadSha()));
         GHPullRequestSummary pull = run.getPullRequests().get(0);
@@ -525,7 +525,7 @@ public class V2PayloadsTest extends V2TestBase {
      */
     @Test
     public void push() throws IOException {
-        GHPushPayload push = recorded("push", GHPushPayload.class).connect(gitHub);
+        GHPushPayload push = recorded("push", GHPushPayload.class).bind(gitHub);
         assertThat(push.getRef(), is("refs/heads/changes"));
         assertThat(push.isForced(), is(false));
         assertThat(push.getBaseRef(), nullValue());
@@ -556,7 +556,7 @@ public class V2PayloadsTest extends V2TestBase {
      */
     @Test
     public void repositoryOfPushCorrespondsToTheOneThatWasRead() throws IOException {
-        GHRepositorySummary pushed = recorded("push", GHPushPayload.class).connect(gitHub).getRepository();
+        GHRepositorySummary pushed = recorded("push", GHPushPayload.class).bind(gitHub).getRepository();
         answers.put("GET /repos/baxterthehacker/public-repo",
                 "{'id':" + pushed.getId() + ",'name':'public-repo','full_name':'baxterthehacker/public-repo','url':'"
                         + API + "/repos/baxterthehacker/public-repo'}");
@@ -604,6 +604,6 @@ public class V2PayloadsTest extends V2TestBase {
     }
 
     private <T extends GHPayload> T parse(String event, String json, Class<T> type) {
-        return type.cast(GHPayload.parse(event, "{" + json.replace('\'', '"') + "}").connect(gitHub));
+        return type.cast(GHPayload.parse(event, "{" + json.replace('\'', '"') + "}").bind(gitHub));
     }
 }

@@ -48,7 +48,7 @@ public abstract class GHWebhookDelivery extends GHReference {
     }
 
     /**
-     * Reads a payload. Its objects cannot send requests before you call {@link #connect(GitHub)}, because an app has to
+     * Reads a payload. Its objects cannot send requests before you call {@link #bind(GitHub)}, because an app has to
      * read the id of the installation before it can create a client.
      *
      * @param eventName
@@ -74,13 +74,13 @@ public abstract class GHWebhookDelivery extends GHReference {
     }
 
     /**
-     * Connects this payload to GitHub. Sends no request.
+     * Binds this payload to a client. Sends no request.
      *
      * @param github
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
-    public abstract GHWebhookDelivery connect(GitHub github);
+    public abstract GHWebhookDelivery bind(GitHub github);
 
     /**
      * Gets the name of the event.
@@ -102,10 +102,10 @@ public abstract class GHWebhookDelivery extends GHReference {
     }
 
     /** Parses the JSON again, because the objects inside cannot change their client. */
-    final <T extends GHWebhookDelivery> T connect(GitHub github, Class<T> type) {
-        T connected = github.parse(Objects.requireNonNull(json, "Only a payload from parse can connect"), type);
-        ((GHWebhookDelivery) connected).eventName = eventName;
-        return connected;
+    final <T extends GHWebhookDelivery> T bind(GitHub github, Class<T> type) {
+        T bound = github.parse(Objects.requireNonNull(json, "Only a payload from parse can bind to a client"), type);
+        ((GHWebhookDelivery) bound).eventName = eventName;
+        return bound;
     }
 
     /** Keeps the JSON. Only {@link GitHub#parse} calls this, before anyone else has the payload. */

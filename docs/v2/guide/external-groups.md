@@ -1,6 +1,6 @@
 # External groups
 
-An enterprise with Enterprise Managed Users has groups at its identity provider. If you connect one to a team, the identity provider decides who
+An enterprise with Enterprise Managed Users has groups at its identity provider. If you link one to a team, the identity provider decides who
 is in the team. GitHub Enterprise Cloud is the only product with these operations.
 
 ```java
@@ -11,9 +11,9 @@ for (GHExternalGroupMember member : org.externalGroup(group.getId()).members().i
 }
 
 GHTeamExternalGroups connection = org.team("core-team").externalGroups();
-connection.connect(group.getId());
-for (GHExternalGroupSummary connected : connection.items()) {
-    System.out.println(connected.getName());
+connection.link(group.getId());
+for (GHExternalGroupSummary linked : connection.items()) {
+    System.out.println(linked.getName());
 }
 connection.disconnect();
 ```
@@ -28,7 +28,7 @@ GitHub answers with status 400 if the enterprise does not manage its users, or i
 
 ```java
 try {
-    github.organization("octo-org").team("core-team").externalGroups().connect(5);
+    github.organization("octo-org").team("core-team").externalGroups().link(5);
 } catch (HttpException e) {
     if (e.getStatusCode() == 400) {
         System.out.println(e.getMessage());
@@ -45,6 +45,6 @@ try {
 | `org.getExternalGroup(5)`, `group.refresh()` | `org.externalGroup(5).read()` |
 | `group.getMembers()` | `org.externalGroup(5).members().items()` |
 | `team.getExternalGroups()` | `team.externalGroups().items()` |
-| `team.connectToExternalGroup(5)` | `team.externalGroups().connect(5)` |
+| `team.connectToExternalGroup(5)` | `team.externalGroups().link(5)` |
 | `team.deleteExternalGroupConnection()` | `team.externalGroups().disconnect()` |
 | `GHNotExternallyManagedEnterpriseException`, `GHTeamCannotBeExternallyManagedException` | `HttpException` with status 400 |

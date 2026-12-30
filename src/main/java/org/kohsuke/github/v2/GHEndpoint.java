@@ -430,7 +430,7 @@ final class GHEndpoint {
     private Requester request() {
         if (root.isOffline()) {
             throw new GHException("This object has no connection to GitHub. If it comes from a webhook, call "
-                    + "connect(github) on the payload and use the objects of the payload that it returns");
+                    + "bind(github) on the payload and use the objects of the payload that it returns");
         }
         return root.createRequest().injectMappingValue(this);
     }

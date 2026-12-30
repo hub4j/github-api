@@ -941,9 +941,9 @@ public class V2ApiTest extends V2TestBase {
         assertThat(offline.getEventName(), is("pull_request_review_comment"));
         assertThat(offline.getJson(), is(json));
         assertThat(assertThrows(GHException.class, () -> offline.getComment().read()).getMessage(),
-                containsString("connect(github)"));
+                containsString("bind(github)"));
 
-        GHPullRequestReviewCommentPayload online = offline.connect(gitHub);
+        GHPullRequestReviewCommentPayload online = offline.bind(gitHub);
         String name = online.getRepository().getFullName();
         long id = online.getComment().getId();
         assertThat(online.getComment(), isAddressEqualTo(gitHub.repository(name).pullRequestReviewComment(id)));
@@ -994,7 +994,7 @@ public class V2ApiTest extends V2TestBase {
         GHInstallationPayload offline = GitHub.offline().parse(created.getJson(), GHInstallationPayload.class);
         assertThat(offline.getEventName(), is("installation"));
         assertThat("no address", offline.getRepositories().get(0).isAddressEqual(listed), is(false));
-        assertThat(offline.connect(gitHub).getRepositories().get(0), isAddressEqualTo(listed));
+        assertThat(offline.bind(gitHub).getRepositories().get(0), isAddressEqualTo(listed));
         GHInstallationPayload deleted = gitHub.parse(payload("installation_deleted"), GHInstallationPayload.class);
         assertThat(deleted.getAction(), is(GHInstallationPayload.Action.DELETED));
     }
@@ -1003,7 +1003,7 @@ public class V2ApiTest extends V2TestBase {
     @Test
     public void payloadsOfUnknownEvents() {
         String json = "{\"action\":\"exploded\",\"repository\":{\"full_name\":\"o/r\"},\"since\":\"now\"}";
-        GHPayload payload = GHPayload.parse("explosion", json).connect(gitHub);
+        GHPayload payload = GHPayload.parse("explosion", json).bind(gitHub);
         assertThat(payload.getClass(), is((Object) GHPayload.class));
         assertThat(payload.getEventName(), is("explosion"));
         assertThat(payload.getActionName(), is("exploded"));

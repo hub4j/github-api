@@ -8,12 +8,12 @@ if (!GHPayload.isSignatureValid(secret, signatureHeader, body)) {
 }
 GHPayload received = GHPayload.parse(eventName, new String(body, StandardCharsets.UTF_8));
 if (received instanceof GHIssuePayload opened && opened.getAction() == GHIssuePayload.Action.OPENED) {
-    opened.connect(github).getIssue().comments().create("Thanks");
+    opened.bind(github).getIssue().comments().create("Thanks");
 }
 ```
 
 - `eventName` is the `X-GitHub-Event` header. `parse` picks the type for it.
-- Before `connect(github)`, getters work and verbs throw a `GHException`. `connect` returns a new payload and sends nothing.
+- Before `bind(github)`, getters work and verbs throw a `GHException`. `bind` returns a new payload and sends nothing.
 - If you know the event and have a client, call `github.parse(json, GHIssuePayload.class)`.
 
 | 1.x | 2.x |
@@ -76,11 +76,11 @@ text, a number or an object, so `getOldFieldValueJson()` returns JSON.
 
 ## Objects with a few fields
 
-GitHub shortens some objects. Their other getters return null, and `read()` on a connected payload gets the rest:
+GitHub shortens some objects. Their other getters return null, and `read()` on a bound payload gets the rest:
 
 ```java
 if (payload instanceof GHWorkflowRunPayload ended && ended.getAction() == GHWorkflowRunPayload.Action.COMPLETED) {
-    for (GHPullRequestSummary found : ended.connect(github).getWorkflowRun().getPullRequests()) {
+    for (GHPullRequestSummary found : ended.bind(github).getWorkflowRun().getPullRequests()) {
         System.out.println(found.read().getTitle());
     }
 }
@@ -94,7 +94,7 @@ A push has commits of their own type. For the changes in the files, read the com
 
 ```java
 if (payload instanceof GHPushPayload push) {
-    GHRepositorySummary pushed = push.connect(github).getRepository();
+    GHRepositorySummary pushed = push.bind(github).getRepository();
     for (GHPushCommit added : push.getCommits()) {
         System.out.println(added.getMessage() + " " + pushed.commit(added.getSha()).read().getFiles().size());
     }

@@ -13,21 +13,6 @@ public class GHTeamExternalGroups {
     }
 
     /**
-     * Connects the team to an external group. A team can have only one. GitHub refuses a team that has members of its
-     * own with status 400. Sends one request.
-     *
-     * @param groupId
-     *            the id of the group: see {@link GHExternalGroupSummary#getId()}
-     * @return the group
-     * @see <a href=
-     *      "https://docs.github.com/enterprise-cloud@latest/rest/teams/external-groups#update-the-connection-between-an-external-group-and-a-team">GitHub's
-     *      documentation</a>
-     */
-    public GHExternalGroup connect(long groupId) {
-        return endpoint.patch(GHExternalGroup.class, new RequestValues().put("group_id", groupId));
-    }
-
-    /**
      * Removes the connection. The team and the group stay. Sends one request.
      *
      * @see <a href=
@@ -50,5 +35,20 @@ public class GHTeamExternalGroups {
      */
     public PagedIterable<GHExternalGroupSummary> items() {
         return endpoint.listAll(GHTeamExternalGroupsPage.class, GHExternalGroupSummary.class);
+    }
+
+    /**
+     * Links the team to an external group. A team can have only one. GitHub refuses a team that has members of its own
+     * with status 400. Sends one request.
+     *
+     * @param groupId
+     *            the id of the group: see {@link GHExternalGroupSummary#getId()}
+     * @return the group
+     * @see <a href=
+     *      "https://docs.github.com/enterprise-cloud@latest/rest/teams/external-groups#update-the-connection-between-an-external-group-and-a-team">GitHub's
+     *      documentation</a>
+     */
+    public GHExternalGroup link(long groupId) {
+        return endpoint.patch(GHExternalGroup.class, new RequestValues().put("group_id", groupId));
     }
 }

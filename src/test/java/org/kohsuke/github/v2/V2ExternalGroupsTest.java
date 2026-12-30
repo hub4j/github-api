@@ -43,11 +43,11 @@ public class V2ExternalGroupsTest extends V2TestBase {
         answers.put("DELETE " + TEAM, "");
         GHTeamExternalGroups groups = organization().team("core").externalGroups();
         assertThat(groups.items().toList(), empty());
-        GHExternalGroup connected = groups.connect(5);
-        assertThat(connected.getName(), is("developers"));
-        assertThat(connected.getTeams().get(0).getName(), is("Core Team"));
+        GHExternalGroup linked = groups.link(5);
+        assertThat(linked.getName(), is("developers"));
+        assertThat(linked.getTeams().get(0).getName(), is("Core Team"));
         answers.put("GET " + TEAM, "{'groups':[" + DEVELOPERS + "}]}");
-        assertThat(groups.items().iterator().next().getId(), is(connected.getId()));
+        assertThat(groups.items().iterator().next().getId(), is(linked.getId()));
         groups.disconnect();
         assertThat(requests,
                 sent("GET " + TEAM, "PATCH " + TEAM + " {\"group_id\":5}", "GET " + TEAM, "DELETE " + TEAM));
@@ -107,7 +107,7 @@ public class V2ExternalGroupsTest extends V2TestBase {
             return new Response(request, 400, "{\"message\":\"" + message + "\"}", Map.of());
         }).build()).organization("o");
         GHTeamExternalGroups connection = refusing.team("core").externalGroups();
-        for (HttpException refused : List.of(assertThrows(HttpException.class, () -> connection.connect(5)),
+        for (HttpException refused : List.of(assertThrows(HttpException.class, () -> connection.link(5)),
                 assertThrows(HttpException.class, () -> connection.items().toList()))) {
             assertThat(refused.getStatusCode(), is(400));
             assertThat(refused.getMessage(), containsString(ownMembers));

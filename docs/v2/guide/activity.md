@@ -79,7 +79,7 @@ while (true) {
 GHGist gist = github.myself().gists().create(Map.of("hello.txt", "Hello"), o -> o.description("A greeting").publicGist(true));
 gist.update(o -> o.file("hello.txt", "Hello again").renameFile("hello.txt", "greeting.txt").deleteFile("old.txt"));
 gist.star();
-boolean starred = gist.checkStarred();                          // one request
+boolean starred = gist.starred().read();                          // one request
 
 for (GHGistSummary found : github.user("octocat").gists().items()) {
     found.read().getFiles().forEach((name, file) -> System.out.println(name + ": " + file.getContent()));

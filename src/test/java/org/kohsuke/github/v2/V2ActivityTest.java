@@ -158,13 +158,13 @@ public class V2ActivityTest extends V2TestBase {
     @Test
     public void gistStarAndFork() {
         GHGistReference gist = gitHub.gist("a1b2");
-        assertThat(gist.checkStarred(), is(false));
+        assertThat(gist.starred().read(), is(false));
         answers.put("PUT /gists/a1b2/star", "");
         answers.put("GET /gists/a1b2/star", "");
         answers.put("DELETE /gists/a1b2/star", "");
         answers.put("POST /gists/a1b2/forks", "{'id':'ff'}");
         gist.star();
-        assertThat(gist.checkStarred(), is(true));
+        assertThat(gist.starred().read(), is(true));
         gist.unstar();
         assertThat(gist.forks().create(), isAddressEqualTo(gitHub.gist("ff")));
         assertThat(requests,

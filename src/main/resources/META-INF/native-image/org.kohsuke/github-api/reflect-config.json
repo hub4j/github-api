@@ -9255,6 +9255,21 @@
     "allDeclaredClasses": true
   },
   {
+    "name": "org.kohsuke.github.v2.GHGistStarredReference",
+    "allPublicFields": true,
+    "allDeclaredFields": true,
+    "queryAllPublicConstructors": true,
+    "queryAllDeclaredConstructors": true,
+    "allPublicConstructors": true,
+    "allDeclaredConstructors": true,
+    "queryAllPublicMethods": true,
+    "queryAllDeclaredMethods": true,
+    "allPublicMethods": true,
+    "allDeclaredMethods": true,
+    "allPublicClasses": true,
+    "allDeclaredClasses": true
+  },
+  {
     "name": "org.kohsuke.github.v2.GHGistSummary",
     "allPublicFields": true,
     "allDeclaredFields": true,

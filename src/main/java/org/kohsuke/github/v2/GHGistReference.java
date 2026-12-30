@@ -15,16 +15,6 @@ public class GHGistReference extends GHReference {
     }
 
     /**
-     * Asks whether you starred the gist. Sends one request.
-     *
-     * @return true if you did, false if you did not or the credentials do not allow access
-     * @see <a href="https://docs.github.com/rest/gists/gists#check-if-a-gist-is-starred">GitHub's documentation</a>
-     */
-    public boolean checkStarred() {
-        return endpoint().child("star").exists();
-    }
-
-    /**
      * Deletes the gist. Sends one request.
      *
      * @see <a href="https://docs.github.com/rest/gists/gists#delete-a-gist">GitHub's documentation</a>
@@ -74,6 +64,15 @@ public class GHGistReference extends GHReference {
      */
     public void star() {
         endpoint().child("star").put(new RequestValues());
+    }
+
+    /**
+     * Gets your star on the gist. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHGistStarredReference starred() {
+        return new GHGistStarredReference(root(), endpoint().child("star"));
     }
 
     /**

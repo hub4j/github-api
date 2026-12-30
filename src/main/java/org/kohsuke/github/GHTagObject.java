@@ -8,8 +8,6 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  *
  * @see GHRepository#getTagObject(String) GHRepository#getTagObject(String)
  */
-@SuppressFBWarnings(value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" },
-        justification = "JSON API")
 public class GHTagObject extends GitHubInteractiveObject {
 
     private String message;

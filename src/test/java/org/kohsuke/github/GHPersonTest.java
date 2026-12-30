@@ -4,7 +4,10 @@ import org.junit.Test;
 
 import java.io.IOException;
 
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
 
 // TODO: Auto-generated Javadoc
@@ -46,6 +49,23 @@ public class GHPersonTest extends AbstractGitHubWireMockTest {
         GHUser user = gitHub.getUser("kohsuke2");
         assertThat(user.getType(), equalTo("User"));
         assertThat(user.isSiteAdmin(), notNullValue());
+    }
+
+    /**
+     * Person set constructors.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testPersonSetConstructors() throws Exception {
+        GHPersonSet<GHUser> sized = new GHPersonSet<>(4, 0.5f);
+        assertThat(sized, empty());
+
+        GHUser user = GitHub.getMappingObjectReader().forType(GHUser.class).readValue("{\"login\":\"octo\"}");
+        GHPersonSet<GHUser> varargs = new GHPersonSet<>(user, user);
+        assertThat(varargs, hasSize(1));
+        assertThat(varargs, hasItem(user));
     }
 
     private GHRepository getRepository(GitHub gitHub) throws IOException {

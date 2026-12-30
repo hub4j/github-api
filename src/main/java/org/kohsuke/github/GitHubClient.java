@@ -164,7 +164,7 @@ class GitHubClient {
 
     private static URI getRedirectedUri(URI requestUri, GitHubConnectorResponse connectorResponse) throws IOException {
         URI redirectedURI;
-        redirectedURI = Optional.of(connectorResponse.header("Location"))
+        redirectedURI = Optional.ofNullable(connectorResponse.header("Location"))
                 .map(URI::create)
                 .orElseThrow(() -> new IOException("Invalid redirection"));
 
@@ -823,7 +823,7 @@ class GitHubClient {
 
     private void logResponse(@Nonnull final GitHubConnectorResponse response) {
         LOGGER.log(FINER, () -> {
-            return String.format("(%s) GitHub API response: %s",
+            return String.format("(%s) GitHub API response: %s %d",
                     sendRequestTraceId.get(),
                     response.request().url().toString(),
                     response.statusCode());

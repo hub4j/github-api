@@ -179,19 +179,6 @@ abstract class GHRepositoryBuilder<S> extends AbstractBuilder<GHRepository, S> {
     }
 
     /**
-     * Specifies whether the repository is a template.
-     *
-     * @param enabled
-     *            true if enabled
-     * @return a builder to continue with building
-     * @throws IOException
-     *             In case of any networking error or error from the server.
-     */
-    public S isTemplate(boolean enabled) throws IOException {
-        return with("is_template", enabled);
-    }
-
-    /**
      * Enables issue tracker.
      *
      * @param enabled
@@ -202,6 +189,19 @@ abstract class GHRepositoryBuilder<S> extends AbstractBuilder<GHRepository, S> {
      */
     public S issues(boolean enabled) throws IOException {
         return with("has_issues", enabled);
+    }
+
+    /**
+     * Specifies whether the repository is a template.
+     *
+     * @param enabled
+     *            true if enabled
+     * @return a builder to continue with building
+     * @throws IOException
+     *             In case of any networking error or error from the server.
+     */
+    public S isTemplate(boolean enabled) throws IOException {
+        return with("is_template", enabled);
     }
 
     /**

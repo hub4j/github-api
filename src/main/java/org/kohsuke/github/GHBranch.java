@@ -16,10 +16,7 @@ import javax.annotation.CheckForNull;
  *
  * @author Yusuke Kokubo
  */
-@SuppressFBWarnings(
-        value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD",
-                "URF_UNREAD_FIELD" },
-        justification = "JSON API")
+@SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" }, justification = "JSON API")
 public class GHBranch extends GitHubInteractiveObject {
     /**
      * The type Commit.
@@ -54,6 +51,8 @@ public class GHBranch extends GitHubInteractiveObject {
      * @param name
      *            the name
      */
+    @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW",
+            justification = "JSON creator argument validation; class cannot be made final without breaking API")
     @JsonCreator
     GHBranch(@JsonProperty(value = "name", required = true) String name) {
         Objects.requireNonNull(name);
@@ -67,7 +66,7 @@ public class GHBranch extends GitHubInteractiveObject {
      *             if disabling protection fails
      */
     public void disableProtection() throws IOException {
-        root().createRequest().method("DELETE").setRawUrlPath(protectionUrl).send();
+        protectionRequest(GHBranchProtection.PATH).method("DELETE").send();
     }
 
     /**
@@ -107,7 +106,7 @@ public class GHBranch extends GitHubInteractiveObject {
      *             the io exception
      */
     public GHBranchProtection getProtection() throws IOException {
-        return root().createRequest().setRawUrlPath(protectionUrl).fetch(GHBranchProtection.class);
+        return protectionRequest(GHBranchProtection.PATH).fetch(GHBranchProtection.class).wrap(this);
     }
 
     /**
@@ -208,6 +207,14 @@ public class GHBranch extends GitHubInteractiveObject {
      */
     String getApiRoute() {
         return owner.getApiTailUrl("/branches/" + name);
+    }
+
+    /**
+     * Starts a request to the protection of this branch. GitHub does not escape the branch name in
+     * {@code protection_url}, so that address can lead to another branch.
+     */
+    Requester protectionRequest(String path) {
+        return root().createRequest().withUrlPath(owner.getApiTailUrl("branches"), name, path);
     }
 
     /**

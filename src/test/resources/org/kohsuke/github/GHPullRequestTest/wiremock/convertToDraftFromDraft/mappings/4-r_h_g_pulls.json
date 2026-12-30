@@ -1,0 +1,56 @@
+{
+  "id": "6b26bc20-714a-4e0e-ba81-fae33e52e556",
+  "name": "repos_hub4j-test-org_github-api_pulls",
+  "request": {
+    "url": "/repos/hub4j-test-org/github-api/pulls",
+    "method": "POST",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/vnd.github+json"
+      }
+    },
+    "bodyPatterns": [
+      {
+        "equalToJson": "{\"head\":\"test/stable\",\"draft\":true,\"maintainer_can_modify\":false,\"title\":\"convertToDraftFromDraft\",\"body\":\"## test\",\"base\":\"main\"}",
+        "ignoreArrayOrder": true,
+        "ignoreExtraElements": false
+      }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "bodyFileName": "4-r_h_g_pulls.json",
+    "headers": {
+      "Date": "Tue, 22 Dec 2026 10:19:29 GMT",
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "private, max-age=60, s-maxage=60",
+      "Vary": "Accept, Authorization, Cookie, X-GitHub-OTP,Accept-Encoding, Accept, X-Requested-With",
+      "ETag": "\"525aebc5fc4adb2fc4ecd7e2a39989ea5b5a241143fe8e008763077770f47457\"",
+      "X-OAuth-Scopes": "gist, read:audit_log, read:discussion, read:network_configurations, read:org, read:project, read:repo_hook, read:user, repo, user:email, workflow",
+      "X-Accepted-OAuth-Scopes": "",
+      "x-oauth-client-id": "178c6fc778ccc68e1d6a",
+      "X-GitHub-Media-Type": "github.v3; format=json",
+      "x-github-api-version-selected": "2022-11-28",
+      "Access-Control-Expose-Headers": "ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning",
+      "Access-Control-Allow-Origin": "*",
+      "Strict-Transport-Security": "max-age=31536000; includeSubdomains; preload",
+      "X-Frame-Options": "deny",
+      "X-Content-Type-Options": "nosniff",
+      "X-XSS-Protection": "0",
+      "Referrer-Policy": "origin-when-cross-origin, strict-origin-when-cross-origin",
+      "Content-Security-Policy": "default-src 'none'",
+      "Server": "github.com",
+      "X-RateLimit-Limit": "5000",
+      "X-RateLimit-Remaining": "4993",
+      "X-RateLimit-Reset": "1797938294",
+      "X-RateLimit-Used": "7",
+      "X-RateLimit-Resource": "core",
+      "X-GitHub-Request-Id": "E271:35612C:2F8E8B:4BA4BC:6B2A4EB0",
+      "x-github-edge-region": "westus2",
+      "Location": "https://api.github.com/repos/hub4j-test-org/github-api/pulls/491"
+    }
+  },
+  "uuid": "6b26bc20-714a-4e0e-ba81-fae33e52e556",
+  "persistent": true,
+  "insertionIndex": 4
+}

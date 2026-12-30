@@ -83,21 +83,21 @@ public class WireMockRuleConfiguration implements Options {
     }
 
     /**
-     * Browser proxy settings.
-     *
-     * @return the browser proxy settings
-     */
-    public BrowserProxySettings browserProxySettings() {
-        return parent.browserProxySettings();
-    }
-
-    /**
      * Browser proxying enabled.
      *
      * @return true, if successful
      */
     public boolean browserProxyingEnabled() {
         return parent.browserProxyingEnabled();
+    }
+
+    /**
+     * Browser proxy settings.
+     *
+     * @return the browser proxy settings
+     */
+    public BrowserProxySettings browserProxySettings() {
+        return parent.browserProxySettings();
     }
 
     /**
@@ -292,6 +292,15 @@ public class WireMockRuleConfiguration implements Options {
     }
 
     /**
+     * Mappings loader.
+     *
+     * @return the mappings loader
+     */
+    public MappingsLoader mappingsLoader() {
+        return this.getMappingsSource();
+    }
+
+    /**
      * Mapping source.
      *
      * @param mappingsSource
@@ -301,15 +310,6 @@ public class WireMockRuleConfiguration implements Options {
     public WireMockRuleConfiguration mappingSource(MappingsSource mappingsSource) {
         this.mappingsSource = mappingsSource;
         return this;
-    }
-
-    /**
-     * Mappings loader.
-     *
-     * @return the mappings loader
-     */
-    public MappingsLoader mappingsLoader() {
-        return this.getMappingsSource();
     }
 
     /**

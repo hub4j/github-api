@@ -13,10 +13,7 @@ import java.util.Optional;
 /**
  * Represents a repository rule.
  */
-@SuppressFBWarnings(
-        value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD",
-                "CT_CONSTRUCTOR_THROW" },
-        justification = "JSON API")
+@SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD", "CT_CONSTRUCTOR_THROW" }, justification = "JSON API")
 public class GHRepositoryRule extends GitHubInteractiveObject {
 
     /**

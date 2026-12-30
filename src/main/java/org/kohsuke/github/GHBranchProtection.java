@@ -14,10 +14,7 @@ import java.util.Collections;
  *
  * @see <a href="https://docs.github.com/en/rest/reference/repos#get-branch-protection">GitHub Branch Protection</a>
  */
-@SuppressFBWarnings(
-        value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD",
-                "URF_UNREAD_FIELD" },
-        justification = "JSON API")
+@SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "JSON API")
 public class GHBranchProtection extends GitHubInteractiveObject {
 
     /**
@@ -513,7 +510,9 @@ public class GHBranchProtection extends GitHubInteractiveObject {
         }
     }
 
-    private static final String REQUIRE_SIGNATURES_URI = "/required_signatures";
+    private static final String REQUIRED_SIGNATURES = "protection/required_signatures";
+
+    static final String PATH = "protection";
 
     @JsonProperty
     private AllowDeletions allowDeletions;
@@ -526,6 +525,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
 
     @JsonProperty
     private BlockCreations blockCreations;
+
+    private GHBranch branch;
 
     @JsonProperty
     private EnforceAdmins enforceAdmins;
@@ -564,7 +565,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      *             the io exception
      */
     public void disableSignedCommits() throws IOException {
-        requester().method("DELETE").withUrlPath(url + REQUIRE_SIGNATURES_URI).send();
+        branch.protectionRequest(REQUIRED_SIGNATURES).method("DELETE").send();
     }
 
     /**
@@ -574,7 +575,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      *             the io exception
      */
     public void enabledSignedCommits() throws IOException {
-        requester().method("POST").withUrlPath(url + REQUIRE_SIGNATURES_URI).fetch(RequiredSignatures.class);
+        branch.protectionRequest(REQUIRED_SIGNATURES).method("POST").fetch(RequiredSignatures.class);
     }
 
     /**
@@ -666,7 +667,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      *             the io exception
      */
     public boolean getRequiredSignatures() throws IOException {
-        return requester().withUrlPath(url + REQUIRE_SIGNATURES_URI).fetch(RequiredSignatures.class).enabled;
+        return branch.protectionRequest(REQUIRED_SIGNATURES).fetch(RequiredSignatures.class).enabled;
     }
 
     /**
@@ -696,7 +697,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
         return url;
     }
 
-    private Requester requester() {
-        return root().createRequest();
+    GHBranchProtection wrap(GHBranch branch) {
+        this.branch = branch;
+        return this;
     }
 }

@@ -1,7 +1,6 @@
 package org.kohsuke.github;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 import java.io.Serializable;
 import java.net.URL;
@@ -22,13 +21,11 @@ public class GHError implements Serializable {
      * The URL to the documentation for the error.
      */
     @JsonProperty("documentation_url")
-    @SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "Field comes from JSON deserialization")
     private String documentation;
 
     /**
      * The error message.
      */
-    @SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "Field comes from JSON deserialization")
     private String message;
 
     /**

@@ -5,6 +5,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.kohsuke.github.connector.GitHubConnectorRequest;
+import org.kohsuke.github.internal.EnumUtils;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -323,11 +324,25 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B with(Map<String, Object> map) {
-            for (Map.Entry<String, Object> entry : map.entrySet()) {
-                with(entry.getKey(), entry.getValue());
+            if (map != null) {
+                for (Map.Entry<String, Object> entry : map.entrySet()) {
+                    with(entry.getKey(), entry.getValue());
+                }
             }
-
             return (B) this;
+        }
+
+        /**
+         * With requester.
+         *
+         * @param key
+         *            the key
+         * @param value
+         *            the value
+         * @return the request builder
+         */
+        public B with(String key, boolean value) {
+            return with(key, (Object) value);
         }
 
         /**
@@ -356,6 +371,32 @@ public class GitHubRequest implements GitHubConnectorRequest {
             if (e == null)
                 return with(key, (Object) null);
             return with(key, transformEnum(e));
+        }
+
+        /**
+         * With requester.
+         *
+         * @param key
+         *            the key
+         * @param value
+         *            the value
+         * @return the request builder
+         */
+        public B with(String key, int value) {
+            return with(key, (Object) value);
+        }
+
+        /**
+         * With requester.
+         *
+         * @param key
+         *            the key
+         * @param value
+         *            the value
+         * @return the request builder
+         */
+        public B with(String key, long value) {
+            return with(key, (Object) value);
         }
 
         /**
@@ -397,45 +438,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B with(String key, String value) {
-            return with(key, (Object) value);
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, boolean value) {
-            return with(key, (Object) value);
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, int value) {
-            return with(key, (Object) value);
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, long value) {
             return with(key, (Object) value);
         }
 
@@ -519,6 +521,12 @@ public class GitHubRequest implements GitHubConnectorRequest {
             }
 
             String tailUrlPath = urlPath;
+            for (String item : urlPathItems) {
+                if ("".equals(item)) {
+                    // This would address the collection instead of one item in it
+                    throw new GHException("Invalid path, empty name below " + urlPath);
+                }
+            }
             if (urlPathItems.length != 0) {
                 tailUrlPath += "/" + String.join("/", urlPathItems);
             }
@@ -548,13 +556,47 @@ public class GitHubRequest implements GitHubConnectorRequest {
             if (!rawUrlPath.startsWith("http")) {
                 throw new GHException("Raw URL must start with 'http'");
             }
-            this.urlPath = rawUrlPath;
+            this.urlPath = encodeBracketsInPath(rawUrlPath);
             return (B) this;
         }
     }
     private static final List<String> METHODS_WITHOUT_BODY = asList("GET", "DELETE");
     private static final Comparator<String> nullableCaseInsensitiveComparator = Comparator
             .nullsFirst(String.CASE_INSENSITIVE_ORDER);
+    /**
+     * Rejects {@code .} and {@code ..} in paths. Some HTTP clients resolve them before they send a request, also in
+     * their encoded form, and the request then goes to another resource.
+     */
+    private static void checkPath(String url) {
+        String path = url.split("[?#]", 2)[0];
+        for (String segment : path.split("[/\\\\]")) {
+            if (segment.matches("(?i)(\\.|%2e){1,2}")) {
+                throw new GHException("Invalid path, '.' and '..' are not allowed: " + path);
+            }
+        }
+    }
+
+    /**
+     * Encode square brackets in the path of a full url.
+     * <p>
+     * GitHub encodes other special characters in the urls it returns, but not square brackets. {@link URI} rejects them
+     * in a path. It accepts them in the query and around an IPv6 host, so those stay as they are.
+     *
+     * @param url
+     *            the full url
+     * @return the url with encoded square brackets in the path
+     */
+    private static String encodeBracketsInPath(String url) {
+        int pathStart = url.indexOf('/', url.indexOf("://") + 3);
+        int queryStart = url.indexOf('?');
+        int pathEnd = queryStart < 0 ? url.length() : queryStart;
+        if (pathStart < 0 || pathStart > pathEnd) {
+            return url;
+        }
+        String path = url.substring(pathStart, pathEnd).replace("[", "%5B").replace("]", "%5D");
+        return url.substring(0, pathStart) + path + url.substring(pathEnd);
+    }
+
     /**
      * Encode the path to url safe string.
      *
@@ -582,6 +624,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
      */
     @Nonnull
     static URL getApiURL(String apiUrl, String tailApiUrl) {
+        checkPath(tailApiUrl);
         try {
             if (!tailApiUrl.startsWith("/")) {
                 apiUrl = "";
@@ -617,7 +660,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
         // by convention Java constant names are upper cases, but github uses
         // lower-case constants. GitHub also uses '-', which in Java we always
         // replace with '_'
-        return en.toString().toLowerCase(Locale.ENGLISH).replace('_', '-');
+        return EnumUtils.toLowerCaseName(en).replace('_', '-');
     }
     private final String apiUrl;
     private final List<Entry> args;
@@ -670,7 +713,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
      * @return the {@link Map} of headers
      */
     @Override
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable Map of unmodifiable lists")
     @Nonnull
     public Map<String, List<String>> allHeaders() {
         return headers;
@@ -692,7 +734,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
      *
      * @return the list of arguments
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Already unmodifiable")
     @Nonnull
     public List<Entry> args() {
         return args;
@@ -750,7 +791,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
      *
      * @return the {@link Map} of headers
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Already unmodifiable")
     @Nonnull
     public Map<String, Object> injectedMappingValues() {
         return injectedMappingValues;

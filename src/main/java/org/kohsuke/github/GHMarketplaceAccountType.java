@@ -1,8 +1,7 @@
 package org.kohsuke.github;
 
 import org.apache.commons.lang3.StringUtils;
-
-import java.util.Locale;
+import org.kohsuke.github.internal.EnumUtils;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -24,6 +23,6 @@ public enum GHMarketplaceAccountType {
      * @return the string
      */
     String symbol() {
-        return StringUtils.capitalize(name().toLowerCase(Locale.ENGLISH));
+        return StringUtils.capitalize(EnumUtils.toLowerCaseName(this));
     }
 }

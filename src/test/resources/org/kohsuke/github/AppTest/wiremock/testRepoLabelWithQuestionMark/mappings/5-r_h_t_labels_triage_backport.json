@@ -1,0 +1,31 @@
+{
+  "id": "b35d1a1b-ba6b-4ee2-aa29-dd2f71e772a7",
+  "name": "repos_hub4j-test-org_test-labels_labels_triage_backport",
+  "request": {
+    "url": "/repos/hub4j-test-org/test-labels/labels/triage/backport%3F",
+    "method": "PATCH",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/vnd.github+json"
+      }
+    },
+    "bodyPatterns": [
+      {
+        "equalToJson": "{\"name\":\"triage/backport-3.6?\",\"color\":\"000000\",\"description\":\"Backport to 3.6\"}",
+        "ignoreArrayOrder": true,
+        "ignoreExtraElements": false
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "body": "{\"id\":1937402919,\"node_id\":\"MDU6TGFiZWwxOTM3NDAyOTE5\",\"url\":\"https://api.github.com/repos/hub4j-test-org/test-labels/labels/triage/backport-3.6?\",\"name\":\"triage/backport-3.6?\",\"color\":\"000000\",\"default\":false,\"description\":\"Backport to 3.6\"}",
+    "headers": {
+      "Server": "GitHub.com",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  "uuid": "b35d1a1b-ba6b-4ee2-aa29-dd2f71e772a7",
+  "persistent": true,
+  "insertionIndex": 5
+}

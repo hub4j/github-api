@@ -133,7 +133,8 @@ More forms, each with an example in the mapping:
 | A list that needs a media type | `accept` in `list` | `GHStargazers` |
 | An action on a whole collection | `actions` on the collection | `markAsRead` |
 | An action at an address elsewhere | `endpoint` on the action | `star`, `reply` |
-| An action that asks for a status only | `type: boolean` on the action | `read` of `GHRepositoryStarredReference` |
+| An action that asks for a status only | `type: boolean` on the action | `check` of `GHRepositoryStarredReference` |
+| A status check for one member, named by a path parameter | `type: boolean` with `params` on an action of a reference, where the params are the last segments of the operation's path. It sends GET to the reference plus the params and answers true for 204 and false for 404. Not on a collection, which has no address of its own to build from | `check` of `GHMyFollowingReference` |
 | A value of `create` that the library adds, or that GitHub needs in another form | `sends` in `create` | `GHHooks`, `GHMyGists`, `GHBlobs` |
 
 A list inside an object with `total_count` needs nothing. The generator sees it in GitHub's description. It also sees whether a list has

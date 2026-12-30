@@ -425,6 +425,9 @@ final class VerbGenerator {
      * They go in the address of a reference, so the reference needs no other address for them.
      */
     private void addPathCheck(String action, Mapping.Action spec) {
+        if (mapping.collections().containsKey(name)) {
+            throw problem(action + " is a check with params, so it needs a reference and not a collection");
+        }
         OpenApi.Operation operation = operation(spec.operation(), "get", null, null, false);
         List<Param> params = params(spec.params());
         String segments = params.stream().map(p -> "/{" + p.json() + "}").collect(Collectors.joining());

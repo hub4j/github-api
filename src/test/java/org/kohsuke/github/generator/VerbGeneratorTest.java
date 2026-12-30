@@ -390,6 +390,21 @@ public class VerbGeneratorTest {
                 "boxes/is-marked has path /boxes/{id}/mark");
     }
 
+    /** A status check with a path parameter builds its address from root(), which only a reference has. */
+    @Test
+    public void actionCheckWithPathParamNeedsReference() {
+        String check = "checkFollow: { doc: \"x\", operation: follows/check, type: boolean, returns: \"x\", "
+                + "params: { \"String login\": \"the login\" } }";
+        String yaml = BASE.replace("OPTION", LABELS)
+                .replace("TOTAL", "total: true")
+                .replace("SEARCH", SEARCH)
+                .replace("READ", READ)
+                .replace("PARAMS }", "name: \"x\" } }")
+                .replace("doc: \"Boxes.\"", "doc: \"Boxes.\"\n    actions: { " + check + " }");
+        assertThat(assertThrows(IllegalStateException.class, () -> types(yaml)).getMessage(),
+                containsString("checkFollow is a check with params, so it needs a reference and not a collection"));
+    }
+
     /** Some actions have an address of their own, and some only ask for a status. */
     @Test
     public void actionElsewhere() throws IOException {

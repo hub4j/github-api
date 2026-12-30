@@ -458,6 +458,13 @@ public class VerbGeneratorTest {
                 "GHBoxReference");
         assertThat(code, containsString("@param <T> * the type of the result * @param type * the type"));
         assertThat(code, containsString("public <T> T open(Class<T> type) { return open(type); }"));
+        assertThat(code, not(containsString("@CheckForNull")));
+        code = action(
+                "tint: { doc: \"x\", expression: \"tint()\", type: String, returns: \"it, or null if it has none\" }",
+                "GHBoxReference");
+        assertThat("the annotation says what the text says",
+                code,
+                containsString("*/ @CheckForNull public String tint() { return tint(); }"));
     }
 
     /** GitHub does not split some lists into pages, and has no list at all for a time. */

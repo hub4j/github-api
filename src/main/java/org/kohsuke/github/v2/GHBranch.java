@@ -38,6 +38,7 @@ public class GHBranch extends GHBranchReference implements GHSnapshot {
      *
      * @return the SHA, or null if GitHub did not send it
      */
+    @CheckForNull
     public String getCommitSha() {
         return get(data.commit(), CommitSummaryRecord::sha);
     }

@@ -32,6 +32,9 @@ After an update, `unmapped.txt` lists the new fields. Add each to the mapping, o
 locked: { doc: "Tells whether only collaborators can comment.", returns: "true if it is locked" }
 ```
 
+`omitted` is for fields that GitHub describes. GitHub's example answers have some keys that it does not describe for the type. If the
+record drops one, `V2ExamplesReplayTest` stops until the mapping has the field or a reason in `droppedFromExamples`.
+
 - The type comes from GitHub's description.
 - The getter is `isLocked` for a boolean and `getLocked` for anything else. `has_wiki` gives `hasWiki`, and `members_can_fork` gives
   `canMembersFork`. `name` overrides it.
@@ -89,7 +92,8 @@ More forms, each with an example in the mapping:
 | Values that GitHub requires and the caller can leave out | `defaults` on the action, as Java expressions | `add` of `GHPullRequestReviewers` |
 | Two forms of one verb, such as names alone or options | two actions, with `name` on the second | `add` of `GHPullRequestReviewers` |
 | A group that GitHub changes and does not list | a collection with `actions` alone | `GHIssueAssignees` |
-| A method that sends nothing and is written by hand | `expression` on the action, with `params` and `emptyWhen` if it needs them | `toOptions`, `parsePayload`, `pullRequest` |
+| A method that sends nothing and is written by hand | `expression` on the action, with `params` and `emptyWhen` if it needs them. With `, or null if` in `returns` the method gets `@CheckForNull` | `toOptions`, `parsePayload`, `pullRequest` |
+| A field that only some schemas of a type have | `onlyIn` with the names of those schemas | `last_response` of `GHHook` |
 | A type that GitHub describes in two schemas | `schemas: [first+second]` | `GHPullRequestRule` |
 | A list with several types | `subtypes` on the base type | `GHTimelineItem` |
 | A type that holds another one from the same JSON | `wraps` | `GHTimelineComment` |

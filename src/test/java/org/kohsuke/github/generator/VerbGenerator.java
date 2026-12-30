@@ -138,7 +138,10 @@ final class VerbGenerator {
         return path.substring(REPOSITORY.length()).replaceAll("\\{\\w+}", "{}");
     }
 
-    /** Adds a method with its Javadoc. The result can have a type parameter. It leaves out tags that are null. */
+    /**
+     * Adds a method with its Javadoc. The result can have a type parameter. It leaves out tags that are null. A method
+     * whose text says that it can return null has the annotation too.
+     */
     static void addMethod(Map<String, String> methods,
             String result,
             String name,
@@ -154,9 +157,10 @@ final class VerbGenerator {
                 .flatMap(part -> part)
                 .toArray(String[]::new);
         String signature = name + "(" + params.stream().map(Param::declaration).collect(Collectors.joining(", ")) + ")";
+        boolean nullable = Stream.of(all).anyMatch(tag -> tag.startsWith("@return ") && tag.contains(", or null if "));
         methods.put(signature,
-                CodeGenerator.javadoc(doc.replace("\n", "\n * "), all) + "public " + result + " " + signature + " {\n"
-                        + body + "\n}\n");
+                CodeGenerator.javadoc(doc.replace("\n", "\n * "), all) + (nullable ? "@CheckForNull\n" : "") + "public "
+                        + result + " " + signature + " {\n" + body + "\n}\n");
     }
 
     /** The parameter for options, which the caller fills. */

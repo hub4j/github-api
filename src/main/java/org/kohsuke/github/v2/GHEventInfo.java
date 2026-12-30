@@ -126,6 +126,7 @@ public class GHEventInfo extends GHReference implements GHSnapshot {
      *            a type of this library, or your own with types of this library inside
      * @return the details, or null if GitHub did not send them
      */
+    @CheckForNull
     public <T> T parsePayload(Class<T> type) {
         return get(getPayloadJson(), json -> root().parse(json, type));
     }
@@ -135,6 +136,7 @@ public class GHEventInfo extends GHReference implements GHSnapshot {
      *
      * @return the reference, or null if GitHub did not send the name
      */
+    @CheckForNull
     public GHRepositoryReference repository() {
         return get(getRepositoryFullName(), name -> root().repository(name));
     }

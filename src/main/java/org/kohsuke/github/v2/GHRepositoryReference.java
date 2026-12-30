@@ -137,18 +137,6 @@ public class GHRepositoryReference extends GHReference {
     }
 
     /**
-     * Asks whether you starred the repository. Sends one request.
-     *
-     * @return true if you did, false if you did not or the credentials do not allow access
-     * @see <a href=
-     *      "https://docs.github.com/rest/activity/starring#check-if-a-repository-is-starred-by-the-authenticated-user">GitHub's
-     *      documentation</a>
-     */
-    public boolean checkStarred() {
-        return endpoint().starred().exists();
-    }
-
-    /**
      * Gets the errors in the CODEOWNERS file of the default branch. Sends no request.
      *
      * @return the errors
@@ -791,6 +779,15 @@ public class GHRepositoryReference extends GHReference {
      */
     public GHStargazers stargazers() {
         return new GHStargazers(endpoint().child("stargazers"));
+    }
+
+    /**
+     * Gets your star on the repository. Sends no request.
+     *
+     * @return the reference
+     */
+    public GHRepositoryStarredReference starred() {
+        return new GHRepositoryStarredReference(root(), endpoint().starred());
     }
 
     /**

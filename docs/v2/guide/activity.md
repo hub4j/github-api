@@ -66,7 +66,7 @@ while (true) {
 | `repo.subscribe(true, false)` | `repo.subscription().replace(o -> o.subscribed(true))` |
 | `repo.getSubscription()`, which can be null | `repo.subscription().readOptional()` |
 | `thread.subscribe(true, true)` | `thread.subscription().replace(o -> o.ignored(true))` |
-| `repo.star()`, `repo.unstar()` | the same, and `repo.checkStarred()` |
+| `repo.star()`, `repo.unstar()` | the same, and `repo.starred().read()` |
 | `repo.listStargazers2()` | `repo.stargazers().items()`, with the time of each star |
 | `repo.listStargazers()` | the same list: take `getUser()` |
 | `repo.listSubscribers()` | `repo.subscribers().items()` |

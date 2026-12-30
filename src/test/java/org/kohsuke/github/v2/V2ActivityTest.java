@@ -322,7 +322,7 @@ public class V2ActivityTest extends V2TestBase {
         assertThat(watching, isAddressEqualTo(repository.subscription()));
         watching.delete();
         repository.star();
-        assertThat(repository.checkStarred(), is(false));
+        assertThat(repository.starred().read(), is(false));
         repository.unstar();
         assertThat(
                 gitHub.user("octocat")

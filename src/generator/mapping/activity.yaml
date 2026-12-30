@@ -267,6 +267,12 @@ references:
     delete: activity/delete-repo-subscription
     actions:
       replace: { doc: "Sets whether you watch the repository or block its notifications. To stop both, call {@link #delete()}.", operation: activity/set-repo-subscription, options: GHRepositorySubscriptionOptions, type: GHRepositorySubscription, returns: "the new subscription" }
+  GHRepositoryStarredReference:
+    doc: "The address of your star on a repository. It exists only if you starred the repository."
+    noun: starred
+    path: "/user/starred/{owner}/{repo}"
+    actions:
+      read: { doc: "Asks whether you starred the repository.", operation: activity/check-repo-is-starred-by-authenticated-user, type: boolean, returns: "true if you did, false if you did not or the credentials do not allow access" }
   GHGistReference:
     doc: "The address of a gist."
     noun: gist
@@ -291,11 +297,11 @@ references:
     nouns:
       events: { to: GHEvents, doc: "Gets what happened in the repository.", operation: activity/list-repo-events }
       notifications: { to: GHNotifications, doc: "Gets your notifications from this repository.", operation: activity/list-repo-notifications-for-authenticated-user }
+      starred: { to: GHRepositoryStarredReference, doc: "Gets your star on the repository.", endpoint: "endpoint().starred()" }
       stargazers: { to: GHStargazers, doc: "Gets who starred the repository." }
       subscribers: { to: GHSubscribers, doc: "Gets who watches the repository." }
       subscription: { to: GHRepositorySubscriptionReference, doc: "Gets your own subscription, to watch the repository or to block its notifications." }
     actions:
-      checkStarred: { doc: "Asks whether you starred the repository.", operation: activity/check-repo-is-starred-by-authenticated-user, type: boolean, returns: "true if you did, false if you did not or the credentials do not allow access", endpoint: "endpoint().starred()" }
       star: { doc: "Stars the repository.", operation: activity/star-repo-for-authenticated-user, endpoint: "endpoint().starred()" }
       unstar: { doc: "Takes your star away.", operation: activity/unstar-repo-for-authenticated-user, endpoint: "endpoint().starred()" }
   GHUserReference:

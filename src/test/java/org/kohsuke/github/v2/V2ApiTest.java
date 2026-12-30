@@ -1377,7 +1377,12 @@ public class V2ApiTest extends V2TestBase {
         assertThat(values.matches(v -> v.clear("body").clear("x")), is(true));
     }
 
-    /** A search asks for the search rate limit, as the 1.x API does, and not for the core one. */
+    /**
+     * A search asks for the search rate limit, as the 1.x API does, and not for the core one.
+     *
+     * @throws IOException
+     *             never
+     */
     @Test
     public void searchAsksForItsRateLimit() throws IOException {
         List<Integer> asked = new ArrayList<>();

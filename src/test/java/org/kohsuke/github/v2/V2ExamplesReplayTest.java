@@ -499,7 +499,12 @@ public class V2ExamplesReplayTest {
         return records;
     }
 
-    /** The mapping must not keep a reason for a key that no example has. */
+    /**
+     * The mapping must not keep a reason for a key that no example has.
+     *
+     * @throws IOException
+     *             if an example is missing
+     */
     @Test
     public void everyReasonForExamplesIsNeeded() throws IOException {
         Set<String> unused = new TreeSet<>(REASONS.dropped.keySet());
@@ -509,6 +514,12 @@ public class V2ExamplesReplayTest {
         assertThat(unused, empty());
     }
 
+    /**
+     * The library keeps every value of every example, or the mapping gives a reason.
+     *
+     * @throws IOException
+     *             if an example is missing
+     */
     @Test
     public void keepsEveryValue() throws IOException {
         assertThat(ALL, hasSize(greaterThan(150)));
@@ -522,7 +533,12 @@ public class V2ExamplesReplayTest {
         assertThat("\n" + String.join("\n", failures), failures, empty());
     }
 
-    /** Checks this test: a read that keeps nothing must not pass. */
+    /**
+     * Checks this test: a read that keeps nothing must not pass.
+     *
+     * @throws IOException
+     *             if an example is missing
+     */
     @Test
     public void noticesAnEmptyAnswer() throws IOException {
         for (Example example : ALL) {
@@ -534,6 +550,9 @@ public class V2ExamplesReplayTest {
     /**
      * Checks this test: a read that loses or changes one value must not pass, wherever the value is. The exception is
      * {@code incomplete_results} of a search: the library takes a missing value for false.
+     *
+     * @throws IOException
+     *             if an example is missing
      */
     @Test
     public void noticesEachSpoiledValue() throws IOException {

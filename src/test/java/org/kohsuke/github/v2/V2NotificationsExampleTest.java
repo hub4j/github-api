@@ -28,6 +28,12 @@ public class V2NotificationsExampleTest extends V2TestBase {
         }
     }
 
+    /**
+     * The threads of GitHub's example arrive through a poll.
+     *
+     * @throws IOException
+     *             if the example is missing
+     */
     @Test
     public void pollReadsTheThreadsGitHubSends() throws IOException {
         answers.put("GET /notifications?all=true", example());

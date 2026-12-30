@@ -408,12 +408,13 @@ record Mapping(
      * A named action: a fixed update, or an operation of its own. An action without a type returns nothing. One with
      * the type String returns the text that GitHub sends in place of JSON, and one of type boolean asks for a status
      * only. Params are required values of the caller, and sends are values that the library adds, as Java expressions.
-     * Nulls are values that GitHub requires, so the library sends null if the caller leaves them out. Defaults are the
-     * same with another value than null, as Java expressions. An action with an expression sends nothing. The endpoint
-     * is for an address that is not below the object. An action that needs options does nothing without them, so it has
-     * no method without them. A mutation goes to GraphQL, which GitHub's description does not have, so its options are
-     * by hand. A pending action answers with status 202 until GitHub has the result, and the caller gets something to
-     * wait with.
+     * A status check takes params only as the last segments of its path, which GitHub answers with 204 or 404. Nulls
+     * are values that GitHub requires, so the library sends null if the caller leaves them out. Defaults are the same
+     * with another value than null, as Java expressions. An action with an expression sends nothing. The endpoint is
+     * for an address that is not below the object. An action that needs options does nothing without them, so it has no
+     * method without them. A mutation goes to GraphQL, which GitHub's description does not have, so its options are by
+     * hand. A pending action answers with status 202 until GitHub has the result, and the caller gets something to wait
+     * with.
      */
     record Action(
         String name,
@@ -465,7 +466,7 @@ record Mapping(
             } else if ("boolean".equals(type)) {
                 reject(owner + "an action with type boolean",
                         this,
-                        "options needsOptions emptyWhen params sends nulls defaults");
+                        "options needsOptions emptyWhen sends nulls defaults");
             }
             if (type == null) {
                 reject(owner + "an action without type", this, "emptyWhen");

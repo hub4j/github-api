@@ -279,7 +279,7 @@ public class CodeGeneratorTest {
         checkMisfits(action,
                 "operation: x, type: boolean",
                 act + "an action with type boolean cannot have ",
-                "options, needsOptions, emptyWhen, params, sends, nulls, defaults");
+                "options, needsOptions, emptyWhen, sends, nulls, defaults");
         checkMisfits(action, "operation: x", act + "an action without type cannot have ", "emptyWhen");
         checkMisfits(action, "operation: x", act + "an action without options cannot have ", "needsOptions, defaults");
 

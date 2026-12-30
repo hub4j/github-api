@@ -130,6 +130,8 @@ public class VerbGeneratorTest {
                 "put": {"operationId": "keepers/add",
                   "responses": {"201": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/box"}}}}}},
                 "delete": {"operationId": "keepers/remove", "responses": {"204": {}}}},
+              "/follows/{login}": {
+                "get": {"operationId": "follows/check", "responses": {"204": {}}}},
               "/repos/{owner}/{repo}/git/mark/{mark}": {
                 "get": {"operationId": "marks/get",
                   "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/box"}}}}}}},
@@ -370,6 +372,21 @@ public class VerbGeneratorTest {
         assertThat(action(
                 "all: { doc: \"x\", operation: boxes/weigh, expression: \"y()\", type: PagedIterable<String>, returns: \"x\" }",
                 "GHBoxReference"), containsString("the only request goes out when you reach the first item."));
+    }
+
+    /** A status check can take a path parameter, which goes in the address and not in the query. */
+    @Test
+    public void actionCheckWithPathParam() throws IOException {
+        String code = action(
+                "checkFollow: { doc: \"x\", operation: follows/check, type: boolean, returns: \"x\", "
+                        + "params: { \"String login\": \"the login\" } }",
+                "GHBoxReference");
+        assertThat(code, containsString("public boolean checkFollow(String login) {"));
+        assertThat(code, containsString("return new GHEndpoint(root(), \"/follows\").child(login).exists();"));
+        checkActionFails(
+                "checkFollow: { doc: \"x\", operation: boxes/is-marked, type: boolean, returns: \"x\", "
+                        + "params: { \"String id\": \"the id\" } }",
+                "boxes/is-marked has path /boxes/{id}/mark");
     }
 
     /** Some actions have an address of their own, and some only ask for a status. */

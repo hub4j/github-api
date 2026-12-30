@@ -1535,6 +1535,28 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Tests reading default commit titles and messages that are missing or not known to this library.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testCommitTitlesAndMessagesMissingOrUnknown() throws Exception {
+        GHRepository missing = GitHub.getMappingObjectReader().forType(GHRepository.class).readValue("{}");
+        checkCommitTitlesAndMessages(missing, null, null, null, null);
+
+        GHRepository unknown = GitHub.getMappingObjectReader()
+                .forType(GHRepository.class)
+                .readValue("{\"squash_merge_commit_title\":\"NEW\",\"squash_merge_commit_message\":\"NEW\","
+                        + "\"merge_commit_title\":\"NEW\",\"merge_commit_message\":\"NEW\"}");
+        checkCommitTitlesAndMessages(unknown,
+                GHRepository.SquashMergeCommitTitle.UNKNOWN,
+                GHRepository.SquashMergeCommitMessage.UNKNOWN,
+                GHRepository.MergeCommitTitle.UNKNOWN,
+                GHRepository.MergeCommitMessage.UNKNOWN);
+    }
+
+    /**
      * Updating string content on a branch delegates to the byte[] variant.
      *
      * @throws Exception
@@ -1564,6 +1586,36 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
         GHRepositoryVariable variable = repository.getVariable("mynewvariable");
         assertThat(variable.getName(), is("MYNEWVARIABLE"));
         assertThat(variable.getValue(), is("mynewvalue"));
+    }
+
+    /**
+     * Tests that the default commit titles and messages are sent when creating a repository.
+     *
+     * The WireMock files for this test were written by hand, not recorded. The stub only matches a request body with
+     * the exact expected values.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testCreateRepositoryCommitTitlesAndMessages() throws Exception {
+        String repoName = "test-repo-commit-titles-and-messages";
+        cleanupRepository(GITHUB_API_TEST_ORG + '/' + repoName);
+
+        GHRepository repository = gitHub.getOrganization(GITHUB_API_TEST_ORG)
+                .createRepository(repoName)
+                .squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle.PR_TITLE)
+                .squashMergeCommitMessage(GHRepository.SquashMergeCommitMessage.PR_BODY)
+                .mergeCommitTitle(GHRepository.MergeCommitTitle.PR_TITLE)
+                .mergeCommitMessage(GHRepository.MergeCommitMessage.BLANK)
+                .create();
+
+        assertThat(repository.getName(), equalTo(repoName));
+        checkCommitTitlesAndMessages(repository,
+                GHRepository.SquashMergeCommitTitle.PR_TITLE,
+                GHRepository.SquashMergeCommitMessage.PR_BODY,
+                GHRepository.MergeCommitTitle.PR_TITLE,
+                GHRepository.MergeCommitMessage.BLANK);
     }
 
     /**
@@ -1625,6 +1677,12 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
             try {
                 assertThat(repository.getVisibility(), is(visibility));
                 assertThat(myself.getRepository(repoName).getVisibility(), is(visibility));
+                // This test uses recorded data, so it also checks the values GitHub returns for a new repository
+                checkCommitTitlesAndMessages(repository,
+                        GHRepository.SquashMergeCommitTitle.COMMIT_OR_PR_TITLE,
+                        GHRepository.SquashMergeCommitMessage.COMMIT_MESSAGES,
+                        GHRepository.MergeCommitTitle.MERGE_MESSAGE,
+                        GHRepository.MergeCommitMessage.PR_TITLE);
             } finally {
                 repository.delete();
             }
@@ -2086,6 +2144,73 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Tests that every default commit title and message value is sent exactly as GitHub expects it.
+     *
+     * The WireMock files for this test were written by hand, not recorded. Each stub only matches a request body with
+     * the exact expected values.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testUpdateRepositoryCommitTitlesAndMessages() throws Exception {
+        GHRepository repo = getTempRepository();
+        checkCommitTitlesAndMessages(repo,
+                GHRepository.SquashMergeCommitTitle.COMMIT_OR_PR_TITLE,
+                GHRepository.SquashMergeCommitMessage.COMMIT_MESSAGES,
+                GHRepository.MergeCommitTitle.MERGE_MESSAGE,
+                GHRepository.MergeCommitMessage.PR_TITLE);
+
+        GHRepository updated = repo.update()
+                .squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle.PR_TITLE)
+                .squashMergeCommitMessage(GHRepository.SquashMergeCommitMessage.PR_BODY)
+                .mergeCommitTitle(GHRepository.MergeCommitTitle.PR_TITLE)
+                .mergeCommitMessage(GHRepository.MergeCommitMessage.PR_BODY)
+                .done();
+        assertThat(updated.getFullName(), equalTo(repo.getFullName()));
+        checkCommitTitlesAndMessages(updated,
+                GHRepository.SquashMergeCommitTitle.PR_TITLE,
+                GHRepository.SquashMergeCommitMessage.PR_BODY,
+                GHRepository.MergeCommitTitle.PR_TITLE,
+                GHRepository.MergeCommitMessage.PR_BODY);
+
+        updated = repo.update()
+                .squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle.PR_TITLE)
+                .squashMergeCommitMessage(GHRepository.SquashMergeCommitMessage.BLANK)
+                .mergeCommitTitle(GHRepository.MergeCommitTitle.PR_TITLE)
+                .mergeCommitMessage(GHRepository.MergeCommitMessage.BLANK)
+                .done();
+        assertThat(updated.getFullName(), equalTo(repo.getFullName()));
+        checkCommitTitlesAndMessages(updated,
+                GHRepository.SquashMergeCommitTitle.PR_TITLE,
+                GHRepository.SquashMergeCommitMessage.BLANK,
+                GHRepository.MergeCommitTitle.PR_TITLE,
+                GHRepository.MergeCommitMessage.BLANK);
+
+        updated = repo.update()
+                .squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle.COMMIT_OR_PR_TITLE)
+                .squashMergeCommitMessage(GHRepository.SquashMergeCommitMessage.COMMIT_MESSAGES)
+                .mergeCommitTitle(GHRepository.MergeCommitTitle.MERGE_MESSAGE)
+                .mergeCommitMessage(GHRepository.MergeCommitMessage.PR_TITLE)
+                .done();
+        assertThat(updated.getFullName(), equalTo(repo.getFullName()));
+        checkCommitTitlesAndMessages(updated,
+                GHRepository.SquashMergeCommitTitle.COMMIT_OR_PR_TITLE,
+                GHRepository.SquashMergeCommitMessage.COMMIT_MESSAGES,
+                GHRepository.MergeCommitTitle.MERGE_MESSAGE,
+                GHRepository.MergeCommitMessage.PR_TITLE);
+
+        // set() sends a single property right away
+        updated = repo.set().squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle.PR_TITLE);
+        assertThat(updated.getFullName(), equalTo(repo.getFullName()));
+        checkCommitTitlesAndMessages(updated,
+                GHRepository.SquashMergeCommitTitle.PR_TITLE,
+                GHRepository.SquashMergeCommitMessage.COMMIT_MESSAGES,
+                GHRepository.MergeCommitTitle.MERGE_MESSAGE,
+                GHRepository.MergeCommitMessage.PR_TITLE);
+    }
+
+    /**
      * Test zipball.
      *
      * @throws IOException
@@ -2109,6 +2234,17 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
         GHRepository repo = getRepository();
         GHUser collaborator = repo.listCollaborators().toList().get(0);
         assertThat(repo.isCollaborator(collaborator), is(true));
+    }
+
+    private void checkCommitTitlesAndMessages(GHRepository repository,
+            GHRepository.SquashMergeCommitTitle squashTitle,
+            GHRepository.SquashMergeCommitMessage squashMessage,
+            GHRepository.MergeCommitTitle mergeTitle,
+            GHRepository.MergeCommitMessage mergeMessage) {
+        assertThat(repository.getSquashMergeCommitTitle(), equalTo(squashTitle));
+        assertThat(repository.getSquashMergeCommitMessage(), equalTo(squashMessage));
+        assertThat(repository.getMergeCommitTitle(), equalTo(mergeTitle));
+        assertThat(repository.getMergeCommitMessage(), equalTo(mergeMessage));
     }
 
     private GHRepository getRepository(GitHub gitHub) throws IOException {

@@ -1,0 +1,30 @@
+{
+  "id": "3ef3e449-fbb9-4b04-8aa6-77a466f11e4e",
+  "name": "repos_hub4j-test-org_temp-testupdaterepositorycommittitlesandmessages",
+  "request": {
+    "url": "/repos/hub4j-test-org/temp-testUpdateRepositoryCommitTitlesAndMessages",
+    "method": "PATCH",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/vnd.github+json"
+      }
+    },
+    "bodyPatterns": [
+      {
+        "equalToJson": "{\"name\":\"temp-testUpdateRepositoryCommitTitlesAndMessages\",\"squash_merge_commit_title\":\"PR_TITLE\"}",
+        "ignoreArrayOrder": true,
+        "ignoreExtraElements": false
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "bodyFileName": "6-r_h_temp-testupdaterepositorycommittitlesandmessages.json",
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  "uuid": "3ef3e449-fbb9-4b04-8aa6-77a466f11e4e",
+  "persistent": true,
+  "insertionIndex": 6
+}

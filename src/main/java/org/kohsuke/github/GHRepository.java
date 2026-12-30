@@ -142,6 +142,55 @@ public class GHRepository extends GHObject {
     }
 
     /**
+     * The default message for merge commits.
+     */
+    public enum MergeCommitMessage {
+
+        /** Leave the message blank. */
+        BLANK,
+
+        /** Use the pull request's body. */
+        PR_BODY,
+
+        /** Use the pull request's title. */
+        PR_TITLE,
+
+        /**
+         * Placeholder for unexpected data values.
+         *
+         * This avoids throwing exceptions during data binding or reading when the list of allowed values returned from
+         * GitHub is expanded.
+         *
+         * Do not pass this value to any methods. If this value is returned during a request, check the log output and
+         * report an issue for the missing value.
+         */
+        UNKNOWN
+    }
+
+    /**
+     * The default title for merge commits.
+     */
+    public enum MergeCommitTitle {
+
+        /** Use the classic merge title, for example "Merge pull request #123 from branch-name". */
+        MERGE_MESSAGE,
+
+        /** Use the pull request's title. */
+        PR_TITLE,
+
+        /**
+         * Placeholder for unexpected data values.
+         *
+         * This avoids throwing exceptions during data binding or reading when the list of allowed values returned from
+         * GitHub is expanded.
+         *
+         * Do not pass this value to any methods. If this value is returned during a request, check the log output and
+         * report an issue for the missing value.
+         */
+        UNKNOWN
+    }
+
+    /**
      * A {@link GHRepositoryBuilder} that allows multiple properties to be updated per request.
      *
      * Consumer must call {@link #done()} to commit changes.
@@ -163,6 +212,55 @@ public class GHRepository extends GHObject {
 
             requester.method("PATCH").withUrlPath(repository.getApiTailUrl(""));
         }
+    }
+
+    /**
+     * The default message for squash merge commits.
+     */
+    public enum SquashMergeCommitMessage {
+
+        /** Leave the message blank. */
+        BLANK,
+
+        /** Use the messages of the branch's commits. */
+        COMMIT_MESSAGES,
+
+        /** Use the pull request's body. */
+        PR_BODY,
+
+        /**
+         * Placeholder for unexpected data values.
+         *
+         * This avoids throwing exceptions during data binding or reading when the list of allowed values returned from
+         * GitHub is expanded.
+         *
+         * Do not pass this value to any methods. If this value is returned during a request, check the log output and
+         * report an issue for the missing value.
+         */
+        UNKNOWN
+    }
+
+    /**
+     * The default title for squash merge commits.
+     */
+    public enum SquashMergeCommitTitle {
+
+        /** Use the commit's title if there is only one commit, otherwise the pull request's title. */
+        COMMIT_OR_PR_TITLE,
+
+        /** Use the pull request's title. */
+        PR_TITLE,
+
+        /**
+         * Placeholder for unexpected data values.
+         *
+         * This avoids throwing exceptions during data binding or reading when the list of allowed values returned from
+         * GitHub is expanded.
+         *
+         * Do not pass this value to any methods. If this value is returned during a request, check the log output and
+         * report an issue for the missing value.
+         */
+        UNKNOWN
     }
 
     /**
@@ -302,12 +400,16 @@ public class GHRepository extends GHObject {
      */
     private GHLicense license;
 
+    private String mergeCommitMessage, mergeCommitTitle;
+
     private Map<Integer, GHMilestone> milestones = Collections.synchronizedMap(new WeakHashMap<>());
 
     // Returned with a repository's full details, but not in lists. Null until the details have been loaded.
     private Integer networkCount;
 
     private String nodeId, description, homepage, name, fullName;
+
+    private String squashMergeCommitMessage, squashMergeCommitTitle;
 
     private GHUser owner; // not fully populated. beware.
 
@@ -1709,6 +1811,25 @@ public class GHRepository extends GHObject {
     }
 
     /**
+     * Gets the default message for merge commits.
+     *
+     * @return the default message, or null if GitHub did not include it in the response
+     */
+    public MergeCommitMessage getMergeCommitMessage() {
+        return EnumUtils
+                .getNullableEnumOrDefault(MergeCommitMessage.class, mergeCommitMessage, MergeCommitMessage.UNKNOWN);
+    }
+
+    /**
+     * Gets the default title for merge commits.
+     *
+     * @return the default title, or null if GitHub did not include it in the response
+     */
+    public MergeCommitTitle getMergeCommitTitle() {
+        return EnumUtils.getNullableEnumOrDefault(MergeCommitTitle.class, mergeCommitTitle, MergeCommitTitle.UNKNOWN);
+    }
+
+    /**
      * Gets milestone.
      *
      * @param number
@@ -2025,6 +2146,28 @@ public class GHRepository extends GHObject {
         }
 
         return source;
+    }
+
+    /**
+     * Gets the default message for squash merge commits.
+     *
+     * @return the default message, or null if GitHub did not include it in the response
+     */
+    public SquashMergeCommitMessage getSquashMergeCommitMessage() {
+        return EnumUtils.getNullableEnumOrDefault(SquashMergeCommitMessage.class,
+                squashMergeCommitMessage,
+                SquashMergeCommitMessage.UNKNOWN);
+    }
+
+    /**
+     * Gets the default title for squash merge commits.
+     *
+     * @return the default title, or null if GitHub did not include it in the response
+     */
+    public SquashMergeCommitTitle getSquashMergeCommitTitle() {
+        return EnumUtils.getNullableEnumOrDefault(SquashMergeCommitTitle.class,
+                squashMergeCommitTitle,
+                SquashMergeCommitTitle.UNKNOWN);
     }
 
     /**

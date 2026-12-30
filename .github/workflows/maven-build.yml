@@ -187,5 +187,6 @@ jobs:
       with:
         java-version: 11
         distribution: 'temurin'
+    # JUnit 6 needs Java 17, so this job runs the tests with JUnit 5
     - name: Maven Test (no build) Java 11
-      run: mvn -B surefire:test -DfailIfNoTests -Dsurefire.excludesFile=src/test/resources/slow-or-flaky-tests.txt
+      run: mvn -B surefire:test -Djunit.version=5.13.4 -DfailIfNoTests -Dsurefire.excludesFile=src/test/resources/slow-or-flaky-tests.txt

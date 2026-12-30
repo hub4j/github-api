@@ -88,6 +88,16 @@ public class V2OrganizationsTest extends V2TestBase {
         assertThrows(GHNotFoundException.class, () -> gitHub.user("other").follow());
     }
 
+    /** The authenticated user checks whether they follow a login: 204 is true and 404 is false. */
+    @Test
+    public void followingCheck() {
+        answers.put("GET /user/following/octocat", "");
+        GHMyFollowingReference following = gitHub.myself().following();
+        assertThat(following.check("octocat"), is(true));
+        assertThat(following.check("other"), is(false));
+        assertThat(requests, sent("GET /user/following/octocat", "GET /user/following/other"));
+    }
+
     /** The invitation in the list has the verbs of its sender. The receiver answers at another address. */
     @Test
     public void invitationsToRepositories() {

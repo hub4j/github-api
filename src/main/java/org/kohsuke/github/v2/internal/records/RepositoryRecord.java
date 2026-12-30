@@ -6,8 +6,8 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped;
 /** Mirrors GitHub's {@code full-repository} schema. */
 public record RepositoryRecord(
     @JsonUnwrapped RepositorySummaryRecord summary,
-    RepositorySummaryRecord parent,
-    RepositorySummaryRecord source,
+    RepositoryRecord parent,
+    RepositoryRecord source,
     Integer subscribersCount,
     Integer networkCount,
     Boolean allowAutoMerge,
@@ -21,5 +21,5 @@ public record RepositoryRecord(
     String mergeCommitTitle,
     String squashMergeCommitMessage,
     String squashMergeCommitTitle,
-    RepositorySummaryRecord templateRepository) {
+    RepositoryRecord templateRepository) {
 }

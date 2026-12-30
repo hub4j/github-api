@@ -71,8 +71,8 @@ public class GHRepository extends GHRepositorySummary {
      * @return the parent, or null if this is not a fork
      */
     @CheckForNull
-    public GHRepositorySummary getParent() {
-        return get(data.parent(), value -> new GHRepositorySummary(root(), value));
+    public GHRepository getParent() {
+        return get(data.parent(), value -> new GHRepository(root(), value));
     }
 
     /**
@@ -81,8 +81,8 @@ public class GHRepository extends GHRepositorySummary {
      * @return the source, or null if this is not a fork
      */
     @CheckForNull
-    public GHRepositorySummary getSource() {
-        return get(data.source(), value -> new GHRepositorySummary(root(), value));
+    public GHRepository getSource() {
+        return get(data.source(), value -> new GHRepository(root(), value));
     }
 
     /**
@@ -125,8 +125,8 @@ public class GHRepository extends GHRepositorySummary {
      * @return the template, or null if there is none
      */
     @CheckForNull
-    public GHRepositorySummary getTemplateRepository() {
-        return get(data.templateRepository(), value -> new GHRepositorySummary(root(), value));
+    public GHRepository getTemplateRepository() {
+        return get(data.templateRepository(), value -> new GHRepository(root(), value));
     }
 
     /**

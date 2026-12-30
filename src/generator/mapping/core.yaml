@@ -418,8 +418,8 @@ types:
     record: RepositoryRecord
     summary: GHRepositorySummary
     fields:
-      parent: { doc: "Gets the repository that this fork comes from.", returns: "the parent", nullWhen: "this is not a fork" }
-      source: { doc: "Gets the first repository in the chain of forks.", returns: "the source", nullWhen: "this is not a fork" }
+      parent: { doc: "Gets the repository that this fork comes from.", returns: "the parent", nullWhen: "this is not a fork", type: "GHRepository" }
+      source: { doc: "Gets the first repository in the chain of forks.", returns: "the source", nullWhen: "this is not a fork", type: "GHRepository" }
       subscribers_count: { doc: "Gets the number of users who watch the repository.", returns: "the count" }
       network_count: { doc: "Gets the number of repositories in the network of forks.", returns: "the count" }
       allow_auto_merge: { doc: "Tells whether pull requests can use auto-merge.", returns: "true if pull requests can use auto-merge", nullWhen: "the credentials do not allow pushing" }
@@ -433,7 +433,7 @@ types:
       merge_commit_title: { doc: "Gets what GitHub proposes as the title of merge commits.", returns: "the setting", enum: "GHMergeCommitTitle", nullWhen: "the credentials do not allow pushing" }
       squash_merge_commit_message: { doc: "Gets what GitHub proposes as the text of squashed commits.", returns: "the setting", enum: "GHSquashMergeCommitMessage", nullWhen: "the credentials do not allow pushing" }
       squash_merge_commit_title: { doc: "Gets what GitHub proposes as the title of squashed commits.", returns: "the setting", enum: "GHSquashMergeCommitTitle", nullWhen: "the credentials do not allow pushing" }
-      template_repository: { doc: "Gets the template that this repository comes from.", returns: "the template", nullWhen: "there is none", type: "GHRepositorySummary" }
+      template_repository: { doc: "Gets the template that this repository comes from.", returns: "the template", nullWhen: "there is none", type: "GHRepository" }
   GHLabel:
     doc: "A label. Lists return every field, so labels have no summary type."
     schemas: ["label"]

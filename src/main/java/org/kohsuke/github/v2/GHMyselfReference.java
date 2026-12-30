@@ -23,12 +23,12 @@ public class GHMyselfReference extends GHReference {
     }
 
     /**
-     * Gets the users whom you follow, and asks about one of them. Sends no request.
+     * Gets the users whom you follow. Sends no request.
      *
-     * @return the reference
+     * @return the users
      */
-    public GHMyFollowingReference following() {
-        return new GHMyFollowingReference(root(), endpoint().child("following"));
+    public GHMyFollowing following() {
+        return new GHMyFollowing(endpoint().child("following"));
     }
 
     /**

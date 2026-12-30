@@ -377,15 +377,7 @@ references:
       repositoryInvitation: { to: GHMyRepositoryInvitationReference, doc: "Gets one invitation to a repository, to accept or decline it.", key: "long id", value: "the id: see {@link GHRepositoryInvitation#getId()}" }
       repositoryInvitations: { to: GHMyRepositoryInvitations, doc: "Gets the invitations to repositories that wait for an answer." }
       teams: { to: GHMyTeams, doc: "Gets the teams of all organizations of the user." }
-      following: { to: GHMyFollowingReference, doc: "Gets the users whom you follow, and asks about one of them." }
-  GHMyFollowingReference:
-    doc: "The users whom the authenticated user follows. Getting this object sends no request."
-    noun: following
-    path: "/user/following"
-    actions:
-      check: { doc: "Asks whether you follow the user with this login.", operation: users/check-person-is-followed-by-authenticated, type: boolean, params: { "String username": "the login of the user" }, returns: "true if you do, false if you do not or the credentials do not allow access" }
-      add: { doc: "Follows the user with this login.", operation: users/follow, params: { "String username": "the login of the user" }, endpoint: "endpoint().child(username)" }
-      remove: { doc: "Stops following the user with this login.", operation: users/unfollow, params: { "String username": "the login of the user" }, endpoint: "endpoint().child(username)" }
+      following: { to: GHMyFollowing, doc: "Gets the users whom you follow." }
   GHKeyReference:
     doc: "The address of a public SSH key of the authenticated user."
     noun: key
@@ -490,6 +482,15 @@ collections:
     noun: users
     item: GHUserSummary
     list: { operation: users/list-following-for-user, total: true }
+  GHMyFollowing:
+    doc: "The users whom the authenticated user follows."
+    noun: users
+    item: GHUserSummary
+    list: { operation: users/list-followed-by-authenticated-user, total: true }
+    create: { verb: add, operation: users/follow, noun: a user, key: login, keyDoc: "the login of the user", doc: "Follows a user." }
+    remove: { operation: users/unfollow, param: login, value: "the login of the user", doc: "Stops following a user." }
+    actions:
+      check: { doc: "Asks whether you follow a user.", operation: users/check-person-is-followed-by-authenticated, type: boolean, params: { "String username as login": "the login of the user" }, returns: "true if you do, false if you do not or the credentials do not allow access", endpoint: "endpoint.child(login)" }
   GHUserKeys:
     doc: "The public SSH keys of one user."
     noun: keys

@@ -282,6 +282,7 @@ org.kohsuke.github.v2.GHMilestoneQuery$State
 org.kohsuke.github.v2.GHMilestoneState
 org.kohsuke.github.v2.GHMilestoneUpdateOptions
 org.kohsuke.github.v2.GHMilestones
+org.kohsuke.github.v2.GHMyFollowing
 org.kohsuke.github.v2.GHMyGists
 org.kohsuke.github.v2.GHMyInstallations
 org.kohsuke.github.v2.GHMyKeys

@@ -23486,6 +23486,16 @@
       "values" : { },
       "paging" : "page"
     },
+    "users/list-followed-by-authenticated-user" : {
+      "method" : "get",
+      "path" : "/user/following",
+      "documentation" : "https://docs.github.com/rest/users/followers#list-the-people-the-authenticated-user-follows",
+      "list" : true,
+      "schemas" : [ "simple-user" ],
+      "required" : [ ],
+      "values" : { },
+      "paging" : "page"
+    },
     "users/list-followers-for-user" : {
       "method" : "get",
       "path" : "/users/{username}/followers",

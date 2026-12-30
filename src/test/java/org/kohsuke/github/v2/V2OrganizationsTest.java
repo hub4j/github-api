@@ -62,40 +62,48 @@ public class V2OrganizationsTest extends V2TestBase {
         assertThat(emails.get(0).equals(gitHub.myself().emails().items().toList().get(0)), is(false));
     }
 
-    /** The authenticated user follows someone, and asks who follows whom. */
+    /** Anyone can ask who follows a user, and whom the user follows. */
     @Test
     public void followers() {
-        answers.put("PUT /user/following/octocat", "");
-        answers.put("GET /user/following/octocat", "");
-        answers.put("DELETE /user/following/octocat", "");
         answers.put("GET /users/octocat/followers", "[{" + USER + "}]");
         answers.put("GET /users/octocat/following", "[]");
-        GHMyFollowingReference following = gitHub.myself().following();
-        following.add("octocat");
-        assertThat(following.check("octocat"), is(true));
-        following.remove("octocat");
-        assertThat(following.check("other"), is(false));
         assertThat(gitHub.user("octocat").followers().items().toList(),
                 contains(isAddressEqualTo(gitHub.user("octocat"))));
         assertThat(gitHub.user("octocat").following().items().toList(), empty());
-        assertThat(requests,
-                sent("PUT /user/following/octocat {}",
-                        "GET /user/following/octocat",
-                        "DELETE /user/following/octocat",
-                        "GET /user/following/other",
-                        "GET /users/octocat/followers",
-                        "GET /users/octocat/following"));
-        assertThrows(GHNotFoundException.class, () -> following.add("other"));
+        assertThat(requests, sent("GET /users/octocat/followers", "GET /users/octocat/following"));
     }
 
-    /** The authenticated user checks whether they follow a login: 204 is true and 404 is false. */
+    /**
+     * The authenticated user lists whom they follow, and changes it. The login is in the address and not in the body.
+     */
     @Test
-    public void followingCheck() {
+    public void following() {
+        answers.put("GET /user/following", "[{" + USER + "}]");
+        answers.put("PUT /user/following/octocat", "");
         answers.put("GET /user/following/octocat", "");
-        GHMyFollowingReference following = gitHub.myself().following();
+        answers.put("DELETE /user/following/octocat", "");
+        statuses.put("GET /user/following/refused", 403);
+        statuses.put("PUT /user/following/refused", 422);
+        statuses.put("DELETE /user/following/refused", 403);
+        GHMyFollowing following = gitHub.myself().following();
+        assertThat(requests, empty());
+
+        assertThat(following.items().toList(), contains(isAddressEqualTo(gitHub.user("octocat"))));
+        following.add("octocat");
         assertThat(following.check("octocat"), is(true));
-        assertThat(following.check("other"), is(false));
-        assertThat(requests, sent("GET /user/following/octocat", "GET /user/following/other"));
+        assertThat(following.check("missing"), is(false));
+        following.remove("octocat");
+        assertThat(requests,
+                sent("GET /user/following",
+                        "PUT /user/following/octocat {}",
+                        "GET /user/following/octocat",
+                        "GET /user/following/missing",
+                        "DELETE /user/following/octocat"));
+
+        assertThat(assertThrows(HttpException.class, () -> following.check("refused")).getStatusCode(), is(403));
+        assertThat(assertThrows(HttpException.class, () -> following.add("refused")).getStatusCode(), is(422));
+        assertThat(assertThrows(HttpException.class, () -> following.remove("refused")).getStatusCode(), is(403));
+        assertThrows(GHNotFoundException.class, () -> following.add("missing"));
     }
 
     /** The invitation in the list has the verbs of its sender. The receiver answers at another address. */

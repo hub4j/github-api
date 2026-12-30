@@ -420,37 +420,6 @@ final class VerbGenerator {
                                 spec.to() + " needs a noun")));
     }
 
-    /**
-     * Generates a status check whose params are the last segments of its path, such as the login in a path of its own.
-     * They go in the address of a reference, so the reference needs no other address for them.
-     */
-    private void addPathCheck(String action, Mapping.Action spec) {
-        if (mapping.collections().containsKey(name)) {
-            throw problem(action + " is a check with params, so it needs a reference and not a collection");
-        }
-        OpenApi.Operation operation = operation(spec.operation(), "get", null, null, false);
-        List<Param> params = params(spec.params());
-        String segments = params.stream().map(p -> "/{" + p.json() + "}").collect(Collectors.joining());
-        String path = operation.path();
-        if (!path.endsWith(segments) || path.substring(0, path.length() - segments.length()).contains("{")) {
-            throw problem(spec.operation() + " has path " + path + ", so " + action
-                    + " needs its params as the last segments of the path");
-        }
-        checkAnswer(action, spec, operation);
-        checkRequired(spec.operation(), names(params));
-        String base = path.substring(0, path.length() - segments.length());
-        verb(action,
-                params,
-                null,
-                false,
-                answer(spec.type(), false, false),
-                "new GHEndpoint(root(), \"" + base + "\")"
-                        + call("child", params.stream().map(Param::java).toArray(String[]::new)) + ".exists()",
-                spec.doc() + ONE_REQUEST,
-                returns(spec.returns(), null),
-                see(spec.operation()));
-    }
-
     /** Generates an action that GitHub answers with status 202 until it has the result. */
     private void addPending(String action, Mapping.Action spec, String path) {
         OpenApi.Operation operation = openApi.operation(spec.operation());
@@ -540,10 +509,6 @@ final class VerbGenerator {
 
     /** Generates an action that sends one request to its own operation. */
     private void addRequest(String action, Mapping.Action spec, String path) {
-        if ("boolean".equals(spec.type()) && !spec.params().isEmpty()) {
-            addPathCheck(action, spec);
-            return;
-        }
         OpenApi.Operation operation = openApi.operation(spec.operation());
         boolean plain = PLAIN.contains(String.valueOf(spec.type()));
         operation(spec.operation(),
@@ -554,7 +519,9 @@ final class VerbGenerator {
         String target = spec.endpoint() == null ? self() + below(spec.operation(), path) : spec.endpoint();
         checkAnswer(action, spec, operation);
         List<Param> params = params(spec.params());
-        Set<String> sent = names(params);
+        // A parameter that is in the address of the operation is not in the body
+        List<Param> body = params.stream().filter(p -> !operation.path().contains("{" + p.json() + "}")).toList();
+        Set<String> sent = names(body);
         sent.addAll(spec.sends().keySet());
         sent.addAll(spec.nulls());
         sent.addAll(spec.defaults().keySet());
@@ -565,18 +532,12 @@ final class VerbGenerator {
                         "options",
                         spec.needsOptions() ? "the values" : "the optional values");
         String method = requestMethod(operation, spec.type());
-        // A parameter that is in the address of the operation is not in the body
-        List<Param> body = params.stream().filter(p -> !operation.path().contains("{" + p.json() + "}")).toList();
-        Set<String> bodySent = names(body);
-        bodySent.addAll(spec.sends().keySet());
-        bodySent.addAll(spec.nulls());
-        bodySent.addAll(spec.defaults().keySet());
         String values = values(spec.options(),
                 "options",
                 puts(body, spec.operation()) + sends(spec.sends()) + nulls(spec.nulls()) + defaults(spec.defaults()));
-        if (bodySent.isEmpty() && options != null) {
+        if (sent.isEmpty() && options != null) {
             values = fill(spec.options(), "options");
-        } else if (bodySent.isEmpty() && Set.of("exists", "delete").contains(method)) {
+        } else if (sent.isEmpty() && Set.of("exists", "delete").contains(method)) {
             values = "";
         }
         Answer answer = answer(spec.type(), operation.list(), spec.emptyWhen() != null);

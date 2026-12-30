@@ -44,8 +44,8 @@ public class GHPullRequestBranch {
      * @return the repository, or null if someone deleted the fork
      */
     @CheckForNull
-    public GHRepository getRepository() {
-        return GHReference.get(data.repo(), value -> new GHRepository(root, value));
+    public GHRepositorySummary getRepository() {
+        return GHReference.get(data.repo(), value -> new GHRepositorySummary(root, value));
     }
 
     /**

@@ -17,6 +17,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -41,6 +43,7 @@ public class V2ApiTest extends V2TestBase {
         String since,
         GHRepositorySummary repository) {
     }
+
     private static final String ISSUE = "{'id':50,'number':5,'url':'" + API
             + "/repos/o/r/issues/5','html_url':'https://github.com/o/r/issues/5','state':'open','title':'Broken',"
             + "'user':null,'labels':[" + LABEL + "],'assignees':[" + BOT + "],'comments':2,"
@@ -51,7 +54,6 @@ public class V2ApiTest extends V2TestBase {
             + "'head':{'ref':'fix','sha':'abc','label':'fork:fix','repo':null},"
             + "'base':{'ref':'main','sha':'def','label':'o:main','repo':{" + REPO + "}},"
             + "'created_at':'2026-01-02T03:04:05Z'";
-
     private static final String COMMIT = "'sha':'abc','url':'" + API
             + "/repos/o/r/commits/abc','html_url':'https://github.com/o/r/commit/abc','author':null," + "'committer':"
             + BOT + ",'parents':[{'sha':'p1'},{'sha':'p2'}],'commit':{'message':'Fix it',"
@@ -72,6 +74,7 @@ public class V2ApiTest extends V2TestBase {
     private static final String RELEASE = "{'id':5,'tag_name':'v1/a','url':'" + API
             + "/repos/o/r/releases/5','assets':[{'id':7,'name':'app.jar','url':'" + API
             + "/repos/o/r/releases/assets/7'}]}";
+
     private static final String PROTECTION_PATH = "/repos/o/r/branches/release/v2.x/protection";
     private static final String PROTECTION = "{'url':'" + API + PROTECTION_PATH + "','required_status_checks':{'url':'"
             + API + PROTECTION_PATH + "/required_status_checks','strict':true,'contexts':['old'],"
@@ -82,10 +85,14 @@ public class V2ApiTest extends V2TestBase {
             + "],'teams':[{'slug':'core'}],'apps':[]}},'restrictions':{'users':[],'teams':[{'slug':'core'}],"
             + "'apps':[{'slug':'ci'}]},'enforce_admins':{'enabled':true},'allow_deletions':{'enabled':false},"
             + "'required_signatures':{'enabled':true}}";
-
     private static String payload(String name) throws IOException {
         return IOUtils.resourceToString("/org/kohsuke/github/GHEventPayloadTest/" + name + ".json",
                 StandardCharsets.UTF_8);
+    }
+
+    /** A response that the tests of 1.x recorded. The quotes are escaped, because an answer uses them for JSON. */
+    private static String recorded(String file) throws IOException {
+        return Files.readString(Path.of("src/test/resources/org/kohsuke/github", file)).replace("'", "\\u0027");
     }
 
     private static String run(int attempt) {
@@ -906,6 +913,7 @@ public class V2ApiTest extends V2TestBase {
         assertThat(labels.toList(), hasSize(2));
         assertThat(requests, hasSize(3));
     }
+
     /** The parts have an update of their own, which keeps what the caller leaves out. */
     @Test
     public void partsOfProtection() {
@@ -960,7 +968,6 @@ public class V2ApiTest extends V2TestBase {
         online.getComment().delete();
         assertThat(requests, sent("PATCH" + address + " {\"body\":\"b\"}", "DELETE" + address));
     }
-
     /** The example is from GitHub's documentation. */
     @Test
     public void payloadSignature() {
@@ -1287,6 +1294,30 @@ public class V2ApiTest extends V2TestBase {
                         "PATCH /repos/o/r {\"name\":\"n\",\"description\":null,\"archived\":true,"
                                 + "\"default_branch\":\"dev\",\"private\":true}",
                         "DELETE /repos/o/r"));
+    }
+
+    /**
+     * GitHub sends no {@code parent} and no {@code subscribers_count} for the repository of a branch or the parent of a
+     * fork. As a full repository, the fork would say through {@code getParent()} that it is no fork.
+     *
+     * @throws IOException
+     *             if a recording is missing
+     */
+    @Test
+    public void repositoriesInsideAnotherObjectAreSummaries() throws IOException {
+        answers.put("GET /repos/o/r/pulls/486",
+                recorded("GHPullRequestTest/wiremock/markReadyForReview/__files/6-r_h_g_pulls_486.json"));
+        GHPullRequest pull = gitHub.repository("o/r").pullRequest(486).read();
+        assertThat(pull.getHead().getRepository().isFork(), is(true));
+        assertThat(pull.getHead().getRepository(), not(instanceOf(GHRepository.class)));
+        assertThat(pull.getBase().getRepository(), not(instanceOf(GHRepository.class)));
+
+        answers.put("GET /repos/o/fork",
+                recorded("GHContentIntegrationTest/wiremock/testGetRepository/__files/3-repositories_40763577.json"));
+        GHRepository fork = gitHub.repository("o/fork").read();
+        assertThat(fork.getParent().isFork(), is(true));
+        assertThat(fork.getParent(), not(instanceOf(GHRepository.class)));
+        assertThat(fork.getSource(), not(instanceOf(GHRepository.class)));
     }
 
     /**

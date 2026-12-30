@@ -72,8 +72,7 @@ The invitations in the list have the verbs of the sender, `update` and `delete`.
 | `github.getMyTeams()`, `github.getMyOrganizations()` | `github.myself().teams()`, `github.myself().organizations()` |
 | `github.getMyInvitations()` | `github.myself().repositoryInvitations()` |
 | `membership.activate()` | `github.myself().membership("o").accept()` |
-| `user.follow()`, `user.unfollow()` | `github.myself().following().add(login)`, `remove(login)` |
-| `user.checkFollowed()` | `github.myself().following().check(login)` |
+| `user.follow()`, `user.unfollow()` | `github.myself().following().add(login)`, `remove(login)`. New: `check(login)` and `items()` |
 | `user.listFollows()` | `user.following()` |
 | `user.getKeys()`, `myself.getPublicKeys()` | `user.keys()`, `github.myself().keys()` |
 | `myself.getEmails2()` | `github.myself().emails()` |

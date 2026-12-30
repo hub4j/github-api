@@ -556,6 +556,8 @@ move to the new API by itself.
 - **Helpers have no `public`.** They stay in the package of the API, because a move to an internal package would make them public.
 - **Tests guard this.** One fails if a public method shows a type from another package of this library. `GitHub.of` and `InputStreamFunction` are the
   exceptions. Another fails if a class becomes public and neither the mapping nor the list in the test names it.
+  A third compares `v2-engine-contract.txt` with the compiled classes. The file lists each member of a 1.x class that 2.x uses, and each
+  public or protected member of the engine.
 
 ## How the code fits together
 

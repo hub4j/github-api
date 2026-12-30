@@ -12,6 +12,17 @@ public class GHMyFollowingReference extends GHReference {
     }
 
     /**
+     * Follows the user with this login. Sends one request.
+     *
+     * @param username
+     *            the login of the user
+     * @see <a href="https://docs.github.com/rest/users/followers#follow-a-user">GitHub's documentation</a>
+     */
+    public void add(String username) {
+        endpoint().child(username).put(new RequestValues());
+    }
+
+    /**
      * Asks whether you follow the user with this login. Sends one request.
      *
      * @param username
@@ -23,5 +34,16 @@ public class GHMyFollowingReference extends GHReference {
      */
     public boolean check(String username) {
         return new GHEndpoint(root(), "/user/following").child(username).exists();
+    }
+
+    /**
+     * Stops following the user with this login. Sends one request.
+     *
+     * @param username
+     *            the login of the user
+     * @see <a href="https://docs.github.com/rest/users/followers#unfollow-a-user">GitHub's documentation</a>
+     */
+    public void remove(String username) {
+        endpoint().child(username).delete();
     }
 }

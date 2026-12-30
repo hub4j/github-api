@@ -544,11 +544,6 @@ final class GHEndpoint {
         }
     }
 
-    /** Gets the address where the user of the credentials follows this user. */
-    GHEndpoint followed() {
-        return new GHEndpoint(root, "/user/following").child(path.substring(path.lastIndexOf('/') + 1));
-    }
-
     /** Gets the object with the same number in another collection of the repository. */
     GHEndpoint inSameRepository(String collection) {
         return repository().child(collection, path.substring(path.lastIndexOf('/') + 1));

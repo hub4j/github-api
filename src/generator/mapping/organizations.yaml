@@ -366,10 +366,6 @@ references:
       following: { to: GHFollowing, doc: "Gets the users whom this user follows." }
       keys: { to: GHUserKeys, doc: "Gets the public SSH keys. Everyone can see them." }
       organizations: { to: GHUserOrganizations, doc: "Gets the organizations of the user that everyone can see." }
-    actions:
-      checkFollowed: { doc: "Asks whether you follow the user.", operation: users/check-person-is-followed-by-authenticated, type: boolean, returns: "true if you do, false if you do not or the credentials do not allow access", endpoint: "endpoint().followed()" }
-      follow: { doc: "Follows the user.", operation: users/follow, endpoint: "endpoint().followed()" }
-      unfollow: { doc: "Stops following the user.", operation: users/unfollow, endpoint: "endpoint().followed()" }
   GHMyselfReference:
     nouns:
       emails: { to: GHEmails, doc: "Gets the email addresses." }
@@ -388,6 +384,8 @@ references:
     path: "/user/following"
     actions:
       check: { doc: "Asks whether you follow the user with this login.", operation: users/check-person-is-followed-by-authenticated, type: boolean, params: { "String username": "the login of the user" }, returns: "true if you do, false if you do not or the credentials do not allow access" }
+      add: { doc: "Follows the user with this login.", operation: users/follow, params: { "String username": "the login of the user" }, endpoint: "endpoint().child(username)" }
+      remove: { doc: "Stops following the user with this login.", operation: users/unfollow, params: { "String username": "the login of the user" }, endpoint: "endpoint().child(username)" }
   GHKeyReference:
     doc: "The address of a public SSH key of the authenticated user."
     noun: key

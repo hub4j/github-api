@@ -131,7 +131,8 @@ public class VerbGeneratorTest {
                   "responses": {"201": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/box"}}}}}},
                 "delete": {"operationId": "keepers/remove", "responses": {"204": {}}}},
               "/follows/{login}": {
-                "get": {"operationId": "follows/check", "responses": {"204": {}}}},
+                "get": {"operationId": "follows/check", "responses": {"204": {}}},
+                "put": {"operationId": "follows/add", "responses": {"204": {}}}},
               "/repos/{owner}/{repo}/git/mark/{mark}": {
                 "get": {"operationId": "marks/get",
                   "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/box"}}}}}}},
@@ -402,6 +403,18 @@ public class VerbGeneratorTest {
                 containsString("public boolean checkMarked() { return endpoint().child(\"mark\").exists(); }"));
         checkActionFails("hide: { doc: \"x\", operation: boxes/hide, type: boolean, returns: \"x\" }",
                 "boxes/hide is put, not get");
+    }
+
+    /** A verb whose path parameter is in the address sends no body, so the parameter is not in the body. */
+    @Test
+    public void actionPathParamNotInBody() throws IOException {
+        String code = action(
+                "follow: { doc: \"x\", operation: follows/add, params: { \"String login\": \"the login\" }, "
+                        + "endpoint: \"endpoint().child(login)\" }",
+                "GHBoxReference");
+        assertThat(code,
+                containsString(
+                        "public void follow(String login) { endpoint().child(login).put(new RequestValues()); }"));
     }
 
     /** GitHub cannot read some objects at all, so the mapping gives the address. */

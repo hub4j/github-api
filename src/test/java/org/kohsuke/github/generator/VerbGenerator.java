@@ -562,12 +562,18 @@ final class VerbGenerator {
                         "options",
                         spec.needsOptions() ? "the values" : "the optional values");
         String method = requestMethod(operation, spec.type());
+        // A parameter that is in the address of the operation is not in the body
+        List<Param> body = params.stream().filter(p -> !operation.path().contains("{" + p.json() + "}")).toList();
+        Set<String> bodySent = names(body);
+        bodySent.addAll(spec.sends().keySet());
+        bodySent.addAll(spec.nulls());
+        bodySent.addAll(spec.defaults().keySet());
         String values = values(spec.options(),
                 "options",
-                puts(params, spec.operation()) + sends(spec.sends()) + nulls(spec.nulls()) + defaults(spec.defaults()));
-        if (sent.isEmpty() && options != null) {
+                puts(body, spec.operation()) + sends(spec.sends()) + nulls(spec.nulls()) + defaults(spec.defaults()));
+        if (bodySent.isEmpty() && options != null) {
             values = fill(spec.options(), "options");
-        } else if (sent.isEmpty() && Set.of("exists", "delete").contains(method)) {
+        } else if (bodySent.isEmpty() && Set.of("exists", "delete").contains(method)) {
             values = "";
         }
         Answer answer = answer(spec.type(), operation.list(), spec.emptyWhen() != null);

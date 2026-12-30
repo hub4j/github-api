@@ -70,11 +70,11 @@ public class V2OrganizationsTest extends V2TestBase {
         answers.put("DELETE /user/following/octocat", "");
         answers.put("GET /users/octocat/followers", "[{" + USER + "}]");
         answers.put("GET /users/octocat/following", "[]");
-        GHUserReference octocat = gitHub.user("octocat");
-        octocat.follow();
-        assertThat(octocat.checkFollowed(), is(true));
-        octocat.unfollow();
-        assertThat(gitHub.user("other").checkFollowed(), is(false));
+        GHMyFollowingReference following = gitHub.myself().following();
+        following.add("octocat");
+        assertThat(following.check("octocat"), is(true));
+        following.remove("octocat");
+        assertThat(following.check("other"), is(false));
         assertThat(gitHub.user("octocat").followers().items().toList(),
                 contains(isAddressEqualTo(gitHub.user("octocat"))));
         assertThat(gitHub.user("octocat").following().items().toList(), empty());
@@ -85,7 +85,7 @@ public class V2OrganizationsTest extends V2TestBase {
                         "GET /user/following/other",
                         "GET /users/octocat/followers",
                         "GET /users/octocat/following"));
-        assertThrows(GHNotFoundException.class, () -> gitHub.user("other").follow());
+        assertThrows(GHNotFoundException.class, () -> following.add("other"));
     }
 
     /** The authenticated user checks whether they follow a login: 204 is true and 404 is false. */

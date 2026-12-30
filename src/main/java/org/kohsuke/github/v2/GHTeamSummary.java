@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.TeamSummaryRecord;
 
 import java.net.URI;
@@ -84,15 +83,24 @@ public class GHTeamSummary extends GHTeamReference implements GHSnapshot {
     }
 
     /**
-     * Gets who gets a notification when someone mentions the team.
+     * Gets who gets a notification when someone mentions the team. It is {@code UNKNOWN} for a value that this version
+     * does not know, and {@link #getNotificationSettingString()} has the text.
      *
      * @return the setting, or null if GitHub did not send it
      */
     @CheckForNull
     public GHTeamNotificationSetting getNotificationSetting() {
-        return EnumUtils.getNullableEnumOrDefault(GHTeamNotificationSetting.class,
-                summary.notificationSetting(),
-                GHTeamNotificationSetting.UNKNOWN);
+        return EnumText.parse(summary.notificationSetting(), GHTeamNotificationSetting.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getNotificationSetting()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getNotificationSettingString() {
+        return summary.notificationSetting();
     }
 
     /**
@@ -117,13 +125,24 @@ public class GHTeamSummary extends GHTeamReference implements GHSnapshot {
     }
 
     /**
-     * Gets who can see the team.
+     * Gets who can see the team. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getPrivacyString()} has the text.
      *
      * @return the setting, or null if GitHub did not send it
      */
     @CheckForNull
     public GHTeamPrivacy getPrivacy() {
-        return EnumUtils.getNullableEnumOrDefault(GHTeamPrivacy.class, summary.privacy(), GHTeamPrivacy.UNKNOWN);
+        return EnumText.parse(summary.privacy(), GHTeamPrivacy.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getPrivacy()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getPrivacyString() {
+        return summary.privacy();
     }
 
     /**
@@ -137,13 +156,24 @@ public class GHTeamSummary extends GHTeamReference implements GHSnapshot {
     }
 
     /**
-     * Gets who owns the team.
+     * Gets who owns the team. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getTypeString()} has the text.
      *
      * @return the type, or null if GitHub did not send it
      */
     @CheckForNull
     public GHTeamType getType() {
-        return EnumUtils.getNullableEnumOrDefault(GHTeamType.class, summary.type(), GHTeamType.UNKNOWN);
+        return EnumText.parse(summary.type(), GHTeamType.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getType()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getTypeString() {
+        return summary.type();
     }
 
     @Override

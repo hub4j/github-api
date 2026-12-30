@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.CheckRunRecord;
 
 import java.net.URI;
@@ -76,14 +75,24 @@ public class GHCheckRun extends GHCheckRunReference implements GHSnapshot {
     }
 
     /**
-     * Gets how the run ended.
+     * Gets how the run ended. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getConclusionString()} has the text.
      *
      * @return the conclusion, or null if it has not ended
      */
     @CheckForNull
     public GHCheckRunConclusion getConclusion() {
-        return EnumUtils
-                .getNullableEnumOrDefault(GHCheckRunConclusion.class, data.conclusion(), GHCheckRunConclusion.UNKNOWN);
+        return EnumText.parse(data.conclusion(), GHCheckRunConclusion.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getConclusion()}.
+     *
+     * @return the text, or null if it has not ended
+     */
+    @CheckForNull
+    public String getConclusionString() {
+        return data.conclusion();
     }
 
     /**
@@ -218,13 +227,24 @@ public class GHCheckRun extends GHCheckRunReference implements GHSnapshot {
     }
 
     /**
-     * Gets how far the run got.
+     * Gets how far the run got. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getStatusString()} has the text.
      *
      * @return the status, or null if GitHub did not send it
      */
     @CheckForNull
     public GHRunStatus getStatus() {
-        return EnumUtils.getNullableEnumOrDefault(GHRunStatus.class, data.status(), GHRunStatus.UNKNOWN);
+        return EnumText.parse(data.status(), GHRunStatus.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getStatus()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getStatusString() {
+        return data.status();
     }
 
     @Override

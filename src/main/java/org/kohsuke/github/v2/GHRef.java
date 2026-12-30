@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.RefRecord;
 
 import javax.annotation.CheckForNull;
@@ -42,15 +41,24 @@ public class GHRef extends GHRefReference implements GHSnapshot {
     }
 
     /**
-     * Gets the type of the object that the reference points to.
+     * Gets the type of the object that the reference points to. It is {@code UNKNOWN} for a value that this version
+     * does not know, and {@link #getObjectTypeString()} has the text.
      *
      * @return the type, or null if GitHub did not send it
      */
     @CheckForNull
     public GHGitObjectType getObjectType() {
-        return EnumUtils.getNullableEnumOrDefault(GHGitObjectType.class,
-                get(data.object(), RefRecord.Target::type),
-                GHGitObjectType.UNKNOWN);
+        return EnumText.parse(get(data.object(), RefRecord.Target::type), GHGitObjectType.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getObjectType()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getObjectTypeString() {
+        return get(data.object(), RefRecord.Target::type);
     }
 
     /**

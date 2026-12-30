@@ -140,7 +140,14 @@ if (Boolean.TRUE.equals(summary.isDraft())) {
 `if (summary.isDraft())` also works, and throws a `NullPointerException` if the value is missing. GitHub always sends the
 fields of a normal read. Test data and old servers may not.
 
-An enum getter returns `UNKNOWN` for a value that is newer than the library.
+An enum getter returns `UNKNOWN` for a value that is newer than the library. The getter with `String` at the end returns the text that
+GitHub sent:
+
+```java
+if (issue.getState() == GHIssueState.UNKNOWN) {
+    System.out.println("New state: " + issue.getStateString());
+}
+```
 
 ## Changes
 

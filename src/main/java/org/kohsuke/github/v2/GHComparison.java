@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.ComparisonRecord;
 
 import java.net.URI;
@@ -137,13 +136,24 @@ public class GHComparison extends GHComparisonReference implements GHSnapshot {
     }
 
     /**
-     * Gets where the head is, seen from the base.
+     * Gets where the head is, seen from the base. It is {@code UNKNOWN} for a value that this version does not know,
+     * and {@link #getStatusString()} has the text.
      *
      * @return the status, or null if GitHub did not send it
      */
     @CheckForNull
     public GHComparisonStatus getStatus() {
-        return EnumUtils.getNullableEnumOrDefault(GHComparisonStatus.class, data.status(), GHComparisonStatus.UNKNOWN);
+        return EnumText.parse(data.status(), GHComparisonStatus.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getStatus()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getStatusString() {
+        return data.status();
     }
 
     @Override

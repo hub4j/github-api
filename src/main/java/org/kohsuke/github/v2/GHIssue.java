@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.IssueRecord;
 
 import java.net.URI;
@@ -47,16 +46,26 @@ public class GHIssue extends GHIssueReference implements GHIssueOrPullRequest {
     }
 
     /**
-     * Gets how the author relates to the repository.
+     * Gets how the author relates to the repository. It is {@code UNKNOWN} for a value that this version does not know,
+     * and {@link #getAuthorAssociationString()} has the text.
      *
      * @return the relation, or null if GitHub did not send it
      */
     @CheckForNull
     @Override
     public GHCommentAuthorAssociation getAuthorAssociation() {
-        return EnumUtils.getNullableEnumOrDefault(GHCommentAuthorAssociation.class,
-                data.authorAssociation(),
-                GHCommentAuthorAssociation.UNKNOWN);
+        return EnumText.parse(data.authorAssociation(), GHCommentAuthorAssociation.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getAuthorAssociation()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    @Override
+    public String getAuthorAssociationString() {
+        return data.authorAssociation();
     }
 
     /**
@@ -220,25 +229,47 @@ public class GHIssue extends GHIssueReference implements GHIssueOrPullRequest {
     }
 
     /**
-     * Gets the state.
+     * Gets the state. It is {@code UNKNOWN} for a value that this version does not know, and {@link #getStateString()}
+     * has the text.
      *
      * @return the state, or null if GitHub did not send it
      */
     @CheckForNull
     @Override
     public GHIssueState getState() {
-        return EnumUtils.getNullableEnumOrDefault(GHIssueState.class, data.state(), GHIssueState.UNKNOWN);
+        return EnumText.parse(data.state(), GHIssueState.UNKNOWN);
     }
 
     /**
-     * Gets why the state changed.
+     * Gets why the state changed. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getStateReasonString()} has the text.
      *
      * @return the reason, or null if there is none
      */
     @CheckForNull
     public GHIssueStateReason getStateReason() {
-        return EnumUtils
-                .getNullableEnumOrDefault(GHIssueStateReason.class, data.stateReason(), GHIssueStateReason.UNKNOWN);
+        return EnumText.parse(data.stateReason(), GHIssueStateReason.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getStateReason()}.
+     *
+     * @return the text, or null if there is none
+     */
+    @CheckForNull
+    public String getStateReasonString() {
+        return data.stateReason();
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getState()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    @Override
+    public String getStateString() {
+        return data.state();
     }
 
     /**

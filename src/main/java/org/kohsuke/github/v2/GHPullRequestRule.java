@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.PullRequestRuleRecord;
 
 import java.util.List;
@@ -24,14 +23,25 @@ public class GHPullRequestRule extends GHRepositoryRule {
     }
 
     /**
-     * Gets how someone can merge.
+     * Gets how someone can merge. An item is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getAllowedMergeMethodsString()} has the text.
      *
      * @return the methods, in a list that cannot change, or null if GitHub did not send it
      */
     @CheckForNull
     public List<GHMergeMethod> getAllowedMergeMethods() {
         return map(get(data.parameters(), PullRequestRuleRecord.Parameters::allowedMergeMethods),
-                value -> EnumUtils.getNullableEnumOrDefault(GHMergeMethod.class, value, GHMergeMethod.UNKNOWN));
+                value -> EnumText.parse(value, GHMergeMethod.UNKNOWN));
+    }
+
+    /**
+     * Gets the texts that GitHub sent for {@link #getAllowedMergeMethods()}.
+     *
+     * @return the texts, in a list that cannot change, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public List<String> getAllowedMergeMethodsString() {
+        return get(data.parameters(), PullRequestRuleRecord.Parameters::allowedMergeMethods);
     }
 
     /**

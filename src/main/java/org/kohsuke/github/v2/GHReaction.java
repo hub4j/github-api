@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.ReactionRecord;
 
 import java.time.Instant;
@@ -26,15 +25,26 @@ public class GHReaction extends GHReference implements GHSnapshot {
     }
 
     /**
-     * Gets the kind.
+     * Gets the kind. It is {@code UNKNOWN} for a value that this version does not know, and {@link #getContentString()}
+     * has the text.
      *
      * @return the kind, or null if GitHub did not send it
      */
     @CheckForNull
     public GHReactionContent getContent() {
-        return EnumUtils.getNullableEnumOrDefault(GHReactionContent.class,
+        return EnumText.parse(
                 get(data.content(), value -> Map.of("+1", "PLUS_ONE", "-1", "MINUS_ONE").getOrDefault(value, value)),
                 GHReactionContent.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getContent()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getContentString() {
+        return data.content();
     }
 
     /**

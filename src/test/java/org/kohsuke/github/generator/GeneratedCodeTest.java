@@ -26,6 +26,8 @@ import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -49,6 +51,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
+
+import javax.annotation.CheckForNull;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -214,8 +218,23 @@ public class GeneratedCodeTest {
         }
     }
 
+    /** Finds the classes in a directory. */
+    private static List<Class<?>> classes(Path directory, String below) throws Exception {
+        List<Class<?>> classes = new ArrayList<>();
+        try (Stream<Path> files = Files.list(directory)) {
+            for (Path file : files.filter(Files::isRegularFile).sorted().toList()) {
+                String name = file.getFileName().toString().replace(".java", "");
+                if (!name.equals("package-info")) {
+                    classes.add(Class.forName(GHLabel.class.getPackageName() + below + "." + name));
+                }
+            }
+        }
+        return classes;
+    }
+
     private static void collect(JsonNode node, List<String> values) {
         if (node.isValueNode()) {
+            values.add(node.asText()); // a getter for the text of an enum returns +1 as it is
             values.add(node.asText().replace("+1", "plus_one").toUpperCase(Locale.ROOT).replace('-', '_'));
         }
         node.forEach(child -> collect(child, values));
@@ -239,6 +258,14 @@ public class GeneratedCodeTest {
         return GitHub.getMappingObjectWriter(ObjectWriter.class).writeValueAsString(snapshot);
     }
 
+    /** Finds the enum that a getter returns, alone or in a list. */
+    private static Class<?> enumOf(Method getter) {
+        Type type = getter.getGenericReturnType() instanceof ParameterizedType list
+                ? list.getActualTypeArguments()[0]
+                : getter.getReturnType();
+        return type instanceof Class<?> result && result.isEnum() ? result : null;
+    }
+
     /** Finds the value that each getter must return. */
     private static void expect(String key,
             Mapping.Field field,
@@ -248,7 +275,11 @@ public class GeneratedCodeTest {
         JsonNode item = schema.has("items") ? schema.get("items") : schema;
         if (field.doc() != null) {
             boolean yesOrNo = "Boolean".equals(field.type()) || schema.path("type").asText().equals("boolean");
-            expected.put(CodeGenerator.getterName(key, field, yesOrNo ? "Boolean" : ""), value);
+            String getter = CodeGenerator.getterName(key, field, yesOrNo ? "Boolean" : "");
+            expected.put(getter, value);
+            if (field.enumName() != null) {
+                expected.put(getter + "String", value);
+            }
         }
         if (field.present() != null) {
             expected.put(field.present().name(), JsonNodeFactory.instance.booleanNode(true));
@@ -456,6 +487,45 @@ public class GeneratedCodeTest {
     }
 
     /**
+     * A caller can see what GitHub sent for every enum, also for a value that this version does not know. A payload has
+     * {@code getActionName} for its action. The records hold the text and never the enum.
+     *
+     * @throws Exception
+     *             if a class is missing
+     */
+    @Test
+    public void everyEnumHasItsText() throws Exception {
+        int found = 0;
+        for (Class<?> type : classes(CodeGenerator.SOURCES, "")) {
+            for (Method getter : getters(type)) {
+                Class<?> constants = enumOf(getter);
+                if (constants == null || getter.isSynthetic()) {
+                    continue;
+                }
+                assertThat(getter.toString(), Arrays.toString(constants.getEnumConstants()), containsString("UNKNOWN"));
+                String name = getter.getName().equals("getAction") ? "getActionName" : getter.getName() + "String";
+                Method text = type.getMethod(name);
+                assertThat(text.toString(),
+                        text.getGenericReturnType().getTypeName(),
+                        is(getter.getGenericReturnType()
+                                .getTypeName()
+                                .replace(constants.getTypeName(), "java.lang.String")));
+                assertThat(text.toString(), text.isAnnotationPresent(CheckForNull.class), is(true));
+                found++;
+            }
+        }
+        assertThat(found, greaterThan(100));
+        for (Class<?> type : classes(CodeGenerator.SOURCES.resolve("internal/records"), ".internal.records")) {
+            for (Class<?> record : Stream.concat(Stream.of(type), Arrays.stream(type.getDeclaredClasses())).toList()) {
+                assertThat(record.getName(), record.isRecord(), is(true));
+                for (Method component : record.getDeclaredMethods()) {
+                    assertThat(component.toString(), enumOf(component), nullValue());
+                }
+            }
+        }
+    }
+
+    /**
      * A public class is a promise to callers. The mapping lists the generated ones, and this test lists the others. If
      * it fails, the new class belongs in the API and in this list, or it should not be public.
      *
@@ -561,6 +631,11 @@ public class GeneratedCodeTest {
                     sent.add(expected.get(getter.getName()).toString().toUpperCase(Locale.ROOT)); // the JSON itself
                 }
                 checkValue(getter.toString(), value, sent);
+                if (expected.containsKey(getter.getName().replaceFirst("String$", ""))
+                        && getter.getName().endsWith("String")) {
+                    JsonNode text = new ObjectMapper().valueToTree(value);
+                    assertThat(getter.toString(), text, equalTo(expected.get(getter.getName())));
+                }
                 if (wrapped.contains(getter.getName())) {
                     continue; // its own fields are missing, and it is there
                 }

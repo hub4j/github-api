@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.CheckSuiteRecord;
 
 import java.time.Instant;
@@ -66,14 +65,24 @@ public class GHCheckSuite extends GHReference implements GHSnapshot {
     }
 
     /**
-     * Gets the result of all runs together.
+     * Gets the result of all runs together. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getConclusionString()} has the text.
      *
      * @return the conclusion, or null if they have not ended
      */
     @CheckForNull
     public GHWorkflowConclusion getConclusion() {
-        return EnumUtils
-                .getNullableEnumOrDefault(GHWorkflowConclusion.class, data.conclusion(), GHWorkflowConclusion.UNKNOWN);
+        return EnumText.parse(data.conclusion(), GHWorkflowConclusion.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getConclusion()}.
+     *
+     * @return the text, or null if they have not ended
+     */
+    @CheckForNull
+    public String getConclusionString() {
+        return data.conclusion();
     }
 
     /**
@@ -158,13 +167,24 @@ public class GHCheckSuite extends GHReference implements GHSnapshot {
     }
 
     /**
-     * Gets how far the runs got.
+     * Gets how far the runs got. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getStatusString()} has the text.
      *
      * @return the status, or null if there are no runs
      */
     @CheckForNull
     public GHRunStatus getStatus() {
-        return EnumUtils.getNullableEnumOrDefault(GHRunStatus.class, data.status(), GHRunStatus.UNKNOWN);
+        return EnumText.parse(data.status(), GHRunStatus.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getStatus()}.
+     *
+     * @return the text, or null if there are no runs
+     */
+    @CheckForNull
+    public String getStatusString() {
+        return data.status();
     }
 
     /**

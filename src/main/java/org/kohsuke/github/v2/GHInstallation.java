@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.InstallationRecord;
 
 import java.net.URI;
@@ -109,15 +108,24 @@ public class GHInstallation extends GHInstallationReference implements GHSnapsho
     }
 
     /**
-     * Gets whether the app can access all repositories.
+     * Gets whether the app can access all repositories. It is {@code UNKNOWN} for a value that this version does not
+     * know, and {@link #getRepositorySelectionString()} has the text.
      *
      * @return the selection, or null if GitHub did not send it
      */
     @CheckForNull
     public GHRepositorySelection getRepositorySelection() {
-        return EnumUtils.getNullableEnumOrDefault(GHRepositorySelection.class,
-                data.repositorySelection(),
-                GHRepositorySelection.UNKNOWN);
+        return EnumText.parse(data.repositorySelection(), GHRepositorySelection.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getRepositorySelection()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getRepositorySelectionString() {
+        return data.repositorySelection();
     }
 
     /**

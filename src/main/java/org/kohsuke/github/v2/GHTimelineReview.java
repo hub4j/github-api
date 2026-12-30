@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.TimelineReviewRecord;
 
 import java.net.URI;
@@ -25,15 +24,24 @@ public class GHTimelineReview extends GHTimelineItem {
     }
 
     /**
-     * Gets how the reviewer relates to the repository.
+     * Gets how the reviewer relates to the repository. It is {@code UNKNOWN} for a value that this version does not
+     * know, and {@link #getAuthorAssociationString()} has the text.
      *
      * @return the relation, or null if GitHub did not send it
      */
     @CheckForNull
     public GHCommentAuthorAssociation getAuthorAssociation() {
-        return EnumUtils.getNullableEnumOrDefault(GHCommentAuthorAssociation.class,
-                data.authorAssociation(),
-                GHCommentAuthorAssociation.UNKNOWN);
+        return EnumText.parse(data.authorAssociation(), GHCommentAuthorAssociation.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getAuthorAssociation()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getAuthorAssociationString() {
+        return data.authorAssociation();
     }
 
     /**
@@ -77,15 +85,24 @@ public class GHTimelineReview extends GHTimelineItem {
     }
 
     /**
-     * Gets the result.
+     * Gets the result. It is {@code UNKNOWN} for a value that this version does not know, and {@link #getStateString()}
+     * has the text.
      *
      * @return the result, or null if GitHub did not send it
      */
     @CheckForNull
     public GHPullRequestReviewState getState() {
-        return EnumUtils.getNullableEnumOrDefault(GHPullRequestReviewState.class,
-                data.state(),
-                GHPullRequestReviewState.UNKNOWN);
+        return EnumText.parse(data.state(), GHPullRequestReviewState.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getState()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getStateString() {
+        return data.state();
     }
 
     /**

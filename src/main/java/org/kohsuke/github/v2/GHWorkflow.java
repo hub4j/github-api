@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.WorkflowRecord;
 
 import java.net.URI;
@@ -105,13 +104,24 @@ public class GHWorkflow extends GHWorkflowReference implements GHSnapshot {
     }
 
     /**
-     * Gets whether the workflow can run.
+     * Gets whether the workflow can run. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getStateString()} has the text.
      *
      * @return the state, or null if GitHub did not send it
      */
     @CheckForNull
     public GHWorkflowState getState() {
-        return EnumUtils.getNullableEnumOrDefault(GHWorkflowState.class, data.state(), GHWorkflowState.UNKNOWN);
+        return EnumText.parse(data.state(), GHWorkflowState.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getState()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getStateString() {
+        return data.state();
     }
 
     /**

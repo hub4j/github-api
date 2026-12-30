@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.TeamMemberRecord;
 
 import javax.annotation.CheckForNull;
@@ -23,13 +22,24 @@ public class GHTeamMember extends GHReference implements GHSnapshot {
     }
 
     /**
-     * Gets what the user can do in the team.
+     * Gets what the user can do in the team. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getRoleString()} has the text.
      *
      * @return the role, or null if GitHub does not send it for this organization
      */
     @CheckForNull
     public GHTeamRole getRole() {
-        return EnumUtils.getNullableEnumOrDefault(GHTeamRole.class, data.role(), GHTeamRole.UNKNOWN);
+        return EnumText.parse(data.role(), GHTeamRole.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getRole()}.
+     *
+     * @return the text, or null if GitHub does not send it for this organization
+     */
+    @CheckForNull
+    public String getRoleString() {
+        return data.role();
     }
 
     /**

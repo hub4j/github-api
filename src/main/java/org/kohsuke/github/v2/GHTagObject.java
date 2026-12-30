@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.TagObjectRecord;
 
 import java.time.Instant;
@@ -55,15 +54,24 @@ public class GHTagObject extends GHTagObjectReference implements GHSnapshot {
     }
 
     /**
-     * Gets the type of the object that the tag is for.
+     * Gets the type of the object that the tag is for. It is {@code UNKNOWN} for a value that this version does not
+     * know, and {@link #getObjectTypeString()} has the text.
      *
      * @return the type, or null if GitHub did not send it
      */
     @CheckForNull
     public GHGitObjectType getObjectType() {
-        return EnumUtils.getNullableEnumOrDefault(GHGitObjectType.class,
-                get(data.object(), TagObjectRecord.Target::type),
-                GHGitObjectType.UNKNOWN);
+        return EnumText.parse(get(data.object(), TagObjectRecord.Target::type), GHGitObjectType.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getObjectType()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getObjectTypeString() {
+        return get(data.object(), TagObjectRecord.Target::type);
     }
 
     /**

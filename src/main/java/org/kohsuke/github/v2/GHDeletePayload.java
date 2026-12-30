@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.DeletePayloadRecord;
 
 import javax.annotation.CheckForNull;
@@ -59,13 +58,24 @@ public class GHDeletePayload extends GHPayload {
     }
 
     /**
-     * Gets what it was.
+     * Gets what it was. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getRefTypeString()} has the text.
      *
      * @return the type, or null if GitHub did not send it
      */
     @CheckForNull
     public GHRefType getRefType() {
-        return EnumUtils.getNullableEnumOrDefault(GHRefType.class, data.refType(), GHRefType.UNKNOWN);
+        return EnumText.parse(data.refType(), GHRefType.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getRefType()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getRefTypeString() {
+        return data.refType();
     }
 
     @Override

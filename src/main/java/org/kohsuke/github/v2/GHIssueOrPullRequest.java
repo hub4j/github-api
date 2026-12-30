@@ -30,12 +30,21 @@ public interface GHIssueOrPullRequest extends GHSnapshot {
     List<GHUserSummary> getAssignees();
 
     /**
-     * Gets how the author relates to the repository.
+     * Gets how the author relates to the repository. It is {@code UNKNOWN} for a value that this version does not know,
+     * and {@link #getAuthorAssociationString()} has the text.
      *
      * @return the relation, or null if GitHub did not send it
      */
     @CheckForNull
     GHCommentAuthorAssociation getAuthorAssociation();
+
+    /**
+     * Gets the text that GitHub sent for {@link #getAuthorAssociation()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    String getAuthorAssociationString();
 
     /**
      * Gets the text, in Markdown.
@@ -118,12 +127,21 @@ public interface GHIssueOrPullRequest extends GHSnapshot {
     Integer getNumber();
 
     /**
-     * Gets the state.
+     * Gets the state. It is {@code UNKNOWN} for a value that this version does not know, and {@link #getStateString()}
+     * has the text.
      *
      * @return the state, or null if GitHub did not send it
      */
     @CheckForNull
     GHIssueState getState();
+
+    /**
+     * Gets the text that GitHub sent for {@link #getState()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    String getStateString();
 
     /**
      * Gets the title.

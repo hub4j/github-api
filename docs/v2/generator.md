@@ -38,6 +38,9 @@ record drops one, `V2ExamplesReplayTest` stops until the mapping has the field o
 - The type comes from GitHub's description.
 - The getter is `isLocked` for a boolean and `getLocked` for anything else. `has_wiki` gives `hasWiki`, and `members_can_fork` gives
   `canMembersFork`. `name` overrides it.
+- A field with `enum` gets two getters: `getState` returns the constant, and `getStateString` the text that GitHub sent. The generator
+  writes the second one and what both say about `UNKNOWN`. `everyEnumHasItsText` of `GeneratedCodeTest` checks the pairs, also in
+  classes that we write by hand.
 - `nullWhen` says what null means. Without it, the Javadoc says "or null if GitHub did not send it".
 - `{}` puts the field in the record without a getter.
 - For a list or a map, the generator adds to `returns` that the caller cannot change it. Do not write that.

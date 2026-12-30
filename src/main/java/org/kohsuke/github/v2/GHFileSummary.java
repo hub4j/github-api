@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.FileChangeRecord;
 import org.kohsuke.github.v2.internal.records.FileSummaryRecord;
 
@@ -124,13 +123,24 @@ public class GHFileSummary extends GHFileReference implements GHSnapshot {
     }
 
     /**
-     * Gets what the path is.
+     * Gets what the path is. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getTypeString()} has the text.
      *
      * @return the type, or null if GitHub did not send it
      */
     @CheckForNull
     public GHFileType getType() {
-        return EnumUtils.getNullableEnumOrDefault(GHFileType.class, summary.type(), GHFileType.UNKNOWN);
+        return EnumText.parse(summary.type(), GHFileType.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getType()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getTypeString() {
+        return summary.type();
     }
 
     /**

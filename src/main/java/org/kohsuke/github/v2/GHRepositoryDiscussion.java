@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.RepositoryDiscussionRecord;
 
 import java.net.URI;
@@ -56,15 +55,24 @@ public class GHRepositoryDiscussion extends GHReference implements GHSnapshot {
     }
 
     /**
-     * Gets how the author relates to the repository.
+     * Gets how the author relates to the repository. It is {@code UNKNOWN} for a value that this version does not know,
+     * and {@link #getAuthorAssociationString()} has the text.
      *
      * @return the relation, or null if GitHub did not send it
      */
     @CheckForNull
     public GHCommentAuthorAssociation getAuthorAssociation() {
-        return EnumUtils.getNullableEnumOrDefault(GHCommentAuthorAssociation.class,
-                data.authorAssociation(),
-                GHCommentAuthorAssociation.UNKNOWN);
+        return EnumText.parse(data.authorAssociation(), GHCommentAuthorAssociation.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getAuthorAssociation()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getAuthorAssociationString() {
+        return data.authorAssociation();
     }
 
     /**
@@ -178,27 +186,45 @@ public class GHRepositoryDiscussion extends GHReference implements GHSnapshot {
     }
 
     /**
-     * Gets the state.
+     * Gets the state. It is {@code UNKNOWN} for a value that this version does not know, and {@link #getStateString()}
+     * has the text.
      *
      * @return the state, or null if GitHub did not send it
      */
     @CheckForNull
     public GHRepositoryDiscussionState getState() {
-        return EnumUtils.getNullableEnumOrDefault(GHRepositoryDiscussionState.class,
-                data.state(),
-                GHRepositoryDiscussionState.UNKNOWN);
+        return EnumText.parse(data.state(), GHRepositoryDiscussionState.UNKNOWN);
     }
 
     /**
-     * Gets why someone closed or opened it.
+     * Gets why someone closed or opened it. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getStateReasonString()} has the text.
      *
      * @return the reason, or null if nobody did
      */
     @CheckForNull
     public GHRepositoryDiscussionStateReason getStateReason() {
-        return EnumUtils.getNullableEnumOrDefault(GHRepositoryDiscussionStateReason.class,
-                data.stateReason(),
-                GHRepositoryDiscussionStateReason.UNKNOWN);
+        return EnumText.parse(data.stateReason(), GHRepositoryDiscussionStateReason.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getStateReason()}.
+     *
+     * @return the text, or null if nobody did
+     */
+    @CheckForNull
+    public String getStateReasonString() {
+        return data.stateReason();
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getState()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getStateString() {
+        return data.state();
     }
 
     /**

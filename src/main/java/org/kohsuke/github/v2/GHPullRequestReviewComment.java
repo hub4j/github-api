@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.PullRequestReviewCommentRecord;
 
 import javax.annotation.CheckForNull;
@@ -52,13 +51,24 @@ public class GHPullRequestReviewComment extends GHPullRequestReviewCommentSummar
     }
 
     /**
-     * Gets the side of the line.
+     * Gets the side of the line. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getSideString()} has the text.
      *
      * @return the side, or null if GitHub did not send it
      */
     @CheckForNull
     public GHDiffSide getSide() {
-        return EnumUtils.getNullableEnumOrDefault(GHDiffSide.class, data.side(), GHDiffSide.UNKNOWN);
+        return EnumText.parse(data.side(), GHDiffSide.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getSide()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getSideString() {
+        return data.side();
     }
 
     /**
@@ -72,13 +82,24 @@ public class GHPullRequestReviewComment extends GHPullRequestReviewCommentSummar
     }
 
     /**
-     * Gets the side of the first line.
+     * Gets the side of the first line. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getStartSideString()} has the text.
      *
      * @return the side, or null if the comment is on one line
      */
     @CheckForNull
     public GHDiffSide getStartSide() {
-        return EnumUtils.getNullableEnumOrDefault(GHDiffSide.class, data.startSide(), GHDiffSide.UNKNOWN);
+        return EnumText.parse(data.startSide(), GHDiffSide.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getStartSide()}.
+     *
+     * @return the text, or null if the comment is on one line
+     */
+    @CheckForNull
+    public String getStartSideString() {
+        return data.startSide();
     }
 
     @Override

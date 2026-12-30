@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.MarketplacePlanRecord;
 
 import java.util.List;
@@ -84,15 +83,24 @@ public class GHMarketplacePlan extends GHMarketplacePlanReference implements GHS
     }
 
     /**
-     * Gets how GitHub calculates the price.
+     * Gets how GitHub calculates the price. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getPriceModelString()} has the text.
      *
      * @return the model, or null if GitHub did not send it
      */
     @CheckForNull
     public GHMarketplacePriceModel getPriceModel() {
-        return EnumUtils.getNullableEnumOrDefault(GHMarketplacePriceModel.class,
-                data.priceModel(),
-                GHMarketplacePriceModel.UNKNOWN);
+        return EnumText.parse(data.priceModel(), GHMarketplacePriceModel.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getPriceModel()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getPriceModelString() {
+        return data.priceModel();
     }
 
     /**

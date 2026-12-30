@@ -166,9 +166,10 @@ final class CodeGenerator {
             statics = "/** What happened. */\n" + enumBody("Action", new Mapping.EnumSpec("What happened.", actions))
                     + "\n";
             source.put("getAction",
-                    javadoc("Gets what happened.", "@return the action, or null if GitHub did not send it")
+                    javadoc("Gets what happened." + aboutUnknown("It", "getActionName"),
+                            "@return the action, or null if GitHub did not send it")
                             + "@CheckForNull\npublic Action getAction() {\n"
-                            + "return EnumUtils.getNullableEnumOrDefault(Action.class, getActionName(), Action.UNKNOWN);\n}\n");
+                            + "return EnumText.parse(getActionName(), Action.UNKNOWN);\n}\n");
         }
 
         private String addNested(Mapping.Field field, JsonNode schema, Expression path) {
@@ -226,6 +227,17 @@ final class CodeGenerator {
             });
         }
 
+        /** Adds the text beside an enum, because the constant for a new value does not say what GitHub sent. */
+        private void addText(String getter, Mapping.Field field, Expression path, boolean override) {
+            source.put(getter + "String",
+                    javadoc("Gets the " + (path.list() ? "texts" : "text") + " that GitHub sent for {@link #" + getter
+                            + "()}.",
+                            "@return " + (path.list() ? "the texts" + readOnly("list") : "the text") + field.nullText())
+                            + "@CheckForNull\n" + (override ? "@Override\n" : "") + "public "
+                            + (path.list() ? "List<String>" : "String") + " " + getter + "String() {\nreturn "
+                            + path.expression() + ";\n}\n");
+        }
+
         private String addValue(String key, Mapping.Field field, JsonNode schema, Expression path, boolean override) {
             Conversion value = convert(key, field, schema, path);
             if (field.returns() != null && field.returns().contains(". ")) {
@@ -235,10 +247,16 @@ final class CodeGenerator {
                 String getter = getterName(key, field, path.list() ? "List" : value.result());
                 String kind = path.list() ? "list" : value.result().startsWith("Map<") ? "map" : null;
                 String returns = kind == null ? field.returnText() : collectionText(field, kind);
+                String unknown = "";
+                if (field.enumName() != null) {
+                    unknown = aboutUnknown(path.list() ? "An item" : "It", getter + "String");
+                    addText(getter, field, path, override);
+                }
                 source.put(getter,
-                        javadoc(field.doc(), "@return " + returns) + "@CheckForNull\n" + (override ? "@Override\n" : "")
-                                + "public " + (path.list() ? "List<" + value.result() + ">" : value.result()) + " "
-                                + getter + "() {\nreturn " + value.expression() + ";\n}\n");
+                        javadoc(field.doc() + unknown, "@return " + returns) + "@CheckForNull\n"
+                                + (override ? "@Override\n" : "") + "public "
+                                + (path.list() ? "List<" + value.result() + ">" : value.result()) + " " + getter
+                                + "() {\nreturn " + value.expression() + ";\n}\n");
             }
             return value.stored();
         }
@@ -295,7 +313,7 @@ final class CodeGenerator {
                 throw problem(name,
                         "the generator says that it cannot change, so leave that out of: " + field.returns());
             }
-            return field.returnText(", in a " + kind + " that cannot change");
+            return field.returnText(readOnly(kind));
         }
 
         private Conversion convert(String key, Mapping.Field field, JsonNode schema, Expression path) {
@@ -340,8 +358,7 @@ final class CodeGenerator {
             Set<String> values = enumValues(schema);
             checkEnum(name, type, enumSpec(name, type), values);
             String expression = constants(path.expression(), prefix + (path.list() ? "map(" : "get("), values);
-            String constant = "EnumUtils.getNullableEnumOrDefault(" + type + ".class, "
-                    + (path.list() ? "value" : expression) + ", " + type + ".UNKNOWN)";
+            String constant = "EnumText.parse(" + (path.list() ? "value" : expression) + ", " + type + ".UNKNOWN)";
             return new Conversion(stored,
                     type,
                     path.list() ? prefix + "map(" + expression + ", value -> " + constant + ")" : constant);
@@ -745,7 +762,6 @@ final class CodeGenerator {
                     "com.fasterxml.jackson.annotation.JsonTypeInfo",
                     "com.fasterxml.jackson.annotation.JsonUnwrapped",
                     "org.kohsuke.github.function.InputStreamFunction",
-                    "org.kohsuke.github.internal.EnumUtils",
                     "org.kohsuke.github.internal.GitHubClient"),
             List.of("java.io.InputStream",
                     "java.net.URI",
@@ -795,6 +811,12 @@ final class CodeGenerator {
         Files.writeString(UNCOVERED, generator.uncovered(Files.readAllLines(OLD_API)));
         Files.writeString(REFLECTION, generator.reflectionConfig(Files.readString(REFLECTION)));
         Files.writeString(NO_REFLECTION, generator.noReflectionList(Files.readString(NO_REFLECTION)));
+    }
+
+    /** Says where the text is that an enum does not know. */
+    private static String aboutUnknown(String subject, String getter) {
+        return " " + subject + " is {@code UNKNOWN} for a value that this version does not know, and {@link #" + getter
+                + "()} has the text.";
     }
 
     private static void addMissing(String prefix,
@@ -914,6 +936,10 @@ final class CodeGenerator {
 
     private static IllegalStateException problem(String owner, String text) {
         return new IllegalStateException(owner + ": " + text);
+    }
+
+    private static String readOnly(String kind) {
+        return ", in a " + kind + " that cannot change";
     }
 
     /**

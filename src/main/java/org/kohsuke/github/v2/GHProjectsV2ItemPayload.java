@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.ProjectsV2ItemPayloadRecord;
 
 import java.time.Instant;
@@ -56,13 +55,14 @@ public class GHProjectsV2ItemPayload extends GHPayload {
     }
 
     /**
-     * Gets what happened.
+     * Gets what happened. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getActionName()} has the text.
      *
      * @return the action, or null if GitHub did not send it
      */
     @CheckForNull
     public Action getAction() {
-        return EnumUtils.getNullableEnumOrDefault(Action.class, getActionName(), Action.UNKNOWN);
+        return EnumText.parse(getActionName(), Action.UNKNOWN);
     }
 
     @Override

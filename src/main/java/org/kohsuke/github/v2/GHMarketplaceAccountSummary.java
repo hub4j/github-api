@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.MarketplaceAccountSummaryRecord;
 
 import javax.annotation.CheckForNull;
@@ -62,13 +61,24 @@ public class GHMarketplaceAccountSummary extends GHMarketplaceAccountReference i
     }
 
     /**
-     * Gets the type of the account.
+     * Gets the type of the account. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getTypeString()} has the text.
      *
      * @return the type, or null if GitHub did not send it
      */
     @CheckForNull
     public GHUserType getType() {
-        return EnumUtils.getNullableEnumOrDefault(GHUserType.class, summary.type(), GHUserType.UNKNOWN);
+        return EnumText.parse(summary.type(), GHUserType.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getType()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getTypeString() {
+        return summary.type();
     }
 
     @Override

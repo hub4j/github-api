@@ -87,6 +87,7 @@ org.kohsuke.github.EnterpriseManagedSupport
 org.kohsuke.github.GHAutolinkBuilder
 org.kohsuke.github.GHRepositoryForkBuilder
 org.kohsuke.github.v2.CountedQuery
+org.kohsuke.github.v2.EnumText
 org.kohsuke.github.v2.GHBranchProtectionCopy
 org.kohsuke.github.v2.GHCollection
 org.kohsuke.github.v2.GHCounted

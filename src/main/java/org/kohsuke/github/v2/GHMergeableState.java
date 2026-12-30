@@ -17,7 +17,10 @@ public enum GHMergeableState {
     DRAFT,
     /** Nothing prevents the merge, and the server runs a hook before it. */
     HAS_HOOKS,
-    /** GitHub is still working it out, or sent a state that this version of the library does not know. */
+    /**
+     * GitHub sent {@code unknown}, because it is still working it out, or it sent a state that this version of the
+     * library does not know. {@link GHPullRequest#getMergeableStateString()} tells which.
+     */
     UNKNOWN,
     /** It can merge, but a check that is not required did not pass. */
     UNSTABLE

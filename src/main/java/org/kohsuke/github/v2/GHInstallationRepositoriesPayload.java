@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.InstallationRepositoriesPayloadRecord;
 
 import java.util.List;
@@ -46,13 +45,14 @@ public class GHInstallationRepositoriesPayload extends GHPayload {
     }
 
     /**
-     * Gets what happened.
+     * Gets what happened. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getActionName()} has the text.
      *
      * @return the action, or null if GitHub did not send it
      */
     @CheckForNull
     public Action getAction() {
-        return EnumUtils.getNullableEnumOrDefault(Action.class, getActionName(), Action.UNKNOWN);
+        return EnumText.parse(getActionName(), Action.UNKNOWN);
     }
 
     @Override
@@ -83,15 +83,24 @@ public class GHInstallationRepositoriesPayload extends GHPayload {
     }
 
     /**
-     * Gets whether the app can access all repositories.
+     * Gets whether the app can access all repositories. It is {@code UNKNOWN} for a value that this version does not
+     * know, and {@link #getRepositorySelectionString()} has the text.
      *
      * @return the selection, or null if GitHub did not send it
      */
     @CheckForNull
     public GHRepositorySelection getRepositorySelection() {
-        return EnumUtils.getNullableEnumOrDefault(GHRepositorySelection.class,
-                data.repositorySelection(),
-                GHRepositorySelection.UNKNOWN);
+        return EnumText.parse(data.repositorySelection(), GHRepositorySelection.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getRepositorySelection()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getRepositorySelectionString() {
+        return data.repositorySelection();
     }
 
     /**

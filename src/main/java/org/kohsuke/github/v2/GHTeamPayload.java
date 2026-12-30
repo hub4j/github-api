@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.TeamPayloadRecord;
 
 import javax.annotation.CheckForNull;
@@ -50,13 +49,14 @@ public class GHTeamPayload extends GHPayload {
     }
 
     /**
-     * Gets what happened.
+     * Gets what happened. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getActionName()} has the text.
      *
      * @return the action, or null if GitHub did not send it
      */
     @CheckForNull
     public Action getAction() {
-        return EnumUtils.getNullableEnumOrDefault(Action.class, getActionName(), Action.UNKNOWN);
+        return EnumText.parse(getActionName(), Action.UNKNOWN);
     }
 
     @Override
@@ -85,16 +85,26 @@ public class GHTeamPayload extends GHPayload {
     }
 
     /**
-     * Gets who got a notification before the change, when someone mentioned the team.
+     * Gets who got a notification before the change, when someone mentioned the team. It is {@code UNKNOWN} for a value
+     * that this version does not know, and {@link #getOldNotificationSettingString()} has the text.
      *
      * @return the setting, or null if nobody changed it
      */
     @CheckForNull
     public GHTeamNotificationSetting getOldNotificationSetting() {
-        return EnumUtils.getNullableEnumOrDefault(GHTeamNotificationSetting.class,
-                get(get(data.changes(), TeamPayloadRecord.Changes::notificationSetting),
-                        TeamPayloadRecord.OldText::from),
-                GHTeamNotificationSetting.UNKNOWN);
+        return EnumText.parse(get(get(data.changes(), TeamPayloadRecord.Changes::notificationSetting),
+                TeamPayloadRecord.OldText::from), GHTeamNotificationSetting.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getOldNotificationSetting()}.
+     *
+     * @return the text, or null if nobody changed it
+     */
+    @CheckForNull
+    public String getOldNotificationSettingString() {
+        return get(get(data.changes(), TeamPayloadRecord.Changes::notificationSetting),
+                TeamPayloadRecord.OldText::from);
     }
 
     /**
@@ -111,15 +121,26 @@ public class GHTeamPayload extends GHPayload {
     }
 
     /**
-     * Gets who could see the team before the change.
+     * Gets who could see the team before the change. It is {@code UNKNOWN} for a value that this version does not know,
+     * and {@link #getOldPrivacyString()} has the text.
      *
      * @return the setting, or null if nobody changed it
      */
     @CheckForNull
     public GHTeamPrivacy getOldPrivacy() {
-        return EnumUtils.getNullableEnumOrDefault(GHTeamPrivacy.class,
+        return EnumText.parse(
                 get(get(data.changes(), TeamPayloadRecord.Changes::privacy), TeamPayloadRecord.OldText::from),
                 GHTeamPrivacy.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getOldPrivacy()}.
+     *
+     * @return the text, or null if nobody changed it
+     */
+    @CheckForNull
+    public String getOldPrivacyString() {
+        return get(get(data.changes(), TeamPayloadRecord.Changes::privacy), TeamPayloadRecord.OldText::from);
     }
 
     /**

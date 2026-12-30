@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.IssueReviewDismissalEventRecord;
 
 import javax.annotation.CheckForNull;
@@ -52,15 +51,25 @@ public class GHIssueReviewDismissalEvent extends GHIssueEvent {
     }
 
     /**
-     * Gets the state that the review had before.
+     * Gets the state that the review had before. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getDismissedReviewStateString()} has the text.
      *
      * @return the state, or null if GitHub did not send it
      */
     @CheckForNull
     public GHPullRequestReviewState getDismissedReviewState() {
-        return EnumUtils.getNullableEnumOrDefault(GHPullRequestReviewState.class,
-                get(data.dismissedReview(), IssueReviewDismissalEventRecord.DismissedReview::state),
+        return EnumText.parse(get(data.dismissedReview(), IssueReviewDismissalEventRecord.DismissedReview::state),
                 GHPullRequestReviewState.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getDismissedReviewState()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getDismissedReviewStateString() {
+        return get(data.dismissedReview(), IssueReviewDismissalEventRecord.DismissedReview::state);
     }
 
     @Override

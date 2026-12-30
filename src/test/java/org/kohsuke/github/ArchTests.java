@@ -305,13 +305,15 @@ public class ArchTests {
         final ArchRule caseConversionStaysInOnePlace = classes().that()
                 .doNotHaveFullyQualifiedName(EnumUtils.class.getName())
                 .and()
+                .doNotHaveFullyQualifiedName("org.kohsuke.github.v2.EnumText")
+                .and()
                 // reads the names of environment variables, not enums
                 .doNotHaveFullyQualifiedName(GitHubBuilder.class.getName())
                 .and()
                 // compares the names of owners and repositories, not enums
                 .doNotHaveFullyQualifiedName("org.kohsuke.github.v2.GHEndpoint")
                 .should(notUse(caseConversion))
-                .because("EnumUtils converts between enums and the values GitHub uses.");
+                .because("EnumUtils and EnumText convert between enums and the values GitHub uses.");
 
         final ArchRule caseConversionNamesLocale = classes()
                 .should(notUse(caseConversion.and(DescribedPredicate.describe("without a Locale",

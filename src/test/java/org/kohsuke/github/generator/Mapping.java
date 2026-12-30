@@ -167,7 +167,11 @@ record Mapping(
 
         /** Puts more about the value before the text about null. */
         String returnText(String more) {
-            return returns + more + ", or null if " + (nullWhen == null ? "GitHub did not send it" : nullWhen);
+            return returns + more + nullText();
+        }
+
+        String nullText() {
+            return ", or null if " + (nullWhen == null ? "GitHub did not send it" : nullWhen);
         }
     }
 

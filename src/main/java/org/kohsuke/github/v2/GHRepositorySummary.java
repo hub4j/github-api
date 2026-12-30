@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.RepositorySummaryRecord;
 
 import java.net.URI;
@@ -196,15 +195,24 @@ public class GHRepositorySummary extends GHRepositoryReference implements GHSnap
     }
 
     /**
-     * Gets who can open pull requests.
+     * Gets who can open pull requests. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getPullRequestCreationPolicyString()} has the text.
      *
      * @return the policy, or null if GitHub did not send it
      */
     @CheckForNull
     public GHPullRequestCreationPolicy getPullRequestCreationPolicy() {
-        return EnumUtils.getNullableEnumOrDefault(GHPullRequestCreationPolicy.class,
-                summary.pullRequestCreationPolicy(),
-                GHPullRequestCreationPolicy.UNKNOWN);
+        return EnumText.parse(summary.pullRequestCreationPolicy(), GHPullRequestCreationPolicy.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getPullRequestCreationPolicy()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getPullRequestCreationPolicyString() {
+        return summary.pullRequestCreationPolicy();
     }
 
     /**
@@ -268,13 +276,24 @@ public class GHRepositorySummary extends GHRepositoryReference implements GHSnap
     }
 
     /**
-     * Gets who can see the repository.
+     * Gets who can see the repository. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getVisibilityString()} has the text.
      *
      * @return the visibility, or null if GitHub did not send it
      */
     @CheckForNull
     public GHVisibility getVisibility() {
-        return EnumUtils.getNullableEnumOrDefault(GHVisibility.class, summary.visibility(), GHVisibility.UNKNOWN);
+        return EnumText.parse(summary.visibility(), GHVisibility.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getVisibility()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getVisibilityString() {
+        return summary.visibility();
     }
 
     /**

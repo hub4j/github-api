@@ -395,6 +395,11 @@ A user and an organization with the same login have different addresses, so they
 - A missing list is null. An empty list is empty.
 - Records store enums as `String`. The getter returns null for a missing value and `UNKNOWN` for one that this version does not
   know. Options refuse to send `UNKNOWN`.
+- Each enum getter has a second one with the text that GitHub sent: `getState()` and `getStateString()`. The generator writes both. A list
+  has a list of texts. The action of a webhook payload already has `getActionName()`.
+- The library logs a value that it does not know once for each enum, not on every call. It remembers a limited number of them.
+- For `GHMergeableState`, GitHub itself sends `unknown` while it works out whether a pull request can merge. That is `UNKNOWN` too and is not
+  logged. The text tells the two apart.
 - `ALL` is a state to search for, not a state an issue has, so it is only in the query's own enum.
 
 Because every field can be missing, we need no list of the fields each GitHub Enterprise version sends.

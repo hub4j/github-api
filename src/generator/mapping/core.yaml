@@ -49,7 +49,7 @@ enums:
       DIRTY: "The branches conflict."
       DRAFT: "The pull request is a draft."
       HAS_HOOKS: "Nothing prevents the merge, and the server runs a hook before it."
-      UNKNOWN: "GitHub is still working it out, or sent a state that this version of the library does not know."
+      UNKNOWN: "GitHub sent {@code unknown}, because it is still working it out, or it sent a state that this version of the library does not know. {@link GHPullRequest#getMergeableStateString()} tells which."
       UNSTABLE: "It can merge, but a check that is not required did not pass."
   GHCommitFileStatus:
     doc: "What a commit did to a file."

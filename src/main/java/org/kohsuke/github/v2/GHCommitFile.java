@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.CommitFileRecord;
 
 import java.net.URI;
@@ -104,13 +103,24 @@ public class GHCommitFile extends GHReference implements GHSnapshot {
     }
 
     /**
-     * Gets what happened to the file.
+     * Gets what happened to the file. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getStatusString()} has the text.
      *
      * @return the status, or null if GitHub did not send it
      */
     @CheckForNull
     public GHCommitFileStatus getStatus() {
-        return EnumUtils.getNullableEnumOrDefault(GHCommitFileStatus.class, data.status(), GHCommitFileStatus.UNKNOWN);
+        return EnumText.parse(data.status(), GHCommitFileStatus.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getStatus()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getStatusString() {
+        return data.status();
     }
 
     @Override

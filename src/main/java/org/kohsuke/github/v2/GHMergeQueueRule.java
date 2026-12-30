@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.MergeQueueRuleRecord;
 
 import javax.annotation.CheckForNull;
@@ -32,15 +31,25 @@ public class GHMergeQueueRule extends GHRepositoryRule {
     }
 
     /**
-     * Gets which commits of a group have to pass the checks.
+     * Gets which commits of a group have to pass the checks. It is {@code UNKNOWN} for a value that this version does
+     * not know, and {@link #getGroupingStrategyString()} has the text.
      *
      * @return the strategy, or null if GitHub did not send it
      */
     @CheckForNull
     public GHMergeQueueGrouping getGroupingStrategy() {
-        return EnumUtils.getNullableEnumOrDefault(GHMergeQueueGrouping.class,
-                get(data.parameters(), MergeQueueRuleRecord.Parameters::groupingStrategy),
+        return EnumText.parse(get(data.parameters(), MergeQueueRuleRecord.Parameters::groupingStrategy),
                 GHMergeQueueGrouping.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getGroupingStrategy()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getGroupingStrategyString() {
+        return get(data.parameters(), MergeQueueRuleRecord.Parameters::groupingStrategy);
     }
 
     /**
@@ -64,15 +73,25 @@ public class GHMergeQueueRule extends GHRepositoryRule {
     }
 
     /**
-     * Gets how the queue merges.
+     * Gets how the queue merges. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getMergeMethodString()} has the text.
      *
      * @return the method, or null if GitHub did not send it
      */
     @CheckForNull
     public GHMergeMethod getMergeMethod() {
-        return EnumUtils.getNullableEnumOrDefault(GHMergeMethod.class,
-                get(data.parameters(), MergeQueueRuleRecord.Parameters::mergeMethod),
+        return EnumText.parse(get(data.parameters(), MergeQueueRuleRecord.Parameters::mergeMethod),
                 GHMergeMethod.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getMergeMethod()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getMergeMethodString() {
+        return get(data.parameters(), MergeQueueRuleRecord.Parameters::mergeMethod);
     }
 
     /**

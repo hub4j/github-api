@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.RepositoryInvitationRecord;
 import org.kohsuke.github.v2.internal.records.RepositorySummaryRecord;
 
@@ -91,15 +90,24 @@ public class GHRepositoryInvitation extends GHRepositoryInvitationReference impl
     }
 
     /**
-     * Gets what the user will be able to do.
+     * Gets what the user will be able to do. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getPermissionString()} has the text.
      *
      * @return the permission, or null if GitHub did not send it
      */
     @CheckForNull
     public GHInvitationPermission getPermission() {
-        return EnumUtils.getNullableEnumOrDefault(GHInvitationPermission.class,
-                data.permissions(),
-                GHInvitationPermission.UNKNOWN);
+        return EnumText.parse(data.permissions(), GHInvitationPermission.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getPermission()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getPermissionString() {
+        return data.permissions();
     }
 
     /**

@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.RepositoryRuleRecord;
 
 import javax.annotation.CheckForNull;
@@ -62,15 +61,24 @@ public class GHRepositoryRule extends GHReference implements GHSnapshot {
     }
 
     /**
-     * Gets whether a repository or an organization has the ruleset.
+     * Gets whether a repository or an organization has the ruleset. It is {@code UNKNOWN} for a value that this version
+     * does not know, and {@link #getRulesetSourceTypeString()} has the text.
      *
      * @return the type, or null if GitHub did not send it
      */
     @CheckForNull
     public GHRulesetSourceType getRulesetSourceType() {
-        return EnumUtils.getNullableEnumOrDefault(GHRulesetSourceType.class,
-                data.rulesetSourceType(),
-                GHRulesetSourceType.UNKNOWN);
+        return EnumText.parse(data.rulesetSourceType(), GHRulesetSourceType.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getRulesetSourceType()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getRulesetSourceTypeString() {
+        return data.rulesetSourceType();
     }
 
     /**

@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.PatternRuleRecord;
 
 import javax.annotation.CheckForNull;
@@ -32,15 +31,25 @@ public class GHPatternRule extends GHRepositoryRule {
     }
 
     /**
-     * Gets how the rule compares.
+     * Gets how the rule compares. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getOperatorString()} has the text.
      *
      * @return the operator, or null if GitHub did not send it
      */
     @CheckForNull
     public GHPatternOperator getOperator() {
-        return EnumUtils.getNullableEnumOrDefault(GHPatternOperator.class,
-                get(data.parameters(), PatternRuleRecord.Parameters::operator),
+        return EnumText.parse(get(data.parameters(), PatternRuleRecord.Parameters::operator),
                 GHPatternOperator.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getOperator()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getOperatorString() {
+        return get(data.parameters(), PatternRuleRecord.Parameters::operator);
     }
 
     /**

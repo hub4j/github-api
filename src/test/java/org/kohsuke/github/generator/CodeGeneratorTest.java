@@ -372,9 +372,8 @@ public class CodeGeneratorTest {
                 .get("GHThing");
         assertThat(code, containsString("public List<GHLevel> getLevels()"));
         assertThat(code,
-                containsString(
-                        "GHReference.map(data.levels(), value -> EnumUtils.getNullableEnumOrDefault(GHLevel.class, "
-                                + "value, GHLevel.UNKNOWN))"));
+                containsString("GHReference.map(data.levels(), value -> EnumText.parse(value, GHLevel.UNKNOWN))"));
+        assertThat(code, containsString("public List<String> getLevelsString() {\nreturn data.levels();\n}"));
         String marks = "      marks: { doc: \"Gets them.\", returns: \"them\", enum: GHMark }\n";
         assertThat("some values have another spelling than their constants",
                 generate(
@@ -383,7 +382,7 @@ public class CodeGeneratorTest {
                                 + "enums:\n  GHMark: { doc: \"x\", values: { PLUS_ONE: \"x\", TEAM_LEAD: \"x\", UNKNOWN: \"x\" } }\n")
                         .get("GHThing"),
                 containsString("GHReference.map(GHReference.map(data.marks(), value -> Map.of(\"+1\", \"PLUS_ONE\", "
-                        + "\"TeamLead\", \"TEAM_LEAD\").getOrDefault(value, value)), value -> EnumUtils"));
+                        + "\"TeamLead\", \"TEAM_LEAD\").getOrDefault(value, value)), value -> EnumText"));
     }
 
     /** Nobody can change the lists in a record. */
@@ -446,10 +445,18 @@ public class CodeGeneratorTest {
     @Test
     public void oddEnumValues() throws IOException {
         String field = "{ doc: \"Gets it.\", returns: \"it\", enum: GHMark }\n";
-        assertThat(thing("      reaction: " + field, "GHThing").replaceAll("\\s+", " "),
-                containsString("EnumUtils.getNullableEnumOrDefault(GHMark.class, GHReference.get(data.reaction(), "
+        String code = thing("      reaction: " + field, "GHThing");
+        assertThat(code.replaceAll("\\s+", " "),
+                containsString("EnumText.parse(GHReference.get(data.reaction(), "
                         + "value -> Map.of(\"+1\", \"PLUS_ONE\", \"-1\", \"MINUS_ONE\", \"long-one\", \"LONG_ONE\")"
                         + ".getOrDefault(value, value)), GHMark.UNKNOWN)"));
+        assertThat("the text is what GitHub sent",
+                code,
+                containsString("public String getReactionString() {\nreturn data.reaction();\n}"));
+        assertThat(code,
+                allOf(containsString("Gets it. It is {@code UNKNOWN} for a value that this version does not know, and "
+                        + "{@link #getReactionString()} has the text."),
+                        containsString("Gets the text that GitHub sent for {@link #getReaction()}.")));
     }
 
     /** A field that we leave out needs a reason, and a reason needs a field. */

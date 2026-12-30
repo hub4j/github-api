@@ -19,8 +19,6 @@ USED org.kohsuke.github.RateLimitTarget.SEARCH : org.kohsuke.github.RateLimitTar
 USED org.kohsuke.github.connector.GitHubConnectorResponse.bodyStream() : java.io.InputStream
 USED org.kohsuke.github.connector.GitHubConnectorResponse.header(java.lang.String) : java.lang.String
 USED org.kohsuke.github.function.InputStreamFunction.apply(java.lang.Object) : java.lang.Object
-USED org.kohsuke.github.internal.EnumUtils.getNullableEnumOrDefault(java.lang.Class, java.lang.String, java.lang.Enum) : java.lang.Enum
-USED org.kohsuke.github.internal.EnumUtils.toLowerCaseName(java.lang.Enum) : java.lang.String
 USED org.kohsuke.github.internal.GitHubClient.getMappingObjectReader(org.kohsuke.github.GitHub) : com.fasterxml.jackson.databind.ObjectReader
 USED org.kohsuke.github.internal.GitHubClient.getMappingObjectWriter() : com.fasterxml.jackson.databind.ObjectWriter
 USED org.kohsuke.github.internal.GitHubClient.printInstant(java.time.Instant) : java.lang.String

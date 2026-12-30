@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.ReleaseAssetRecord;
 
 import java.net.URI;
@@ -125,13 +124,24 @@ public class GHReleaseAsset extends GHReleaseAssetReference implements GHSnapsho
     }
 
     /**
-     * Gets whether the upload is complete.
+     * Gets whether the upload is complete. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getStateString()} has the text.
      *
      * @return the state, or null if GitHub did not send it
      */
     @CheckForNull
     public GHReleaseAssetState getState() {
-        return EnumUtils.getNullableEnumOrDefault(GHReleaseAssetState.class, data.state(), GHReleaseAssetState.UNKNOWN);
+        return EnumText.parse(data.state(), GHReleaseAssetState.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getState()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getStateString() {
+        return data.state();
     }
 
     /**

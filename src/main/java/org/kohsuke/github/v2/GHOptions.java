@@ -1,7 +1,5 @@
 package org.kohsuke.github.v2;
 
-import org.kohsuke.github.internal.EnumUtils;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -58,7 +56,7 @@ public abstract class GHOptions<S extends GHOptions<S>> implements Consumer<S> {
 
     /** Writes an enum the way GitHub writes state reasons: {@code not_planned}. */
     static String toSnakeCase(Enum<?> value) {
-        return EnumUtils.toLowerCaseName(known(value));
+        return EnumText.toLowerCaseName(known(value));
     }
 
     /** Writes an enum the way GitHub writes merge commit titles: {@code PR_TITLE}. */

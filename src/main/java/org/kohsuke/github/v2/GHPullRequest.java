@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.PullRequestRecord;
 
 import javax.annotation.CheckForNull;
@@ -82,14 +81,24 @@ public class GHPullRequest extends GHPullRequestSummary {
     }
 
     /**
-     * Gets the detail behind {@link #isMergeable()}.
+     * Gets the detail behind {@link #isMergeable()}. It is {@code UNKNOWN} for a value that this version does not know,
+     * and {@link #getMergeableStateString()} has the text.
      *
      * @return the state, or null if GitHub did not send it
      */
     @CheckForNull
     public GHMergeableState getMergeableState() {
-        return EnumUtils
-                .getNullableEnumOrDefault(GHMergeableState.class, data.mergeableState(), GHMergeableState.UNKNOWN);
+        return EnumText.parse(data.mergeableState(), GHMergeableState.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getMergeableState()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getMergeableStateString() {
+        return data.mergeableState();
     }
 
     /**

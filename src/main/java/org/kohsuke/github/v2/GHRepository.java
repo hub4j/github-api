@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.RepositoryRecord;
 
 import javax.annotation.CheckForNull;
@@ -32,27 +31,45 @@ public class GHRepository extends GHRepositorySummary {
     }
 
     /**
-     * Gets what GitHub proposes as the text of merge commits.
+     * Gets what GitHub proposes as the text of merge commits. It is {@code UNKNOWN} for a value that this version does
+     * not know, and {@link #getMergeCommitMessageString()} has the text.
      *
      * @return the setting, or null if the credentials do not allow pushing
      */
     @CheckForNull
     public GHMergeCommitMessage getMergeCommitMessage() {
-        return EnumUtils.getNullableEnumOrDefault(GHMergeCommitMessage.class,
-                data.mergeCommitMessage(),
-                GHMergeCommitMessage.UNKNOWN);
+        return EnumText.parse(data.mergeCommitMessage(), GHMergeCommitMessage.UNKNOWN);
     }
 
     /**
-     * Gets what GitHub proposes as the title of merge commits.
+     * Gets the text that GitHub sent for {@link #getMergeCommitMessage()}.
+     *
+     * @return the text, or null if the credentials do not allow pushing
+     */
+    @CheckForNull
+    public String getMergeCommitMessageString() {
+        return data.mergeCommitMessage();
+    }
+
+    /**
+     * Gets what GitHub proposes as the title of merge commits. It is {@code UNKNOWN} for a value that this version does
+     * not know, and {@link #getMergeCommitTitleString()} has the text.
      *
      * @return the setting, or null if the credentials do not allow pushing
      */
     @CheckForNull
     public GHMergeCommitTitle getMergeCommitTitle() {
-        return EnumUtils.getNullableEnumOrDefault(GHMergeCommitTitle.class,
-                data.mergeCommitTitle(),
-                GHMergeCommitTitle.UNKNOWN);
+        return EnumText.parse(data.mergeCommitTitle(), GHMergeCommitTitle.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getMergeCommitTitle()}.
+     *
+     * @return the text, or null if the credentials do not allow pushing
+     */
+    @CheckForNull
+    public String getMergeCommitTitleString() {
+        return data.mergeCommitTitle();
     }
 
     /**
@@ -86,27 +103,45 @@ public class GHRepository extends GHRepositorySummary {
     }
 
     /**
-     * Gets what GitHub proposes as the text of squashed commits.
+     * Gets what GitHub proposes as the text of squashed commits. It is {@code UNKNOWN} for a value that this version
+     * does not know, and {@link #getSquashMergeCommitMessageString()} has the text.
      *
      * @return the setting, or null if the credentials do not allow pushing
      */
     @CheckForNull
     public GHSquashMergeCommitMessage getSquashMergeCommitMessage() {
-        return EnumUtils.getNullableEnumOrDefault(GHSquashMergeCommitMessage.class,
-                data.squashMergeCommitMessage(),
-                GHSquashMergeCommitMessage.UNKNOWN);
+        return EnumText.parse(data.squashMergeCommitMessage(), GHSquashMergeCommitMessage.UNKNOWN);
     }
 
     /**
-     * Gets what GitHub proposes as the title of squashed commits.
+     * Gets the text that GitHub sent for {@link #getSquashMergeCommitMessage()}.
+     *
+     * @return the text, or null if the credentials do not allow pushing
+     */
+    @CheckForNull
+    public String getSquashMergeCommitMessageString() {
+        return data.squashMergeCommitMessage();
+    }
+
+    /**
+     * Gets what GitHub proposes as the title of squashed commits. It is {@code UNKNOWN} for a value that this version
+     * does not know, and {@link #getSquashMergeCommitTitleString()} has the text.
      *
      * @return the setting, or null if the credentials do not allow pushing
      */
     @CheckForNull
     public GHSquashMergeCommitTitle getSquashMergeCommitTitle() {
-        return EnumUtils.getNullableEnumOrDefault(GHSquashMergeCommitTitle.class,
-                data.squashMergeCommitTitle(),
-                GHSquashMergeCommitTitle.UNKNOWN);
+        return EnumText.parse(data.squashMergeCommitTitle(), GHSquashMergeCommitTitle.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getSquashMergeCommitTitle()}.
+     *
+     * @return the text, or null if the credentials do not allow pushing
+     */
+    @CheckForNull
+    public String getSquashMergeCommitTitleString() {
+        return data.squashMergeCommitTitle();
     }
 
     /**

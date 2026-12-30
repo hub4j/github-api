@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.ProjectsV2ItemRecord;
 
 import java.time.Instant;
@@ -46,17 +45,26 @@ public class GHProjectsV2Item extends GHReference implements GHSnapshot {
     }
 
     /**
-     * Gets what the item is.
+     * Gets what the item is. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getContentTypeString()} has the text.
      *
      * @return the type, or null if GitHub did not send it
      */
     @CheckForNull
     public GHProjectsV2ItemContentType getContentType() {
-        return EnumUtils.getNullableEnumOrDefault(GHProjectsV2ItemContentType.class,
-                get(data.contentType(),
-                        value -> Map.of("DraftIssue", "DRAFT_ISSUE", "PullRequest", "PULL_REQUEST")
-                                .getOrDefault(value, value)),
+        return EnumText.parse(get(data.contentType(),
+                value -> Map.of("DraftIssue", "DRAFT_ISSUE", "PullRequest", "PULL_REQUEST").getOrDefault(value, value)),
                 GHProjectsV2ItemContentType.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getContentType()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getContentTypeString() {
+        return data.contentType();
     }
 
     /**

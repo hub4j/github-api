@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.TimelineStateChangeRecord;
 
 import javax.annotation.CheckForNull;
@@ -22,14 +21,24 @@ public class GHTimelineStateChange extends GHTimelineEvent {
     }
 
     /**
-     * Gets why.
+     * Gets why. It is {@code UNKNOWN} for a value that this version does not know, and {@link #getStateReasonString()}
+     * has the text.
      *
      * @return the reason, or null if nobody gave one
      */
     @CheckForNull
     public GHIssueStateReason getStateReason() {
-        return EnumUtils
-                .getNullableEnumOrDefault(GHIssueStateReason.class, data.stateReason(), GHIssueStateReason.UNKNOWN);
+        return EnumText.parse(data.stateReason(), GHIssueStateReason.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getStateReason()}.
+     *
+     * @return the text, or null if nobody gave one
+     */
+    @CheckForNull
+    public String getStateReasonString() {
+        return data.stateReason();
     }
 
     @Override

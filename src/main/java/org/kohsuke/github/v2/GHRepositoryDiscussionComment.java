@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.RepositoryDiscussionCommentRecord;
 
 import java.net.URI;
@@ -25,15 +24,24 @@ public class GHRepositoryDiscussionComment extends GHReference implements GHSnap
     }
 
     /**
-     * Gets how the author relates to the repository.
+     * Gets how the author relates to the repository. It is {@code UNKNOWN} for a value that this version does not know,
+     * and {@link #getAuthorAssociationString()} has the text.
      *
      * @return the relation, or null if GitHub did not send it
      */
     @CheckForNull
     public GHCommentAuthorAssociation getAuthorAssociation() {
-        return EnumUtils.getNullableEnumOrDefault(GHCommentAuthorAssociation.class,
-                data.authorAssociation(),
-                GHCommentAuthorAssociation.UNKNOWN);
+        return EnumText.parse(data.authorAssociation(), GHCommentAuthorAssociation.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getAuthorAssociation()}.
+     *
+     * @return the text, or null if GitHub did not send it
+     */
+    @CheckForNull
+    public String getAuthorAssociationString() {
+        return data.authorAssociation();
     }
 
     /**

@@ -3,7 +3,6 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.v2.internal.records.IssuePayloadRecord;
 
 import javax.annotation.CheckForNull;
@@ -82,13 +81,14 @@ public class GHIssuePayload extends GHPayload {
     }
 
     /**
-     * Gets what happened.
+     * Gets what happened. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getActionName()} has the text.
      *
      * @return the action, or null if GitHub did not send it
      */
     @CheckForNull
     public Action getAction() {
-        return EnumUtils.getNullableEnumOrDefault(Action.class, getActionName(), Action.UNKNOWN);
+        return EnumText.parse(getActionName(), Action.UNKNOWN);
     }
 
     /**
@@ -199,28 +199,49 @@ public class GHIssuePayload extends GHPayload {
     }
 
     /**
-     * Gets the state before the change.
+     * Gets the state before the change. It is {@code UNKNOWN} for a value that this version does not know, and
+     * {@link #getOldStateString()} has the text.
      *
      * @return the state, or null if the planning status did not change it
      */
     @CheckForNull
     public GHIssueState getOldState() {
-        return EnumUtils.getNullableEnumOrDefault(GHIssueState.class,
+        return EnumText.parse(
                 get(get(data.changes(), IssuePayloadRecord.Changes::state), IssuePayloadRecord.OldState::from),
                 GHIssueState.UNKNOWN);
     }
 
     /**
-     * Gets the reason for the state before the change.
+     * Gets the reason for the state before the change. It is {@code UNKNOWN} for a value that this version does not
+     * know, and {@link #getOldStateReasonString()} has the text.
      *
      * @return the reason, or null if there was none, or the planning status did not change it
      */
     @CheckForNull
     public GHIssueStateReason getOldStateReason() {
-        return EnumUtils.getNullableEnumOrDefault(GHIssueStateReason.class,
-                get(get(data.changes(), IssuePayloadRecord.Changes::stateReason),
-                        IssuePayloadRecord.OldStateReason::from),
-                GHIssueStateReason.UNKNOWN);
+        return EnumText.parse(get(get(data.changes(), IssuePayloadRecord.Changes::stateReason),
+                IssuePayloadRecord.OldStateReason::from), GHIssueStateReason.UNKNOWN);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getOldStateReason()}.
+     *
+     * @return the text, or null if there was none, or the planning status did not change it
+     */
+    @CheckForNull
+    public String getOldStateReasonString() {
+        return get(get(data.changes(), IssuePayloadRecord.Changes::stateReason),
+                IssuePayloadRecord.OldStateReason::from);
+    }
+
+    /**
+     * Gets the text that GitHub sent for {@link #getOldState()}.
+     *
+     * @return the text, or null if the planning status did not change it
+     */
+    @CheckForNull
+    public String getOldStateString() {
+        return get(get(data.changes(), IssuePayloadRecord.Changes::state), IssuePayloadRecord.OldState::from);
     }
 
     /**

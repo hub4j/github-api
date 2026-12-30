@@ -73,12 +73,13 @@ final class CodeGenerator {
             }
             Map<String, Mapping.Field> fields = fieldsOf(type);
             check(fields, schemas);
+            Map<String, JsonNode> described = openApi.allFields(type);
             Set<String> inherited = new TreeSet<>();
             type.groups().forEach(group -> inherited.addAll(mapping.groups().get(group).keySet()));
             for (Map.Entry<String, Mapping.Field> field : fields.entrySet()) {
                 components.add(add(field.getKey(),
                         field.getValue(),
-                        schemas.get(0).get(field.getKey()),
+                        described.get(field.getKey()),
                         new Expression(variable + "." + component(field.getKey(), field.getValue()) + "()", false),
                         type.implemented() != null && inherited.contains(field.getKey())));
             }
@@ -259,13 +260,23 @@ final class CodeGenerator {
         }
 
         private void check(Map<String, Mapping.Field> fields, List<Map<String, JsonNode>> schemas) {
-            for (int i = 0; i < schemas.size(); i++) {
-                for (String field : fields.keySet()) {
-                    if (!schemas.get(i).containsKey(field)) {
-                        throw problem(name, type.schemas().get(i) + " has no field " + field);
+            fields.forEach((field, spec) -> {
+                if (!type.schemas().containsAll(spec.onlyIn())) {
+                    throw problem(name,
+                            field + " is onlyIn " + spec.onlyIn() + ", and the type has the schemas " + type.schemas());
+                }
+                for (int i = 0; i < schemas.size(); i++) {
+                    String schema = type.schemas().get(i);
+                    boolean expected = spec.onlyIn().isEmpty() || spec.onlyIn().contains(schema);
+                    boolean present = schemas.get(i).containsKey(field);
+                    if (expected && !present) {
+                        throw problem(name, schema + " has no field " + field);
+                    }
+                    if (present && !expected) {
+                        throw problem(name, schema + " has the field " + field + " too, so change onlyIn");
                     }
                 }
-            }
+            });
         }
 
         /** Checks that a field without a type of its own has one in GitHub's description. */
@@ -1196,8 +1207,9 @@ final class CodeGenerator {
 
     /** Tells whether a type holds the client: every reference does, and a part that contains other objects. */
     boolean needsClient(Mapping.Type type) {
+        Map<String, JsonNode> described = openApi.allFields(type);
         return !type.isPart() || type.fields().entrySet().stream().anyMatch(field -> {
-            JsonNode schema = openApi.fields(type, type.schemas().get(0)).get(field.getKey());
+            JsonNode schema = described.get(field.getKey());
             String target = field.getValue().type() != null
                     ? field.getValue().type()
                     : schema == null ? null : referenced(schema.has("items") ? schema.get("items") : schema);

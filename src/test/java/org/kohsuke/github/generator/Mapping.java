@@ -134,7 +134,8 @@ record Mapping(
     /**
      * One field. Without a doc it is in the record and has no getter. A field with a record of its own has nested
      * fields, and their getters go on the outer type. A wrapped object can need an address from its outer type, and is
-     * null without a field that every such object has. A record does not print a secret.
+     * null without a field that every such object has. A record does not print a secret. Every schema of the type has
+     * the field, unless {@code onlyIn} names those that do.
      */
     record Field(
         String name,
@@ -150,7 +151,11 @@ record Mapping(
         String address,
         String nullWithout,
         boolean secret,
+        List<String> onlyIn,
         Map<String, Field> fields) {
+        Field {
+            onlyIn = orEmpty(onlyIn);
+        }
 
         String returnText() {
             return returnText("");

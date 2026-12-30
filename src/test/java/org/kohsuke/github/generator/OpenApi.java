@@ -445,6 +445,13 @@ final class OpenApi {
         return toMap(fields);
     }
 
+    /** Gets every field that one of the schemas of a type has. The first schema with a field decides its type. */
+    Map<String, JsonNode> allFields(Mapping.Type type) {
+        Map<String, JsonNode> fields = new TreeMap<>();
+        schemas(type).forEach(schema -> schema.forEach(fields::putIfAbsent));
+        return fields;
+    }
+
     /** Gets the fields of one schema of a type. A row has no names, so each field of the type has the same values. */
     Map<String, JsonNode> fields(Mapping.Type type, String schema) {
         if (!type.row()) {

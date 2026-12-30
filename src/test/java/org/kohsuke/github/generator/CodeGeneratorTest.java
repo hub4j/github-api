@@ -117,6 +117,10 @@ public class CodeGeneratorTest {
         return generate("options:\n  GHThingOptions:\n    doc: \"Options.\"\n" + body).get("GHThingOptions");
     }
 
+    private static String problem(String mapping) {
+        return assertThrows(mapping, IllegalStateException.class, () -> generate(mapping)).getMessage();
+    }
+
     /** Git on Windows can check files out with other line ends. */
     private static String read(Path path) throws IOException {
         return Files.readString(path).replace("\r\n", "\n");
@@ -229,6 +233,33 @@ public class CodeGeneratorTest {
         String code = thing("      \"+1\": { component: plusOne, doc: \"Gets it.\", returns: \"it\" }\n");
         assertThat(code, containsString("@JsonProperty(\"+1\") Integer plusOne"));
         assertThat(code, containsString("getPlusOne()"));
+    }
+
+    /**
+     * GitHub describes some objects in two schemas, and one of them can have more. The mapping has to say which, so
+     * that nobody takes the difference for a mistake.
+     */
+    @Test
+    public void fieldOfOneSchema() throws IOException {
+        String yaml = PERSON + "  GHThing:\n    doc: \"x\"\n    schemas: [person, thing]\n    record: ThingRecord\n"
+                + "    fields: { FIELD: { doc: \"Gets it.\", returns: \"it\", onlyIn: [thing] } }\n";
+        assertThat("the type comes from the schema that has it",
+                generate(yaml.replace("FIELD", "size")).get("ThingRecord"),
+                containsString("record ThingRecord(Integer size)"));
+        assertThat("a type of the mapping",
+                generate(yaml.replace("FIELD", "owner")).get("GHThing"),
+                containsString("value -> new GHPerson2(value)"));
+        assertThat(problem(yaml.replace(", onlyIn: [thing]", "").replace("FIELD", "size")),
+                containsString("GHThing: person has no field size"));
+        assertThat(problem(yaml.replace("[thing] }", "[person] }").replace("FIELD", "size")),
+                containsString("GHThing: person has no field size"));
+        assertThat(problem(yaml.replace("[thing] }", "[detail] }").replace("FIELD", "size")),
+                containsString("GHThing: size is onlyIn [detail], and the type has the schemas [person, thing]"));
+        assertThat("both have it now",
+                problem(yaml.replace("[person, thing]", "[nullable-person, person]")
+                        .replace("[thing] }", "[person] }")
+                        .replace("FIELD", "login")),
+                containsString("GHThing: nullable-person has the field login too, so change onlyIn"));
     }
 
     /** A field without a text is in the record only. */

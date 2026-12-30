@@ -520,7 +520,7 @@ public class GeneratedCodeTest {
         OpenApi openApi = openApi();
         for (Map.Entry<String, Mapping.Type> entry : mapping.types().entrySet()) {
             Class<?> type = javaClass(entry.getKey());
-            Map<String, JsonNode> schema = openApi.schemas(entry.getValue()).get(0);
+            Map<String, JsonNode> schema = openApi.allFields(entry.getValue());
             Map<String, Mapping.Field> fields = fields(mapping, entry.getValue());
             ObjectNode json = JsonNodeFactory.instance.objectNode();
             fields.forEach((key, field) -> json.set(key, sample(key, schema.get(key), field)));

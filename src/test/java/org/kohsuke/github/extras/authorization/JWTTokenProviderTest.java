@@ -10,6 +10,8 @@ import java.security.GeneralSecurityException;
 import java.security.KeyPairGenerator;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.hamcrest.Matchers.*;
 import static org.junit.Assert.assertThrows;
@@ -100,6 +102,53 @@ public class JWTTokenProviderTest extends AbstractGHAppInstallationTest {
 
         assertThrows(JwtException.class, provider::getEncodedAuthorization);
         assertThat(provider.isNotValid(), is(true));
+        assertThrows(JwtException.class, provider::getEncodedAuthorization);
+    }
+
+    /**
+     * Test that a token stays in use until it expires when signing a new one fails.
+     *
+     * @throws GeneralSecurityException
+     *             the general security exception
+     * @throws IOException
+     *             Signals that an I/O exception has occurred.
+     */
+    @Test
+    public void testFailedSigningKeepsTokenUntilItExpires() throws GeneralSecurityException, IOException {
+        Instant start = Instant.now();
+        AtomicReference<Instant> now = new AtomicReference<>(start);
+        AtomicBoolean signingFails = new AtomicBoolean();
+        JWTTokenProvider provider = new JWTTokenProvider(TEST_APP_ID_2,
+                new File(this.getClass().getResource(PRIVATE_KEY_FILE_APP_2).getFile())) {
+            @Override
+            Instant getIssuedAt(Instant now) {
+                if (signingFails.get()) {
+                    throw new JwtException("signing failed");
+                }
+                return super.getIssuedAt(now);
+            }
+
+            @Override
+            Instant now() {
+                return now.get();
+            }
+        };
+        String first = provider.getEncodedAuthorization();
+
+        // The token expires after 8 minutes, and the provider replaces it after 6
+        signingFails.set(true);
+        now.set(start.plus(Duration.ofMinutes(7)));
+        assertThat(provider.isNotValid(), is(true));
+        assertThat(provider.getEncodedAuthorization(), sameInstance(first));
+
+        // The provider tries again on each call
+        signingFails.set(false);
+        String second = provider.getEncodedAuthorization();
+        assertThat(second, not(equalTo(first)));
+        assertThat(provider.isNotValid(), is(false));
+
+        signingFails.set(true);
+        now.set(start.plus(Duration.ofMinutes(15)));
         assertThrows(JwtException.class, provider::getEncodedAuthorization);
     }
 

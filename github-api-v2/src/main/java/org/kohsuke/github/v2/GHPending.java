@@ -107,10 +107,11 @@ public class GHPending<T> {
     }
 
     /**
-     * Waits for the result. Asks GitHub as often as {@link #await()} does.
+     * Waits for the result. Asks GitHub as often as {@link #await()} does, and once more when the time is over, unless
+     * that is too early: see {@link #poll()}.
      *
      * @param timeout
-     *            how long to wait at most
+     *            how long to wait at most, without the time that the requests take
      * @return the result
      * @throws GHTimeoutException
      *             if GitHub is not ready after that time
@@ -122,9 +123,11 @@ public class GHPending<T> {
     /**
      * Waits for the result. If a request fails or someone interrupts the thread, this method throws a
      * {@link GHException}. You can call it again after that.
+     * <p>
+     * When the time is over, this method asks GitHub once more, unless that is too early: see {@link #poll()}.
      *
      * @param timeout
-     *            how long to wait at most
+     *            how long to wait at most, without the time that the requests take
      * @param strategy
      *            how long to wait before each request. The library waits at least a second.
      * @return the result
@@ -138,10 +141,10 @@ public class GHPending<T> {
             long delay = Math.max(strategy.delayBefore(attempt).toNanos(), nanosUntilEarliest());
             long left = deadline - System.nanoTime();
             sleep(Math.min(delay, left));
-            if (delay >= left) {
+            found = poll(); // also at the end of the time, which can be sooner than the strategy wants
+            if (found.isEmpty() && delay >= left) {
                 throw new GHTimeoutException("GitHub was not ready after " + timeout);
             }
-            found = poll();
         }
         return found.get();
     }

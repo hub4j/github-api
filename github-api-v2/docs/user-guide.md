@@ -241,7 +241,8 @@ java.util.concurrent.CompletableFuture.supplyAsync(pending::await);    // waits 
   strategy too.
 - The library sends at most one request per second, whatever the strategy or your own loop does. If GitHub asks for a longer pause, that
   counts. A `poll()` that comes too early sends nothing and returns empty.
-- After the timeout, `await` throws `GHTimeoutException`. You can wait again with the same object.
+- When the time is over, `await` asks once more if the last request was at least a second ago. If GitHub is still not ready, it throws
+  `GHTimeoutException`. You can wait again with the same object.
 - In tests of your own code, use `GHPending.completed(result)`.
 
 [Notifications](guide/activity.md#notifications) use it too: the result is there when something is new. For them, `await()` has no

@@ -589,6 +589,7 @@ a `GHPending<T>`, and the caller decides whether, how long and how often to ask 
 - GitHub no longer answers 304 for unchanged notifications (checked 2026-12-27), so `poll` uses `since` and leaves out what the caller has.
 - `await()` gives up after a minute. For notifications it has no limit, because GitHub wants a minute between two requests, and nobody knows
   when the next notification comes. So `updates.next().await()` is enough, and there is no `awaitNext()`.
+- When the time is over, `await` polls once more. Without that, a wait shorter than the strategy's first delay could never find the result.
 - `getResult()` sends nothing, like every getter. `poll()` and `await()` are verbs.
 - At least a second passes between two requests, or longer if GitHub asks for that. The first request and failed ones count. `poll()` never
   waits, so it returns empty if it is too early.

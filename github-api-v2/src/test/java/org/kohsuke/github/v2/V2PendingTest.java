@@ -32,6 +32,32 @@ public class V2PendingTest extends V2TestBase {
         return "{'id':'" + id + "','updated_at':'2026-01-02T03:04:" + updated + "Z'}";
     }
 
+    /**
+     * A wait that is shorter than the strategy wants asks once at its end. Without that, it could never find the
+     * result.
+     *
+     * @throws InterruptedException
+     *             if someone stops the test
+     */
+    @Test
+    public void asksAtTheEndOfTheTime() throws InterruptedException {
+        GHPollStrategy slow = attempt -> Duration.ofMinutes(1);
+        statuses.put(PUNCH_CARD, 202);
+        GHPending<List<GHPunchCardItem>> pending = repository.statistics().readPunchCard();
+        pause();
+        assertThrows(GHTimeoutException.class, () -> pending.await(Duration.ofMillis(20), slow));
+        assertThat(requests, hasSize(2));
+        assertThrows("the last request was less than a second ago",
+                GHTimeoutException.class,
+                () -> pending.await(Duration.ofMillis(20), slow));
+        assertThat(requests, hasSize(2));
+
+        answers.put(PUNCH_CARD, "[[0,13,5]]");
+        pause();
+        assertThat(pending.await(Duration.ZERO), hasSize(1));
+        assertThat(requests, hasSize(3));
+    }
+
     /** The default strategy starts fast, and slows down until it reaches a limit. */
     @Test
     public void backoff() {

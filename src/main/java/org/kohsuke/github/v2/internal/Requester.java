@@ -256,7 +256,7 @@ public final class Requester {
      * Sends a GraphQL request and ignores the data in the answer. GitHub reports errors with status 200.
      */
     public void sendGraphQL() {
-        List<String> errors = fetch(GraphQLResponse.class).errorMessages();
+        List<String> errors = fetchResponse(GraphQLResponse.class).requireBody().errorMessages();
         if (!errors.isEmpty()) {
             throw new GHException("GraphQL request failed by:" + errors);
         }

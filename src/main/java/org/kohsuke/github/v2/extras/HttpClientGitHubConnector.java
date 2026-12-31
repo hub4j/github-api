@@ -92,11 +92,11 @@ public class HttpClientGitHubConnector implements GitHubConnector {
             }
         }
 
-        HttpRequest.BodyPublisher publisher = HttpRequest.BodyPublishers.noBody();
-        if (connectorRequest.hasBody()) {
-            publisher = HttpRequest.BodyPublishers.ofByteArray(connectorRequest.body().readAllBytes());
-        }
-        builder.method(connectorRequest.method(), publisher);
+        InputStream body = connectorRequest.body();
+        builder.method(connectorRequest.method(),
+                body == null
+                        ? HttpRequest.BodyPublishers.noBody()
+                        : HttpRequest.BodyPublishers.ofByteArray(body.readAllBytes()));
 
         HttpRequest request = builder.build();
 

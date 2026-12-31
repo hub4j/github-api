@@ -114,11 +114,8 @@ public class OkHttpGitHubConnector implements GitHubConnector {
             }
         }
 
-        RequestBody body = null;
-        if (request.hasBody()) {
-            body = RequestBody.create(request.body().readAllBytes());
-        }
-        builder.method(request.method(), body);
+        InputStream body = request.body();
+        builder.method(request.method(), body == null ? null : RequestBody.create(body.readAllBytes()));
         Request okhttpRequest = builder.build();
         Response okhttpResponse = client.newCall(okhttpRequest).execute();
 

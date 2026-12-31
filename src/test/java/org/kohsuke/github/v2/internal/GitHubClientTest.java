@@ -360,6 +360,16 @@ public class GitHubClientTest {
         assertThat(new Requester(client(new Script(answer(204, "")))).fetch(String[].class).length, is(0));
     }
 
+    /** Where the library cannot go on without data, the caller learns that there is none. */
+    @Test
+    public void noBodyWhereOneIsNeeded() {
+        GitHubClient client = client(new Script(answer(202, "")));
+        assertThat(assertThrows(GHException.class, client::checkApiUrlValidity).getMessage(),
+                is("GitHub answered with status 202 and no data"));
+        assertThat(assertThrows(GHException.class, () -> new Requester(client).sendGraphQL()).getMessage(),
+                is("GitHub answered with status 202 and no data"));
+    }
+
     /** GitHub reads times to the second. */
     @Test
     public void printInstant() {
@@ -453,6 +463,15 @@ public class GitHubClientTest {
 
         assertThat(e.getCause(), instanceOf(InterruptedIOException.class));
         assertThat(server.paths().toList(), contains("/rate_limit"));
+    }
+
+    /** After a redirect to a GET, the body belongs to nobody. */
+    @Test
+    public void redirectDropsTheBody() {
+        Script server = new Script(answer(303, "", "Location", "/new"), OK);
+        new Requester(client(server)).method("POST").body(new byte[1], "image/png").withUrlPath("/old").send();
+        assertThat(server.requests.stream().map(request -> request.hasBody()).toList(), contains(true, false));
+        assertThat(server.requests.stream().map(request -> request.body() != null).toList(), contains(true, false));
     }
 
     /** The server of a redirect gets the credentials only if it is the same one. */

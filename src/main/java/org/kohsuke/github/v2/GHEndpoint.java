@@ -399,7 +399,8 @@ final class GHEndpoint {
             GHOptions<?> query,
             Function<P, R> toPage) {
         return new PageSource<>(from -> convert(page(query, from).fetchPages(pageType), toPage),
-                () -> request("GET", RequestValues.copyOf(query).put(GHQuery.PAGE_SIZE, 1)).fetch(pageType)
+                () -> request("GET", RequestValues.copyOf(query).put(GHQuery.PAGE_SIZE, 1)).fetchResponse(pageType)
+                        .requireBody()
                         .totalCount());
     }
 
@@ -407,7 +408,7 @@ final class GHEndpoint {
         return new PageSource<>(from -> pages(page(query, from), type), () -> {
             GitHubResponse<T[]> onePerPage = request("GET", RequestValues.copyOf(query).put(GHQuery.PAGE_SIZE, 1))
                     .fetchResponse(type);
-            return total(onePerPage.header("Link"), onePerPage.body().length);
+            return total(onePerPage.header("Link"), onePerPage.requireBody().length);
         });
     }
 
@@ -652,7 +653,7 @@ final class GHEndpoint {
     /** Reads all pages of a list for which GitHub says how often to ask. */
     <T> TimedList<T> readTimed(Class<T[]> type, GHOptions<?> query) {
         GitHubResponse<T[]> first = page(query, 1).fetchResponse(type);
-        List<T> items = new ArrayList<>(Arrays.asList(first.body()));
+        List<T> items = new ArrayList<>(Arrays.asList(first.requireBody()));
         String link = first.header("Link");
         if (link != null && link.contains("rel=\"next\"")) {
             source(type, query).pages(2).get().forEachRemaining(page -> items.addAll(page.getItems()));

@@ -971,6 +971,7 @@ public class V2ApiTest extends V2TestBase {
                         "GET /repositories?since=1"));
         assertThat(new GHPublicRepositoryQuery(), not(instanceOf(GHQuery.class)));
     }
+
     /** The parts have an update of their own, which keeps what the caller leaves out. */
     @Test
     public void partsOfProtection() {
@@ -1025,7 +1026,6 @@ public class V2ApiTest extends V2TestBase {
         online.getComment().delete();
         assertThat(requests, sent("PATCH" + address + " {\"body\":\"b\"}", "DELETE" + address));
     }
-
     /** The example is from GitHub's documentation. */
     @Test
     public void payloadSignature() {
@@ -1591,6 +1591,14 @@ public class V2ApiTest extends V2TestBase {
         assertThat(requests, hasSize(5));
         assertThrows(GHNotFoundException.class, () -> repository.branches().readTotalCount());
         assertThrows(GHNotFoundException.class, () -> repository.branches().readPage(1));
+    }
+
+    /** GitHub can accept a request and send no data yet. A total needs data. */
+    @Test
+    public void totalWithoutData() {
+        statuses.put("GET /repos/o/r/labels?per_page=1", 202);
+        GHException e = assertThrows(GHException.class, () -> repository.labels().readTotalCount());
+        assertThat(e.getMessage(), is("GitHub answered with status 202 and no data"));
     }
 
     /** A value that the library does not know can be read but not sent. */

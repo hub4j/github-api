@@ -1,6 +1,7 @@
 package org.kohsuke.github.v2.internal;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import org.kohsuke.github.v2.GHException;
 import org.kohsuke.github.v2.connector.GitHubConnectorResponse;
 
 import java.io.IOException;
@@ -109,6 +110,21 @@ public final class GitHubResponse<T> {
     public String header(String name) {
         List<String> values = headers.get(name);
         return values == null ? null : values.get(0);
+    }
+
+    /**
+     * Gets the body where nothing works without one. GitHub sends none if it only accepted the request, for example.
+     *
+     * @return the body
+     * @throws GHException
+     *             if there is none
+     */
+    @Nonnull
+    public T requireBody() {
+        if (body == null) {
+            throw new GHException("GitHub answered with status " + statusCode + " and no data");
+        }
+        return body;
     }
 
     /**

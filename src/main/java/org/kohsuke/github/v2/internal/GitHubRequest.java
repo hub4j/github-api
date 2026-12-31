@@ -93,7 +93,7 @@ final class GitHubRequest implements GitHubConnectorRequest {
     @Override
     @CheckForNull
     public InputStream body() {
-        return body != null ? new ByteArrayInputStream(body) : null;
+        return body != null && hasBody() ? new ByteArrayInputStream(body) : null;
     }
 
     @Override

@@ -325,7 +325,7 @@ public final class GitHubClient {
      */
     public void checkApiUrlValidity() {
         try {
-            if (new Requester(this).fetch(GHApiInfo.class).rateLimitUrl() == null) {
+            if (new Requester(this).fetchResponse(GHApiInfo.class).requireBody().rateLimitUrl() == null) {
                 throw new GHException(apiUrl + " doesn't look like GitHub API URL");
             }
         } catch (GHException e) {

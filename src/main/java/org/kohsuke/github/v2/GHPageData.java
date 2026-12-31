@@ -1,14 +1,11 @@
 package org.kohsuke.github.v2;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-
 /**
  * The JSON of one page, for a list that GitHub sends inside an object together with the total.
  *
  * @param <T>
  *            the type of the items
  */
-@SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Internal class, pages are not copied")
 abstract class GHPageData<T> {
 
     private final boolean incomplete;

@@ -6,12 +6,12 @@ import java.util.function.Consumer;
 /**
  * The repositories that one user watches. Getting this object sends no request.
  */
-public class GHWatchedRepositories extends GHCollection<GHRepositorySummary> {
+public class GHWatchedRepositories extends GHNumberedCollection<GHRepositorySummary> {
 
     private final GHEndpoint endpoint;
 
     GHWatchedRepositories(GHEndpoint endpoint) {
-        super(endpoint.list(GHRepositorySummary[].class, new RequestValues()));
+        super(endpoint.listNumbered(GHRepositorySummary[].class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -37,7 +37,7 @@ public class GHWatchedRepositories extends GHCollection<GHRepositorySummary> {
      * @see <a href="https://docs.github.com/rest/activity/watching#list-repositories-watched-by-a-user">GitHub's
      *      documentation</a>
      */
-    public PagedQuery<GHRepositorySummary> query(Consumer<GHPageQuery> query) {
-        return endpoint.list(GHRepositorySummary[].class, GHOptions.fill(new GHPageQuery(), query));
+    public NumberedQuery<GHRepositorySummary> query(Consumer<GHPageQuery> query) {
+        return endpoint.listNumbered(GHRepositorySummary[].class, GHOptions.fill(new GHPageQuery(), query));
     }
 }

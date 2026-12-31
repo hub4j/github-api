@@ -19513,6 +19513,20 @@
       "required" : [ ],
       "values" : { }
     },
+    "orgs/list" : {
+      "method" : "get",
+      "path" : "/organizations",
+      "documentation" : "https://docs.github.com/rest/orgs/orgs#list-organizations",
+      "list" : true,
+      "schemas" : [ "organization-simple" ],
+      "required" : [ ],
+      "values" : {
+        "since" : {
+          "type" : "integer"
+        }
+      },
+      "paging" : "cursor"
+    },
     "orgs/list-for-authenticated-user" : {
       "method" : "get",
       "path" : "/user/orgs",
@@ -22044,6 +22058,21 @@
       "required" : [ ],
       "values" : { }
     },
+    "repos/list-public" : {
+      "method" : "get",
+      "path" : "/repositories",
+      "documentation" : "https://docs.github.com/rest/repos/repos#list-public-repositories",
+      "list" : true,
+      "schemas" : [ "minimal-repository" ],
+      "required" : [ ],
+      "values" : {
+        "since" : {
+          "type" : "integer"
+        }
+      },
+      "paging" : "cursor",
+      "fixedSize" : true
+    },
     "repos/list-pull-requests-associated-with-commit" : {
       "method" : "get",
       "path" : "/repos/{owner}/{repo}/commits/{commit_sha}/pulls",
@@ -23182,7 +23211,7 @@
           "type" : "string"
         }
       },
-      "paging" : "page"
+      "paging" : "cursor"
     },
     "teams/list-for-authenticated-user" : {
       "method" : "get",
@@ -23372,6 +23401,20 @@
       "schemas" : [ "key" ],
       "required" : [ ],
       "values" : { }
+    },
+    "users/list" : {
+      "method" : "get",
+      "path" : "/users",
+      "documentation" : "https://docs.github.com/rest/users/users#list-users",
+      "list" : true,
+      "schemas" : [ "simple-user" ],
+      "required" : [ ],
+      "values" : {
+        "since" : {
+          "type" : "integer"
+        }
+      },
+      "paging" : "cursor"
     },
     "users/list-emails-for-authenticated-user" : {
       "method" : "get",

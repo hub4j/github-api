@@ -231,8 +231,8 @@ long total = repo.branches().readTotalCount();                                 /
 
 | | `items()` | `pages()`, `pages(from)`, `pages(from, to)` | `readPage(n)` | `readTotalCount()` | `query(q)` |
 |---|---|---|---|---|---|
-| Collection | yes | yes | yes | if it is `GHCounted` | yes |
-| Result of `query(q)` | it is the `Iterable` | yes | yes | if it is `GHCounted` | |
+| Collection | yes | yes, and with numbers if it is a `GHNumberedCollection` | if it is a `GHNumberedCollection` | if it is `GHCounted` | yes |
+| Result of `query(q)` | it is the `Iterable` | yes, and with numbers if it is a `NumberedQuery` | if it is a `NumberedQuery` | if it is `GHCounted` | |
 | Result of `pages(...)` | yes | it is the `Iterable` | | | |
 | Directory, which GitHub does not split | yes | | | | |
 | Search | | | | | `query(terms)`, `query(terms, q)` |
@@ -242,7 +242,7 @@ long total = repo.branches().readTotalCount();                                 /
   Jackson, AssertJ and Kotlin treat an `Iterable` as data. It can become one later, and could not go back.
 - **`items()` says what GitHub leaves out.** GitHub lists only open issues, and only the repositories that a user owns. The generator stops
   if GitHub hides items by default and the mapping does not say so.
-- **`query(q)` returns a `PagedQuery`**, which is a `PagedIterable` with pages and a total. `items()` promises only the
+- **`query(q)` returns a `PagedQuery`**, which is a `PagedIterable` with pages. `items()` promises only the
   `PagedIterable`, so pages have one path: `repo.labels().pages()`.
 
 ### Pages
@@ -266,6 +266,33 @@ was incomplete.
 
 A page number means little while the list changes. If someone opens an issue between two requests, the last item of one page is also the
 first of the next. This is the same for `items()`.
+
+### Lists without page numbers
+
+GitHub does not count the pages of every list. In some, each page names the next one with a cursor, with the last id or with a token. Page 3 of
+such a list means nothing: `GET /users?page=3` answers with the first page. So the types say what a list can do, and calling the rest does not compile:
+
+| Collection | Result of `query(q)` | Adds |
+|---|---|---|
+| `GHCollection` | `PagedQuery` | `items()` and `pages()`, which every list with pages has |
+| `GHNumberedCollection` | `NumberedQuery` | `pages(from)`, `pages(from, to)` and `readPage(n)` |
+| `GHCountedCollection` | `CountedQuery` | `readTotalCount()` |
+
+- **Each type extends the one above it.** A total without page numbers does not occur in a list that we map. GitHub's usual way to tell a total is the number
+  of the last page, so the third type extends the second.
+- **The names say what a caller gains.** The base has no word such as "cursor", because every list has what it offers. `Numbered` stands beside `Counted`.
+- **The generator picks the type** from the parameters in GitHub's description: see [its guide](generator.md#add-verbs). There is no list by hand.
+- **A `GHPage` has no number.** It could be wrong for the lists without numbers, and the caller who asked for a page knows its number.
+- **A caller goes on later with `since`**: `github.users().query(q -> q.since(lastId))`. It is an option like the others, because GitHub describes it as one.
+- **`github.repositories()` has no page size.** GitHub always sends 100 and ignores `per_page` there, so the library does not send it and the
+  query has no `pageSize`.
+
+The lists without page numbers are `github.users()`, `github.organizations()`, `github.repositories()` and `organization.externalGroups()`. GitHub's description calls
+the `page` of the last one a token.
+
+The issues of a repository are between the two. GitHub documents `page` and accepts it, and its links have a cursor too. In a repository with
+very many issues, it answers a high page number with status 422 (checked on 2026-12-30: page 100 of 100 items). `items()` and `pages()` follow the links and go on.
+So the issues have page numbers, and the Javadoc of `GHIssues` names the limit.
 
 ### Totals
 
@@ -555,7 +582,7 @@ A name that is empty, `.` or `..`, or has such a part, throws before any request
 
 ## Tests of callers
 
-- `PagedIterable.of(items)`, `PagedQuery.of(items)`, `GHSearchResults.of(items)`, and public constructors for pages and exceptions
+- `PagedIterable.of(items)`, `PagedQuery.of(items)`, `NumberedQuery.of(items)`, `CountedQuery.of(items)`, `GHSearchResults.of(items)`, and public constructors for pages and exceptions
 - `options.matches(...)`, which accepts a lambda or an instance: `argThat(closed::matches)`
 
 ## Beside the old API
@@ -581,7 +608,8 @@ move to the new API by itself.
 | `GHEndpoint` | One address. Sends requests, converts exceptions, compares addresses. |
 | `GHReference` | Base of references and objects: equality and `toString`. |
 | `GHSnapshot` | Interface of objects that have data. `equals` compares their records. |
-| `GHCollection` | Base of collections: `items`, `pages` and `readPage`. |
+| `GHCollection` | Base of collections: `items` and `pages`. |
+| `GHNumberedCollection`, `NumberedQuery` | Lists whose pages have numbers: `pages(from)` and `readPage`. |
 | `GHCounted`, `GHCountedCollection`, `CountedQuery` | Lists whose total GitHub tells: `readTotalCount`. |
 | `GHPullRequests` and the like | One collection: `query` and `create`. |
 | `PageSource` | Requests the pages and the total of one list. |
@@ -592,8 +620,7 @@ The base classes are public with package-private constructors. Public methods in
 
 ## What the POC covers
 
-The POC maps the operations that 1.x reaches, and the payloads of webhook events. It leaves out the lists of all users, of all
-organizations and of all public repositories, which take a cursor: `src/generator/uncovered.txt` names them. It also leaves out the
+The POC maps the operations that 1.x reaches, and the payloads of webhook events. It leaves out the
 operations that need no mapping, and `settled` in the mapping gives the reason for each.
 
 ## Probes
@@ -642,10 +669,6 @@ These came up and are not solved:
 - **`GHWorkflowRun` and `GHWorkflowRunAttempt` have no common type.** `GHIssueOrPullRequest` is the example if callers need one.
 - **The writes of branch protection ran only against a fake server.**
 - **An installation of an enterprise app** has an enterprise as its account. The library shows only its id and its web address.
-- **Some of GitHub's paged lists take a cursor or a last id and no page number.** `GET /repos/{owner}/{repo}/hooks/{hook_id}/deliveries` takes
-  `cursor`, Dependabot alerts take `before` and `after`, and `/users` takes `since`. `items()`, `pages()` and `query(q)` would work, because
-  they follow GitHub's links. `pages(from)` and `readPage(n)` cannot. So the lists of all users, of all organizations and of all public repositories are missing, and the generator refuses such lists.
-  Set aside for now.
 - **The list of a directory calls a submodule a file.** `read()` gives the correct type.
 
 ## Scope of 2.0
@@ -668,7 +691,7 @@ avatar address of an organization.
   does not: type names, nouns, which schemas form a summary and its full type, and names to keep from 1.x.
 - **Output:** records, getters, options, enums, references, collections, webhook payloads and native-image lists.
   `GeneratedCodeTest` checks every field and request parameter from the mapping.
-- **By hand:** `GHEndpoint`, `GHReference`, `GHOptions`, `GHCollection`, `PagedIterable`, exceptions, and methods that do more than one request or
+- **By hand:** `GHEndpoint`, `GHReference`, `GHOptions`, the base classes of collections, `PagedIterable`, exceptions, and methods that do more than one request or
   need a rule of their own.
 - **We commit the output.** A GitHub change then arrives as a pull request with a diff that we review. Users and the build do not
   run the generator.
@@ -678,7 +701,7 @@ Removing a field from the description must not remove a getter within 2.x. The b
 
 ## Next steps
 
-1. **The rest of GitHub's API.** The 2.x API covers what 1.x has, except for three lists with a cursor. New entities come in groups small enough
+1. **The rest of GitHub's API.** The 2.x API covers what 1.x has. New entities come in groups small enough
    to review.
 2. **Migration recipe.** It must flag `catch (IOException e)` and `catch (FileNotFoundException e)` blocks that still compile but
    never run. Five of the ten projects have them.

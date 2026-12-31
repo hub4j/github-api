@@ -6,12 +6,12 @@ import java.util.function.Consumer;
 /**
  * The installations of one app. Getting this object sends no request.
  */
-public class GHInstallations extends GHCollection<GHInstallation> {
+public class GHInstallations extends GHNumberedCollection<GHInstallation> {
 
     private final GHEndpoint endpoint;
 
     GHInstallations(GHEndpoint endpoint) {
-        super(endpoint.list(GHInstallation[].class, new RequestValues()));
+        super(endpoint.listNumbered(GHInstallation[].class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -37,7 +37,7 @@ public class GHInstallations extends GHCollection<GHInstallation> {
      * @see <a href="https://docs.github.com/rest/apps/apps#list-installations-for-the-authenticated-app">GitHub's
      *      documentation</a>
      */
-    public PagedQuery<GHInstallation> query(Consumer<GHInstallationQuery> query) {
-        return endpoint.list(GHInstallation[].class, GHOptions.fill(new GHInstallationQuery(), query));
+    public NumberedQuery<GHInstallation> query(Consumer<GHInstallationQuery> query) {
+        return endpoint.listNumbered(GHInstallation[].class, GHOptions.fill(new GHInstallationQuery(), query));
     }
 }

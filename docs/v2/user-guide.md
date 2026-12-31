@@ -87,6 +87,9 @@ long branches = repo.branches().readTotalCount();                             //
 - `pageSize` sets how many items each request loads, up to 100. Without it, each request loads 100.
   `github.withDefaultPageSize(50)` returns a copy with another default, and `github.withoutDefaultPageSize()` one that leaves it to GitHub.
 - `readPage(2)` is empty after the last page.
+- Four lists have no page numbers, because GitHub names each next page itself: `github.users()`, `github.organizations()`,
+  `github.repositories()` and `org.externalGroups()`. They have `items()` and `pages()`, and `pages(3)` or `readPage(2)` does not compile. The
+  first three can start after an id: `github.users().query(q -> q.since(lastId))`.
 - `repo.issues()` has no `readTotalCount()`, because GitHub never tells how many there are. Use
   `github.search().issues().query("repo:o/r is:issue is:open").readTotalCount()`. Every list with a total is a `GHCounted`.
 
@@ -210,15 +213,15 @@ time limit.
 
 | | Plural | Singular | A list has | `read` returns |
 |---|---|---|---|---|
-| Repository | `github.user("x").repositories()`, `github.organization("o").repositories()`, `github.myself().repositories()` | `github.repository("o/r")` | `GHRepositorySummary` | `GHRepository` |
+| Repository | `github.user("x").repositories()`, `github.organization("o").repositories()`, `github.myself().repositories()`, `github.repositories()` for all public ones | `github.repository("o/r")` | `GHRepositorySummary` | `GHRepository` |
 | Pull request | `repo.pullRequests()` | `repo.pullRequest(5)` | `GHPullRequestSummary` | `GHPullRequest` |
 | Issue | `repo.issues()` | `repo.issue(5)` | `GHIssue` | `GHIssue` |
 | Comment | `issue.comments()`, `pull.comments()` | `issue.comment(id)` | `GHIssueComment` | `GHIssueComment` |
 | Label | `repo.labels()` | `repo.label("bug")` | `GHLabel` | `GHLabel` |
 | Labels of an issue | `issue.labels()` | | `GHLabel` | |
 | Commit | `repo.commits()`, `pull.commits()` | `repo.commit("main")` | `GHCommitSummary` | `GHCommit` |
-| Organization | | `github.organization("o")` | | `GHOrganization` |
-| User | | `github.user("x")`, `github.myself()` | | `GHUser` |
+| Organization | `github.organizations()` | `github.organization("o")` | `GHOrganizationSummary` | `GHOrganization` |
+| User | `github.users()` | `github.user("x")`, `github.myself()` | `GHUserSummary` | `GHUser` |
 | Release | `repo.releases()` | `repo.release(id)`, `repo.releaseByTag("v1")`, `repo.latestRelease()` | `GHRelease` | `GHRelease` |
 | Release file | `release.assets()` | `release.asset(id)` | `GHReleaseAsset` | `GHReleaseAsset` |
 | File | `repo.files()`, `repo.directory("src")` | `repo.file("pom.xml")` | `GHFileSummary` | `GHFile` |
@@ -482,11 +485,12 @@ Options compare by value, and `matches` accepts a lambda or an instance. With Mo
 
 ```text
 GHPullRequestQuery closed = new GHPullRequestQuery().state(CLOSED);
-when(pulls.query(argThat(closed::matches))).thenReturn(PagedQuery.of(List.of(pull)));
+when(pulls.query(argThat(closed::matches))).thenReturn(CountedQuery.of(List.of(pull)));
 when(label.read()).thenThrow(new GHNotFoundException("no such label"));
 ```
 
-`query(any())` compiles and matches both forms.
+`query(any())` compiles and matches both forms. The type of the result depends on what GitHub offers for the list: `CountedQuery` has a total,
+`NumberedQuery` has page numbers, and `PagedQuery` has neither. Each has `of(items)`.
 
 ## From 1.x to 2.x
 

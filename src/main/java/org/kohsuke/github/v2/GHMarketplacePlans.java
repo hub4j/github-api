@@ -6,12 +6,12 @@ import java.util.function.Consumer;
 /**
  * The plans that one app sells. Getting this object sends no request.
  */
-public class GHMarketplacePlans extends GHCollection<GHMarketplacePlan> {
+public class GHMarketplacePlans extends GHNumberedCollection<GHMarketplacePlan> {
 
     private final GHEndpoint endpoint;
 
     GHMarketplacePlans(GHEndpoint endpoint) {
-        super(endpoint.list(GHMarketplacePlan[].class, new RequestValues()));
+        super(endpoint.listNumbered(GHMarketplacePlan[].class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -35,7 +35,7 @@ public class GHMarketplacePlans extends GHCollection<GHMarketplacePlan> {
      * @return the plans
      * @see <a href="https://docs.github.com/rest/apps/marketplace#list-plans">GitHub's documentation</a>
      */
-    public PagedQuery<GHMarketplacePlan> query(Consumer<GHPageQuery> query) {
-        return endpoint.list(GHMarketplacePlan[].class, GHOptions.fill(new GHPageQuery(), query));
+    public NumberedQuery<GHMarketplacePlan> query(Consumer<GHPageQuery> query) {
+        return endpoint.listNumbered(GHMarketplacePlan[].class, GHOptions.fill(new GHPageQuery(), query));
     }
 }

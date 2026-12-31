@@ -6,12 +6,12 @@ import java.util.function.Consumer;
 /**
  * The plans that the authenticated user bought. Getting this object sends no request.
  */
-public class GHMyMarketplacePurchases extends GHCollection<GHMyMarketplacePurchase> {
+public class GHMyMarketplacePurchases extends GHNumberedCollection<GHMyMarketplacePurchase> {
 
     private final GHEndpoint endpoint;
 
     GHMyMarketplacePurchases(GHEndpoint endpoint) {
-        super(endpoint.list(GHMyMarketplacePurchase[].class, new RequestValues()));
+        super(endpoint.listNumbered(GHMyMarketplacePurchase[].class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -39,7 +39,7 @@ public class GHMyMarketplacePurchases extends GHCollection<GHMyMarketplacePurcha
      *      "https://docs.github.com/rest/apps/marketplace#list-subscriptions-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
-    public PagedQuery<GHMyMarketplacePurchase> query(Consumer<GHPageQuery> query) {
-        return endpoint.list(GHMyMarketplacePurchase[].class, GHOptions.fill(new GHPageQuery(), query));
+    public NumberedQuery<GHMyMarketplacePurchase> query(Consumer<GHPageQuery> query) {
+        return endpoint.listNumbered(GHMyMarketplacePurchase[].class, GHOptions.fill(new GHPageQuery(), query));
     }
 }

@@ -805,6 +805,48 @@ public class V2ApiTest extends V2TestBase {
                         "POST /orgs/o/repos {\"name\":\"r\"}"));
     }
 
+    /**
+     * GitHub names the next page of some lists itself. Those start at an id, follow the links, and have no methods with
+     * a page number: they would not compile.
+     */
+    @Test
+    public void pagesByCursor() {
+        String octocat = "[{'id':46,'login':'octocat','type':'User','url':'" + API + "/users/octocat'}]";
+        answers.put("GET /users", octocat);
+        answers.put("next of GET /users", "/users?per_page=100&since=46");
+        answers.put("GET /users?per_page=100&since=46", "[]");
+        GHUsers users = gitHub.users();
+        GHPages<GHUserSummary> pages = users.pages();
+        assertThat(requests, empty());
+        assertThat(pages.toList(), hasSize(2));
+        assertThat(users.items().toList(), contains(isAddressEqualTo(gitHub.user("octocat"))));
+        assertThat(urls.subList(1, 3), contains("GET /users?per_page=100", "GET /users?per_page=100&since=46"));
+
+        requests.clear();
+        long large = 5_000_000_000L;
+        answers.put("GET /users?since=" + large + "&per_page=1", octocat);
+        answers.put("GET /organizations?since=9", "[{'id':10,'login':'o','url':'" + API + "/orgs/o'}]");
+        PagedQuery<GHUserSummary> late = gitHub.users().query(q -> q.since(large).pageSize(1));
+        assertThat(late.pages().toList(), hasSize(1));
+        assertThat(gitHub.organizations().query(q -> q.since(9)).toList(),
+                contains(isAddressEqualTo(gitHub.organization("o"))));
+        assertThat(requests, contains("GET /users?since=" + large + "&per_page=1", "GET /organizations?since=9"));
+
+        for (Class<?> type : List.of(GHUsers.class,
+                GHOrganizations.class,
+                GHPublicRepositories.class,
+                GHExternalGroups.class,
+                PagedQuery.class)) {
+            assertThat(type.getSimpleName() + " has no page numbers",
+                    Stream.of(type.getMethods())
+                            .filter(method -> List.of("pages", "readPage", "readTotalCount").contains(method.getName()))
+                            .map(method -> method.getName() + method.getParameterCount())
+                            .toList(),
+                    contains("pages0"));
+        }
+        assertThat("no connection is needed before the loop", GitHub.offline().users().items(), notNullValue());
+    }
+
     /** A caller can start at a page and stop at one. No request goes beyond the last page that the caller asked for. */
     @Test
     public void pagesByNumber() {
@@ -814,7 +856,7 @@ public class V2ApiTest extends V2TestBase {
             answers.put("next of GET " + issues + "&page=" + page, issues + "&page=" + (page + 1));
         }
         answers.put("GET " + issues + "&page=6", "[]");
-        PagedQuery<GHIssue> all = repository.issues().query(q -> q.state(GHIssueQuery.State.ALL));
+        NumberedQuery<GHIssue> all = repository.issues().query(q -> q.state(GHIssueQuery.State.ALL));
         GHPages<GHIssue> some = all.pages(3, 4);
         assertThat(requests, empty());
         List<GHPage<GHIssue>> pages = some.toList();
@@ -875,7 +917,8 @@ public class V2ApiTest extends V2TestBase {
         assertThat(query.readTotalCount(), is(2L));
         assertThat(PagedIterable.of(List.of(1, 2, 3)).toList(), contains(1, 2, 3));
         assertThat(new GHPageQuery().pageSize(5).matches(q -> q.pageSize(5)), is(true));
-        assertThat(PagedQuery.of(List.of("a")).readPage(1).getItems(), contains("a"));
+        assertThat(NumberedQuery.of(List.of("a")).readPage(1).getItems(), contains("a"));
+        assertThat(PagedQuery.of(List.of("a")).pages().toList().get(0).getItems(), contains("a"));
         assertThat(new GHPage<>(List.of("a")).getItems(), contains("a"));
     }
 
@@ -938,6 +981,24 @@ public class V2ApiTest extends V2TestBase {
         assertThat(requests, sent("GET /repos/o/r/labels"));
         assertThat(labels.toList(), hasSize(2));
         assertThat(requests, hasSize(3));
+    }
+
+    /** GitHub always sends 100 public repositories. So the library sends no size, and the query cannot have one. */
+    @Test
+    public void pagesOfFixedSize() {
+        answers.put("GET /repositories", "[{" + REPO + "}]");
+        answers.put("next of GET /repositories", "/repositories?since=1");
+        answers.put("GET /repositories?since=1", "[]");
+        assertThat(gitHub.repositories().items().toList(), contains(isAddressEqualTo(repository)));
+        assertThat(gitHub.repositories().pages().toList(), hasSize(2));
+        assertThat(gitHub.repositories().query(q -> q.since(1)).pages().toList().get(0).getItems(), empty());
+        assertThat(urls.subList(1, 6),
+                contains("GET /repositories",
+                        "GET /repositories?since=1",
+                        "GET /repositories",
+                        "GET /repositories?since=1",
+                        "GET /repositories?since=1"));
+        assertThat(new GHPublicRepositoryQuery(), not(instanceOf(GHQuery.class)));
     }
     /** The parts have an update of their own, which keeps what the caller leaves out. */
     @Test

@@ -2083,7 +2083,7 @@ collections:
     list: { operation: issues/list-comments, total: true, options: GHIssueCommentQuery }
     create: { operation: issues/create-comment, noun: a comment, type: GHIssueComment, params: { body: "the text, in Markdown" } }
   GHIssues:
-    doc: "The issues of one repository. GitHub includes pull requests in lists: see {@link GHIssue#isPullRequest()}."
+    doc: "The issues of one repository. GitHub includes pull requests in lists: see {@link GHIssue#isPullRequest()}. If a repository has many thousands of them, GitHub refuses the high page numbers. {@link #items()} and {@link #pages()} still reach them all."
     noun: issues
     item: GHIssue
     list: { operation: issues/list-for-repo, total: false, options: GHIssueQuery, doc: "Gets the open issues and pull requests. For the closed ones too, use {@code query(q -> q.state(GHIssueQuery.State.ALL))}." }

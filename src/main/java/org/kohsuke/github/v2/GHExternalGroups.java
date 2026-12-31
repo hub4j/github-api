@@ -5,8 +5,7 @@ import java.util.function.Consumer;
 
 /**
  * The external groups that an organization can connect to its teams. GitHub does not count these pages: it links from
- * each to the next. So start at the first one, and do not ask for a page by its number. Getting this object sends no
- * request.
+ * each to the next. Getting this object sends no request.
  */
 public class GHExternalGroups extends GHCollection<GHExternalGroupSummary> {
 

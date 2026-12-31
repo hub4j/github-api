@@ -172,6 +172,11 @@ types:
       uniques: { name: getUniquesCount, doc: "Gets the number of visitors.", returns: "the count" }
 
 options:
+  GHPublicRepositoryQuery:
+    doc: "Where to start the list of all public repositories. It has no page size, because GitHub does not take one here."
+    operations: [repos/list-public]
+    values:
+      since: { doc: "Leaves out the repositories up to an id. To go on later, give the id of the last one that you have.", value: "the id of a repository", param: id, type: long }
   GHAutolinkCreateOptions:
     doc: "Optional values for a new autolink."
     operations: [repos/create-autolink]
@@ -310,6 +315,11 @@ references:
     check: repos/check-vulnerability-alerts
 
 collections:
+  GHPublicRepositories:
+    doc: "All public repositories. GitHub Enterprise Server lists the ones that every user can see."
+    noun: repositories
+    item: GHRepositorySummary
+    list: { operation: repos/list-public, options: GHPublicRepositoryQuery, doc: "Gets the repositories, the oldest first. There are millions, so stop the loop when you have enough." }
   GHTrafficPaths:
     doc: "The pages of one repository with the most views in the last 14 days."
     noun: pages

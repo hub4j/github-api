@@ -73,10 +73,10 @@ references:
 
 collections:
   GHExternalGroups:
-    doc: "The external groups that an organization can connect to its teams. GitHub does not count these pages: it links from each to the next. So start at the first one, and do not ask for a page by its number."
+    doc: "The external groups that an organization can connect to its teams. GitHub does not count these pages: it links from each to the next."
     noun: external groups
     item: GHExternalGroupSummary
-    list: { operation: teams/list-external-idp-groups-for-org, options: GHExternalGroupQuery, within: { items: groups }, total: false }
+    list: { operation: teams/list-external-idp-groups-for-org, options: GHExternalGroupQuery, within: { items: groups } }
   GHExternalGroupMembers:
     doc: "The members of one external group."
     noun: members

@@ -103,10 +103,6 @@ final class PageSource<T, P extends GHPage<T>> {
         this.total = total;
     }
 
-    Iterator<T> items() {
-        return items(pages.apply(1));
-    }
-
     Supplier<Iterator<P>> pages(int from) {
         checkPage(from);
         return () -> pages.apply(from);

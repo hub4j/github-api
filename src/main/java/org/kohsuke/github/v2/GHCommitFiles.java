@@ -6,12 +6,12 @@ import java.util.function.Consumer;
 /**
  * The files that one commit changed. Getting this object sends no request.
  */
-public class GHCommitFiles extends GHCollection<GHCommitFile> {
+public class GHCommitFiles extends GHNumberedCollection<GHCommitFile> {
 
     private final GHEndpoint endpoint;
 
     GHCommitFiles(GHEndpoint endpoint) {
-        super(endpoint.list(GHCommitFilesPage.class, GHCommitFile.class, new RequestValues()));
+        super(endpoint.listNumbered(GHCommitFilesPage.class, GHCommitFile.class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -35,7 +35,8 @@ public class GHCommitFiles extends GHCollection<GHCommitFile> {
      * @return the files
      * @see <a href="https://docs.github.com/rest/commits/commits#get-a-commit">GitHub's documentation</a>
      */
-    public PagedQuery<GHCommitFile> query(Consumer<GHPageQuery> query) {
-        return endpoint.list(GHCommitFilesPage.class, GHCommitFile.class, GHOptions.fill(new GHPageQuery(), query));
+    public NumberedQuery<GHCommitFile> query(Consumer<GHPageQuery> query) {
+        return endpoint
+                .listNumbered(GHCommitFilesPage.class, GHCommitFile.class, GHOptions.fill(new GHPageQuery(), query));
     }
 }

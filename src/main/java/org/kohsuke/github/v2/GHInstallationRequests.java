@@ -6,12 +6,12 @@ import java.util.function.Consumer;
 /**
  * The requests to install one app that wait for an answer. Getting this object sends no request.
  */
-public class GHInstallationRequests extends GHCollection<GHInstallationRequest> {
+public class GHInstallationRequests extends GHNumberedCollection<GHInstallationRequest> {
 
     private final GHEndpoint endpoint;
 
     GHInstallationRequests(GHEndpoint endpoint) {
-        super(endpoint.list(GHInstallationRequest[].class, new RequestValues()));
+        super(endpoint.listNumbered(GHInstallationRequest[].class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -39,7 +39,7 @@ public class GHInstallationRequests extends GHCollection<GHInstallationRequest> 
      *      "https://docs.github.com/rest/apps/apps#list-installation-requests-for-the-authenticated-app">GitHub's
      *      documentation</a>
      */
-    public PagedQuery<GHInstallationRequest> query(Consumer<GHPageQuery> query) {
-        return endpoint.list(GHInstallationRequest[].class, GHOptions.fill(new GHPageQuery(), query));
+    public NumberedQuery<GHInstallationRequest> query(Consumer<GHPageQuery> query) {
+        return endpoint.listNumbered(GHInstallationRequest[].class, GHOptions.fill(new GHPageQuery(), query));
     }
 }

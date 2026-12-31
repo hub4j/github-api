@@ -6,12 +6,12 @@ import java.util.function.Consumer;
 /**
  * The teams that are part of one team. Getting this object sends no request.
  */
-public class GHChildTeams extends GHCollection<GHTeamSummary> {
+public class GHChildTeams extends GHNumberedCollection<GHTeamSummary> {
 
     private final GHEndpoint endpoint;
 
     GHChildTeams(GHEndpoint endpoint) {
-        super(endpoint.list(GHTeamSummary[].class, new RequestValues()));
+        super(endpoint.listNumbered(GHTeamSummary[].class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -35,7 +35,7 @@ public class GHChildTeams extends GHCollection<GHTeamSummary> {
      * @return the teams
      * @see <a href="https://docs.github.com/rest/teams/teams#list-child-teams">GitHub's documentation</a>
      */
-    public PagedQuery<GHTeamSummary> query(Consumer<GHPageQuery> query) {
-        return endpoint.list(GHTeamSummary[].class, GHOptions.fill(new GHPageQuery(), query));
+    public NumberedQuery<GHTeamSummary> query(Consumer<GHPageQuery> query) {
+        return endpoint.listNumbered(GHTeamSummary[].class, GHOptions.fill(new GHPageQuery(), query));
     }
 }

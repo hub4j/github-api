@@ -21,7 +21,7 @@ connection.disconnect();
 - `displayName` finds every group whose name contains the text.
 - `org.externalGroup(id).read()` gives the group with its teams and the first 30 members. `members()` gives all of them.
 - A member is also a reference to the user, so `member.read()` reads the account.
-- GitHub links each page of `org.externalGroups()` to the next with a token. Use `items()` or `pages()`, and not `readPage(3)`.
+- GitHub links each page of `org.externalGroups()` to the next with a token, so these pages have no numbers. Use `items()` or `pages()`.
 
 GitHub answers with status 400 if the enterprise does not manage its users, or if the team has members of its own. Each is an `HttpException`, and
 `getMessage()` contains the text of GitHub, which says what is wrong:

@@ -136,7 +136,7 @@ orgs/get,core
 orgs/get-membership-for-authenticated-user,organizations
 orgs/get-membership-for-user,organizations
 orgs/get-webhook,repositories
-orgs/list,pinned-cursor
+orgs/list,organizations
 orgs/list-for-authenticated-user,organizations
 orgs/list-for-user,organizations
 orgs/list-issue-types,organizations
@@ -265,7 +265,7 @@ repos/list-forks,repositories
 repos/list-invitations,core
 repos/list-invitations-for-authenticated-user,organizations
 repos/list-languages,repositories
-repos/list-public,pinned-cursor
+repos/list-public,repositories
 repos/list-pull-requests-associated-with-commit,git
 repos/list-release-assets,core
 repos/list-releases,core
@@ -312,7 +312,7 @@ users/delete-public-ssh-key-for-authenticated-user,organizations
 users/follow,organizations
 users/get-authenticated,core
 users/get-by-username,core
-users/list,pinned-cursor
+users/list,organizations
 users/list-emails-for-authenticated-user,organizations
 users/list-followers-for-user,organizations
 users/list-following-for-user,organizations

@@ -554,6 +554,7 @@ public class GeneratedCodeTest {
                         "GHLanguage",
                         "GHNotFoundException",
                         "GHNotificationUpdates",
+                        "GHNumberedCollection",
                         "GHOptions",
                         "GHPage",
                         "GHPageQuery",
@@ -574,6 +575,7 @@ public class GeneratedCodeTest {
                         "GHWebhookDelivery",
                         "GitHub",
                         "HttpException",
+                        "NumberedQuery",
                         "PagedIterable",
                         "PagedQuery"));
     }
@@ -724,8 +726,11 @@ public class GeneratedCodeTest {
                 gitHub.meta(),
                 gitHub.rateLimit(),
                 gitHub.user("o"),
+                gitHub.users(),
                 gitHub.myself(),
                 gitHub.organization("o"),
+                gitHub.organizations(),
+                gitHub.repositories(),
                 gitHub.repository("o/r"),
                 gitHub.events(),
                 gitHub.gist("text"),

@@ -7,7 +7,9 @@ import com.fasterxml.jackson.databind.node.MissingNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -22,7 +24,8 @@ final class OpenApi {
 
     /**
      * What an operation does. Some lists are inside an object, under the items key, and some schemas are arrays. A
-     * search also tells whether GitHub found everything. Numbers are an object with keys that GitHub does not list.
+     * search also tells whether GitHub found everything. Numbers are an object with keys that GitHub does not list. A
+     * list with a fixed size ignores the size that a caller asks for.
      */
     record Operation(
         String method,
@@ -33,6 +36,7 @@ final class OpenApi {
         boolean numbers,
         boolean text,
         String paging,
+        boolean fixedSize,
         String itemsKey,
         List<String> schemas,
         List<String> arrays) {
@@ -70,7 +74,36 @@ final class OpenApi {
 
     private static final String JSON = "/application~1json/schema";
 
+    /** The parameters that only a list with pages takes, apart from the number of the page. */
+    private static final Set<String> CURSORS = Set.of("after", "before", "cursor", "per_page");
+
     private static final Set<String> PAGING = Set.of("page", "per_page");
+
+    /**
+     * Tells how GitHub splits a list. With {@code page}, the caller can ask for each page by its number. With
+     * {@code cursor}, only GitHub knows what comes next: it takes a cursor, the last id of the page before, or a token
+     * that it calls a page. A list without any of these comes all at once.
+     */
+    private static void addPaging(Map<String, JsonNode> parameters, ObjectNode result) {
+        boolean token = parameters.getOrDefault("page", MissingNode.getInstance())
+                .path("description")
+                .asText()
+                .toLowerCase(Locale.ROOT)
+                .contains("token");
+        // elsewhere, since is a time that filters
+        boolean lastId = parameters.getOrDefault("since", MissingNode.getInstance())
+                .at("/schema/type")
+                .asText()
+                .equals("integer");
+        if (parameters.containsKey("page") && !token) {
+            result.put("paging", "page");
+        } else if (token || lastId || !Collections.disjoint(parameters.keySet(), CURSORS)) {
+            result.put("paging", "cursor");
+            if (!parameters.containsKey("per_page")) {
+                result.put("fixedSize", true);
+            }
+        }
+    }
 
     /** Names the schemas that an operation returns. */
     private static void addResponse(JsonNode full, JsonNode operation, ObjectNode result) {
@@ -125,10 +158,10 @@ final class OpenApi {
         ObjectNode values = properties(full, body);
         ArrayNode required = result.putArray("required");
         body.path("required").forEach(required::add);
-        Set<String> parameters = new TreeSet<>();
+        Map<String, JsonNode> parameters = new TreeMap<>();
         for (JsonNode reference : operation.path("parameters")) {
             JsonNode parameter = resolve(full, reference);
-            parameters.add(parameter.path("name").asText());
+            parameters.put(parameter.path("name").asText(), parameter);
             if (parameter.path("in").asText().equals("query") && !PAGING.contains(parameter.path("name").asText())) {
                 values.set(parameter.path("name").asText(), resolve(full, parameter.path("schema")));
                 if (parameter.path("required").asBoolean()) {
@@ -137,11 +170,7 @@ final class OpenApi {
             }
         }
         result.set("values", values);
-        if (parameters.contains("page")) {
-            result.put("paging", "page");
-        } else if (parameters.contains("per_page")) {
-            result.put("paging", "cursor");
-        }
+        addPaging(parameters, result);
     }
 
     /** Finds the fields of an answer whose schema has no name. */
@@ -497,6 +526,7 @@ final class OpenApi {
                 operation.path("numbers").asBoolean(),
                 operation.path("text").asBoolean(),
                 operation.path("paging").asText(null),
+                operation.path("fixedSize").asBoolean(),
                 operation.path("itemsKey").asText(null),
                 schemas,
                 arrays);

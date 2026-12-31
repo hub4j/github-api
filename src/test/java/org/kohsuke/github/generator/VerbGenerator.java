@@ -43,6 +43,28 @@ final class VerbGenerator {
         }
     }
 
+    /** The kinds of lists with pages: what a collection extends, what a query returns, and what prepares both. */
+    private enum Pages {
+        /** Each page counts, and GitHub links to the last one or sends the total. */
+        COUNTED("GHCountedCollection", "CountedQuery", "listCounted"),
+        /** Only GitHub knows what the next page is. */
+        CURSOR("GHCollection", "PagedQuery", "list"),
+        /** The same, and GitHub decides how many items a page has. */
+        CURSOR_FIXED_SIZE("GHCollection", "PagedQuery", "listFixedSize"),
+        /** Each page has a number. */
+        NUMBERED("GHNumberedCollection", "NumberedQuery", "listNumbered");
+
+        final String collection;
+        final String lister;
+        final String query;
+
+        Pages(String collection, String query, String lister) {
+            this.collection = collection;
+            this.query = query;
+            this.lister = lister;
+        }
+    }
+
     /** What a collection extends, and how its constructor calls that one. */
     private record Superclass(
         String declaration,
@@ -308,9 +330,9 @@ final class VerbGenerator {
     /** Generates the items of a list, and the query. The other methods are in the superclass. */
     private void addItems(Mapping.Collection spec, String response, String returns) {
         Mapping.ListVerb list = spec.list();
-        boolean counted = isCounted(list);
-        if (!openApi.operation(list.operation()).paging().equals("page")) {
-            throw problem(list.operation() + " takes no page number, so pages(from) cannot work");
+        Pages pages = pages(list);
+        if (pages == Pages.CURSOR_FIXED_SIZE && list.options() == null) {
+            throw problem(list.operation() + " takes no page size, so its query needs options");
         }
         String item = spec.item();
         boolean owner = list.options() != null
@@ -320,12 +342,14 @@ final class VerbGenerator {
                         + "@Override\npublic PagedIterable<" + item + "> items() {\nreturn super.items();\n}\n");
         Param query = consumer(pageOptions(list),
                 "query",
-                list.options() == null ? "the page size" : "the filters and the page size");
-        method((counted ? "CountedQuery<" : "PagedQuery<") + item + ">",
+                list.options() == null
+                        ? "the page size"
+                        : pages == Pages.CURSOR_FIXED_SIZE ? "the filters" : "the filters and the page size");
+        method(pages.query + "<" + item + ">",
                 "query",
                 List.of(query),
                 "return " + lister(list)
-                        + call(counted ? "listCounted" : "list",
+                        + call(pages.lister,
                                 response,
                                 fill(pageOptions(list), "query")
                                         + (owner ? ".withOwner(endpoint.repositoryOwner())" : ""))
@@ -362,10 +386,9 @@ final class VerbGenerator {
         }
         if (operation.paging() != null) {
             addItems(spec, response, returns);
-            boolean counted = isCounted(list);
-            return new Superclass(" extends " + (counted ? "GHCountedCollection<" : "GHCollection<") + item + ">",
-                    "super(" + lister(list) + call(counted ? "listCounted" : "list", response, "new RequestValues()")
-                            + ");\n");
+            Pages pages = pages(list);
+            return new Superclass(" extends " + pages.collection + "<" + item + ">",
+                    "super(" + lister(list) + call(pages.lister, response, "new RequestValues()") + ");\n");
         }
         if (list.options() != null) {
             throw problem(list.operation() + " has no pages, so it cannot have " + list.options());
@@ -708,7 +731,7 @@ final class VerbGenerator {
         if (!list.has("items") || !mapping.types().get(spec.item()).schemas().contains(item)) {
             throw problem(spec.list().operation() + " has no list of " + spec.item() + " in " + within.items());
         }
-        if (operation.paging() != null && within.total() == null && !Boolean.FALSE.equals(spec.list().total())) {
+        if ("page".equals(operation.paging()) && within.total() == null && !Boolean.FALSE.equals(spec.list().total())) {
             throw problem(
                     spec.list().operation() + " has pages, so within needs the total, or the list needs total: false");
         }
@@ -760,19 +783,6 @@ final class VerbGenerator {
             return !usual.equals("all") && StreamSupport.stream(value.getValue().path("enum").spliterator(), false)
                     .anyMatch(allowed -> allowed.asText().equals("all"));
         }).map(Map.Entry::getKey).findFirst().orElse(null);
-    }
-
-    /** Tells whether GitHub gives the total: beside the items, or as the number of the last page. */
-    private boolean isCounted(Mapping.ListVerb list) {
-        boolean beside = list.within() == null
-                ? openApi.operation(list.operation()).itemsKey() != null
-                : list.within().total() != null;
-        if (beside == (list.total() != null)) {
-            throw problem(list.operation() + (beside
-                    ? " sends the total, so total is not needed"
-                    : " needs total: true if GitHub links to the last page, and total: false if not"));
-        }
-        return beside || list.total();
     }
 
     /**
@@ -882,6 +892,31 @@ final class VerbGenerator {
 
     private String pageOptions(Mapping.ListVerb list) {
         return list.options() == null ? "GHPageQuery" : options(list.options(), list.operation());
+    }
+
+    /**
+     * Finds the kind of a list. GitHub gives the total beside the items, or as the number of the last page. Without
+     * numbers there is no last page.
+     */
+    private Pages pages(Mapping.ListVerb list) {
+        OpenApi.Operation operation = openApi.operation(list.operation());
+        boolean beside = list.within() == null ? operation.itemsKey() != null : list.within().total() != null;
+        if (operation.paging().equals("cursor")) {
+            if (beside) {
+                throw problem(
+                        list.operation() + " sends the total, but no collection has a total without page numbers");
+            }
+            if (list.total() != null) {
+                throw problem(list.operation() + " has no number of the last page, so total is not needed");
+            }
+            return operation.fixedSize() ? Pages.CURSOR_FIXED_SIZE : Pages.CURSOR;
+        }
+        if (beside == (list.total() != null)) {
+            throw problem(list.operation() + (beside
+                    ? " sends the total, so total is not needed"
+                    : " needs total: true if GitHub links to the last page, and total: false if not"));
+        }
+        return beside || list.total() ? Pages.COUNTED : Pages.NUMBERED;
     }
 
     /** Finds the path of an object: from the operation for it, or from the mapping if there is none. */

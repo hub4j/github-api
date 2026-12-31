@@ -1142,7 +1142,8 @@ final class CodeGenerator {
         boolean query = mapping.collections()
                 .values()
                 .stream()
-                .anyMatch(c -> c.list() != null && name.equals(c.list().options()));
+                .anyMatch(c -> c.list() != null && name.equals(c.list().options())
+                        && !openApi.operation(c.list().operation()).fixedSize());
         source.append(
                 "public class " + name + (query ? " extends GHQuery<" : " extends GHOptions<") + name + "> {\n\n");
         for (Map.Entry<String, Mapping.EnumSpec> entry : new TreeMap<>(options.enums()).entrySet()) {

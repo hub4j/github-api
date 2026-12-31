@@ -6,12 +6,12 @@ import java.util.function.Consumer;
 /**
  * The public SSH keys of the authenticated user. Getting this object sends no request.
  */
-public class GHMyKeys extends GHCollection<GHKey> {
+public class GHMyKeys extends GHNumberedCollection<GHKey> {
 
     private final GHEndpoint endpoint;
 
     GHMyKeys(GHEndpoint endpoint) {
-        super(endpoint.list(GHKey[].class, new RequestValues()));
+        super(endpoint.listNumbered(GHKey[].class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -69,7 +69,7 @@ public class GHMyKeys extends GHCollection<GHKey> {
      * @see <a href="https://docs.github.com/rest/users/keys#list-public-ssh-keys-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
-    public PagedQuery<GHKey> query(Consumer<GHPageQuery> query) {
-        return endpoint.list(GHKey[].class, GHOptions.fill(new GHPageQuery(), query));
+    public NumberedQuery<GHKey> query(Consumer<GHPageQuery> query) {
+        return endpoint.listNumbered(GHKey[].class, GHOptions.fill(new GHPageQuery(), query));
     }
 }

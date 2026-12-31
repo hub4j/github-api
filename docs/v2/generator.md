@@ -108,7 +108,7 @@ More forms, each with an example in the mapping:
 | Members that GitHub lists at one address and changes at another | nothing: the generator takes both from the paths | `GHTeamMembers` |
 | An action or a `create` that can return nothing | `emptyWhen`: the method returns `Optional` | `dispatch` |
 | A list inside an object without `total_count` | `within` in `list`: the names of the list and of the total | `GHComparisonCommits` |
-| The same with pages, if the object does not have the total either | `total: false` beside `within` | `GHExternalGroups` |
+| The same with page numbers, if the object does not have the total either | `total: false` beside `within` | `GHExternalGroupMembers` |
 | A required value that is an enum | the enum as the type in `params` | `submit`, `GHReactions` |
 | Any number of values of one kind | `String... name` in `params` | `add` of `GHIssueAssignees` |
 | A parameter with another name than GitHub's value | `labels as names` in `params` | `add` of `GHIssueLabels` |
@@ -143,10 +143,20 @@ More forms, each with an example in the mapping:
 | An action that asks for a status only | `type: boolean` on the action. If the operation has a key in its address, put it in `params` and in `endpoint` | `check` of `GHRepositoryStarredReference` and of `GHMyFollowing` |
 | A value of `create` that the library adds, or that GitHub needs in another form | `sends` in `create` | `GHHooks`, `GHMyGists`, `GHBlobs` |
 
-A list inside an object with `total_count` needs nothing. The generator sees it in GitHub's description. It also sees whether a list has
-pages: with them the class has `items`, `pages`, `readPage` and `query`, and without them only `items`.
+A list inside an object with `total_count` needs nothing. The generator sees it in GitHub's description. It also sees from the
+parameters how GitHub splits a list, and picks the superclass:
 
-Without `total_count`, a list with pages needs `total` in `list`: `true` if GitHub links to the last page, and `false` if it does not or if you
+| Parameters of the operation | Superclass | Methods |
+|---|---|---|
+| `page`, described as a number | `GHNumberedCollection`, or `GHCountedCollection` with a total | `items`, `pages`, `pages(from)`, `pages(from, to)`, `readPage`, `query`, and `readTotalCount` with a total |
+| `page`, described as a token | `GHCollection` | `items`, `pages`, `query` |
+| no `page`, but `after`, `before`, `cursor`, `per_page`, or a `since` that is an integer | `GHCollection` | the same |
+| none of these | none | `items` |
+
+A `since` that is a time only filters. If a list without page numbers has no `per_page` either, GitHub ignores that value. Then the library does not
+send it, and the options of the list have no `pageSize`.
+
+Without `total_count`, a list with page numbers needs `total` in `list`: `true` if GitHub links to the last page, and `false` if it does not or if you
 cannot tell. To check, ask for a list of two or more items with `per_page=1` and look for `rel="last"` in the `Link` header.
 
 ## Take an operation from another description
@@ -196,8 +206,9 @@ Review the changes in `openapi.json` and `unmapped.txt`: they show what GitHub a
 - an action of an event that the payload does not list
 - a required value that the options do not have and `required` does not list
 - a list that hides items by default, without a `doc` that says so
-- a paged list that takes no page number
-- a paged list without `total`
+- a list with page numbers and without `total`, or one with `total` and without page numbers
+- a list without page numbers that sends its total: no collection has both yet
+- a list whose page size nobody can choose, without `options`
 - a list of a type without `reference`
 - an action without a type, although GitHub sends an answer
 - a reference without an operation and without a `path`, or with both

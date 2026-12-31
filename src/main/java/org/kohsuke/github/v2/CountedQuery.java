@@ -5,12 +5,12 @@ import java.util.Collection;
 import javax.annotation.Nonnull;
 
 /**
- * The items that match a query, from a list whose total GitHub tells.
+ * The items that match a query, from a list whose pages have numbers and whose total GitHub tells.
  *
  * @param <T>
  *            the type of the items
  */
-public final class CountedQuery<T> extends PagedQuery<T> implements GHCounted {
+public final class CountedQuery<T> extends NumberedQuery<T> implements GHCounted {
 
     /**
      * Wraps items that are already there, for tests. All of them are on the first page.

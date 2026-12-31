@@ -6,12 +6,12 @@ import java.util.function.Consumer;
 /**
  * The deploy keys of one repository. Getting this object sends no request.
  */
-public class GHDeployKeys extends GHCollection<GHDeployKey> {
+public class GHDeployKeys extends GHNumberedCollection<GHDeployKey> {
 
     private final GHEndpoint endpoint;
 
     GHDeployKeys(GHEndpoint endpoint) {
-        super(endpoint.list(GHDeployKey[].class, new RequestValues()));
+        super(endpoint.listNumbered(GHDeployKey[].class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -65,7 +65,7 @@ public class GHDeployKeys extends GHCollection<GHDeployKey> {
      * @return the deploy keys
      * @see <a href="https://docs.github.com/rest/deploy-keys/deploy-keys#list-deploy-keys">GitHub's documentation</a>
      */
-    public PagedQuery<GHDeployKey> query(Consumer<GHPageQuery> query) {
-        return endpoint.list(GHDeployKey[].class, GHOptions.fill(new GHPageQuery(), query));
+    public NumberedQuery<GHDeployKey> query(Consumer<GHPageQuery> query) {
+        return endpoint.listNumbered(GHDeployKey[].class, GHOptions.fill(new GHPageQuery(), query));
     }
 }

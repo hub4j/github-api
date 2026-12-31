@@ -31,7 +31,7 @@ public final class GHSearchResults<T> extends PagedIterable<T> implements GHCoun
     private final PageSource<T, GHSearchPage<T>> source;
 
     GHSearchResults(PageSource<T, GHSearchPage<T>> source) {
-        super(source::items);
+        super(() -> PageSource.items(source.pages(1).get()));
         this.source = source;
     }
 

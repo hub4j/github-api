@@ -621,6 +621,7 @@ public class VerbGeneratorTest {
                 false,
                 false,
                 null,
+                false,
                 null,
                 List.of(),
                 List.of());
@@ -946,9 +947,10 @@ public class VerbGeneratorTest {
         String untold = boxes.replace(", total: count } }", " }, total: false }");
         files = types(untold, paged);
         assertThat(files.get("GHTags"),
-                allOf(containsString("class GHTags extends GHCollection<GHBox> {"),
-                        containsString("public PagedQuery<GHBox> query("),
-                        containsString("super(endpoint.list(GHTagsPage.class, GHBox.class, new RequestValues()));")));
+                allOf(containsString("class GHTags extends GHNumberedCollection<GHBox> {"),
+                        containsString("public NumberedQuery<GHBox> query("),
+                        containsString(
+                                "super(endpoint.listNumbered(GHTagsPage.class, GHBox.class, new RequestValues()));")));
         assertThat(files.get("GHTagsPage"), containsString("(@JsonProperty(\"boxes\") GHBox[] items)"));
         for (String wrong : List.of(yaml, untold.replace("total: false", "total: true"))) {
             assertThat(assertThrows(IllegalStateException.class, () -> types(wrong, paged)).getMessage(),
@@ -994,8 +996,8 @@ public class VerbGeneratorTest {
                     list: { operation: shelves/list, total: false, accept: application/x }
                 """);
         String code = files.get("GHShelf");
-        assertThat(code, containsString("super(endpoint.accepting(\"application/x\").list(GHBox[].class, "));
-        assertThat(code, containsString("return endpoint.accepting(\"application/x\").list(GHBox[].class, "));
+        assertThat(code, containsString("super(endpoint.accepting(\"application/x\").listNumbered(GHBox[].class, "));
+        assertThat(code, containsString("return endpoint.accepting(\"application/x\").listNumbered(GHBox[].class, "));
     }
 
     /** Membership has its own verbs. GitHub can have nothing to say about a change. */
@@ -1222,7 +1224,7 @@ public class VerbGeneratorTest {
         checkOptionFails(mark + ", \"GHKind note\": \"k\" } }", "GitHub lists no values for note");
     }
 
-    /** GitHub splits some lists by a cursor and does not split others. Only a page number gives the caller pages. */
+    /** GitHub splits some lists into pages with numbers and does not split others. */
     @Test
     public void paging() throws IOException {
         String paged = generate(READ, "name: \"x\"", "GHBoxes");
@@ -1237,13 +1239,77 @@ public class VerbGeneratorTest {
         checkDescriptionFails("PAGING",
                 "{\"name\": \"page\", \"in\": \"query\"}",
                 "keepers/list needs total: true if GitHub links to the last page, and total: false if not");
-        checkDescriptionFails(
-                "{\"operationId\": \"boxes/list\", \"parameters\": [{\"name\": \"page\", \"in\": \"query\"},",
-                "{\"operationId\": \"boxes/list\", \"parameters\": [",
-                "boxes/list takes no page number, so pages(from) cannot work");
         checkDescriptionFails("\"DEFAULT\"",
                 "\"big\"",
                 "boxes/list hides items unless the query sets size, so the list needs a doc");
+    }
+
+    /**
+     * GitHub does not count the pages of some lists. It names the next page by a cursor, by the last id, or by a token
+     * in place of the number. Then nobody can ask for a page by its number, and there is no last page with the total.
+     *
+     * @throws IOException
+     *             never
+     */
+    @Test
+    public void pagingWithCursor() throws IOException {
+        String page = "\"boxes/list\", \"parameters\": [{\"name\": \"page\", \"in\": \"query\"}, "
+                + "{\"name\": \"per_page\", \"in\": \"query\"}";
+        String since = "{\"name\": \"since\", \"in\": \"query\", \"schema\": {\"type\": \"integer\"}}";
+        String description = DESCRIPTION.replaceAll("\\s+", " ");
+        String size = ", {\"name\": \"per_page\", \"in\": \"query\"}";
+        String start = "\"boxes/list\", \"parameters\": [";
+        String yaml = """
+                types:
+                  GHBox: { doc: "x", schemas: [box], record: BoxRecord, reference: GHReference, address: "a" }
+                collections:
+                  GHBoxes: { doc: "x", noun: boxes, item: GHBox, list: { operation: boxes/list, doc: "x" } }
+                """;
+        for (String parameters : List.of("{\"name\": \"after\", \"in\": \"query\"}" + size,
+                since + size,
+                "{\"name\": \"page\", \"in\": \"query\", \"description\": \"Page token\"}" + size)) {
+            String code = types(yaml, description.replace(page, start + parameters)).get("GHBoxes");
+            assertThat(code, containsString("class GHBoxes extends GHCollection<GHBox> {"));
+            assertThat(code, containsString("super(endpoint.list(GHBox[].class, new RequestValues()));"));
+            assertThat(code, containsString("public PagedQuery<GHBox> query(Consumer<GHPageQuery> query)"));
+        }
+        assertThat(description, containsString(page));
+        String cursor = description.replace(page, start + since + size);
+        assertThat(
+                assertThrows(IllegalStateException.class,
+                        () -> types(yaml.replace("doc: \"x\" } }", "doc: \"x\", total: true } }"), cursor))
+                        .getMessage(),
+                containsString("boxes/list has no number of the last page, so total is not needed"));
+
+        // GitHub decides the size of a page of some lists, and ignores the one that a caller asks for
+        String fixed = description.replace(page, start + since);
+        String options = yaml.replace("list: {", "list: { options: GHBoxQuery,") + """
+                options:
+                  GHBoxQuery: { doc: "x", operations: [boxes/list], values: { since: { doc: "x", value: "x" } } }
+                """;
+        Map<String, String> files = types(options, fixed);
+        assertThat(files.get("GHBoxes"),
+                containsString("super(endpoint.listFixedSize(GHBox[].class, new RequestValues()));"));
+        assertThat(files.get("GHBoxes"), containsString("the filters, as a lambda or as"));
+        assertThat(files.get("GHBoxQuery"), containsString("class GHBoxQuery extends GHOptions<GHBoxQuery> {"));
+        assertThat(types(options, cursor).get("GHBoxQuery"), containsString("extends GHQuery<GHBoxQuery> {"));
+        assertThat(assertThrows(IllegalStateException.class, () -> types(yaml, fixed)).getMessage(),
+                containsString("boxes/list takes no page size, so its query needs options"));
+
+        String filter = since.replace("integer", "string"); // a time only filters
+        assertThat(types(yaml, description.replace(page, start + filter)).get("GHBoxes"),
+                containsString("return endpoint.listAll(GHBox[].class);"));
+        assertThat(
+                assertThrows(IllegalStateException.class,
+                        () -> types(
+                                yaml.replace("item: GHBox", "item: GHLid")
+                                        .replace("boxes/list", "lids/list")
+                                        .replace("GHBox:", "GHLid:")
+                                        .replace("[box]", "[lid]"),
+                                description.replace("\"lids/list\", \"parameters\": [{\"name\": \"page\"",
+                                        "\"lids/list\", \"parameters\": [{\"name\": \"after\"")))
+                        .getMessage(),
+                containsString("lids/list sends the total, but no collection has a total without page numbers"));
     }
 
     /** Some addresses have nothing but nouns and actions, so no operation gives their path. */

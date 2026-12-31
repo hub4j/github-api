@@ -7,6 +7,7 @@ import org.kohsuke.github.RateLimitTarget;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
 import org.kohsuke.github.function.InputStreamFunction;
 import org.kohsuke.github.internal.GitHubClient;
+import org.kohsuke.github.internal.GitHubPage;
 import org.kohsuke.github.internal.GitHubResponse;
 import org.kohsuke.github.internal.Requester;
 
@@ -117,8 +118,11 @@ final class GHEndpoint {
     }
 
     private static <T> Iterator<GHPage<T>> pages(Requester requester, Class<T[]> type) {
-        return convert(requester.toPaginatedEndpoint(type).pages(),
-                page -> new GHPage<>(Arrays.asList(page.getItems())));
+        return convert(requester.toPaginatedEndpoint(type).pages(), GHEndpoint::plainPage);
+    }
+
+    private static <T> GHPage<T> plainPage(GitHubPage<T> page) {
+        return new GHPage<>(Arrays.asList(page.getItems()));
     }
 
     /** Finds the branch, tag or commit in an address from GitHub, such as {@code .../contents/a.txt?ref=main}. */
@@ -547,21 +551,23 @@ final class GHEndpoint {
         return repository().child(collection, path.substring(path.lastIndexOf('/') + 1));
     }
 
-    /** Prepares a list that GitHub sends inside an object, without the total. */
+    /** Prepares a list that GitHub sends inside an object, and whose pages have no number. */
     <T, P extends GHPageData<T>> PagedQuery<T> list(Class<P> pageType, Class<T> type, GHOptions<?> query) {
-        return new PagedQuery<>(source(pageType, type, query, page -> new GHPage<>(Arrays.asList(page.getItems()))));
+        return new PagedQuery<>(source(pageType, type, query, GHEndpoint::<T>plainPage).pages(1));
     }
 
-    /** Prepares a list. The first request happens when the caller reads the first item. */
+    /**
+     * Prepares a list whose pages have no number. The first request happens when the caller reads the first item, and
+     * GitHub's links lead to the next pages.
+     */
     <T> PagedQuery<T> list(Class<T[]> type, GHOptions<?> query) {
-        return new PagedQuery<>(source(type, query));
+        return new PagedQuery<>(source(type, query).pages(1));
     }
 
     /** Prepares a list that GitHub sends inside an object, and does not split into pages. */
     <T, P extends GHPageData<T>> PagedIterable<T> listAll(Class<P> pageType, Class<T> type) {
-        return new PagedIterable<>(
-                () -> PageSource.items(convert(request("GET").toPaginatedEndpoint(pageType, type, null).pages(),
-                        page -> new GHPage<>(Arrays.asList(page.getItems())))));
+        return new PagedIterable<>(() -> PageSource.items(
+                convert(request("GET").toPaginatedEndpoint(pageType, type, null).pages(), GHEndpoint::<T>plainPage)));
     }
 
     /** Prepares a list that GitHub does not split into pages. */
@@ -571,7 +577,7 @@ final class GHEndpoint {
 
     /** Prepares a list that GitHub sends inside an object, together with the total. */
     <T, P extends GHPageData<T>> CountedQuery<T> listCounted(Class<P> pageType, Class<T> type, GHOptions<?> query) {
-        return new CountedQuery<>(source(pageType, type, query, page -> new GHPage<>(Arrays.asList(page.getItems()))));
+        return new CountedQuery<>(source(pageType, type, query, GHEndpoint::<T>plainPage));
     }
 
     /** Prepares a list for which GitHub links to the last page, and so tells the total. */
@@ -579,9 +585,24 @@ final class GHEndpoint {
         return new CountedQuery<>(source(type, query));
     }
 
+    /** Prepares a list like {@link #list(Class, GHOptions)}, but GitHub does not let anyone choose the page size. */
+    <T> PagedQuery<T> listFixedSize(Class<T[]> type, GHOptions<?> query) {
+        return new PagedQuery<>(() -> pages(request("GET", query), type));
+    }
+
     /** Prepares a list of values that GitHub sends inside an object, and all at once. */
     <D, T> PagedIterable<T> listInside(Class<D> type, Function<D, List<T>> toItems) {
         return listOnce(endpoint -> Stream.ofNullable(toItems.apply(endpoint.read(type))).flatMap(List::stream));
+    }
+
+    /** Prepares a list that GitHub sends inside an object, without the total. Its pages have numbers. */
+    <T, P extends GHPageData<T>> NumberedQuery<T> listNumbered(Class<P> pageType, Class<T> type, GHOptions<?> query) {
+        return new NumberedQuery<>(source(pageType, type, query, GHEndpoint::<T>plainPage));
+    }
+
+    /** Prepares a list whose pages have numbers. GitHub does not tell the total. */
+    <T> NumberedQuery<T> listNumbered(Class<T[]> type, GHOptions<?> query) {
+        return new NumberedQuery<>(source(type, query));
     }
 
     /** Prepares a list that GitHub sends as an object, with names as keys and numbers as values. Keeps the order. */

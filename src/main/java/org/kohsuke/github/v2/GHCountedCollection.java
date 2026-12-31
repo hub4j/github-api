@@ -1,12 +1,12 @@
 package org.kohsuke.github.v2;
 
 /**
- * A collection whose total GitHub tells.
+ * A collection whose pages have numbers and whose total GitHub tells.
  *
  * @param <T>
  *            the type of the items
  */
-public abstract class GHCountedCollection<T> extends GHCollection<T> implements GHCounted {
+public abstract class GHCountedCollection<T> extends GHNumberedCollection<T> implements GHCounted {
 
     private final CountedQuery<T> all;
 

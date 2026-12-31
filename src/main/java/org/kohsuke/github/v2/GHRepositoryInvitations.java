@@ -6,12 +6,12 @@ import java.util.function.Consumer;
 /**
  * The invitations of one repository that wait for an answer. Getting this object sends no request.
  */
-public class GHRepositoryInvitations extends GHCollection<GHRepositoryInvitation> {
+public class GHRepositoryInvitations extends GHNumberedCollection<GHRepositoryInvitation> {
 
     private final GHEndpoint endpoint;
 
     GHRepositoryInvitations(GHEndpoint endpoint) {
-        super(endpoint.list(GHRepositoryInvitation[].class, new RequestValues()));
+        super(endpoint.listNumbered(GHRepositoryInvitation[].class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -37,7 +37,7 @@ public class GHRepositoryInvitations extends GHCollection<GHRepositoryInvitation
      * @see <a href="https://docs.github.com/rest/collaborators/invitations#list-repository-invitations">GitHub's
      *      documentation</a>
      */
-    public PagedQuery<GHRepositoryInvitation> query(Consumer<GHPageQuery> query) {
-        return endpoint.list(GHRepositoryInvitation[].class, GHOptions.fill(new GHPageQuery(), query));
+    public NumberedQuery<GHRepositoryInvitation> query(Consumer<GHPageQuery> query) {
+        return endpoint.listNumbered(GHRepositoryInvitation[].class, GHOptions.fill(new GHPageQuery(), query));
     }
 }

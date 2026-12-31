@@ -157,6 +157,16 @@ types:
       requested_teams: { doc: "Gets the teams that should review.", returns: "the teams", type: GHTeamSummary }
 
 options:
+  GHOrganizationQuery:
+    doc: "Where to start the list of all organizations."
+    operations: [orgs/list]
+    values:
+      since: { doc: "Leaves out the organizations up to an id. To go on later, give the id of the last one that you have.", value: "the id of an organization", param: id, type: long }
+  GHUserQuery:
+    doc: "Where to start the list of all users."
+    operations: [users/list]
+    values:
+      since: { doc: "Leaves out the users up to an id. To go on later, give the id of the last one that you have.", value: "the id of a user", param: id, type: long }
   GHOrganizationUpdateOptions:
     doc: "Values to change on an organization. Only an owner can change them."
     operations: [orgs/update]
@@ -452,6 +462,16 @@ collections:
     noun: teams
     item: GHTeamSummary
     list: { operation: repos/list-teams, total: true, doc: "Gets the teams that the credentials can see. {@link GHTeamSummary#getPermission()} is what each can do in this repository." }
+  GHOrganizations:
+    doc: "All organizations."
+    noun: organizations
+    item: GHOrganizationSummary
+    list: { operation: orgs/list, options: GHOrganizationQuery, doc: "Gets the organizations, the oldest first. There are millions, so stop the loop when you have enough." }
+  GHUsers:
+    doc: "All users."
+    noun: users
+    item: GHUserSummary
+    list: { operation: users/list, options: GHUserQuery, doc: "Gets the users, the oldest first, with organizations. There are millions, so stop the loop when you have enough." }
   GHUserOrganizations:
     doc: "The organizations of one user that everyone can see."
     noun: organizations

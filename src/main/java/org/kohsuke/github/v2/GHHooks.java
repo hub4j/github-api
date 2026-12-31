@@ -6,12 +6,12 @@ import java.util.function.Consumer;
 /**
  * The webhooks of one repository or of one organization. Getting this object sends no request.
  */
-public class GHHooks extends GHCollection<GHHook> {
+public class GHHooks extends GHNumberedCollection<GHHook> {
 
     private final GHEndpoint endpoint;
 
     GHHooks(GHEndpoint endpoint) {
-        super(endpoint.list(GHHook[].class, new RequestValues()));
+        super(endpoint.listNumbered(GHHook[].class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -65,7 +65,7 @@ public class GHHooks extends GHCollection<GHHook> {
      * @return the webhooks
      * @see <a href="https://docs.github.com/rest/repos/webhooks#list-repository-webhooks">GitHub's documentation</a>
      */
-    public PagedQuery<GHHook> query(Consumer<GHPageQuery> query) {
-        return endpoint.list(GHHook[].class, GHOptions.fill(new GHPageQuery(), query));
+    public NumberedQuery<GHHook> query(Consumer<GHPageQuery> query) {
+        return endpoint.listNumbered(GHHook[].class, GHOptions.fill(new GHPageQuery(), query));
     }
 }

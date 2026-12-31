@@ -6,12 +6,13 @@ import java.util.function.Consumer;
 /**
  * The members of one external group. Getting this object sends no request.
  */
-public class GHExternalGroupMembers extends GHCollection<GHExternalGroupMember> {
+public class GHExternalGroupMembers extends GHNumberedCollection<GHExternalGroupMember> {
 
     private final GHEndpoint endpoint;
 
     GHExternalGroupMembers(GHEndpoint endpoint) {
-        super(endpoint.list(GHExternalGroupMembersPage.class, GHExternalGroupMember.class, new RequestValues()));
+        super(endpoint
+                .listNumbered(GHExternalGroupMembersPage.class, GHExternalGroupMember.class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -39,8 +40,8 @@ public class GHExternalGroupMembers extends GHCollection<GHExternalGroupMember> 
      *      "https://docs.github.com/enterprise-cloud@latest/rest/teams/external-groups#get-an-external-group">GitHub's
      *      documentation</a>
      */
-    public PagedQuery<GHExternalGroupMember> query(Consumer<GHPageQuery> query) {
-        return endpoint.list(GHExternalGroupMembersPage.class,
+    public NumberedQuery<GHExternalGroupMember> query(Consumer<GHPageQuery> query) {
+        return endpoint.listNumbered(GHExternalGroupMembersPage.class,
                 GHExternalGroupMember.class,
                 GHOptions.fill(new GHPageQuery(), query));
     }

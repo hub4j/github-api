@@ -317,6 +317,17 @@ public final class GitHub {
     }
 
     /**
+     * Gets all organizations. For the ones of the authenticated user, use {@link GHMyselfReference#organizations()}.
+     * Sends no request.
+     *
+     * @return the organizations
+     */
+    @Nonnull
+    public GHOrganizations organizations() {
+        return new GHOrganizations(new GHEndpoint(this, "/organizations"));
+    }
+
+    /**
      * Reads JSON that GitHub sent, such as a webhook payload, or an object that you stored. The objects use this
      * instance for their requests. Sends no request.
      *
@@ -354,6 +365,17 @@ public final class GitHub {
     @Nonnull
     public GHRateLimitReference rateLimit() {
         return new GHRateLimitReference(this, new GHEndpoint(this, "/rate_limit"));
+    }
+
+    /**
+     * Gets all public repositories. For those of one account, use {@link GHMyselfReference#repositories()},
+     * {@link GHOrganizationReference#repositories()} or {@link GHUserReference#repositories()}. Sends no request.
+     *
+     * @return the repositories
+     */
+    @Nonnull
+    public GHPublicRepositories repositories() {
+        return new GHPublicRepositories(new GHEndpoint(this, "/repositories"));
     }
 
     /**
@@ -400,6 +422,16 @@ public final class GitHub {
     @Nonnull
     public GHUserReference user(@Nonnull String login) {
         return new GHUserReference(this, GHEndpoint.ofUser(this, login));
+    }
+
+    /**
+     * Gets all users, with organizations. Sends no request.
+     *
+     * @return the users
+     */
+    @Nonnull
+    public GHUsers users() {
+        return new GHUsers(new GHEndpoint(this, "/users"));
     }
 
     /**

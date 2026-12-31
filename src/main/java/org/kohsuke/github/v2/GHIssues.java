@@ -4,15 +4,16 @@ package org.kohsuke.github.v2;
 import java.util.function.Consumer;
 
 /**
- * The issues of one repository. GitHub includes pull requests in lists: see {@link GHIssue#isPullRequest()}. Getting
- * this object sends no request.
+ * The issues of one repository. GitHub includes pull requests in lists: see {@link GHIssue#isPullRequest()}. If a
+ * repository has many thousands of them, GitHub refuses the high page numbers. {@link #items()} and {@link #pages()}
+ * still reach them all. Getting this object sends no request.
  */
-public class GHIssues extends GHCollection<GHIssue> {
+public class GHIssues extends GHNumberedCollection<GHIssue> {
 
     private final GHEndpoint endpoint;
 
     GHIssues(GHEndpoint endpoint) {
-        super(endpoint.list(GHIssue[].class, new RequestValues()));
+        super(endpoint.listNumbered(GHIssue[].class, new RequestValues()));
         this.endpoint = endpoint;
     }
 
@@ -65,7 +66,7 @@ public class GHIssues extends GHCollection<GHIssue> {
      * @return the issues
      * @see <a href="https://docs.github.com/rest/issues/issues#list-repository-issues">GitHub's documentation</a>
      */
-    public PagedQuery<GHIssue> query(Consumer<GHIssueQuery> query) {
-        return endpoint.list(GHIssue[].class, GHOptions.fill(new GHIssueQuery(), query));
+    public NumberedQuery<GHIssue> query(Consumer<GHIssueQuery> query) {
+        return endpoint.listNumbered(GHIssue[].class, GHOptions.fill(new GHIssueQuery(), query));
     }
 }

@@ -92,6 +92,7 @@ org.kohsuke.github.v2.GHBranchProtectionCopy
 org.kohsuke.github.v2.GHCollection
 org.kohsuke.github.v2.GHCounted
 org.kohsuke.github.v2.GHCountedCollection
+org.kohsuke.github.v2.GHNumberedCollection
 org.kohsuke.github.v2.GHEndpoint
 org.kohsuke.github.v2.GHEndpoint$1
 org.kohsuke.github.v2.GHEndpoint$AcceptedBody
@@ -123,6 +124,7 @@ org.kohsuke.github.v2.GHWebhookDelivery
 org.kohsuke.github.v2.GitHub
 org.kohsuke.github.v2.GitHub$Offline
 org.kohsuke.github.v2.HttpException
+org.kohsuke.github.v2.NumberedQuery
 org.kohsuke.github.v2.PageSource
 org.kohsuke.github.v2.PageSource$FirstPages
 org.kohsuke.github.v2.PageSource$Items
@@ -302,12 +304,14 @@ org.kohsuke.github.v2.GHNotificationMarkAsReadOptions
 org.kohsuke.github.v2.GHNotificationQuery
 org.kohsuke.github.v2.GHNotificationSubscriptionOptions
 org.kohsuke.github.v2.GHNotifications
+org.kohsuke.github.v2.GHOrganizationQuery
 org.kohsuke.github.v2.GHOrganizationRepositories
 org.kohsuke.github.v2.GHOrganizationRepositoryCreateOptions
 org.kohsuke.github.v2.GHOrganizationRepositoryQuery
 org.kohsuke.github.v2.GHOrganizationRepositoryQuery$Sort
 org.kohsuke.github.v2.GHOrganizationRepositoryQuery$Type
 org.kohsuke.github.v2.GHOrganizationUpdateOptions
+org.kohsuke.github.v2.GHOrganizations
 org.kohsuke.github.v2.GHOutsideCollaboratorQuery
 org.kohsuke.github.v2.GHOutsideCollaboratorQuery$Filter
 org.kohsuke.github.v2.GHOutsideCollaborators
@@ -315,6 +319,8 @@ org.kohsuke.github.v2.GHPatternOperator
 org.kohsuke.github.v2.GHPermissionType
 org.kohsuke.github.v2.GHProjectsV2ItemContentType
 org.kohsuke.github.v2.GHPublicMembers
+org.kohsuke.github.v2.GHPublicRepositories
+org.kohsuke.github.v2.GHPublicRepositoryQuery
 org.kohsuke.github.v2.GHPullRequestCommits
 org.kohsuke.github.v2.GHPullRequestCreateOptions
 org.kohsuke.github.v2.GHPullRequestCreationPolicy
@@ -418,11 +424,13 @@ org.kohsuke.github.v2.GHTrees
 org.kohsuke.github.v2.GHUserGists
 org.kohsuke.github.v2.GHUserKeys
 org.kohsuke.github.v2.GHUserOrganizations
+org.kohsuke.github.v2.GHUserQuery
 org.kohsuke.github.v2.GHUserRepositories
 org.kohsuke.github.v2.GHUserSearch
 org.kohsuke.github.v2.GHUserSearchQuery
 org.kohsuke.github.v2.GHUserSearchQuery$Sort
 org.kohsuke.github.v2.GHUserType
+org.kohsuke.github.v2.GHUsers
 org.kohsuke.github.v2.GHVisibility
 org.kohsuke.github.v2.GHWatchedRepositories
 org.kohsuke.github.v2.GHWorkflowConclusion

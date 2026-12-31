@@ -75,6 +75,6 @@ public class GHIssueCommentReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/issues/comments#update-an-issue-comment">GitHub's documentation</a>
      */
     public GHIssueComment update(Consumer<GHIssueCommentUpdateOptions> options) {
-        return endpoint().patch(GHIssueComment.class, GHOptions.fill(new GHIssueCommentUpdateOptions(), options));
+        return endpoint().patch(GHIssueComment.class, GHOptions.fillSome(new GHIssueCommentUpdateOptions(), options));
     }
 }

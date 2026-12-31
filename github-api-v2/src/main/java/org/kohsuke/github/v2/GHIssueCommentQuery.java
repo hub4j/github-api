@@ -24,6 +24,7 @@ public class GHIssueCommentQuery extends GHQuery<GHIssueCommentQuery> {
      * @return these options
      */
     public GHIssueCommentQuery since(Instant time) {
+        notNull(time, "since", "time");
         return put("since", GitHubClient.printInstant(time));
     }
 

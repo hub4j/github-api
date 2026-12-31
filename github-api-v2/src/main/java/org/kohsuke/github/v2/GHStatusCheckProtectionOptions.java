@@ -22,6 +22,7 @@ public class GHStatusCheckProtectionOptions extends GHOptions<GHStatusCheckProte
      * @return these options
      */
     public GHStatusCheckProtectionOptions check(String context) {
+        notNull(context, "check", "context");
         return add("checks", Map.of("context", context));
     }
 
@@ -35,6 +36,7 @@ public class GHStatusCheckProtectionOptions extends GHOptions<GHStatusCheckProte
      * @return these options
      */
     public GHStatusCheckProtectionOptions check(String context, long appId) {
+        notNull(context, "check", "context");
         return add("checks", Map.of("context", context, "app_id", appId));
     }
 

@@ -23,6 +23,7 @@ public class GHPullRequestReviewCreateOptions extends GHOptions<GHPullRequestRev
      * @return these options
      */
     public GHPullRequestReviewCreateOptions body(String body) {
+        notNull(body, "body", "body");
         return put("body", body);
     }
 
@@ -38,6 +39,8 @@ public class GHPullRequestReviewCreateOptions extends GHOptions<GHPullRequestRev
      * @return these options
      */
     public GHPullRequestReviewCreateOptions comment(String path, int line, String body) {
+        notNull(path, "comment", "path");
+        notNull(body, "comment", "body");
         return add("comments", Map.of("path", path, "line", line, "body", body));
     }
 
@@ -58,6 +61,9 @@ public class GHPullRequestReviewCreateOptions extends GHOptions<GHPullRequestRev
             int line,
             String body,
             Consumer<GHPullRequestReviewCommentCreateOptions> options) {
+        notNull(path, "comment", "path");
+        notNull(body, "comment", "body");
+        notNull(options, "comment", "options");
         return add("comments",
                 RequestValues.copyOf(GHOptions.fill(new GHPullRequestReviewCommentCreateOptions(), options))
                         .put("path", path)
@@ -74,6 +80,7 @@ public class GHPullRequestReviewCreateOptions extends GHOptions<GHPullRequestRev
      * @return these options
      */
     public GHPullRequestReviewCreateOptions commitId(String sha) {
+        notNull(sha, "commitId", "sha");
         return put("commit_id", sha);
     }
 
@@ -86,6 +93,7 @@ public class GHPullRequestReviewCreateOptions extends GHOptions<GHPullRequestRev
      * @return these options
      */
     public GHPullRequestReviewCreateOptions event(GHPullRequestReviewEvent event) {
+        notNull(event, "event", "event");
         return put("event", toUpperCase(event));
     }
 

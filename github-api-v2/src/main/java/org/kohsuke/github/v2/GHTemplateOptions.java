@@ -20,6 +20,7 @@ public class GHTemplateOptions extends GHOptions<GHTemplateOptions> {
      * @return these options
      */
     public GHTemplateOptions description(String description) {
+        notNull(description, "description", "description");
         return put("description", description);
     }
 

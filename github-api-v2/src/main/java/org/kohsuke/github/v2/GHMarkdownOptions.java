@@ -31,6 +31,7 @@ public class GHMarkdownOptions extends GHOptions<GHMarkdownOptions> {
      * @return these options
      */
     public GHMarkdownOptions context(String repository) {
+        notNull(repository, "context", "repository");
         return put("context", repository);
     }
 
@@ -42,6 +43,7 @@ public class GHMarkdownOptions extends GHOptions<GHMarkdownOptions> {
      * @return these options
      */
     public GHMarkdownOptions mode(Mode mode) {
+        notNull(mode, "mode", "mode");
         return put("mode", mode);
     }
 

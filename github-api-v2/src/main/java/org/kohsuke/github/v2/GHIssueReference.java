@@ -179,6 +179,6 @@ public class GHIssueReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/issues/issues#update-an-issue">GitHub's documentation</a>
      */
     public GHIssue update(Consumer<GHIssueUpdateOptions> options) {
-        return endpoint().patch(GHIssue.class, GHOptions.fill(new GHIssueUpdateOptions(), options));
+        return endpoint().patch(GHIssue.class, GHOptions.fillSome(new GHIssueUpdateOptions(), options));
     }
 }

@@ -30,6 +30,7 @@ public class GHTeamMemberQuery extends GHQuery<GHTeamMemberQuery> {
      * @return these options
      */
     public GHTeamMemberQuery role(Role role) {
+        notNull(role, "role", "role");
         return put("role", role);
     }
 

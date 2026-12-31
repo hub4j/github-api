@@ -30,6 +30,7 @@ public class GHTeamCreateOptions extends GHOptions<GHTeamCreateOptions> {
      * @return these options
      */
     public GHTeamCreateOptions description(String description) {
+        notNull(description, "description", "description");
         return put("description", description);
     }
 
@@ -41,6 +42,7 @@ public class GHTeamCreateOptions extends GHOptions<GHTeamCreateOptions> {
      * @return these options
      */
     public GHTeamCreateOptions maintainers(String... logins) {
+        notNull(logins, "maintainers", "logins");
         return put("maintainers", List.of(logins));
     }
 
@@ -52,6 +54,7 @@ public class GHTeamCreateOptions extends GHOptions<GHTeamCreateOptions> {
      * @return these options
      */
     public GHTeamCreateOptions notificationSetting(GHTeamNotificationSetting setting) {
+        notNull(setting, "notificationSetting", "setting");
         return put("notification_setting", toSnakeCase(setting));
     }
 
@@ -74,6 +77,7 @@ public class GHTeamCreateOptions extends GHOptions<GHTeamCreateOptions> {
      * @return these options
      */
     public GHTeamCreateOptions parentTeamSlug(String slug) {
+        notNull(slug, "parentTeamSlug", "slug");
         return put("parent_team_slug", slug);
     }
 
@@ -86,6 +90,7 @@ public class GHTeamCreateOptions extends GHOptions<GHTeamCreateOptions> {
      * @return these options
      */
     public GHTeamCreateOptions permission(Permission permission) {
+        notNull(permission, "permission", "permission");
         return put("permission", permission);
     }
 
@@ -97,6 +102,7 @@ public class GHTeamCreateOptions extends GHOptions<GHTeamCreateOptions> {
      * @return these options
      */
     public GHTeamCreateOptions privacy(GHTeamPrivacy privacy) {
+        notNull(privacy, "privacy", "privacy");
         return put("privacy", privacy);
     }
 
@@ -108,6 +114,7 @@ public class GHTeamCreateOptions extends GHOptions<GHTeamCreateOptions> {
      * @return these options
      */
     public GHTeamCreateOptions repositories(String... fullNames) {
+        notNull(fullNames, "repositories", "fullNames");
         return put("repo_names", List.of(fullNames));
     }
 

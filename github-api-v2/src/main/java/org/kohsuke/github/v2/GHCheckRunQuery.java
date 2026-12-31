@@ -49,6 +49,7 @@ public class GHCheckRunQuery extends GHQuery<GHCheckRunQuery> {
      * @return these options
      */
     public GHCheckRunQuery filter(Filter filter) {
+        notNull(filter, "filter", "filter");
         return put("filter", filter);
     }
 
@@ -60,6 +61,7 @@ public class GHCheckRunQuery extends GHQuery<GHCheckRunQuery> {
      * @return these options
      */
     public GHCheckRunQuery name(String name) {
+        notNull(name, "name", "name");
         return put("check_name", name);
     }
 
@@ -71,6 +73,7 @@ public class GHCheckRunQuery extends GHQuery<GHCheckRunQuery> {
      * @return these options
      */
     public GHCheckRunQuery status(Status status) {
+        notNull(status, "status", "status");
         return put("status", toSnakeCase(status));
     }
 

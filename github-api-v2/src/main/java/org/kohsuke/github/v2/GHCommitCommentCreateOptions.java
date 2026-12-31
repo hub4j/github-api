@@ -20,6 +20,7 @@ public class GHCommitCommentCreateOptions extends GHOptions<GHCommitCommentCreat
      * @return these options
      */
     public GHCommitCommentCreateOptions path(String path) {
+        notNull(path, "path", "path");
         return put("path", path);
     }
 

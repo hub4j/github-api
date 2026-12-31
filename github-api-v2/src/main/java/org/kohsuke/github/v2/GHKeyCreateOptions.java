@@ -20,6 +20,7 @@ public class GHKeyCreateOptions extends GHOptions<GHKeyCreateOptions> {
      * @return these options
      */
     public GHKeyCreateOptions title(String title) {
+        notNull(title, "title", "title");
         return put("title", title);
     }
 

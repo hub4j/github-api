@@ -338,6 +338,7 @@ public class VerbGeneratorTest {
                 .replaceAll("\\s+", " ");
     }
 
+    /** Generates options, without the checks for null: GeneratedCodeTest calls each setter with null. */
     private static String options(String option) throws IOException {
         Mapping mapping = Mapping.parse(BASE.replace("OPTION", option)
                 .replace("TOTAL", "total: true")
@@ -345,7 +346,10 @@ public class VerbGeneratorTest {
                 .replace("READ", READ)
                 .replace("PARAMS }", "name: \"x\" } }"));
         OpenApi openApi = new OpenApi(OpenApi.extract(new ObjectMapper().readTree(plain(DESCRIPTION)), mapping));
-        return new CodeGenerator(openApi, mapping).generate().get("GHWeighOptions").replaceAll("\\s+", " ");
+        return new CodeGenerator(openApi, mapping).generate()
+                .get("GHWeighOptions")
+                .replaceAll("\\s+", " ")
+                .replaceAll("notNull\\([^;]*\\); ", "");
     }
 
     /** Fills in what the tests do not care about. */
@@ -703,7 +707,7 @@ public class VerbGeneratorTest {
         String note = generate(READ, "name: \"x\"", "GHNoteReference").replaceAll("\\s+", " ");
         assertThat(note,
                 containsString("public void update(Consumer<GHNoteOptions> options) { "
-                        + "endpoint().patch(GHOptions.fill(new GHNoteOptions(), options)); }"));
+                        + "endpoint().patch(GHOptions.fillSome(new GHNoteOptions(), options)); }"));
         assertThat(note, not(containsString("@return the note after")));
 
         String notes = generate(READ, "name: \"x\"", "GHNotes").replaceAll("\\s+", " ");

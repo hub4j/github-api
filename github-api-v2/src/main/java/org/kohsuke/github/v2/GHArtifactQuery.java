@@ -20,6 +20,7 @@ public class GHArtifactQuery extends GHQuery<GHArtifactQuery> {
      * @return these options
      */
     public GHArtifactQuery name(String name) {
+        notNull(name, "name", "name");
         return put("name", name);
     }
 

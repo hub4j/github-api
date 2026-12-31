@@ -22,6 +22,7 @@ public class GHIssueUpdateOptions extends GHOptions<GHIssueUpdateOptions> {
      * @return these options
      */
     public GHIssueUpdateOptions assignees(String... assignees) {
+        notNull(assignees, "assignees", "assignees");
         return put("assignees", List.of(assignees));
     }
 
@@ -33,6 +34,7 @@ public class GHIssueUpdateOptions extends GHOptions<GHIssueUpdateOptions> {
      * @return these options
      */
     public GHIssueUpdateOptions body(String body) {
+        notNull(body, "body", "body", "clearBody");
         return put("body", body);
     }
 
@@ -82,6 +84,7 @@ public class GHIssueUpdateOptions extends GHOptions<GHIssueUpdateOptions> {
      * @return these options
      */
     public GHIssueUpdateOptions labels(String... labels) {
+        notNull(labels, "labels", "labels");
         return put("labels", List.of(labels));
     }
 
@@ -104,6 +107,7 @@ public class GHIssueUpdateOptions extends GHOptions<GHIssueUpdateOptions> {
      * @return these options
      */
     public GHIssueUpdateOptions state(GHIssueState state) {
+        notNull(state, "state", "state");
         return put("state", state);
     }
 
@@ -115,6 +119,7 @@ public class GHIssueUpdateOptions extends GHOptions<GHIssueUpdateOptions> {
      * @return these options
      */
     public GHIssueUpdateOptions stateReason(GHIssueStateReason reason) {
+        notNull(reason, "stateReason", "reason");
         return put("state_reason", toSnakeCase(reason));
     }
 
@@ -126,6 +131,7 @@ public class GHIssueUpdateOptions extends GHOptions<GHIssueUpdateOptions> {
      * @return these options
      */
     public GHIssueUpdateOptions title(String title) {
+        notNull(title, "title", "title");
         return put("title", title);
     }
 
@@ -137,6 +143,7 @@ public class GHIssueUpdateOptions extends GHOptions<GHIssueUpdateOptions> {
      * @return these options
      */
     public GHIssueUpdateOptions type(String name) {
+        notNull(name, "type", "name", "clearType");
         return put("type", name);
     }
 

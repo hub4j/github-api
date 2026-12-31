@@ -31,6 +31,7 @@ public class GHCheckRunAnnotationOptions extends GHOptions<GHCheckRunAnnotationO
      * @return these options
      */
     public GHCheckRunAnnotationOptions rawDetails(String details) {
+        notNull(details, "rawDetails", "details");
         return put("raw_details", details);
     }
 
@@ -53,6 +54,7 @@ public class GHCheckRunAnnotationOptions extends GHOptions<GHCheckRunAnnotationO
      * @return these options
      */
     public GHCheckRunAnnotationOptions title(String title) {
+        notNull(title, "title", "title");
         return put("title", title);
     }
 

@@ -46,6 +46,7 @@ public class GHCollaboratorQuery extends GHQuery<GHCollaboratorQuery> {
      * @return these options
      */
     public GHCollaboratorQuery affiliation(Affiliation affiliation) {
+        notNull(affiliation, "affiliation", "affiliation");
         return put("affiliation", affiliation);
     }
 
@@ -57,6 +58,7 @@ public class GHCollaboratorQuery extends GHQuery<GHCollaboratorQuery> {
      * @return these options
      */
     public GHCollaboratorQuery permission(Permission permission) {
+        notNull(permission, "permission", "permission");
         return put("permission", permission);
     }
 

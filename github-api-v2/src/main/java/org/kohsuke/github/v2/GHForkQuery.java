@@ -32,6 +32,7 @@ public class GHForkQuery extends GHQuery<GHForkQuery> {
      * @return these options
      */
     public GHForkQuery sort(Sort sort) {
+        notNull(sort, "sort", "sort");
         return put("sort", sort);
     }
 

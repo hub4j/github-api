@@ -23,6 +23,7 @@ public class GHTreeCreateOptions extends GHOptions<GHTreeCreateOptions> {
      * @return these options
      */
     public GHTreeCreateOptions baseTree(String sha) {
+        notNull(sha, "baseTree", "sha");
         return put("base_tree", sha);
     }
 
@@ -36,6 +37,8 @@ public class GHTreeCreateOptions extends GHOptions<GHTreeCreateOptions> {
      * @return these options
      */
     public GHTreeCreateOptions blob(String path, String sha) {
+        notNull(path, "blob", "path");
+        notNull(sha, "blob", "sha");
         return add("tree", Map.of("path", path, "sha", sha, "mode", "100644", "type", "blob"));
     }
 
@@ -47,6 +50,7 @@ public class GHTreeCreateOptions extends GHOptions<GHTreeCreateOptions> {
      * @return these options
      */
     public GHTreeCreateOptions delete(String path) {
+        notNull(path, "delete", "path");
         return add("tree",
                 new RequestValues().put("path", path)
                         .put("mode", "100644")
@@ -65,6 +69,8 @@ public class GHTreeCreateOptions extends GHOptions<GHTreeCreateOptions> {
      * @return these options
      */
     public GHTreeCreateOptions directory(String path, String sha) {
+        notNull(path, "directory", "path");
+        notNull(sha, "directory", "sha");
         return add("tree", Map.of("path", path, "sha", sha, "mode", "040000", "type", "tree"));
     }
 
@@ -78,6 +84,8 @@ public class GHTreeCreateOptions extends GHOptions<GHTreeCreateOptions> {
      * @return these options
      */
     public GHTreeCreateOptions executable(String path, String content) {
+        notNull(path, "executable", "path");
+        notNull(content, "executable", "content");
         return add("tree", Map.of("path", path, "content", content, "mode", "100755", "type", "blob"));
     }
 
@@ -91,6 +99,8 @@ public class GHTreeCreateOptions extends GHOptions<GHTreeCreateOptions> {
      * @return these options
      */
     public GHTreeCreateOptions executableBlob(String path, String sha) {
+        notNull(path, "executableBlob", "path");
+        notNull(sha, "executableBlob", "sha");
         return add("tree", Map.of("path", path, "sha", sha, "mode", "100755", "type", "blob"));
     }
 
@@ -104,6 +114,8 @@ public class GHTreeCreateOptions extends GHOptions<GHTreeCreateOptions> {
      * @return these options
      */
     public GHTreeCreateOptions file(String path, String content) {
+        notNull(path, "file", "path");
+        notNull(content, "file", "content");
         return add("tree", Map.of("path", path, "content", content, "mode", "100644", "type", "blob"));
     }
 
@@ -117,6 +129,8 @@ public class GHTreeCreateOptions extends GHOptions<GHTreeCreateOptions> {
      * @return these options
      */
     public GHTreeCreateOptions submodule(String path, String sha) {
+        notNull(path, "submodule", "path");
+        notNull(sha, "submodule", "sha");
         return add("tree", Map.of("path", path, "sha", sha, "mode", "160000", "type", "commit"));
     }
 
@@ -130,6 +144,8 @@ public class GHTreeCreateOptions extends GHOptions<GHTreeCreateOptions> {
      * @return these options
      */
     public GHTreeCreateOptions symbolicLink(String path, String content) {
+        notNull(path, "symbolicLink", "path");
+        notNull(content, "symbolicLink", "content");
         return add("tree", Map.of("path", path, "content", content, "mode", "120000", "type", "blob"));
     }
 

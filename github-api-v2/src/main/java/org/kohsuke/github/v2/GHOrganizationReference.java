@@ -206,6 +206,6 @@ public class GHOrganizationReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/orgs/orgs#update-an-organization">GitHub's documentation</a>
      */
     public GHOrganization update(Consumer<GHOrganizationUpdateOptions> options) {
-        return endpoint().patch(GHOrganization.class, GHOptions.fill(new GHOrganizationUpdateOptions(), options));
+        return endpoint().patch(GHOrganization.class, GHOptions.fillSome(new GHOrganizationUpdateOptions(), options));
     }
 }

@@ -66,6 +66,6 @@ public class GHLabelReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/issues/labels#update-a-label">GitHub's documentation</a>
      */
     public GHLabel update(Consumer<GHLabelUpdateOptions> options) {
-        return endpoint().patch(GHLabel.class, GHOptions.fill(new GHLabelUpdateOptions(), options));
+        return endpoint().patch(GHLabel.class, GHOptions.fillSome(new GHLabelUpdateOptions(), options));
     }
 }

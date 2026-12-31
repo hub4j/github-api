@@ -28,6 +28,7 @@ public class GHStarredRepositoryQuery extends GHQuery<GHStarredRepositoryQuery> 
      * @return these options
      */
     public GHStarredRepositoryQuery direction(GHDirection direction) {
+        notNull(direction, "direction", "direction");
         return put("direction", direction);
     }
 
@@ -39,6 +40,7 @@ public class GHStarredRepositoryQuery extends GHQuery<GHStarredRepositoryQuery> 
      * @return these options
      */
     public GHStarredRepositoryQuery sort(Sort sort) {
+        notNull(sort, "sort", "sort");
         return put("sort", sort);
     }
 

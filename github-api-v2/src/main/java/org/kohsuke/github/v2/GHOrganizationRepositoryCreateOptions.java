@@ -86,6 +86,7 @@ public class GHOrganizationRepositoryCreateOptions extends GHOptions<GHOrganizat
      * @return these options
      */
     public GHOrganizationRepositoryCreateOptions description(String description) {
+        notNull(description, "description", "description");
         return put("description", description);
     }
 
@@ -97,6 +98,7 @@ public class GHOrganizationRepositoryCreateOptions extends GHOptions<GHOrganizat
      * @return these options
      */
     public GHOrganizationRepositoryCreateOptions gitignoreTemplate(String gitignoreTemplate) {
+        notNull(gitignoreTemplate, "gitignoreTemplate", "gitignoreTemplate");
         return put("gitignore_template", gitignoreTemplate);
     }
 
@@ -119,6 +121,7 @@ public class GHOrganizationRepositoryCreateOptions extends GHOptions<GHOrganizat
      * @return these options
      */
     public GHOrganizationRepositoryCreateOptions hashAlgorithm(GHHashAlgorithm hashAlgorithm) {
+        notNull(hashAlgorithm, "hashAlgorithm", "hashAlgorithm");
         return put("hash_algorithm", hashAlgorithm);
     }
 
@@ -163,6 +166,7 @@ public class GHOrganizationRepositoryCreateOptions extends GHOptions<GHOrganizat
      * @return these options
      */
     public GHOrganizationRepositoryCreateOptions homepage(String homepage) {
+        notNull(homepage, "homepage", "homepage");
         return put("homepage", homepage);
     }
 
@@ -174,6 +178,7 @@ public class GHOrganizationRepositoryCreateOptions extends GHOptions<GHOrganizat
      * @return these options
      */
     public GHOrganizationRepositoryCreateOptions licenseTemplate(String licenseTemplate) {
+        notNull(licenseTemplate, "licenseTemplate", "licenseTemplate");
         return put("license_template", licenseTemplate);
     }
 
@@ -185,6 +190,7 @@ public class GHOrganizationRepositoryCreateOptions extends GHOptions<GHOrganizat
      * @return these options
      */
     public GHOrganizationRepositoryCreateOptions mergeCommitMessage(GHMergeCommitMessage mergeCommitMessage) {
+        notNull(mergeCommitMessage, "mergeCommitMessage", "mergeCommitMessage");
         return put("merge_commit_message", toUpperCase(mergeCommitMessage));
     }
 
@@ -196,6 +202,7 @@ public class GHOrganizationRepositoryCreateOptions extends GHOptions<GHOrganizat
      * @return these options
      */
     public GHOrganizationRepositoryCreateOptions mergeCommitTitle(GHMergeCommitTitle mergeCommitTitle) {
+        notNull(mergeCommitTitle, "mergeCommitTitle", "mergeCommitTitle");
         return put("merge_commit_title", toUpperCase(mergeCommitTitle));
     }
 
@@ -220,6 +227,7 @@ public class GHOrganizationRepositoryCreateOptions extends GHOptions<GHOrganizat
      */
     public GHOrganizationRepositoryCreateOptions squashMergeCommitMessage(
             GHSquashMergeCommitMessage squashMergeCommitMessage) {
+        notNull(squashMergeCommitMessage, "squashMergeCommitMessage", "squashMergeCommitMessage");
         return put("squash_merge_commit_message", toUpperCase(squashMergeCommitMessage));
     }
 
@@ -232,6 +240,7 @@ public class GHOrganizationRepositoryCreateOptions extends GHOptions<GHOrganizat
      */
     public GHOrganizationRepositoryCreateOptions squashMergeCommitTitle(
             GHSquashMergeCommitTitle squashMergeCommitTitle) {
+        notNull(squashMergeCommitTitle, "squashMergeCommitTitle", "squashMergeCommitTitle");
         return put("squash_merge_commit_title", toUpperCase(squashMergeCommitTitle));
     }
 
@@ -265,6 +274,7 @@ public class GHOrganizationRepositoryCreateOptions extends GHOptions<GHOrganizat
      * @return these options
      */
     public GHOrganizationRepositoryCreateOptions visibility(GHVisibility visibility) {
+        notNull(visibility, "visibility", "visibility");
         return put("visibility", visibility);
     }
 

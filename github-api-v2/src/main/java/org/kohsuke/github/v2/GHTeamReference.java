@@ -105,6 +105,6 @@ public class GHTeamReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/teams/teams#update-a-team">GitHub's documentation</a>
      */
     public GHTeam update(Consumer<GHTeamUpdateOptions> options) {
-        return endpoint().patch(GHTeam.class, GHOptions.fill(new GHTeamUpdateOptions(), options));
+        return endpoint().patch(GHTeam.class, GHOptions.fillSome(new GHTeamUpdateOptions(), options));
     }
 }

@@ -32,6 +32,7 @@ public class GHIssueLockOptions extends GHOptions<GHIssueLockOptions> {
      * @return these options
      */
     public GHIssueLockOptions reason(Reason reason) {
+        notNull(reason, "reason", "reason");
         return put("lock_reason", reason == Reason.TOO_HEATED ? "too heated" : reason);
     }
 

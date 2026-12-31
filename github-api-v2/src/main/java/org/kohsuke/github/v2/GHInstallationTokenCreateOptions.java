@@ -25,6 +25,8 @@ public class GHInstallationTokenCreateOptions extends GHOptions<GHInstallationTo
      * @return these options
      */
     public GHInstallationTokenCreateOptions permission(String key, String value) {
+        notNull(key, "permission", "key");
+        notNull(value, "permission", "value");
         return putInto("permissions", key, value);
     }
 
@@ -36,6 +38,7 @@ public class GHInstallationTokenCreateOptions extends GHOptions<GHInstallationTo
      * @return these options
      */
     public GHInstallationTokenCreateOptions repositories(String... repositories) {
+        notNull(repositories, "repositories", "repositories");
         return put("repositories", List.of(repositories));
     }
 
@@ -47,6 +50,7 @@ public class GHInstallationTokenCreateOptions extends GHOptions<GHInstallationTo
      * @return these options
      */
     public GHInstallationTokenCreateOptions repositoryIds(long... repositoryIds) {
+        notNull(repositoryIds, "repositoryIds", "repositoryIds");
         return put("repository_ids", LongStream.of(repositoryIds).boxed().toList());
     }
 

@@ -20,6 +20,7 @@ public class GHTeamMemberAddOptions extends GHOptions<GHTeamMemberAddOptions> {
      * @return these options
      */
     public GHTeamMemberAddOptions role(GHTeamRole role) {
+        notNull(role, "role", "role");
         return put("role", role);
     }
 

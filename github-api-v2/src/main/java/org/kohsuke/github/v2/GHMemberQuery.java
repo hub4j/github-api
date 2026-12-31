@@ -40,6 +40,7 @@ public class GHMemberQuery extends GHQuery<GHMemberQuery> {
      * @return these options
      */
     public GHMemberQuery filter(Filter users) {
+        notNull(users, "filter", "users");
         return put("filter",
                 users == Filter.TWO_FACTOR_DISABLED
                         ? "2fa_disabled"
@@ -54,6 +55,7 @@ public class GHMemberQuery extends GHQuery<GHMemberQuery> {
      * @return these options
      */
     public GHMemberQuery role(Role role) {
+        notNull(role, "role", "role");
         return put("role", role);
     }
 

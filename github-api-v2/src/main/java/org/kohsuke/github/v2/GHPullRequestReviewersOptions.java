@@ -22,6 +22,7 @@ public class GHPullRequestReviewersOptions extends GHOptions<GHPullRequestReview
      * @return these options
      */
     public GHPullRequestReviewersOptions teams(String... slugs) {
+        notNull(slugs, "teams", "slugs");
         return put("team_reviewers", List.of(slugs));
     }
 
@@ -33,6 +34,7 @@ public class GHPullRequestReviewersOptions extends GHOptions<GHPullRequestReview
      * @return these options
      */
     public GHPullRequestReviewersOptions users(String... logins) {
+        notNull(logins, "users", "logins");
         return put("reviewers", List.of(logins));
     }
 

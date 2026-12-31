@@ -20,6 +20,7 @@ public class GHCommitCommentUpdateOptions extends GHOptions<GHCommitCommentUpdat
      * @return these options
      */
     public GHCommitCommentUpdateOptions body(String body) {
+        notNull(body, "body", "body");
         return put("body", body);
     }
 

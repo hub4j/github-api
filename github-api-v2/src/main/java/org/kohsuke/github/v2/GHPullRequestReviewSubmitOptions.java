@@ -20,6 +20,7 @@ public class GHPullRequestReviewSubmitOptions extends GHOptions<GHPullRequestRev
      * @return these options
      */
     public GHPullRequestReviewSubmitOptions body(String body) {
+        notNull(body, "body", "body");
         return put("body", body);
     }
 

@@ -24,6 +24,7 @@ public class GHCommitQuery extends GHQuery<GHCommitQuery> {
      * @return these options
      */
     public GHCommitQuery author(String author) {
+        notNull(author, "author", "author");
         return put("author", author);
     }
 
@@ -35,6 +36,7 @@ public class GHCommitQuery extends GHQuery<GHCommitQuery> {
      * @return these options
      */
     public GHCommitQuery committer(String committer) {
+        notNull(committer, "committer", "committer");
         return put("committer", committer);
     }
 
@@ -46,6 +48,7 @@ public class GHCommitQuery extends GHQuery<GHCommitQuery> {
      * @return these options
      */
     public GHCommitQuery from(String ref) {
+        notNull(ref, "from", "ref");
         return put("sha", ref);
     }
 
@@ -57,6 +60,7 @@ public class GHCommitQuery extends GHQuery<GHCommitQuery> {
      * @return these options
      */
     public GHCommitQuery path(String path) {
+        notNull(path, "path", "path");
         return put("path", path);
     }
 
@@ -68,6 +72,7 @@ public class GHCommitQuery extends GHQuery<GHCommitQuery> {
      * @return these options
      */
     public GHCommitQuery since(Instant time) {
+        notNull(time, "since", "time");
         return put("since", GitHubClient.printInstant(time));
     }
 
@@ -79,6 +84,7 @@ public class GHCommitQuery extends GHQuery<GHCommitQuery> {
      * @return these options
      */
     public GHCommitQuery until(Instant time) {
+        notNull(time, "until", "time");
         return put("until", GitHubClient.printInstant(time));
     }
 

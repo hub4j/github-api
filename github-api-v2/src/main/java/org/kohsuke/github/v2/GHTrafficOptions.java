@@ -28,6 +28,7 @@ public class GHTrafficOptions extends GHOptions<GHTrafficOptions> {
      * @return these options
      */
     public GHTrafficOptions per(Per per) {
+        notNull(per, "per", "per");
         return put("per", per);
     }
 

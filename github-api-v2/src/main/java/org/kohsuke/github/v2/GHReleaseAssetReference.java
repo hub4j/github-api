@@ -80,6 +80,6 @@ public class GHReleaseAssetReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/releases/assets#update-a-release-asset">GitHub's documentation</a>
      */
     public GHReleaseAsset update(Consumer<GHReleaseAssetUpdateOptions> options) {
-        return endpoint().patch(GHReleaseAsset.class, GHOptions.fill(new GHReleaseAssetUpdateOptions(), options));
+        return endpoint().patch(GHReleaseAsset.class, GHOptions.fillSome(new GHReleaseAssetUpdateOptions(), options));
     }
 }

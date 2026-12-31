@@ -20,6 +20,7 @@ public class GHPullRequestUpdateBranchOptions extends GHOptions<GHPullRequestUpd
      * @return these options
      */
     public GHPullRequestUpdateBranchOptions expectedHeadSha(String sha) {
+        notNull(sha, "expectedHeadSha", "sha");
         return put("expected_head_sha", sha);
     }
 

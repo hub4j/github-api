@@ -22,6 +22,7 @@ public class GHActorOptions extends GHOptions<GHActorOptions> {
      * @return these options
      */
     public GHActorOptions apps(String... slugs) {
+        notNull(slugs, "apps", "slugs");
         return put("apps", List.of(slugs));
     }
 
@@ -33,6 +34,7 @@ public class GHActorOptions extends GHOptions<GHActorOptions> {
      * @return these options
      */
     public GHActorOptions teams(String... slugs) {
+        notNull(slugs, "teams", "slugs");
         return put("teams", List.of(slugs));
     }
 
@@ -44,6 +46,7 @@ public class GHActorOptions extends GHOptions<GHActorOptions> {
      * @return these options
      */
     public GHActorOptions users(String... logins) {
+        notNull(logins, "users", "logins");
         return put("users", List.of(logins));
     }
 

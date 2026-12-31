@@ -180,6 +180,30 @@ public class GeneratedCodeTest {
         }
     }
 
+    /**
+     * Each argument that can be null has a message with the name of the method, and of the method to remove the value.
+     */
+    private static void checkNull(Class<?> type, Method method) throws Exception {
+        for (int i = 0; i < method.getParameterCount(); i++) {
+            if (method.getParameterTypes()[i].isPrimitive()) {
+                continue;
+            }
+            Object[] arguments = arguments(method, new ArrayList<>());
+            arguments[i] = null;
+            Object options = type.getConstructor().newInstance();
+            Throwable cause = assertThrows(method.toString(),
+                    IllegalStateException.class,
+                    () -> call(options, method, arguments)).getCause();
+            assertThat(method.toString(), cause, instanceOf(NullPointerException.class));
+            assertThat(cause.getMessage(), startsWith(method.getName() + "() does not accept null as "));
+            String clear = "clear" + method.getName().substring(0, 1).toUpperCase(Locale.ROOT)
+                    + method.getName().substring(1);
+            boolean clears = Stream.of(type.getMethods())
+                    .anyMatch(m -> m.getName().equals(clear) && m.getParameterCount() == 0);
+            assertThat(cause.getMessage(), cause.getMessage().contains("call " + clear + "()"), is(clears));
+        }
+    }
+
     private static void checkSpelling(Class<?> type, Method method, Object constant, JsonNode schema) throws Exception {
         Object options = type.getConstructor().newInstance();
         if (constant.toString().equals("UNKNOWN")) {
@@ -713,6 +737,7 @@ public class GeneratedCodeTest {
                 String cleared = value != null && value.emptyText() ? "=}" : "=null}";
                 assertThat(method.toString(), text.endsWith(cleared), is(clear));
                 sent.add(name);
+                checkNull(type, method);
                 Class<?> parameter = clear ? void.class : method.getParameterTypes()[0];
                 if (parameter.isEnum()) {
                     for (Object constant : parameter.getEnumConstants()) {

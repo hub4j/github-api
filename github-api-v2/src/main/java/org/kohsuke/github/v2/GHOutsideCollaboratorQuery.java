@@ -30,6 +30,7 @@ public class GHOutsideCollaboratorQuery extends GHQuery<GHOutsideCollaboratorQue
      * @return these options
      */
     public GHOutsideCollaboratorQuery filter(Filter users) {
+        notNull(users, "filter", "users");
         return put("filter",
                 users == Filter.TWO_FACTOR_DISABLED
                         ? "2fa_disabled"

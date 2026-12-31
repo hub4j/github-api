@@ -32,6 +32,7 @@ public class GHDeploymentStatusCreateOptions extends GHOptions<GHDeploymentStatu
      * @return these options
      */
     public GHDeploymentStatusCreateOptions description(String description) {
+        notNull(description, "description", "description");
         return put("description", description);
     }
 
@@ -43,6 +44,7 @@ public class GHDeploymentStatusCreateOptions extends GHOptions<GHDeploymentStatu
      * @return these options
      */
     public GHDeploymentStatusCreateOptions environment(String environment) {
+        notNull(environment, "environment", "environment");
         return put("environment", environment);
     }
 
@@ -54,6 +56,7 @@ public class GHDeploymentStatusCreateOptions extends GHOptions<GHDeploymentStatu
      * @return these options
      */
     public GHDeploymentStatusCreateOptions environmentUrl(String url) {
+        notNull(url, "environmentUrl", "url");
         return put("environment_url", url);
     }
 
@@ -65,6 +68,7 @@ public class GHDeploymentStatusCreateOptions extends GHOptions<GHDeploymentStatu
      * @return these options
      */
     public GHDeploymentStatusCreateOptions logUrl(String url) {
+        notNull(url, "logUrl", "url");
         return put("log_url", url);
     }
 

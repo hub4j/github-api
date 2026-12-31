@@ -894,7 +894,7 @@ public class GHRepositoryReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/repos/repos#update-a-repository">GitHub's documentation</a>
      */
     public GHRepository update(Consumer<GHRepositoryUpdateOptions> options) {
-        return endpoint().patch(GHRepository.class, GHOptions.fill(new GHRepositoryUpdateOptions(), options));
+        return endpoint().patch(GHRepository.class, GHOptions.fillSome(new GHRepositoryUpdateOptions(), options));
     }
 
     /**

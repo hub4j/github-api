@@ -20,6 +20,7 @@ public class GHReleaseUpdateOptions extends GHOptions<GHReleaseUpdateOptions> {
      * @return these options
      */
     public GHReleaseUpdateOptions body(String body) {
+        notNull(body, "body", "body", "clearBody");
         return put("body", body);
     }
 
@@ -49,6 +50,7 @@ public class GHReleaseUpdateOptions extends GHOptions<GHReleaseUpdateOptions> {
      * @return these options
      */
     public GHReleaseUpdateOptions discussionCategoryName(String category) {
+        notNull(category, "discussionCategoryName", "category");
         return put("discussion_category_name", category);
     }
 
@@ -71,6 +73,7 @@ public class GHReleaseUpdateOptions extends GHOptions<GHReleaseUpdateOptions> {
      * @return these options
      */
     public GHReleaseUpdateOptions makeLatest(GHReleaseMakeLatest makeLatest) {
+        notNull(makeLatest, "makeLatest", "makeLatest");
         return put("make_latest", makeLatest);
     }
 
@@ -82,6 +85,7 @@ public class GHReleaseUpdateOptions extends GHOptions<GHReleaseUpdateOptions> {
      * @return these options
      */
     public GHReleaseUpdateOptions name(String name) {
+        notNull(name, "name", "name", "clearName");
         return put("name", name);
     }
 
@@ -104,6 +108,7 @@ public class GHReleaseUpdateOptions extends GHOptions<GHReleaseUpdateOptions> {
      * @return these options
      */
     public GHReleaseUpdateOptions tagName(String tagName) {
+        notNull(tagName, "tagName", "tagName");
         return put("tag_name", tagName);
     }
 
@@ -115,6 +120,7 @@ public class GHReleaseUpdateOptions extends GHOptions<GHReleaseUpdateOptions> {
      * @return these options
      */
     public GHReleaseUpdateOptions targetCommitish(String targetCommitish) {
+        notNull(targetCommitish, "targetCommitish", "targetCommitish");
         return put("target_commitish", targetCommitish);
     }
 

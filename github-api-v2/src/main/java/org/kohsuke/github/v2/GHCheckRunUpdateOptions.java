@@ -31,6 +31,9 @@ public class GHCheckRunUpdateOptions extends GHOptions<GHCheckRunUpdateOptions> 
      * @return these options
      */
     public GHCheckRunUpdateOptions action(String label, String description, String identifier) {
+        notNull(label, "action", "label");
+        notNull(description, "action", "description");
+        notNull(identifier, "action", "identifier");
         return add("actions", Map.of("label", label, "description", description, "identifier", identifier));
     }
 
@@ -42,6 +45,7 @@ public class GHCheckRunUpdateOptions extends GHOptions<GHCheckRunUpdateOptions> 
      * @return these options
      */
     public GHCheckRunUpdateOptions completedAt(Instant time) {
+        notNull(time, "completedAt", "time");
         return put("completed_at", GitHubClient.printInstant(time));
     }
 
@@ -53,6 +57,7 @@ public class GHCheckRunUpdateOptions extends GHOptions<GHCheckRunUpdateOptions> 
      * @return these options
      */
     public GHCheckRunUpdateOptions conclusion(GHCheckRunConclusion conclusion) {
+        notNull(conclusion, "conclusion", "conclusion");
         return put("conclusion", toSnakeCase(conclusion));
     }
 
@@ -64,6 +69,7 @@ public class GHCheckRunUpdateOptions extends GHOptions<GHCheckRunUpdateOptions> 
      * @return these options
      */
     public GHCheckRunUpdateOptions detailsUrl(String url) {
+        notNull(url, "detailsUrl", "url");
         return put("details_url", url);
     }
 
@@ -75,6 +81,7 @@ public class GHCheckRunUpdateOptions extends GHOptions<GHCheckRunUpdateOptions> 
      * @return these options
      */
     public GHCheckRunUpdateOptions externalId(String id) {
+        notNull(id, "externalId", "id");
         return put("external_id", id);
     }
 
@@ -86,6 +93,7 @@ public class GHCheckRunUpdateOptions extends GHOptions<GHCheckRunUpdateOptions> 
      * @return these options
      */
     public GHCheckRunUpdateOptions name(String name) {
+        notNull(name, "name", "name");
         return put("name", name);
     }
 
@@ -99,6 +107,8 @@ public class GHCheckRunUpdateOptions extends GHOptions<GHCheckRunUpdateOptions> 
      * @return these options
      */
     public GHCheckRunUpdateOptions output(String title, String summary) {
+        notNull(title, "output", "title");
+        notNull(summary, "output", "summary");
         return put("output", Map.of("title", title, "summary", summary));
     }
 
@@ -114,6 +124,9 @@ public class GHCheckRunUpdateOptions extends GHOptions<GHCheckRunUpdateOptions> 
      * @return these options
      */
     public GHCheckRunUpdateOptions output(String title, String summary, Consumer<GHCheckRunOutputOptions> options) {
+        notNull(title, "output", "title");
+        notNull(summary, "output", "summary");
+        notNull(options, "output", "options");
         return put("output",
                 RequestValues.copyOf(GHOptions.fill(new GHCheckRunOutputOptions(), options))
                         .put("title", title)
@@ -129,6 +142,7 @@ public class GHCheckRunUpdateOptions extends GHOptions<GHCheckRunUpdateOptions> 
      * @return these options
      */
     public GHCheckRunUpdateOptions startedAt(Instant time) {
+        notNull(time, "startedAt", "time");
         return put("started_at", GitHubClient.printInstant(time));
     }
 
@@ -140,6 +154,7 @@ public class GHCheckRunUpdateOptions extends GHOptions<GHCheckRunUpdateOptions> 
      * @return these options
      */
     public GHCheckRunUpdateOptions status(GHRunStatus status) {
+        notNull(status, "status", "status");
         return put("status", toSnakeCase(status));
     }
 

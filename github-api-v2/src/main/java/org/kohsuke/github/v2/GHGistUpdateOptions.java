@@ -31,6 +31,7 @@ public class GHGistUpdateOptions extends GHOptions<GHGistUpdateOptions> {
      * @return these options
      */
     public GHGistUpdateOptions deleteFile(String name) {
+        notNull(name, "deleteFile", "name");
         return clearIn("files", name);
     }
 
@@ -42,6 +43,7 @@ public class GHGistUpdateOptions extends GHOptions<GHGistUpdateOptions> {
      * @return these options
      */
     public GHGistUpdateOptions description(String description) {
+        notNull(description, "description", "description", "clearDescription");
         return put("description", description);
     }
 
@@ -55,6 +57,8 @@ public class GHGistUpdateOptions extends GHOptions<GHGistUpdateOptions> {
      * @return these options
      */
     public GHGistUpdateOptions file(String name, String content) {
+        notNull(name, "file", "name");
+        notNull(content, "file", "content");
         return putInto("files", name, Map.of("content", content));
     }
 
@@ -68,6 +72,8 @@ public class GHGistUpdateOptions extends GHOptions<GHGistUpdateOptions> {
      * @return these options
      */
     public GHGistUpdateOptions renameFile(String name, String filename) {
+        notNull(name, "renameFile", "name");
+        notNull(filename, "renameFile", "filename");
         return putInto("files", name, Map.of("filename", filename));
     }
 

@@ -197,7 +197,9 @@ GHIssue issue = repo.issue(42).update(u -> u.title("New title").assignees("octoc
 ```
 
 - All values in one `update` go out in one request.
-- To remove a value, call its `clear` method: `u.clearBody()`. Passing `null` is an error.
+- To remove a value, call its `clear` method: `u.clearBody()`. Passing `null` is an error, and the message names the
+  method to call.
+- An `update` that sets nothing throws an `IllegalArgumentException`, and sends no request.
 - `labels(...)` in an update replaces all labels. To add one, call `issue.labels().add("bug")`.
 
 To see changes that others made, read again:

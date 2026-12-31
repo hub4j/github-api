@@ -195,7 +195,10 @@ second form needs `any(Consumer.class)`. So does `create(name, options)` of the 
 - **Options hold only data.** They cannot send anything, so there is no `done()` to forget.
 - **Options do not know their repository.** One query works for many. `head("fix")` gets its owner when `query()` runs.
 - **Each call copies the values when it starts.** The lambda runs once, before the call returns.
-- **`null` is an error.** To remove a value, call `clearBody()`. Leaving a value out keeps it.
+- **`null` is an error.** To remove a value, call `clearBody()`. Leaving a value out keeps it. The message names the setter, and the `clear`
+  method if there is one.
+- **An `update` without values is an error.** It would send a request that changes nothing. An empty `replace` is fine, because it removes what the
+  options leave out.
 - **`clearX()` hides what goes over the wire.** GitHub wants null for some fields and an empty text for others, and a caller does not need to
   know which. The setter and the `clear` method overwrite each other, so the last call counts.
 - **Required values are parameters** of `create`, so the compiler checks them.

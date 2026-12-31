@@ -27,6 +27,8 @@ public class GHTagObjectCreateOptions extends GHOptions<GHTagObjectCreateOptions
      * @return these options
      */
     public GHTagObjectCreateOptions tagger(String name, String email) {
+        notNull(name, "tagger", "name");
+        notNull(email, "tagger", "email");
         return put("tagger", Map.of("name", name, "email", email));
     }
 
@@ -42,6 +44,9 @@ public class GHTagObjectCreateOptions extends GHOptions<GHTagObjectCreateOptions
      * @return these options
      */
     public GHTagObjectCreateOptions tagger(String name, String email, Instant date) {
+        notNull(name, "tagger", "name");
+        notNull(email, "tagger", "email");
+        notNull(date, "tagger", "date");
         return put("tagger", Map.of("name", name, "email", email, "date", GitHubClient.printInstant(date)));
     }
 

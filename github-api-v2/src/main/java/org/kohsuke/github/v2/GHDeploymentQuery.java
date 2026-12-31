@@ -20,6 +20,7 @@ public class GHDeploymentQuery extends GHQuery<GHDeploymentQuery> {
      * @return these options
      */
     public GHDeploymentQuery environment(String environment) {
+        notNull(environment, "environment", "environment");
         return put("environment", environment);
     }
 
@@ -31,6 +32,7 @@ public class GHDeploymentQuery extends GHQuery<GHDeploymentQuery> {
      * @return these options
      */
     public GHDeploymentQuery ref(String ref) {
+        notNull(ref, "ref", "ref");
         return put("ref", ref);
     }
 
@@ -42,6 +44,7 @@ public class GHDeploymentQuery extends GHQuery<GHDeploymentQuery> {
      * @return these options
      */
     public GHDeploymentQuery sha(String sha) {
+        notNull(sha, "sha", "sha");
         return put("sha", sha);
     }
 
@@ -53,6 +56,7 @@ public class GHDeploymentQuery extends GHQuery<GHDeploymentQuery> {
      * @return these options
      */
     public GHDeploymentQuery task(String task) {
+        notNull(task, "task", "task");
         return put("task", task);
     }
 

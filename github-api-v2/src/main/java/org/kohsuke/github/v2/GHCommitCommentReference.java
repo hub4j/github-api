@@ -75,6 +75,6 @@ public class GHCommitCommentReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/commits/comments#update-a-commit-comment">GitHub's documentation</a>
      */
     public GHCommitComment update(Consumer<GHCommitCommentUpdateOptions> options) {
-        return endpoint().patch(GHCommitComment.class, GHOptions.fill(new GHCommitCommentUpdateOptions(), options));
+        return endpoint().patch(GHCommitComment.class, GHOptions.fillSome(new GHCommitCommentUpdateOptions(), options));
     }
 }

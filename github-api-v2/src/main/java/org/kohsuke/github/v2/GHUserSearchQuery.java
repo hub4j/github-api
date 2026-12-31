@@ -30,6 +30,7 @@ public class GHUserSearchQuery extends GHQuery<GHUserSearchQuery> {
      * @return these options
      */
     public GHUserSearchQuery direction(GHDirection direction) {
+        notNull(direction, "direction", "direction");
         return put("order", direction);
     }
 
@@ -41,6 +42,7 @@ public class GHUserSearchQuery extends GHQuery<GHUserSearchQuery> {
      * @return these options
      */
     public GHUserSearchQuery sort(Sort sort) {
+        notNull(sort, "sort", "sort");
         return put("sort", sort);
     }
 

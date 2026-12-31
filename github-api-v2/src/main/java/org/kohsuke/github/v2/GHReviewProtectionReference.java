@@ -74,6 +74,6 @@ public class GHReviewProtectionReference extends GHReference {
      *      documentation</a>
      */
     public GHReviewProtection update(Consumer<GHReviewProtectionOptions> options) {
-        return endpoint().patch(GHReviewProtection.class, GHOptions.fill(new GHReviewProtectionOptions(), options));
+        return endpoint().patch(GHReviewProtection.class, GHOptions.fillSome(new GHReviewProtectionOptions(), options));
     }
 }

@@ -113,6 +113,7 @@ public class GHBranchProtectionOptions extends GHOptions<GHBranchProtectionOptio
      * @return these options
      */
     public GHBranchProtectionOptions requiredReviews(Consumer<GHReviewProtectionOptions> options) {
+        notNull(options, "requiredReviews", "options");
         return put("required_pull_request_reviews",
                 GHOptions.fill(new GHReviewProtectionOptions(), options).snapshot());
     }
@@ -125,6 +126,7 @@ public class GHBranchProtectionOptions extends GHOptions<GHBranchProtectionOptio
      * @return these options
      */
     public GHBranchProtectionOptions requiredStatusChecks(Consumer<GHStatusCheckProtectionOptions> options) {
+        notNull(options, "requiredStatusChecks", "options");
         return put("required_status_checks",
                 GHOptions.fill(new GHStatusCheckProtectionOptions(), options).snapshotWith(Map.of("strict", false)));
     }
@@ -137,6 +139,7 @@ public class GHBranchProtectionOptions extends GHOptions<GHBranchProtectionOptio
      * @return these options
      */
     public GHBranchProtectionOptions restrictions(Consumer<GHActorOptions> options) {
+        notNull(options, "restrictions", "options");
         return put("restrictions",
                 GHOptions.fill(new GHActorOptions(), options)
                         .snapshotWith(Map.of("teams", List.of(), "users", List.of())));

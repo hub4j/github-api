@@ -36,6 +36,9 @@ public class GHCheckRunOutputOptions extends GHOptions<GHCheckRunOutputOptions> 
             int endLine,
             GHCheckRunAnnotationLevel annotationLevel,
             String message) {
+        notNull(path, "annotation", "path");
+        notNull(annotationLevel, "annotation", "annotationLevel");
+        notNull(message, "annotation", "message");
         return add("annotations",
                 new RequestValues().put("path", path)
                         .put("start_line", startLine)
@@ -69,6 +72,10 @@ public class GHCheckRunOutputOptions extends GHOptions<GHCheckRunOutputOptions> 
             GHCheckRunAnnotationLevel annotationLevel,
             String message,
             Consumer<GHCheckRunAnnotationOptions> options) {
+        notNull(path, "annotation", "path");
+        notNull(annotationLevel, "annotation", "annotationLevel");
+        notNull(message, "annotation", "message");
+        notNull(options, "annotation", "options");
         return add("annotations",
                 RequestValues.copyOf(GHOptions.fill(new GHCheckRunAnnotationOptions(), options))
                         .put("path", path)
@@ -89,6 +96,8 @@ public class GHCheckRunOutputOptions extends GHOptions<GHCheckRunOutputOptions> 
      * @return these options
      */
     public GHCheckRunOutputOptions image(String alt, String imageUrl) {
+        notNull(alt, "image", "alt");
+        notNull(imageUrl, "image", "imageUrl");
         return add("images", Map.of("alt", alt, "image_url", imageUrl));
     }
 
@@ -104,6 +113,9 @@ public class GHCheckRunOutputOptions extends GHOptions<GHCheckRunOutputOptions> 
      * @return these options
      */
     public GHCheckRunOutputOptions image(String alt, String imageUrl, String caption) {
+        notNull(alt, "image", "alt");
+        notNull(imageUrl, "image", "imageUrl");
+        notNull(caption, "image", "caption");
         return add("images", Map.of("alt", alt, "image_url", imageUrl, "caption", caption));
     }
 
@@ -115,6 +127,7 @@ public class GHCheckRunOutputOptions extends GHOptions<GHCheckRunOutputOptions> 
      * @return these options
      */
     public GHCheckRunOutputOptions text(String text) {
+        notNull(text, "text", "text");
         return put("text", text);
     }
 

@@ -22,6 +22,7 @@ public class GHReviewProtectionOptions extends GHOptions<GHReviewProtectionOptio
      * @return these options
      */
     public GHReviewProtectionOptions bypassAllowances(Consumer<GHActorOptions> options) {
+        notNull(options, "bypassAllowances", "options");
         return put("bypass_pull_request_allowances", GHOptions.fill(new GHActorOptions(), options).snapshot());
     }
 
@@ -33,6 +34,7 @@ public class GHReviewProtectionOptions extends GHOptions<GHReviewProtectionOptio
      * @return these options
      */
     public GHReviewProtectionOptions dismissalRestrictions(Consumer<GHActorOptions> options) {
+        notNull(options, "dismissalRestrictions", "options");
         return put("dismissal_restrictions", GHOptions.fill(new GHActorOptions(), options).snapshot());
     }
 

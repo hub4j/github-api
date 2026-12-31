@@ -28,6 +28,7 @@ public class GHMemberAddOptions extends GHOptions<GHMemberAddOptions> {
      * @return these options
      */
     public GHMemberAddOptions role(Role role) {
+        notNull(role, "role", "role");
         return put("role", role);
     }
 

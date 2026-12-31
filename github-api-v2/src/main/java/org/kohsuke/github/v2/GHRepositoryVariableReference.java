@@ -69,6 +69,6 @@ public class GHRepositoryVariableReference extends GHReference {
      *      documentation</a>
      */
     public void update(Consumer<GHRepositoryVariableUpdateOptions> options) {
-        endpoint().patch(GHOptions.fill(new GHRepositoryVariableUpdateOptions(), options));
+        endpoint().patch(GHOptions.fillSome(new GHRepositoryVariableUpdateOptions(), options));
     }
 }

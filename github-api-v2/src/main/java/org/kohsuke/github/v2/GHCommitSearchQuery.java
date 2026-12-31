@@ -28,6 +28,7 @@ public class GHCommitSearchQuery extends GHQuery<GHCommitSearchQuery> {
      * @return these options
      */
     public GHCommitSearchQuery direction(GHDirection direction) {
+        notNull(direction, "direction", "direction");
         return put("order", direction);
     }
 
@@ -39,6 +40,7 @@ public class GHCommitSearchQuery extends GHQuery<GHCommitSearchQuery> {
      * @return these options
      */
     public GHCommitSearchQuery sort(Sort sort) {
+        notNull(sort, "sort", "sort");
         return put("sort", sort);
     }
 

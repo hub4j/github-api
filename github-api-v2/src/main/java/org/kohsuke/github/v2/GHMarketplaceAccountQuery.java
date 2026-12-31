@@ -28,6 +28,7 @@ public class GHMarketplaceAccountQuery extends GHQuery<GHMarketplaceAccountQuery
      * @return these options
      */
     public GHMarketplaceAccountQuery direction(GHDirection direction) {
+        notNull(direction, "direction", "direction");
         return put("direction", direction);
     }
 
@@ -39,6 +40,7 @@ public class GHMarketplaceAccountQuery extends GHQuery<GHMarketplaceAccountQuery
      * @return these options
      */
     public GHMarketplaceAccountQuery sort(Sort sort) {
+        notNull(sort, "sort", "sort");
         return put("sort", sort);
     }
 

@@ -20,6 +20,7 @@ public class GHRepositoryVariableUpdateOptions extends GHOptions<GHRepositoryVar
      * @return these options
      */
     public GHRepositoryVariableUpdateOptions name(String name) {
+        notNull(name, "name", "name");
         return put("name", name);
     }
 
@@ -31,6 +32,7 @@ public class GHRepositoryVariableUpdateOptions extends GHOptions<GHRepositoryVar
      * @return these options
      */
     public GHRepositoryVariableUpdateOptions value(String value) {
+        notNull(value, "value", "value");
         return put("value", value);
     }
 

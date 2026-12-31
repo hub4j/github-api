@@ -21,6 +21,7 @@ public class GHCommitStatusCreateOptions extends GHOptions<GHCommitStatusCreateO
      * @return these options
      */
     public GHCommitStatusCreateOptions context(String name) {
+        notNull(name, "context", "name");
         return put("context", name);
     }
 
@@ -32,6 +33,7 @@ public class GHCommitStatusCreateOptions extends GHOptions<GHCommitStatusCreateO
      * @return these options
      */
     public GHCommitStatusCreateOptions description(String description) {
+        notNull(description, "description", "description");
         return put("description", description);
     }
 
@@ -43,6 +45,7 @@ public class GHCommitStatusCreateOptions extends GHOptions<GHCommitStatusCreateO
      * @return these options
      */
     public GHCommitStatusCreateOptions targetUrl(String url) {
+        notNull(url, "targetUrl", "url");
         return put("target_url", url);
     }
 

@@ -32,6 +32,7 @@ public class GHPullRequestReviewCommentQuery extends GHQuery<GHPullRequestReview
      * @return these options
      */
     public GHPullRequestReviewCommentQuery direction(GHDirection direction) {
+        notNull(direction, "direction", "direction");
         return put("direction", direction);
     }
 
@@ -43,6 +44,7 @@ public class GHPullRequestReviewCommentQuery extends GHQuery<GHPullRequestReview
      * @return these options
      */
     public GHPullRequestReviewCommentQuery since(Instant time) {
+        notNull(time, "since", "time");
         return put("since", GitHubClient.printInstant(time));
     }
 
@@ -54,6 +56,7 @@ public class GHPullRequestReviewCommentQuery extends GHQuery<GHPullRequestReview
      * @return these options
      */
     public GHPullRequestReviewCommentQuery sort(Sort sort) {
+        notNull(sort, "sort", "sort");
         return put("sort", sort);
     }
 

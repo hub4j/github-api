@@ -71,6 +71,6 @@ public class GHStatusCheckProtectionReference extends GHReference {
      */
     public GHStatusCheckProtection update(Consumer<GHStatusCheckProtectionOptions> options) {
         return endpoint().patch(GHStatusCheckProtection.class,
-                GHOptions.fill(new GHStatusCheckProtectionOptions(), options));
+                GHOptions.fillSome(new GHStatusCheckProtectionOptions(), options));
     }
 }

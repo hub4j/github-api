@@ -22,6 +22,8 @@ public class GHWorkflowDispatchOptions extends GHOptions<GHWorkflowDispatchOptio
      * @return these options
      */
     public GHWorkflowDispatchOptions input(String key, String value) {
+        notNull(key, "input", "key");
+        notNull(value, "input", "value");
         return putInto("inputs", key, value);
     }
 

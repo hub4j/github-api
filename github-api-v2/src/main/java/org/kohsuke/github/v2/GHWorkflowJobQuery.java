@@ -28,6 +28,7 @@ public class GHWorkflowJobQuery extends GHQuery<GHWorkflowJobQuery> {
      * @return these options
      */
     public GHWorkflowJobQuery filter(Filter filter) {
+        notNull(filter, "filter", "filter");
         return put("filter", filter);
     }
 

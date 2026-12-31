@@ -31,6 +31,7 @@ public class GHDeployKeyCreateOptions extends GHOptions<GHDeployKeyCreateOptions
      * @return these options
      */
     public GHDeployKeyCreateOptions title(String title) {
+        notNull(title, "title", "title");
         return put("title", title);
     }
 

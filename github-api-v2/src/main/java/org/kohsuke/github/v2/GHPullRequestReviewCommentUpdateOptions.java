@@ -20,6 +20,7 @@ public class GHPullRequestReviewCommentUpdateOptions extends GHOptions<GHPullReq
      * @return these options
      */
     public GHPullRequestReviewCommentUpdateOptions body(String body) {
+        notNull(body, "body", "body");
         return put("body", body);
     }
 

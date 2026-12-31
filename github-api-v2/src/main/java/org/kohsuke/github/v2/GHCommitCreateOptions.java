@@ -28,6 +28,8 @@ public class GHCommitCreateOptions extends GHOptions<GHCommitCreateOptions> {
      * @return these options
      */
     public GHCommitCreateOptions author(String name, String email) {
+        notNull(name, "author", "name");
+        notNull(email, "author", "email");
         return put("author", Map.of("name", name, "email", email));
     }
 
@@ -43,6 +45,9 @@ public class GHCommitCreateOptions extends GHOptions<GHCommitCreateOptions> {
      * @return these options
      */
     public GHCommitCreateOptions author(String name, String email, Instant date) {
+        notNull(name, "author", "name");
+        notNull(email, "author", "email");
+        notNull(date, "author", "date");
         return put("author", Map.of("name", name, "email", email, "date", GitHubClient.printInstant(date)));
     }
 
@@ -56,6 +61,8 @@ public class GHCommitCreateOptions extends GHOptions<GHCommitCreateOptions> {
      * @return these options
      */
     public GHCommitCreateOptions committer(String name, String email) {
+        notNull(name, "committer", "name");
+        notNull(email, "committer", "email");
         return put("committer", Map.of("name", name, "email", email));
     }
 
@@ -71,6 +78,9 @@ public class GHCommitCreateOptions extends GHOptions<GHCommitCreateOptions> {
      * @return these options
      */
     public GHCommitCreateOptions committer(String name, String email, Instant date) {
+        notNull(name, "committer", "name");
+        notNull(email, "committer", "email");
+        notNull(date, "committer", "date");
         return put("committer", Map.of("name", name, "email", email, "date", GitHubClient.printInstant(date)));
     }
 
@@ -82,6 +92,7 @@ public class GHCommitCreateOptions extends GHOptions<GHCommitCreateOptions> {
      * @return these options
      */
     public GHCommitCreateOptions parents(String... shas) {
+        notNull(shas, "parents", "shas");
         return put("parents", List.of(shas));
     }
 
@@ -93,6 +104,7 @@ public class GHCommitCreateOptions extends GHOptions<GHCommitCreateOptions> {
      * @return these options
      */
     public GHCommitCreateOptions signature(String signature) {
+        notNull(signature, "signature", "signature");
         return put("signature", signature);
     }
 

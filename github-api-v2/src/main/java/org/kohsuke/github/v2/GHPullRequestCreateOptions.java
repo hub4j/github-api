@@ -20,6 +20,7 @@ public class GHPullRequestCreateOptions extends GHOptions<GHPullRequestCreateOpt
      * @return these options
      */
     public GHPullRequestCreateOptions body(String body) {
+        notNull(body, "body", "body");
         return put("body", body);
     }
 
@@ -42,6 +43,7 @@ public class GHPullRequestCreateOptions extends GHOptions<GHPullRequestCreateOpt
      * @return these options
      */
     public GHPullRequestCreateOptions headRepo(String name) {
+        notNull(name, "headRepo", "name");
         return put("head_repo", name);
     }
 

@@ -24,6 +24,7 @@ public class GHGistQuery extends GHQuery<GHGistQuery> {
      * @return these options
      */
     public GHGistQuery since(Instant time) {
+        notNull(time, "since", "time");
         return put("since", GitHubClient.printInstant(time));
     }
 

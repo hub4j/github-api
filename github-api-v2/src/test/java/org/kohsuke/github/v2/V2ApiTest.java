@@ -381,6 +381,23 @@ public class V2ApiTest extends V2TestBase {
         assertThat(repository.workflow("ci.yml"), not(repository.workflow(3)));
     }
 
+    /** An update with nothing to change is a mistake. A replacement is not: it removes what the options leave out. */
+    @Test
+    public void emptyUpdateSendsNothing() {
+        for (Runnable update : List.<Runnable>of(() -> repository.label("kind/bug").update(u -> {
+        }), () -> repository.update(new GHRepositoryUpdateOptions()), () -> repository.issue(5).update(u -> {
+        }))) {
+            assertThat(assertThrows(IllegalArgumentException.class, update::run).getMessage(),
+                    is("Nothing to update, because the options are empty. Set at least one value."));
+        }
+        assertThat(requests, empty());
+
+        answers.put("PUT /repos/o/r/branches/main/protection", "{}");
+        repository.branch("main").protection().replace(p -> {
+        });
+        assertThat(requests, hasSize(1));
+    }
+
     /**
      * Objects are equal when their address is, which includes the server.
      *
@@ -536,7 +553,6 @@ public class V2ApiTest extends V2TestBase {
         Assert.assertThrows(IllegalArgumentException.class, () -> labels.pages(0, 1));
         Assert.assertThrows(IllegalArgumentException.class, () -> labels.readPage(0));
         Assert.assertThrows(IllegalArgumentException.class, () -> labels.pages(3, 2));
-        Assert.assertThrows(NullPointerException.class, () -> new GHLabelUpdateOptions().color(null));
         assertThat(requests, empty());
     }
 
@@ -768,6 +784,20 @@ public class V2ApiTest extends V2TestBase {
         assertThat(commit.getMessage(), nullValue());
         assertThat(commit.getFiles(), nullValue());
         assertThat(commit.getParentShas(), nullValue());
+    }
+
+    /** The message names the method that the caller wrote, not the field that GitHub has, and says what to do. */
+    @Test
+    public void nullInOptionsSaysWhatToDo() {
+        GHLabelReference label = repository.label("kind/bug");
+        assertThat(assertThrows(NullPointerException.class, () -> label.update(u -> u.name(null))).getMessage(),
+                is("name() does not accept null as name. Leave out the call to send nothing."));
+        assertThat(assertThrows(NullPointerException.class, () -> label.update(u -> u.description(null))).getMessage(),
+                is("description() does not accept null as description. Leave out the call to send nothing, "
+                        + "or call clearDescription() to remove the value."));
+        assertThat(assertThrows(NullPointerException.class, () -> label.update(null)).getMessage(),
+                is("The options are null. Give a lambda that sets the values, or an instance."));
+        assertThat(requests, empty());
     }
 
     /** Nouns and getters stay local. */

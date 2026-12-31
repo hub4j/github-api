@@ -86,6 +86,7 @@ public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptio
      * @return these options
      */
     public GHRepositoryCreateOptions description(String description) {
+        notNull(description, "description", "description");
         return put("description", description);
     }
 
@@ -97,6 +98,7 @@ public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptio
      * @return these options
      */
     public GHRepositoryCreateOptions gitignoreTemplate(String gitignoreTemplate) {
+        notNull(gitignoreTemplate, "gitignoreTemplate", "gitignoreTemplate");
         return put("gitignore_template", gitignoreTemplate);
     }
 
@@ -130,6 +132,7 @@ public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptio
      * @return these options
      */
     public GHRepositoryCreateOptions hashAlgorithm(GHHashAlgorithm hashAlgorithm) {
+        notNull(hashAlgorithm, "hashAlgorithm", "hashAlgorithm");
         return put("hash_algorithm", hashAlgorithm);
     }
 
@@ -174,6 +177,7 @@ public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptio
      * @return these options
      */
     public GHRepositoryCreateOptions homepage(String homepage) {
+        notNull(homepage, "homepage", "homepage");
         return put("homepage", homepage);
     }
 
@@ -185,6 +189,7 @@ public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptio
      * @return these options
      */
     public GHRepositoryCreateOptions licenseTemplate(String licenseTemplate) {
+        notNull(licenseTemplate, "licenseTemplate", "licenseTemplate");
         return put("license_template", licenseTemplate);
     }
 
@@ -196,6 +201,7 @@ public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptio
      * @return these options
      */
     public GHRepositoryCreateOptions mergeCommitMessage(GHMergeCommitMessage mergeCommitMessage) {
+        notNull(mergeCommitMessage, "mergeCommitMessage", "mergeCommitMessage");
         return put("merge_commit_message", toUpperCase(mergeCommitMessage));
     }
 
@@ -207,6 +213,7 @@ public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptio
      * @return these options
      */
     public GHRepositoryCreateOptions mergeCommitTitle(GHMergeCommitTitle mergeCommitTitle) {
+        notNull(mergeCommitTitle, "mergeCommitTitle", "mergeCommitTitle");
         return put("merge_commit_title", toUpperCase(mergeCommitTitle));
     }
 
@@ -230,6 +237,7 @@ public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptio
      * @return these options
      */
     public GHRepositoryCreateOptions squashMergeCommitMessage(GHSquashMergeCommitMessage squashMergeCommitMessage) {
+        notNull(squashMergeCommitMessage, "squashMergeCommitMessage", "squashMergeCommitMessage");
         return put("squash_merge_commit_message", toUpperCase(squashMergeCommitMessage));
     }
 
@@ -241,6 +249,7 @@ public class GHRepositoryCreateOptions extends GHOptions<GHRepositoryCreateOptio
      * @return these options
      */
     public GHRepositoryCreateOptions squashMergeCommitTitle(GHSquashMergeCommitTitle squashMergeCommitTitle) {
+        notNull(squashMergeCommitTitle, "squashMergeCommitTitle", "squashMergeCommitTitle");
         return put("squash_merge_commit_title", toUpperCase(squashMergeCommitTitle));
     }
 

@@ -20,6 +20,7 @@ public class GHPullRequestReviewCommentCreateOptions extends GHOptions<GHPullReq
      * @return these options
      */
     public GHPullRequestReviewCommentCreateOptions side(GHDiffSide side) {
+        notNull(side, "side", "side");
         return put("side", toUpperCase(side));
     }
 
@@ -42,6 +43,7 @@ public class GHPullRequestReviewCommentCreateOptions extends GHOptions<GHPullReq
      * @return these options
      */
     public GHPullRequestReviewCommentCreateOptions startSide(GHDiffSide side) {
+        notNull(side, "startSide", "side");
         return put("start_side", toUpperCase(side));
     }
 

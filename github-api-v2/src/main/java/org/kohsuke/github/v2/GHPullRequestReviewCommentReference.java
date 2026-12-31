@@ -80,6 +80,6 @@ public class GHPullRequestReviewCommentReference extends GHReference {
      */
     public GHPullRequestReviewComment update(Consumer<GHPullRequestReviewCommentUpdateOptions> options) {
         return endpoint().patch(GHPullRequestReviewComment.class,
-                GHOptions.fill(new GHPullRequestReviewCommentUpdateOptions(), options));
+                GHOptions.fillSome(new GHPullRequestReviewCommentUpdateOptions(), options));
     }
 }

@@ -20,6 +20,7 @@ public class GHRepositoryDispatchOptions extends GHOptions<GHRepositoryDispatchO
      * @return these options
      */
     public GHRepositoryDispatchOptions clientPayload(Object payload) {
+        notNull(payload, "clientPayload", "payload");
         return put("client_payload", payload);
     }
 

@@ -27,6 +27,8 @@ public class GHFileCreateOptions extends GHOptions<GHFileCreateOptions> {
      * @return these options
      */
     public GHFileCreateOptions author(String name, String email) {
+        notNull(name, "author", "name");
+        notNull(email, "author", "email");
         return put("author", Map.of("name", name, "email", email));
     }
 
@@ -42,6 +44,9 @@ public class GHFileCreateOptions extends GHOptions<GHFileCreateOptions> {
      * @return these options
      */
     public GHFileCreateOptions author(String name, String email, Instant date) {
+        notNull(name, "author", "name");
+        notNull(email, "author", "email");
+        notNull(date, "author", "date");
         return put("author", Map.of("name", name, "email", email, "date", GitHubClient.printInstant(date)));
     }
 
@@ -55,6 +60,8 @@ public class GHFileCreateOptions extends GHOptions<GHFileCreateOptions> {
      * @return these options
      */
     public GHFileCreateOptions committer(String name, String email) {
+        notNull(name, "committer", "name");
+        notNull(email, "committer", "email");
         return put("committer", Map.of("name", name, "email", email));
     }
 
@@ -70,6 +77,9 @@ public class GHFileCreateOptions extends GHOptions<GHFileCreateOptions> {
      * @return these options
      */
     public GHFileCreateOptions committer(String name, String email, Instant date) {
+        notNull(name, "committer", "name");
+        notNull(email, "committer", "email");
+        notNull(date, "committer", "date");
         return put("committer", Map.of("name", name, "email", email, "date", GitHubClient.printInstant(date)));
     }
 

@@ -20,6 +20,7 @@ public class GHReleaseAssetCreateOptions extends GHOptions<GHReleaseAssetCreateO
      * @return these options
      */
     public GHReleaseAssetCreateOptions label(String label) {
+        notNull(label, "label", "label");
         return put("label", label);
     }
 

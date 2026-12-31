@@ -632,7 +632,9 @@ final class VerbGenerator {
         method(answer.result(),
                 "update",
                 List.of(options),
-                answer.body("endpoint()" + call("patch", answer.response(), fill(spec.updateOptions(), "options"))),
+                answer.body("endpoint()" + call("patch",
+                        answer.response(),
+                        "GHOptions.fillSome(new " + spec.updateOptions() + "(), options)")),
                 "Changes " + what + ". Sends one request, whatever the number of values.",
                 silent ? null : AFTER.formatted(what),
                 see(spec.update()));

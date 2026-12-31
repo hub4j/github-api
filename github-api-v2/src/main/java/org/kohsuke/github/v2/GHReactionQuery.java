@@ -20,6 +20,7 @@ public class GHReactionQuery extends GHQuery<GHReactionQuery> {
      * @return these options
      */
     public GHReactionQuery content(GHReactionContent content) {
+        notNull(content, "content", "content");
         return put("content",
                 content == GHReactionContent.PLUS_ONE ? "+1" : content == GHReactionContent.MINUS_ONE ? "-1" : content);
     }

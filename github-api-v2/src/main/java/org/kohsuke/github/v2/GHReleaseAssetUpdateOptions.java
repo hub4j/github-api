@@ -29,6 +29,7 @@ public class GHReleaseAssetUpdateOptions extends GHOptions<GHReleaseAssetUpdateO
      * @return these options
      */
     public GHReleaseAssetUpdateOptions label(String label) {
+        notNull(label, "label", "label", "clearLabel");
         return put("label", label);
     }
 
@@ -40,6 +41,7 @@ public class GHReleaseAssetUpdateOptions extends GHOptions<GHReleaseAssetUpdateO
      * @return these options
      */
     public GHReleaseAssetUpdateOptions name(String name) {
+        notNull(name, "name", "name");
         return put("name", name);
     }
 

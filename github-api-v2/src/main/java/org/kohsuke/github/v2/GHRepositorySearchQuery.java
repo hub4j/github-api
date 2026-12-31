@@ -32,6 +32,7 @@ public class GHRepositorySearchQuery extends GHQuery<GHRepositorySearchQuery> {
      * @return these options
      */
     public GHRepositorySearchQuery direction(GHDirection direction) {
+        notNull(direction, "direction", "direction");
         return put("order", direction);
     }
 
@@ -43,6 +44,7 @@ public class GHRepositorySearchQuery extends GHQuery<GHRepositorySearchQuery> {
      * @return these options
      */
     public GHRepositorySearchQuery sort(Sort sort) {
+        notNull(sort, "sort", "sort");
         return put("sort", sort);
     }
 

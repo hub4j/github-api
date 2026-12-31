@@ -35,6 +35,7 @@ public class GHNotificationQuery extends GHQuery<GHNotificationQuery> {
      * @return these options
      */
     public GHNotificationQuery before(Instant time) {
+        notNull(time, "before", "time");
         return put("before", GitHubClient.printInstant(time));
     }
 
@@ -68,6 +69,7 @@ public class GHNotificationQuery extends GHQuery<GHNotificationQuery> {
      * @return these options
      */
     public GHNotificationQuery since(Instant time) {
+        notNull(time, "since", "time");
         return put("since", GitHubClient.printInstant(time));
     }
 

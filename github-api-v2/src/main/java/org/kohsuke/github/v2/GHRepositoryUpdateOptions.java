@@ -115,6 +115,7 @@ public class GHRepositoryUpdateOptions extends GHOptions<GHRepositoryUpdateOptio
      * @return these options
      */
     public GHRepositoryUpdateOptions defaultBranch(String branch) {
+        notNull(branch, "defaultBranch", "branch");
         return put("default_branch", branch);
     }
 
@@ -137,6 +138,7 @@ public class GHRepositoryUpdateOptions extends GHOptions<GHRepositoryUpdateOptio
      * @return these options
      */
     public GHRepositoryUpdateOptions description(String description) {
+        notNull(description, "description", "description", "clearDescription");
         return put("description", description);
     }
 
@@ -192,6 +194,7 @@ public class GHRepositoryUpdateOptions extends GHOptions<GHRepositoryUpdateOptio
      * @return these options
      */
     public GHRepositoryUpdateOptions homepage(String homepage) {
+        notNull(homepage, "homepage", "homepage", "clearHomepage");
         return put("homepage", homepage);
     }
 
@@ -203,6 +206,7 @@ public class GHRepositoryUpdateOptions extends GHOptions<GHRepositoryUpdateOptio
      * @return these options
      */
     public GHRepositoryUpdateOptions mergeCommitMessage(GHMergeCommitMessage mergeCommitMessage) {
+        notNull(mergeCommitMessage, "mergeCommitMessage", "mergeCommitMessage");
         return put("merge_commit_message", toUpperCase(mergeCommitMessage));
     }
 
@@ -214,6 +218,7 @@ public class GHRepositoryUpdateOptions extends GHOptions<GHRepositoryUpdateOptio
      * @return these options
      */
     public GHRepositoryUpdateOptions mergeCommitTitle(GHMergeCommitTitle mergeCommitTitle) {
+        notNull(mergeCommitTitle, "mergeCommitTitle", "mergeCommitTitle");
         return put("merge_commit_title", toUpperCase(mergeCommitTitle));
     }
 
@@ -225,6 +230,7 @@ public class GHRepositoryUpdateOptions extends GHOptions<GHRepositoryUpdateOptio
      * @return these options
      */
     public GHRepositoryUpdateOptions name(String name) {
+        notNull(name, "name", "name");
         return put("name", name);
     }
 
@@ -247,6 +253,7 @@ public class GHRepositoryUpdateOptions extends GHOptions<GHRepositoryUpdateOptio
      * @return these options
      */
     public GHRepositoryUpdateOptions pullRequestCreationPolicy(GHPullRequestCreationPolicy pullRequestCreationPolicy) {
+        notNull(pullRequestCreationPolicy, "pullRequestCreationPolicy", "pullRequestCreationPolicy");
         return put("pull_request_creation_policy", toSnakeCase(pullRequestCreationPolicy));
     }
 
@@ -259,6 +266,7 @@ public class GHRepositoryUpdateOptions extends GHOptions<GHRepositoryUpdateOptio
      * @return these options
      */
     public GHRepositoryUpdateOptions squashMergeCommitMessage(GHSquashMergeCommitMessage squashMergeCommitMessage) {
+        notNull(squashMergeCommitMessage, "squashMergeCommitMessage", "squashMergeCommitMessage");
         return put("squash_merge_commit_message", toUpperCase(squashMergeCommitMessage));
     }
 
@@ -270,6 +278,7 @@ public class GHRepositoryUpdateOptions extends GHOptions<GHRepositoryUpdateOptio
      * @return these options
      */
     public GHRepositoryUpdateOptions squashMergeCommitTitle(GHSquashMergeCommitTitle squashMergeCommitTitle) {
+        notNull(squashMergeCommitTitle, "squashMergeCommitTitle", "squashMergeCommitTitle");
         return put("squash_merge_commit_title", toUpperCase(squashMergeCommitTitle));
     }
 
@@ -292,6 +301,7 @@ public class GHRepositoryUpdateOptions extends GHOptions<GHRepositoryUpdateOptio
      * @return these options
      */
     public GHRepositoryUpdateOptions visibility(GHVisibility visibility) {
+        notNull(visibility, "visibility", "visibility");
         return put("visibility", visibility);
     }
 

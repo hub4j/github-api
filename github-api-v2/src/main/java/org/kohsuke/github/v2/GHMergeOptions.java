@@ -20,6 +20,7 @@ public class GHMergeOptions extends GHOptions<GHMergeOptions> {
      * @return these options
      */
     public GHMergeOptions message(String message) {
+        notNull(message, "message", "message");
         return put("commit_message", message);
     }
 

@@ -57,6 +57,6 @@ public class GHCheckRunReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/checks/runs#update-a-check-run">GitHub's documentation</a>
      */
     public GHCheckRun update(Consumer<GHCheckRunUpdateOptions> options) {
-        return endpoint().patch(GHCheckRun.class, GHOptions.fill(new GHCheckRunUpdateOptions(), options));
+        return endpoint().patch(GHCheckRun.class, GHOptions.fillSome(new GHCheckRunUpdateOptions(), options));
     }
 }

@@ -602,7 +602,8 @@ final class CodeGenerator {
             setter(method,
                     List.of(new VerbGenerator.Param(argument.type(), param, value.value())),
                     put(key, value.expression() == null ? argument.expression() : value.expression()),
-                    value.doc());
+                    value.doc(),
+                    value.clear() == null ? null : "clear" + capitalize(method));
             if (value.clear() != null) {
                 setter("clear" + capitalize(method),
                         List.of(),
@@ -723,11 +724,27 @@ final class CodeGenerator {
         }
 
         private void setter(String method, List<VerbGenerator.Param> params, String expression, String doc) {
+            setter(method, params, expression, doc, null);
+        }
+
+        /**
+         * Adds a method that checks its arguments first. The message names what removes the value, if anything does.
+         */
+        private void setter(String method,
+                List<VerbGenerator.Param> params,
+                String expression,
+                String doc,
+                String clear) {
+            String checks = params.stream()
+                    .filter(param -> !PRIMITIVES.contains(param.type()))
+                    .map(param -> "notNull(" + param.java() + ", \"" + method + "\", \"" + param.java() + "\""
+                            + (clear == null ? "" : ", \"" + clear + "\"") + ");\n")
+                    .collect(Collectors.joining());
             VerbGenerator.addMethod(methods,
                     name,
                     method,
                     params,
-                    "return " + expression + ";",
+                    checks + "return " + expression + ";",
                     doc,
                     "@return these options");
         }
@@ -735,6 +752,8 @@ final class CodeGenerator {
 
     /** Fields other than ids whose numbers can exceed an int. GitHub's description gives no range for them. */
     private static final Set<String> LARGE = Set.of("disk_usage", "download_count", "size", "size_in_bytes", "space");
+
+    private static final Set<String> PRIMITIVES = Set.of("boolean", "int", "long");
 
     static final Path SOURCES = Path.of("src/main/java/org/kohsuke/github/v2");
 

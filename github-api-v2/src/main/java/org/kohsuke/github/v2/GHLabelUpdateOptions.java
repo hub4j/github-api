@@ -40,6 +40,7 @@ public class GHLabelUpdateOptions extends GHOptions<GHLabelUpdateOptions> {
      * @return these options
      */
     public GHLabelUpdateOptions color(String color) {
+        notNull(color, "color", "color");
         return put("color", color);
     }
 
@@ -51,6 +52,7 @@ public class GHLabelUpdateOptions extends GHOptions<GHLabelUpdateOptions> {
      * @return these options
      */
     public GHLabelUpdateOptions description(String description) {
+        notNull(description, "description", "description", "clearDescription");
         return put("description", description);
     }
 
@@ -62,6 +64,7 @@ public class GHLabelUpdateOptions extends GHOptions<GHLabelUpdateOptions> {
      * @return these options
      */
     public GHLabelUpdateOptions name(String name) {
+        notNull(name, "name", "name");
         return put("new_name", name);
     }
 

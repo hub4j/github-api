@@ -42,6 +42,7 @@ public class GHPullRequestQuery extends GHQuery<GHPullRequestQuery> {
      * @return these options
      */
     public GHPullRequestQuery base(String branch) {
+        notNull(branch, "base", "branch");
         return put("base", branch);
     }
 
@@ -53,6 +54,7 @@ public class GHPullRequestQuery extends GHQuery<GHPullRequestQuery> {
      * @return these options
      */
     public GHPullRequestQuery direction(GHDirection direction) {
+        notNull(direction, "direction", "direction");
         return put("direction", direction);
     }
 
@@ -64,6 +66,7 @@ public class GHPullRequestQuery extends GHQuery<GHPullRequestQuery> {
      * @return these options
      */
     public GHPullRequestQuery head(String branch) {
+        notNull(branch, "head", "branch");
         return put("head", branch);
     }
 
@@ -75,6 +78,7 @@ public class GHPullRequestQuery extends GHQuery<GHPullRequestQuery> {
      * @return these options
      */
     public GHPullRequestQuery sort(Sort sort) {
+        notNull(sort, "sort", "sort");
         return put("sort", sort);
     }
 
@@ -86,6 +90,7 @@ public class GHPullRequestQuery extends GHQuery<GHPullRequestQuery> {
      * @return these options
      */
     public GHPullRequestQuery state(State state) {
+        notNull(state, "state", "state");
         return put("state", state);
     }
 

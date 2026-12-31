@@ -34,6 +34,7 @@ public class GHDeploymentCreateOptions extends GHOptions<GHDeploymentCreateOptio
      * @return these options
      */
     public GHDeploymentCreateOptions description(String description) {
+        notNull(description, "description", "description");
         return put("description", description);
     }
 
@@ -45,6 +46,7 @@ public class GHDeploymentCreateOptions extends GHOptions<GHDeploymentCreateOptio
      * @return these options
      */
     public GHDeploymentCreateOptions environment(String environment) {
+        notNull(environment, "environment", "environment");
         return put("environment", environment);
     }
 
@@ -56,6 +58,7 @@ public class GHDeploymentCreateOptions extends GHOptions<GHDeploymentCreateOptio
      * @return these options
      */
     public GHDeploymentCreateOptions payload(Object payload) {
+        notNull(payload, "payload", "payload");
         return put("payload", payload);
     }
 
@@ -79,6 +82,7 @@ public class GHDeploymentCreateOptions extends GHOptions<GHDeploymentCreateOptio
      * @return these options
      */
     public GHDeploymentCreateOptions requiredContexts(String... contexts) {
+        notNull(contexts, "requiredContexts", "contexts");
         return put("required_contexts", List.of(contexts));
     }
 
@@ -90,6 +94,7 @@ public class GHDeploymentCreateOptions extends GHOptions<GHDeploymentCreateOptio
      * @return these options
      */
     public GHDeploymentCreateOptions task(String task) {
+        notNull(task, "task", "task");
         return put("task", task);
     }
 

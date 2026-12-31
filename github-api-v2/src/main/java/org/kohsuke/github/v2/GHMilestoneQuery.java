@@ -38,6 +38,7 @@ public class GHMilestoneQuery extends GHQuery<GHMilestoneQuery> {
      * @return these options
      */
     public GHMilestoneQuery direction(GHDirection direction) {
+        notNull(direction, "direction", "direction");
         return put("direction", direction);
     }
 
@@ -49,6 +50,7 @@ public class GHMilestoneQuery extends GHQuery<GHMilestoneQuery> {
      * @return these options
      */
     public GHMilestoneQuery sort(Sort sort) {
+        notNull(sort, "sort", "sort");
         return put("sort", toSnakeCase(sort));
     }
 
@@ -60,6 +62,7 @@ public class GHMilestoneQuery extends GHQuery<GHMilestoneQuery> {
      * @return these options
      */
     public GHMilestoneQuery state(State state) {
+        notNull(state, "state", "state");
         return put("state", state);
     }
 

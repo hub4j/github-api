@@ -31,6 +31,7 @@ public class GHForkCreateOptions extends GHOptions<GHForkCreateOptions> {
      * @return these options
      */
     public GHForkCreateOptions name(String name) {
+        notNull(name, "name", "name");
         return put("name", name);
     }
 
@@ -42,6 +43,7 @@ public class GHForkCreateOptions extends GHOptions<GHForkCreateOptions> {
      * @return these options
      */
     public GHForkCreateOptions organization(String organization) {
+        notNull(organization, "organization", "organization");
         return put("organization", organization);
     }
 

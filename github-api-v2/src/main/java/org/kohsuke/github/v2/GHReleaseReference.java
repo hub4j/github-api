@@ -86,6 +86,6 @@ public class GHReleaseReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/releases/releases#update-a-release">GitHub's documentation</a>
      */
     public GHRelease update(Consumer<GHReleaseUpdateOptions> options) {
-        return endpoint().patch(GHRelease.class, GHOptions.fill(new GHReleaseUpdateOptions(), options));
+        return endpoint().patch(GHRelease.class, GHOptions.fillSome(new GHReleaseUpdateOptions(), options));
     }
 }

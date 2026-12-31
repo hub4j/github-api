@@ -25,6 +25,7 @@ public class GHNotificationMarkAsReadOptions extends GHOptions<GHNotificationMar
      * @return these options
      */
     public GHNotificationMarkAsReadOptions lastReadAt(Instant time) {
+        notNull(time, "lastReadAt", "time");
         return put("last_read_at", GitHubClient.printInstant(time));
     }
 

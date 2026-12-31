@@ -20,6 +20,7 @@ public class GHMyMembershipQuery extends GHQuery<GHMyMembershipQuery> {
      * @return these options
      */
     public GHMyMembershipQuery state(GHMembershipState state) {
+        notNull(state, "state", "state");
         return put("state", state);
     }
 

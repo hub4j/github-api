@@ -20,6 +20,7 @@ public class GHOrganizationUpdateOptions extends GHOptions<GHOrganizationUpdateO
      * @return these options
      */
     public GHOrganizationUpdateOptions billingEmail(String address) {
+        notNull(address, "billingEmail", "address");
         return put("billing_email", address);
     }
 
@@ -31,6 +32,7 @@ public class GHOrganizationUpdateOptions extends GHOptions<GHOrganizationUpdateO
      * @return these options
      */
     public GHOrganizationUpdateOptions blog(String address) {
+        notNull(address, "blog", "address");
         return put("blog", address);
     }
 
@@ -42,6 +44,7 @@ public class GHOrganizationUpdateOptions extends GHOptions<GHOrganizationUpdateO
      * @return these options
      */
     public GHOrganizationUpdateOptions company(String name) {
+        notNull(name, "company", "name");
         return put("company", name);
     }
 
@@ -53,6 +56,7 @@ public class GHOrganizationUpdateOptions extends GHOptions<GHOrganizationUpdateO
      * @return these options
      */
     public GHOrganizationUpdateOptions defaultRepositoryPermission(GHPermissionType permission) {
+        notNull(permission, "defaultRepositoryPermission", "permission");
         return put("default_repository_permission", permission);
     }
 
@@ -75,6 +79,7 @@ public class GHOrganizationUpdateOptions extends GHOptions<GHOrganizationUpdateO
      * @return these options
      */
     public GHOrganizationUpdateOptions description(String description) {
+        notNull(description, "description", "description");
         return put("description", description);
     }
 
@@ -86,6 +91,7 @@ public class GHOrganizationUpdateOptions extends GHOptions<GHOrganizationUpdateO
      * @return these options
      */
     public GHOrganizationUpdateOptions email(String address) {
+        notNull(address, "email", "address");
         return put("email", address);
     }
 
@@ -119,6 +125,7 @@ public class GHOrganizationUpdateOptions extends GHOptions<GHOrganizationUpdateO
      * @return these options
      */
     public GHOrganizationUpdateOptions location(String location) {
+        notNull(location, "location", "location");
         return put("location", location);
     }
 
@@ -218,6 +225,7 @@ public class GHOrganizationUpdateOptions extends GHOptions<GHOrganizationUpdateO
      * @return these options
      */
     public GHOrganizationUpdateOptions name(String name) {
+        notNull(name, "name", "name");
         return put("name", name);
     }
 
@@ -230,6 +238,7 @@ public class GHOrganizationUpdateOptions extends GHOptions<GHOrganizationUpdateO
      * @return these options
      */
     public GHOrganizationUpdateOptions secretScanningPushProtectionCustomLink(String address) {
+        notNull(address, "secretScanningPushProtectionCustomLink", "address");
         return put("secret_scanning_push_protection_custom_link", address);
     }
 
@@ -252,6 +261,7 @@ public class GHOrganizationUpdateOptions extends GHOptions<GHOrganizationUpdateO
      * @return these options
      */
     public GHOrganizationUpdateOptions twitterUsername(String name) {
+        notNull(name, "twitterUsername", "name");
         return put("twitter_username", name);
     }
 

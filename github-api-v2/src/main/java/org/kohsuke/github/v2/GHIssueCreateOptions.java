@@ -22,6 +22,7 @@ public class GHIssueCreateOptions extends GHOptions<GHIssueCreateOptions> {
      * @return these options
      */
     public GHIssueCreateOptions assignees(String... assignees) {
+        notNull(assignees, "assignees", "assignees");
         return put("assignees", List.of(assignees));
     }
 
@@ -33,6 +34,7 @@ public class GHIssueCreateOptions extends GHOptions<GHIssueCreateOptions> {
      * @return these options
      */
     public GHIssueCreateOptions body(String body) {
+        notNull(body, "body", "body");
         return put("body", body);
     }
 
@@ -44,6 +46,7 @@ public class GHIssueCreateOptions extends GHOptions<GHIssueCreateOptions> {
      * @return these options
      */
     public GHIssueCreateOptions labels(String... labels) {
+        notNull(labels, "labels", "labels");
         return put("labels", List.of(labels));
     }
 
@@ -77,6 +80,7 @@ public class GHIssueCreateOptions extends GHOptions<GHIssueCreateOptions> {
      * @return these options
      */
     public GHIssueCreateOptions type(String name) {
+        notNull(name, "type", "name");
         return put("type", name);
     }
 

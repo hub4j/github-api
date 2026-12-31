@@ -39,6 +39,7 @@ public class GHTeamUpdateOptions extends GHOptions<GHTeamUpdateOptions> {
      * @return these options
      */
     public GHTeamUpdateOptions description(String description) {
+        notNull(description, "description", "description");
         return put("description", description);
     }
 
@@ -50,6 +51,7 @@ public class GHTeamUpdateOptions extends GHOptions<GHTeamUpdateOptions> {
      * @return these options
      */
     public GHTeamUpdateOptions name(String name) {
+        notNull(name, "name", "name");
         return put("name", name);
     }
 
@@ -61,6 +63,7 @@ public class GHTeamUpdateOptions extends GHOptions<GHTeamUpdateOptions> {
      * @return these options
      */
     public GHTeamUpdateOptions notificationSetting(GHTeamNotificationSetting setting) {
+        notNull(setting, "notificationSetting", "setting");
         return put("notification_setting", toSnakeCase(setting));
     }
 
@@ -83,6 +86,7 @@ public class GHTeamUpdateOptions extends GHOptions<GHTeamUpdateOptions> {
      * @return these options
      */
     public GHTeamUpdateOptions parentTeamSlug(String slug) {
+        notNull(slug, "parentTeamSlug", "slug");
         return put("parent_team_slug", slug);
     }
 
@@ -95,6 +99,7 @@ public class GHTeamUpdateOptions extends GHOptions<GHTeamUpdateOptions> {
      * @return these options
      */
     public GHTeamUpdateOptions permission(Permission permission) {
+        notNull(permission, "permission", "permission");
         return put("permission", permission);
     }
 
@@ -106,6 +111,7 @@ public class GHTeamUpdateOptions extends GHOptions<GHTeamUpdateOptions> {
      * @return these options
      */
     public GHTeamUpdateOptions privacy(GHTeamPrivacy privacy) {
+        notNull(privacy, "privacy", "privacy");
         return put("privacy", privacy);
     }
 

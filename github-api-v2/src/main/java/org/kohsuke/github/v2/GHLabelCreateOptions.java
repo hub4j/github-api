@@ -20,6 +20,7 @@ public class GHLabelCreateOptions extends GHOptions<GHLabelCreateOptions> {
      * @return these options
      */
     public GHLabelCreateOptions color(String color) {
+        notNull(color, "color", "color");
         return put("color", color);
     }
 
@@ -31,6 +32,7 @@ public class GHLabelCreateOptions extends GHOptions<GHLabelCreateOptions> {
      * @return these options
      */
     public GHLabelCreateOptions description(String description) {
+        notNull(description, "description", "description");
         return put("description", description);
     }
 

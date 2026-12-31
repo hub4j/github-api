@@ -20,6 +20,7 @@ public class GHPullRequestMergeOptions extends GHOptions<GHPullRequestMergeOptio
      * @return these options
      */
     public GHPullRequestMergeOptions expectedHeadSha(String sha) {
+        notNull(sha, "expectedHeadSha", "sha");
         return put("sha", sha);
     }
 
@@ -31,6 +32,7 @@ public class GHPullRequestMergeOptions extends GHOptions<GHPullRequestMergeOptio
      * @return these options
      */
     public GHPullRequestMergeOptions message(String message) {
+        notNull(message, "message", "message");
         return put("commit_message", message);
     }
 
@@ -42,6 +44,7 @@ public class GHPullRequestMergeOptions extends GHOptions<GHPullRequestMergeOptio
      * @return these options
      */
     public GHPullRequestMergeOptions method(GHMergeMethod method) {
+        notNull(method, "method", "method");
         return put("merge_method", method);
     }
 
@@ -53,6 +56,7 @@ public class GHPullRequestMergeOptions extends GHOptions<GHPullRequestMergeOptio
      * @return these options
      */
     public GHPullRequestMergeOptions title(String title) {
+        notNull(title, "title", "title");
         return put("commit_title", title);
     }
 

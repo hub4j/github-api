@@ -24,6 +24,7 @@ public class GHMilestoneCreateOptions extends GHOptions<GHMilestoneCreateOptions
      * @return these options
      */
     public GHMilestoneCreateOptions description(String description) {
+        notNull(description, "description", "description");
         return put("description", description);
     }
 
@@ -35,6 +36,7 @@ public class GHMilestoneCreateOptions extends GHOptions<GHMilestoneCreateOptions
      * @return these options
      */
     public GHMilestoneCreateOptions dueOn(Instant time) {
+        notNull(time, "dueOn", "time");
         return put("due_on", GitHubClient.printInstant(time));
     }
 
@@ -46,6 +48,7 @@ public class GHMilestoneCreateOptions extends GHOptions<GHMilestoneCreateOptions
      * @return these options
      */
     public GHMilestoneCreateOptions state(GHMilestoneState state) {
+        notNull(state, "state", "state");
         return put("state", state);
     }
 

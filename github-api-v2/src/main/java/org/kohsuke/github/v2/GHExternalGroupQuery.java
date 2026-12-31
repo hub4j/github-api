@@ -20,6 +20,7 @@ public class GHExternalGroupQuery extends GHQuery<GHExternalGroupQuery> {
      * @return these options
      */
     public GHExternalGroupQuery displayName(String displayName) {
+        notNull(displayName, "displayName", "displayName");
         return put("display_name", displayName);
     }
 

@@ -44,6 +44,7 @@ public class GHIssueQuery extends GHQuery<GHIssueQuery> {
      * @return these options
      */
     public GHIssueQuery assignee(String login) {
+        notNull(login, "assignee", "login");
         return put("assignee", login);
     }
 
@@ -55,6 +56,7 @@ public class GHIssueQuery extends GHQuery<GHIssueQuery> {
      * @return these options
      */
     public GHIssueQuery creator(String login) {
+        notNull(login, "creator", "login");
         return put("creator", login);
     }
 
@@ -66,6 +68,7 @@ public class GHIssueQuery extends GHQuery<GHIssueQuery> {
      * @return these options
      */
     public GHIssueQuery direction(GHDirection direction) {
+        notNull(direction, "direction", "direction");
         return put("direction", direction);
     }
 
@@ -77,6 +80,7 @@ public class GHIssueQuery extends GHQuery<GHIssueQuery> {
      * @return these options
      */
     public GHIssueQuery labels(String... names) {
+        notNull(names, "labels", "names");
         return put("labels", String.join(",", names));
     }
 
@@ -88,6 +92,7 @@ public class GHIssueQuery extends GHQuery<GHIssueQuery> {
      * @return these options
      */
     public GHIssueQuery mentioned(String login) {
+        notNull(login, "mentioned", "login");
         return put("mentioned", login);
     }
 
@@ -99,6 +104,7 @@ public class GHIssueQuery extends GHQuery<GHIssueQuery> {
      * @return these options
      */
     public GHIssueQuery milestone(String milestone) {
+        notNull(milestone, "milestone", "milestone");
         return put("milestone", milestone);
     }
 
@@ -110,6 +116,7 @@ public class GHIssueQuery extends GHQuery<GHIssueQuery> {
      * @return these options
      */
     public GHIssueQuery since(Instant time) {
+        notNull(time, "since", "time");
         return put("since", GitHubClient.printInstant(time));
     }
 
@@ -121,6 +128,7 @@ public class GHIssueQuery extends GHQuery<GHIssueQuery> {
      * @return these options
      */
     public GHIssueQuery sort(Sort sort) {
+        notNull(sort, "sort", "sort");
         return put("sort", sort);
     }
 
@@ -132,6 +140,7 @@ public class GHIssueQuery extends GHQuery<GHIssueQuery> {
      * @return these options
      */
     public GHIssueQuery state(State state) {
+        notNull(state, "state", "state");
         return put("state", state);
     }
 
@@ -143,6 +152,7 @@ public class GHIssueQuery extends GHQuery<GHIssueQuery> {
      * @return these options
      */
     public GHIssueQuery type(String type) {
+        notNull(type, "type", "type");
         return put("type", type);
     }
 

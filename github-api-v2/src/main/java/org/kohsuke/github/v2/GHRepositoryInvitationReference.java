@@ -43,6 +43,6 @@ public class GHRepositoryInvitationReference extends GHReference {
      */
     public GHRepositoryInvitation update(Consumer<GHRepositoryInvitationUpdateOptions> options) {
         return endpoint().patch(GHRepositoryInvitation.class,
-                GHOptions.fill(new GHRepositoryInvitationUpdateOptions(), options));
+                GHOptions.fillSome(new GHRepositoryInvitationUpdateOptions(), options));
     }
 }

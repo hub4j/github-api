@@ -20,6 +20,7 @@ public class GHIssueCommentUpdateOptions extends GHOptions<GHIssueCommentUpdateO
      * @return these options
      */
     public GHIssueCommentUpdateOptions body(String body) {
+        notNull(body, "body", "body");
         return put("body", body);
     }
 

@@ -75,6 +75,6 @@ public class GHMilestoneReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/issues/milestones#update-a-milestone">GitHub's documentation</a>
      */
     public GHMilestone update(Consumer<GHMilestoneUpdateOptions> options) {
-        return endpoint().patch(GHMilestone.class, GHOptions.fill(new GHMilestoneUpdateOptions(), options));
+        return endpoint().patch(GHMilestone.class, GHOptions.fillSome(new GHMilestoneUpdateOptions(), options));
     }
 }

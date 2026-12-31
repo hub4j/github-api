@@ -46,6 +46,7 @@ public class GHIssueSearchQuery extends GHQuery<GHIssueSearchQuery> {
      * @return these options
      */
     public GHIssueSearchQuery direction(GHDirection direction) {
+        notNull(direction, "direction", "direction");
         return put("order", direction);
     }
 
@@ -57,6 +58,7 @@ public class GHIssueSearchQuery extends GHQuery<GHIssueSearchQuery> {
      * @return these options
      */
     public GHIssueSearchQuery sort(Sort sort) {
+        notNull(sort, "sort", "sort");
         return put("sort",
                 sort == Sort.REACTIONS_PLUS_ONE
                         ? "reactions-+1"

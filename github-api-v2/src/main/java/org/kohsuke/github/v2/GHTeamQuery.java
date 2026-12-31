@@ -30,6 +30,7 @@ public class GHTeamQuery extends GHQuery<GHTeamQuery> {
      * @return these options
      */
     public GHTeamQuery type(Type type) {
+        notNull(type, "type", "type");
         return put("team_type", type);
     }
 

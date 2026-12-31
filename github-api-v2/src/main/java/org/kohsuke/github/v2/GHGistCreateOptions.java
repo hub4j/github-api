@@ -20,6 +20,7 @@ public class GHGistCreateOptions extends GHOptions<GHGistCreateOptions> {
      * @return these options
      */
     public GHGistCreateOptions description(String description) {
+        notNull(description, "description", "description");
         return put("description", description);
     }
 

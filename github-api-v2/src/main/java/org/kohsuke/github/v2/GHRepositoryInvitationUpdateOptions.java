@@ -20,6 +20,7 @@ public class GHRepositoryInvitationUpdateOptions extends GHOptions<GHRepositoryI
      * @return these options
      */
     public GHRepositoryInvitationUpdateOptions permission(GHInvitationPermission permission) {
+        notNull(permission, "permission", "permission");
         return put("permissions", permission);
     }
 

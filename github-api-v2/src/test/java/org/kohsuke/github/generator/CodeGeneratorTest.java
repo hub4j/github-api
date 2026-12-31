@@ -556,6 +556,11 @@ public class CodeGeneratorTest {
         assertThat(code, containsString("public GHThingOptions size(long size)"));
         assertThat(code, containsString("tags(String... tags)"));
         assertThat(code, containsString("return put(\"tags\", List.of(tags));"));
+        assertThat("the text can be removed",
+                code,
+                containsString("notNull(note, \"note\", \"note\", \"clearNote\");"));
+        assertThat(code, containsString("notNull(tags, \"tags\", \"tags\");"));
+        assertThat("a primitive is never null", code, not(containsString("notNull(size")));
     }
 
     /**

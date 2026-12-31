@@ -33,6 +33,7 @@ public class GHHookCreateOptions extends GHOptions<GHHookCreateOptions> {
      * @return these options
      */
     public GHHookCreateOptions contentType(String contentType) {
+        notNull(contentType, "contentType", "contentType");
         return putInto("config", "content_type", contentType);
     }
 
@@ -44,6 +45,7 @@ public class GHHookCreateOptions extends GHOptions<GHHookCreateOptions> {
      * @return these options
      */
     public GHHookCreateOptions events(String... events) {
+        notNull(events, "events", "events");
         return put("events", List.of(events));
     }
 
@@ -68,6 +70,7 @@ public class GHHookCreateOptions extends GHOptions<GHHookCreateOptions> {
      * @return these options
      */
     public GHHookCreateOptions secret(String secret) {
+        notNull(secret, "secret", "secret");
         return putInto("config", "secret", new Secret(secret));
     }
 

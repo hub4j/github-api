@@ -21,6 +21,7 @@ public class GHTeamRepositoryAddOptions extends GHOptions<GHTeamRepositoryAddOpt
      * @return these options
      */
     public GHTeamRepositoryAddOptions permission(String permission) {
+        notNull(permission, "permission", "permission");
         return put("permission", permission);
     }
 

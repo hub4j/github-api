@@ -21,6 +21,7 @@ public class GHCollaboratorAddOptions extends GHOptions<GHCollaboratorAddOptions
      * @return these options
      */
     public GHCollaboratorAddOptions permission(String permission) {
+        notNull(permission, "permission", "permission");
         return put("permission", permission);
     }
 

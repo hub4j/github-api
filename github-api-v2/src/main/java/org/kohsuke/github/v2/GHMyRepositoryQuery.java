@@ -56,6 +56,7 @@ public class GHMyRepositoryQuery extends GHQuery<GHMyRepositoryQuery> {
      * @return these options
      */
     public GHMyRepositoryQuery affiliation(Affiliation... kinds) {
+        notNull(kinds, "affiliation", "kinds");
         return put("affiliation", join(kinds, value -> toSnakeCase(value)));
     }
 
@@ -67,6 +68,7 @@ public class GHMyRepositoryQuery extends GHQuery<GHMyRepositoryQuery> {
      * @return these options
      */
     public GHMyRepositoryQuery before(Instant time) {
+        notNull(time, "before", "time");
         return put("before", GitHubClient.printInstant(time));
     }
 
@@ -78,6 +80,7 @@ public class GHMyRepositoryQuery extends GHQuery<GHMyRepositoryQuery> {
      * @return these options
      */
     public GHMyRepositoryQuery direction(GHDirection direction) {
+        notNull(direction, "direction", "direction");
         return put("direction", direction);
     }
 
@@ -89,6 +92,7 @@ public class GHMyRepositoryQuery extends GHQuery<GHMyRepositoryQuery> {
      * @return these options
      */
     public GHMyRepositoryQuery since(Instant time) {
+        notNull(time, "since", "time");
         return put("since", GitHubClient.printInstant(time));
     }
 
@@ -100,6 +104,7 @@ public class GHMyRepositoryQuery extends GHQuery<GHMyRepositoryQuery> {
      * @return these options
      */
     public GHMyRepositoryQuery sort(Sort sort) {
+        notNull(sort, "sort", "sort");
         return put("sort", toSnakeCase(sort));
     }
 
@@ -111,6 +116,7 @@ public class GHMyRepositoryQuery extends GHQuery<GHMyRepositoryQuery> {
      * @return these options
      */
     public GHMyRepositoryQuery visibility(Visibility visibility) {
+        notNull(visibility, "visibility", "visibility");
         return put("visibility", visibility);
     }
 

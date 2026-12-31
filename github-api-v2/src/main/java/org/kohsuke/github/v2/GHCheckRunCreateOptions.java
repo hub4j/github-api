@@ -31,6 +31,9 @@ public class GHCheckRunCreateOptions extends GHOptions<GHCheckRunCreateOptions> 
      * @return these options
      */
     public GHCheckRunCreateOptions action(String label, String description, String identifier) {
+        notNull(label, "action", "label");
+        notNull(description, "action", "description");
+        notNull(identifier, "action", "identifier");
         return add("actions", Map.of("label", label, "description", description, "identifier", identifier));
     }
 
@@ -42,6 +45,7 @@ public class GHCheckRunCreateOptions extends GHOptions<GHCheckRunCreateOptions> 
      * @return these options
      */
     public GHCheckRunCreateOptions completedAt(Instant time) {
+        notNull(time, "completedAt", "time");
         return put("completed_at", GitHubClient.printInstant(time));
     }
 
@@ -53,6 +57,7 @@ public class GHCheckRunCreateOptions extends GHOptions<GHCheckRunCreateOptions> 
      * @return these options
      */
     public GHCheckRunCreateOptions conclusion(GHCheckRunConclusion conclusion) {
+        notNull(conclusion, "conclusion", "conclusion");
         return put("conclusion", toSnakeCase(conclusion));
     }
 
@@ -64,6 +69,7 @@ public class GHCheckRunCreateOptions extends GHOptions<GHCheckRunCreateOptions> 
      * @return these options
      */
     public GHCheckRunCreateOptions detailsUrl(String url) {
+        notNull(url, "detailsUrl", "url");
         return put("details_url", url);
     }
 
@@ -75,6 +81,7 @@ public class GHCheckRunCreateOptions extends GHOptions<GHCheckRunCreateOptions> 
      * @return these options
      */
     public GHCheckRunCreateOptions externalId(String id) {
+        notNull(id, "externalId", "id");
         return put("external_id", id);
     }
 
@@ -88,6 +95,8 @@ public class GHCheckRunCreateOptions extends GHOptions<GHCheckRunCreateOptions> 
      * @return these options
      */
     public GHCheckRunCreateOptions output(String title, String summary) {
+        notNull(title, "output", "title");
+        notNull(summary, "output", "summary");
         return put("output", Map.of("title", title, "summary", summary));
     }
 
@@ -103,6 +112,9 @@ public class GHCheckRunCreateOptions extends GHOptions<GHCheckRunCreateOptions> 
      * @return these options
      */
     public GHCheckRunCreateOptions output(String title, String summary, Consumer<GHCheckRunOutputOptions> options) {
+        notNull(title, "output", "title");
+        notNull(summary, "output", "summary");
+        notNull(options, "output", "options");
         return put("output",
                 RequestValues.copyOf(GHOptions.fill(new GHCheckRunOutputOptions(), options))
                         .put("title", title)
@@ -118,6 +130,7 @@ public class GHCheckRunCreateOptions extends GHOptions<GHCheckRunCreateOptions> 
      * @return these options
      */
     public GHCheckRunCreateOptions startedAt(Instant time) {
+        notNull(time, "startedAt", "time");
         return put("started_at", GitHubClient.printInstant(time));
     }
 
@@ -129,6 +142,7 @@ public class GHCheckRunCreateOptions extends GHOptions<GHCheckRunCreateOptions> 
      * @return these options
      */
     public GHCheckRunCreateOptions status(GHRunStatus status) {
+        notNull(status, "status", "status");
         return put("status", toSnakeCase(status));
     }
 

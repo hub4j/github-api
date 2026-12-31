@@ -21,6 +21,7 @@ public class GHPullRequestUpdateOptions extends GHOptions<GHPullRequestUpdateOpt
      * @return these options
      */
     public GHPullRequestUpdateOptions base(String branch) {
+        notNull(branch, "base", "branch");
         return put("base", branch);
     }
 
@@ -32,6 +33,7 @@ public class GHPullRequestUpdateOptions extends GHOptions<GHPullRequestUpdateOpt
      * @return these options
      */
     public GHPullRequestUpdateOptions body(String body) {
+        notNull(body, "body", "body", "clearBody");
         return put("body", body);
     }
 
@@ -63,6 +65,7 @@ public class GHPullRequestUpdateOptions extends GHOptions<GHPullRequestUpdateOpt
      * @return these options
      */
     public GHPullRequestUpdateOptions state(GHIssueState state) {
+        notNull(state, "state", "state");
         return put("state", state);
     }
 
@@ -74,6 +77,7 @@ public class GHPullRequestUpdateOptions extends GHOptions<GHPullRequestUpdateOpt
      * @return these options
      */
     public GHPullRequestUpdateOptions title(String title) {
+        notNull(title, "title", "title");
         return put("title", title);
     }
 

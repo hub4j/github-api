@@ -24,6 +24,7 @@ public class GHInstallationQuery extends GHQuery<GHInstallationQuery> {
      * @return these options
      */
     public GHInstallationQuery since(Instant time) {
+        notNull(time, "since", "time");
         return put("since", GitHubClient.printInstant(time));
     }
 

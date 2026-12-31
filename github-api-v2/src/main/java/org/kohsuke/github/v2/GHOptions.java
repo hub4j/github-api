@@ -41,17 +41,46 @@ public abstract class GHOptions<S extends GHOptions<S>> implements Consumer<S> {
         return added;
     }
 
+    private static String refusal(String setter, String parameter) {
+        return setter + "() does not accept null as " + parameter + ". Leave out the call to send nothing";
+    }
+
     /**
      * Fills in new options. For an instance this makes a copy, so that later changes do not affect the request.
      */
     static <O extends GHOptions<O>> O fill(O options, Consumer<O> consumer) {
+        Objects.requireNonNull(consumer, "The options are null. Give a lambda that sets the values, or an instance.");
         consumer.accept(options);
+        return options;
+    }
+
+    /** Fills in new options for an update, which is a mistake if it changes nothing. */
+    static <O extends GHOptions<O>> O fillSome(O options, Consumer<O> consumer) {
+        if (fill(options, consumer).snapshot().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Nothing to update, because the options are empty. Set at least one value.");
+        }
         return options;
     }
 
     /** Writes several enums as one text with commas. */
     static <E extends Enum<?>> String join(E[] values, Function<E, String> spelling) {
         return Arrays.stream(values).map(spelling).collect(Collectors.joining(","));
+    }
+
+    /** Checks an argument of a setter. */
+    static void notNull(Object value, String setter, String parameter) {
+        if (value == null) {
+            throw new NullPointerException(refusal(setter, parameter) + ".");
+        }
+    }
+
+    /** Checks an argument of a setter whose value another method can remove. */
+    static void notNull(Object value, String setter, String parameter, String clear) {
+        if (value == null) {
+            throw new NullPointerException(
+                    refusal(setter, parameter) + ", or call " + clear + "() to remove the value.");
+        }
     }
 
     /** Writes an enum the way GitHub writes state reasons: {@code not_planned}. */

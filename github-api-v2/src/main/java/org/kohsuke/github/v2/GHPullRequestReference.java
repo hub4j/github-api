@@ -206,7 +206,7 @@ public class GHPullRequestReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/pulls/pulls#update-a-pull-request">GitHub's documentation</a>
      */
     public GHPullRequest update(Consumer<GHPullRequestUpdateOptions> options) {
-        return endpoint().patch(GHPullRequest.class, GHOptions.fill(new GHPullRequestUpdateOptions(), options));
+        return endpoint().patch(GHPullRequest.class, GHOptions.fillSome(new GHPullRequestUpdateOptions(), options));
     }
 
     /**

@@ -48,6 +48,7 @@ public class GHOrganizationRepositoryQuery extends GHQuery<GHOrganizationReposit
      * @return these options
      */
     public GHOrganizationRepositoryQuery direction(GHDirection direction) {
+        notNull(direction, "direction", "direction");
         return put("direction", direction);
     }
 
@@ -59,6 +60,7 @@ public class GHOrganizationRepositoryQuery extends GHQuery<GHOrganizationReposit
      * @return these options
      */
     public GHOrganizationRepositoryQuery sort(Sort sort) {
+        notNull(sort, "sort", "sort");
         return put("sort", toSnakeCase(sort));
     }
 
@@ -70,6 +72,7 @@ public class GHOrganizationRepositoryQuery extends GHQuery<GHOrganizationReposit
      * @return these options
      */
     public GHOrganizationRepositoryQuery type(Type type) {
+        notNull(type, "type", "type");
         return put("type", type);
     }
 

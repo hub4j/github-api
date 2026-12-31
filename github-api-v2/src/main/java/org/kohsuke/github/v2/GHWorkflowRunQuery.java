@@ -52,6 +52,7 @@ public class GHWorkflowRunQuery extends GHQuery<GHWorkflowRunQuery> {
      * @return these options
      */
     public GHWorkflowRunQuery actor(String login) {
+        notNull(login, "actor", "login");
         return put("actor", login);
     }
 
@@ -63,6 +64,7 @@ public class GHWorkflowRunQuery extends GHQuery<GHWorkflowRunQuery> {
      * @return these options
      */
     public GHWorkflowRunQuery branch(String branch) {
+        notNull(branch, "branch", "branch");
         return put("branch", branch);
     }
 
@@ -85,6 +87,7 @@ public class GHWorkflowRunQuery extends GHQuery<GHWorkflowRunQuery> {
      * @return these options
      */
     public GHWorkflowRunQuery created(String range) {
+        notNull(range, "created", "range");
         return put("created", range);
     }
 
@@ -96,6 +99,7 @@ public class GHWorkflowRunQuery extends GHQuery<GHWorkflowRunQuery> {
      * @return these options
      */
     public GHWorkflowRunQuery event(String event) {
+        notNull(event, "event", "event");
         return put("event", event);
     }
 
@@ -107,6 +111,7 @@ public class GHWorkflowRunQuery extends GHQuery<GHWorkflowRunQuery> {
      * @return these options
      */
     public GHWorkflowRunQuery headSha(String headSha) {
+        notNull(headSha, "headSha", "headSha");
         return put("head_sha", headSha);
     }
 
@@ -118,6 +123,7 @@ public class GHWorkflowRunQuery extends GHQuery<GHWorkflowRunQuery> {
      * @return these options
      */
     public GHWorkflowRunQuery status(Status status) {
+        notNull(status, "status", "status");
         return put("status", toSnakeCase(status));
     }
 

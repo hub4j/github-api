@@ -75,6 +75,6 @@ public class GHGistReference extends GHReference {
      * @see <a href="https://docs.github.com/rest/gists/gists#update-a-gist">GitHub's documentation</a>
      */
     public GHGist update(Consumer<GHGistUpdateOptions> options) {
-        return endpoint().patch(GHGist.class, GHOptions.fill(new GHGistUpdateOptions(), options));
+        return endpoint().patch(GHGist.class, GHOptions.fillSome(new GHGistUpdateOptions(), options));
     }
 }

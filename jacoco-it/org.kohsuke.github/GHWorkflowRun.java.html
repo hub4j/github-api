@@ -14,7 +14,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 
 import static java.util.Objects.requireNonNull;
@@ -31,28 +30,28 @@ public class GHWorkflowRun extends GHObject {
     /**
      * The Enum Conclusion.
      */
-<span class="fc" id="L34">    public static enum Conclusion {</span>
+<span class="fc" id="L33">    public static enum Conclusion {</span>
 
         /** The action required. */
-<span class="fc" id="L37">        ACTION_REQUIRED,</span>
+<span class="fc" id="L36">        ACTION_REQUIRED,</span>
         /** The cancelled. */
-<span class="fc" id="L39">        CANCELLED,</span>
+<span class="fc" id="L38">        CANCELLED,</span>
         /** The failure. */
-<span class="fc" id="L41">        FAILURE,</span>
+<span class="fc" id="L40">        FAILURE,</span>
         /** The neutral. */
-<span class="fc" id="L43">        NEUTRAL,</span>
+<span class="fc" id="L42">        NEUTRAL,</span>
         /** The skipped. */
-<span class="fc" id="L45">        SKIPPED,</span>
+<span class="fc" id="L44">        SKIPPED,</span>
         /** The stale. */
-<span class="fc" id="L47">        STALE,</span>
+<span class="fc" id="L46">        STALE,</span>
         /** Start up fail */
-<span class="fc" id="L49">        STARTUP_FAILURE,</span>
+<span class="fc" id="L48">        STARTUP_FAILURE,</span>
         /** The success. */
-<span class="fc" id="L51">        SUCCESS,</span>
+<span class="fc" id="L50">        SUCCESS,</span>
         /** The timed out. */
-<span class="fc" id="L53">        TIMED_OUT,</span>
+<span class="fc" id="L52">        TIMED_OUT,</span>
         /** The unknown. */
-<span class="fc" id="L55">        UNKNOWN;</span>
+<span class="fc" id="L54">        UNKNOWN;</span>
 
         /**
          * From.
@@ -62,7 +61,7 @@ public class GHWorkflowRun extends GHObject {
          * @return the conclusion
          */
         public static Conclusion from(String value) {
-<span class="fc" id="L65">            return EnumUtils.getNullableEnumOrDefault(Conclusion.class, value, Conclusion.UNKNOWN);</span>
+<span class="fc" id="L64">            return EnumUtils.getNullableEnumOrDefault(Conclusion.class, value, Conclusion.UNKNOWN);</span>
         }
 
         /**
@@ -72,7 +71,7 @@ public class GHWorkflowRun extends GHObject {
          */
         @Override
         public String toString() {
-<span class="fc" id="L75">            return name().toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L74">            return EnumUtils.toLowerCaseName(this);</span>
         }
     }
 
@@ -91,8 +90,8 @@ public class GHWorkflowRun extends GHObject {
         /**
          * Create default HeadCommit instance
          */
-<span class="fc" id="L94">        public HeadCommit() {</span>
-<span class="fc" id="L95">        }</span>
+<span class="fc" id="L93">        public HeadCommit() {</span>
+<span class="fc" id="L94">        }</span>
 
         /**
          * Gets author.
@@ -100,7 +99,7 @@ public class GHWorkflowRun extends GHObject {
          * @return the author
          */
         public GitUser getAuthor() {
-<span class="fc" id="L103">            return author;</span>
+<span class="fc" id="L102">            return author;</span>
         }
 
         /**
@@ -109,7 +108,7 @@ public class GHWorkflowRun extends GHObject {
          * @return the committer
          */
         public GitUser getCommitter() {
-<span class="fc" id="L112">            return committer;</span>
+<span class="fc" id="L111">            return committer;</span>
         }
 
         /**
@@ -118,7 +117,7 @@ public class GHWorkflowRun extends GHObject {
          * @return id of the commit
          */
         public String getId() {
-<span class="fc" id="L121">            return id;</span>
+<span class="fc" id="L120">            return id;</span>
         }
 
         /**
@@ -127,7 +126,7 @@ public class GHWorkflowRun extends GHObject {
          * @return commit message.
          */
         public String getMessage() {
-<span class="fc" id="L130">            return message;</span>
+<span class="fc" id="L129">            return message;</span>
         }
 
         /**
@@ -137,7 +136,7 @@ public class GHWorkflowRun extends GHObject {
          */
         @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
         public Instant getTimestamp() {
-<span class="fc" id="L140">            return GitHubClient.parseInstant(timestamp);</span>
+<span class="fc" id="L139">            return GitHubClient.parseInstant(timestamp);</span>
         }
 
         /**
@@ -146,45 +145,45 @@ public class GHWorkflowRun extends GHObject {
          * @return id of the tree
          */
         public String getTreeId() {
-<span class="fc" id="L149">            return treeId;</span>
+<span class="fc" id="L148">            return treeId;</span>
         }
     }
 
     /**
      * The Enum Status.
      */
-<span class="fc" id="L156">    public static enum Status {</span>
+<span class="fc" id="L155">    public static enum Status {</span>
 
         /** The action required. */
-<span class="fc" id="L159">        ACTION_REQUIRED,</span>
+<span class="fc" id="L158">        ACTION_REQUIRED,</span>
         /** The cancelled. */
-<span class="fc" id="L161">        CANCELLED,</span>
+<span class="fc" id="L160">        CANCELLED,</span>
         /** The completed. */
-<span class="fc" id="L163">        COMPLETED,</span>
+<span class="fc" id="L162">        COMPLETED,</span>
         /** The failure. */
-<span class="fc" id="L165">        FAILURE,</span>
+<span class="fc" id="L164">        FAILURE,</span>
         /** The in progress. */
-<span class="fc" id="L167">        IN_PROGRESS,</span>
+<span class="fc" id="L166">        IN_PROGRESS,</span>
         /** The neutral. */
-<span class="fc" id="L169">        NEUTRAL,</span>
+<span class="fc" id="L168">        NEUTRAL,</span>
         /** The pending. */
-<span class="fc" id="L171">        PENDING,</span>
+<span class="fc" id="L170">        PENDING,</span>
         /** The queued. */
-<span class="fc" id="L173">        QUEUED,</span>
+<span class="fc" id="L172">        QUEUED,</span>
         /** The requested. */
-<span class="fc" id="L175">        REQUESTED,</span>
+<span class="fc" id="L174">        REQUESTED,</span>
         /** The skipped. */
-<span class="fc" id="L177">        SKIPPED,</span>
+<span class="fc" id="L176">        SKIPPED,</span>
         /** The stale. */
-<span class="fc" id="L179">        STALE,</span>
+<span class="fc" id="L178">        STALE,</span>
         /** The success. */
-<span class="fc" id="L181">        SUCCESS,</span>
+<span class="fc" id="L180">        SUCCESS,</span>
         /** The timed out. */
-<span class="fc" id="L183">        TIMED_OUT,</span>
+<span class="fc" id="L182">        TIMED_OUT,</span>
         /** The unknown. */
-<span class="fc" id="L185">        UNKNOWN,</span>
+<span class="fc" id="L184">        UNKNOWN,</span>
         /** The waiting. */
-<span class="fc" id="L187">        WAITING;</span>
+<span class="fc" id="L186">        WAITING;</span>
 
         /**
          * From.
@@ -194,7 +193,7 @@ public class GHWorkflowRun extends GHObject {
          * @return the status
          */
         public static Status from(String value) {
-<span class="fc" id="L197">            return EnumUtils.getNullableEnumOrDefault(Status.class, value, Status.UNKNOWN);</span>
+<span class="fc" id="L196">            return EnumUtils.getNullableEnumOrDefault(Status.class, value, Status.UNKNOWN);</span>
         }
 
         /**
@@ -204,7 +203,7 @@ public class GHWorkflowRun extends GHObject {
          */
         @Override
         public String toString() {
-<span class="fc" id="L207">            return name().toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L206">            return EnumUtils.toLowerCaseName(this);</span>
         }
     }
     private GHUser actor;
@@ -244,8 +243,8 @@ public class GHWorkflowRun extends GHObject {
     /**
      * Create default GHWorkflowRun instance
      */
-<span class="fc" id="L247">    public GHWorkflowRun() {</span>
-<span class="fc" id="L248">    }</span>
+<span class="fc" id="L246">    public GHWorkflowRun() {</span>
+<span class="fc" id="L247">    }</span>
 
     /**
      * Approve the workflow run.
@@ -254,8 +253,8 @@ public class GHWorkflowRun extends GHObject {
      *             the io exception
      */
     public void approve() throws IOException {
-<span class="fc" id="L257">        root().createRequest().method(&quot;POST&quot;).withUrlPath(getApiRoute(), &quot;approve&quot;).send();</span>
-<span class="fc" id="L258">    }</span>
+<span class="fc" id="L256">        root().createRequest().method(&quot;POST&quot;).withUrlPath(getApiRoute(), &quot;approve&quot;).send();</span>
+<span class="fc" id="L257">    }</span>
 
     /**
      * Cancel the workflow run.
@@ -264,8 +263,8 @@ public class GHWorkflowRun extends GHObject {
      *             the io exception
      */
     public void cancel() throws IOException {
-<span class="fc" id="L267">        root().createRequest().method(&quot;POST&quot;).withUrlPath(getApiRoute(), &quot;cancel&quot;).send();</span>
-<span class="fc" id="L268">    }</span>
+<span class="fc" id="L266">        root().createRequest().method(&quot;POST&quot;).withUrlPath(getApiRoute(), &quot;cancel&quot;).send();</span>
+<span class="fc" id="L267">    }</span>
 
     /**
      * Delete the workflow run.
@@ -274,8 +273,8 @@ public class GHWorkflowRun extends GHObject {
      *             the io exception
      */
     public void delete() throws IOException {
-<span class="fc" id="L277">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(getApiRoute()).send();</span>
-<span class="fc" id="L278">    }</span>
+<span class="fc" id="L276">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(getApiRoute()).send();</span>
+<span class="fc" id="L277">    }</span>
 
     /**
      * Delete the logs.
@@ -284,8 +283,8 @@ public class GHWorkflowRun extends GHObject {
      *             the io exception
      */
     public void deleteLogs() throws IOException {
-<span class="fc" id="L287">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(getApiRoute(), &quot;logs&quot;).send();</span>
-<span class="fc" id="L288">    }</span>
+<span class="fc" id="L286">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(getApiRoute(), &quot;logs&quot;).send();</span>
+<span class="fc" id="L287">    }</span>
 
     /**
      * Downloads the logs.
@@ -303,9 +302,9 @@ public class GHWorkflowRun extends GHObject {
      *             The IO exception.
      */
     public &lt;T&gt; T downloadLogs(InputStreamFunction&lt;T&gt; streamFunction) throws IOException {
-<span class="fc" id="L306">        requireNonNull(streamFunction, &quot;Stream function must not be null&quot;);</span>
+<span class="fc" id="L305">        requireNonNull(streamFunction, &quot;Stream function must not be null&quot;);</span>
 
-<span class="fc" id="L308">        return root().createRequest().method(&quot;GET&quot;).withUrlPath(getApiRoute(), &quot;logs&quot;).fetchStream(streamFunction);</span>
+<span class="fc" id="L307">        return root().createRequest().method(&quot;GET&quot;).withUrlPath(getApiRoute(), &quot;logs&quot;).fetchStream(streamFunction);</span>
     }
 
     /**
@@ -315,8 +314,8 @@ public class GHWorkflowRun extends GHObject {
      *             the io exception
      */
     public void forceCancel() throws IOException {
-<span class="fc" id="L318">        root().createRequest().method(&quot;POST&quot;).withUrlPath(getApiRoute(), &quot;force-cancel&quot;).send();</span>
-<span class="fc" id="L319">    }</span>
+<span class="fc" id="L317">        root().createRequest().method(&quot;POST&quot;).withUrlPath(getApiRoute(), &quot;force-cancel&quot;).send();</span>
+<span class="fc" id="L318">    }</span>
 
     /**
      * The actor which triggered the initial run.
@@ -325,7 +324,7 @@ public class GHWorkflowRun extends GHObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHUser getActor() {
-<span class="fc" id="L328">        return actor;</span>
+<span class="fc" id="L327">        return actor;</span>
     }
 
     /**
@@ -334,7 +333,7 @@ public class GHWorkflowRun extends GHObject {
      * @return the artifacts url
      */
     public URL getArtifactsUrl() {
-<span class="fc" id="L337">        return GitHubClient.parseURL(artifactsUrl);</span>
+<span class="fc" id="L336">        return GitHubClient.parseURL(artifactsUrl);</span>
     }
 
     /**
@@ -343,7 +342,7 @@ public class GHWorkflowRun extends GHObject {
      * @return the cancel url
      */
     public URL getCancelUrl() {
-<span class="fc" id="L346">        return GitHubClient.parseURL(cancelUrl);</span>
+<span class="fc" id="L345">        return GitHubClient.parseURL(cancelUrl);</span>
     }
 
     /**
@@ -352,7 +351,7 @@ public class GHWorkflowRun extends GHObject {
      * @return the check suite url
      */
     public URL getCheckSuiteUrl() {
-<span class="fc" id="L355">        return GitHubClient.parseURL(checkSuiteUrl);</span>
+<span class="fc" id="L354">        return GitHubClient.parseURL(checkSuiteUrl);</span>
     }
 
     /**
@@ -363,7 +362,7 @@ public class GHWorkflowRun extends GHObject {
      * @return conclusion of the workflow run
      */
     public Conclusion getConclusion() {
-<span class="fc" id="L366">        return Conclusion.from(conclusion);</span>
+<span class="fc" id="L365">        return Conclusion.from(conclusion);</span>
     }
 
     /**
@@ -372,7 +371,7 @@ public class GHWorkflowRun extends GHObject {
      * @return the displayTitle
      */
     public String getDisplayTitle() {
-<span class="fc" id="L375">        return displayTitle;</span>
+<span class="fc" id="L374">        return displayTitle;</span>
     }
 
     /**
@@ -381,7 +380,7 @@ public class GHWorkflowRun extends GHObject {
      * @return type of event
      */
     public GHEvent getEvent() {
-<span class="fc" id="L384">        return EnumUtils.getNullableEnumOrDefault(GHEvent.class, event, GHEvent.UNKNOWN);</span>
+<span class="fc" id="L383">        return EnumUtils.getNullableEnumOrDefault(GHEvent.class, event, GHEvent.UNKNOWN);</span>
     }
 
     /**
@@ -390,7 +389,7 @@ public class GHWorkflowRun extends GHObject {
      * @return head branch name
      */
     public String getHeadBranch() {
-<span class="fc" id="L393">        return headBranch;</span>
+<span class="fc" id="L392">        return headBranch;</span>
     }
 
     /**
@@ -399,7 +398,7 @@ public class GHWorkflowRun extends GHObject {
      * @return head commit
      */
     public HeadCommit getHeadCommit() {
-<span class="fc" id="L402">        return headCommit;</span>
+<span class="fc" id="L401">        return headCommit;</span>
     }
 
     /**
@@ -409,7 +408,7 @@ public class GHWorkflowRun extends GHObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHRepository getHeadRepository() {
-<span class="fc" id="L412">        return headRepository;</span>
+<span class="fc" id="L411">        return headRepository;</span>
     }
 
     /**
@@ -418,7 +417,7 @@ public class GHWorkflowRun extends GHObject {
      * @return sha for the HEAD commit
      */
     public String getHeadSha() {
-<span class="fc" id="L421">        return headSha;</span>
+<span class="fc" id="L420">        return headSha;</span>
     }
 
     /**
@@ -427,7 +426,7 @@ public class GHWorkflowRun extends GHObject {
      * @return the html url
      */
     public URL getHtmlUrl() {
-<span class="fc" id="L430">        return GitHubClient.parseURL(htmlUrl);</span>
+<span class="fc" id="L429">        return GitHubClient.parseURL(htmlUrl);</span>
     }
 
     /**
@@ -436,7 +435,7 @@ public class GHWorkflowRun extends GHObject {
      * @return the jobs url
      */
     public URL getJobsUrl() {
-<span class="fc" id="L439">        return GitHubClient.parseURL(jobsUrl);</span>
+<span class="fc" id="L438">        return GitHubClient.parseURL(jobsUrl);</span>
     }
 
     /**
@@ -445,7 +444,7 @@ public class GHWorkflowRun extends GHObject {
      * @return the logs url
      */
     public URL getLogsUrl() {
-<span class="fc" id="L448">        return GitHubClient.parseURL(logsUrl);</span>
+<span class="fc" id="L447">        return GitHubClient.parseURL(logsUrl);</span>
     }
 
     /**
@@ -454,7 +453,7 @@ public class GHWorkflowRun extends GHObject {
      * @return the name
      */
     public String getName() {
-<span class="fc" id="L457">        return name;</span>
+<span class="fc" id="L456">        return name;</span>
     }
 
     /**
@@ -468,14 +467,14 @@ public class GHWorkflowRun extends GHObject {
      *             the io exception
      */
     public List&lt;GHPullRequest&gt; getPullRequests() throws IOException {
-<span class="pc bpc" id="L471" title="2 of 4 branches missed.">        if (pullRequests != null &amp;&amp; pullRequests.length != 0) {</span>
-<span class="fc bfc" id="L472" title="All 2 branches covered.">            for (GHPullRequest pullRequest : pullRequests) {</span>
+<span class="pc bpc" id="L470" title="2 of 4 branches missed.">        if (pullRequests != null &amp;&amp; pullRequests.length != 0) {</span>
+<span class="fc bfc" id="L471" title="All 2 branches covered.">            for (GHPullRequest pullRequest : pullRequests) {</span>
                 // Only refresh if we haven't do so before
-<span class="fc" id="L474">                pullRequest.refresh(pullRequest.getTitle());</span>
+<span class="fc" id="L473">                pullRequest.refresh(pullRequest.getTitle());</span>
             }
-<span class="fc" id="L476">            return Collections.unmodifiableList(Arrays.asList(pullRequests));</span>
+<span class="fc" id="L475">            return Collections.unmodifiableList(Arrays.asList(pullRequests));</span>
         }
-<span class="nc" id="L478">        return Collections.emptyList();</span>
+<span class="nc" id="L477">        return Collections.emptyList();</span>
     }
 
     /**
@@ -485,7 +484,7 @@ public class GHWorkflowRun extends GHObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHRepository getRepository() {
-<span class="fc" id="L488">        return owner;</span>
+<span class="fc" id="L487">        return owner;</span>
     }
 
     /**
@@ -494,7 +493,7 @@ public class GHWorkflowRun extends GHObject {
      * @return the rerun url
      */
     public URL getRerunUrl() {
-<span class="fc" id="L497">        return GitHubClient.parseURL(rerunUrl);</span>
+<span class="fc" id="L496">        return GitHubClient.parseURL(rerunUrl);</span>
     }
 
     /**
@@ -503,7 +502,7 @@ public class GHWorkflowRun extends GHObject {
      * @return the run attempt
      */
     public long getRunAttempt() {
-<span class="fc" id="L506">        return runAttempt;</span>
+<span class="fc" id="L505">        return runAttempt;</span>
     }
 
     /**
@@ -512,7 +511,7 @@ public class GHWorkflowRun extends GHObject {
      * @return the run number
      */
     public long getRunNumber() {
-<span class="fc" id="L515">        return runNumber;</span>
+<span class="fc" id="L514">        return runNumber;</span>
     }
 
     /**
@@ -522,7 +521,7 @@ public class GHWorkflowRun extends GHObject {
      */
     @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
     public Instant getRunStartedAt() {
-<span class="fc" id="L525">        return GitHubClient.parseInstant(runStartedAt);</span>
+<span class="fc" id="L524">        return GitHubClient.parseInstant(runStartedAt);</span>
     }
 
     /**
@@ -533,7 +532,7 @@ public class GHWorkflowRun extends GHObject {
      * @return status of the workflow run
      */
     public Status getStatus() {
-<span class="fc" id="L536">        return Status.from(status);</span>
+<span class="fc" id="L535">        return Status.from(status);</span>
     }
 
     /**
@@ -543,7 +542,7 @@ public class GHWorkflowRun extends GHObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHUser getTriggeringActor() {
-<span class="fc" id="L546">        return triggeringActor;</span>
+<span class="fc" id="L545">        return triggeringActor;</span>
     }
 
     /**
@@ -552,7 +551,7 @@ public class GHWorkflowRun extends GHObject {
      * @return the workflow id
      */
     public long getWorkflowId() {
-<span class="fc" id="L555">        return workflowId;</span>
+<span class="fc" id="L554">        return workflowId;</span>
     }
 
     /**
@@ -561,7 +560,7 @@ public class GHWorkflowRun extends GHObject {
      * @return the workflow url
      */
     public URL getWorkflowUrl() {
-<span class="fc" id="L564">        return GitHubClient.parseURL(workflowUrl);</span>
+<span class="fc" id="L563">        return GitHubClient.parseURL(workflowUrl);</span>
     }
 
     /**
@@ -570,7 +569,7 @@ public class GHWorkflowRun extends GHObject {
      * @return list of jobs from all the executions
      */
     public PagedIterable&lt;GHWorkflowJob&gt; listAllJobs() {
-<span class="fc" id="L573">        return new GHWorkflowJobQueryBuilder(this).all().list();</span>
+<span class="fc" id="L572">        return new GHWorkflowJobQueryBuilder(this).all().list();</span>
     }
 
     /**
@@ -579,7 +578,9 @@ public class GHWorkflowRun extends GHObject {
      * @return the paged iterable
      */
     public PagedIterable&lt;GHArtifact&gt; listArtifacts() {
-<span class="fc" id="L582">        return new GHArtifactsIterable(owner, root().createRequest().withUrlPath(getApiRoute(), &quot;artifacts&quot;));</span>
+<span class="fc" id="L581">        return root().createRequest()</span>
+<span class="fc" id="L582">                .withUrlPath(getApiRoute(), &quot;artifacts&quot;)</span>
+<span class="fc" id="L583">                .toIterable(GHArtifactsPage.class, GHArtifact.class, item -&gt; item.wrapUp(owner));</span>
     }
 
     /**
@@ -588,7 +589,7 @@ public class GHWorkflowRun extends GHObject {
      * @return list of jobs from the last execution
      */
     public PagedIterable&lt;GHWorkflowJob&gt; listJobs() {
-<span class="fc" id="L591">        return new GHWorkflowJobQueryBuilder(this).latest().list();</span>
+<span class="fc" id="L592">        return new GHWorkflowJobQueryBuilder(this).latest().list();</span>
     }
 
     /**
@@ -598,8 +599,8 @@ public class GHWorkflowRun extends GHObject {
      *             the io exception
      */
     public void rerun() throws IOException {
-<span class="fc" id="L601">        rerun(false);</span>
-<span class="fc" id="L602">    }</span>
+<span class="fc" id="L602">        rerun(false);</span>
+<span class="fc" id="L603">    }</span>
 
     /**
      * Rerun the workflow run.
@@ -610,8 +611,8 @@ public class GHWorkflowRun extends GHObject {
      *             the io exception
      */
     public void rerun(boolean enableDebugLogging) throws IOException {
-<span class="fc" id="L613">        rerun(&quot;rerun&quot;, enableDebugLogging);</span>
-<span class="fc" id="L614">    }</span>
+<span class="fc" id="L614">        rerun(&quot;rerun&quot;, enableDebugLogging);</span>
+<span class="fc" id="L615">    }</span>
 
     /**
      * Rerun failed jobs and their dependent jobs for this workflow run.
@@ -620,8 +621,8 @@ public class GHWorkflowRun extends GHObject {
      *             the io exception
      */
     public void rerunFailedJobs() throws IOException {
-<span class="fc" id="L623">        rerunFailedJobs(false);</span>
-<span class="fc" id="L624">    }</span>
+<span class="fc" id="L624">        rerunFailedJobs(false);</span>
+<span class="fc" id="L625">    }</span>
 
     /**
      * Rerun failed jobs and their dependent jobs for this workflow run.
@@ -632,26 +633,26 @@ public class GHWorkflowRun extends GHObject {
      *             the io exception
      */
     public void rerunFailedJobs(boolean enableDebugLogging) throws IOException {
-<span class="fc" id="L635">        rerun(&quot;rerun-failed-jobs&quot;, enableDebugLogging);</span>
-<span class="fc" id="L636">    }</span>
+<span class="fc" id="L636">        rerun(&quot;rerun-failed-jobs&quot;, enableDebugLogging);</span>
+<span class="fc" id="L637">    }</span>
 
     private String getApiRoute() {
-<span class="pc bpc" id="L639" title="1 of 2 branches missed.">        if (owner == null) {</span>
+<span class="pc bpc" id="L640" title="1 of 2 branches missed.">        if (owner == null) {</span>
             // Workflow runs returned from search to do not have an owner. Attempt to use url.
-<span class="nc" id="L641">            final URL url = Objects.requireNonNull(getUrl(), &quot;Missing instance URL!&quot;);</span>
-<span class="nc" id="L642">            return StringUtils.prependIfMissing(url.toString().replace(root().getApiUrl(), &quot;&quot;), &quot;/&quot;);</span>
+<span class="nc" id="L642">            final URL url = Objects.requireNonNull(getUrl(), &quot;Missing instance URL!&quot;);</span>
+<span class="nc" id="L643">            return StringUtils.prependIfMissing(url.toString().replace(root().getApiUrl(), &quot;&quot;), &quot;/&quot;);</span>
 
         }
-<span class="fc" id="L645">        return &quot;/repos/&quot; + owner.getOwnerName() + &quot;/&quot; + owner.getName() + &quot;/actions/runs/&quot; + getId();</span>
+<span class="fc" id="L646">        return &quot;/repos/&quot; + owner.getOwnerName() + &quot;/&quot; + owner.getName() + &quot;/actions/runs/&quot; + getId();</span>
     }
 
     private void rerun(String endpoint, boolean enableDebugLogging) throws IOException {
-<span class="fc" id="L649">        Requester requester = root().createRequest().method(&quot;POST&quot;).withUrlPath(getApiRoute(), endpoint);</span>
-<span class="fc bfc" id="L650" title="All 2 branches covered.">        if (enableDebugLogging) {</span>
-<span class="fc" id="L651">            requester.with(&quot;enable_debug_logging&quot;, true);</span>
+<span class="fc" id="L650">        Requester requester = root().createRequest().method(&quot;POST&quot;).withUrlPath(getApiRoute(), endpoint);</span>
+<span class="fc bfc" id="L651" title="All 2 branches covered.">        if (enableDebugLogging) {</span>
+<span class="fc" id="L652">            requester.with(&quot;enable_debug_logging&quot;, true);</span>
         }
-<span class="fc" id="L653">        requester.send();</span>
-<span class="fc" id="L654">    }</span>
+<span class="fc" id="L654">        requester.send();</span>
+<span class="fc" id="L655">    }</span>
 
     /**
      * Wrap up.
@@ -661,8 +662,8 @@ public class GHWorkflowRun extends GHObject {
      * @return the GH workflow run
      */
     GHWorkflowRun wrapUp(GHRepository owner) {
-<span class="fc" id="L664">        this.owner = owner;</span>
-<span class="fc" id="L665">        return wrapUp(owner.root());</span>
+<span class="fc" id="L665">        this.owner = owner;</span>
+<span class="fc" id="L666">        return wrapUp(owner.root());</span>
     }
 
     /**
@@ -673,14 +674,14 @@ public class GHWorkflowRun extends GHObject {
      * @return the GH workflow run
      */
     GHWorkflowRun wrapUp(GitHub root) {
-<span class="pc bpc" id="L676" title="1 of 2 branches missed.">        if (owner != null) {</span>
-<span class="fc bfc" id="L677" title="All 2 branches covered.">            if (pullRequests != null) {</span>
-<span class="fc bfc" id="L678" title="All 2 branches covered.">                for (GHPullRequest singlePull : pullRequests) {</span>
-<span class="fc" id="L679">                    singlePull.wrap(owner);</span>
+<span class="pc bpc" id="L677" title="1 of 2 branches missed.">        if (owner != null) {</span>
+<span class="fc bfc" id="L678" title="All 2 branches covered.">            if (pullRequests != null) {</span>
+<span class="fc bfc" id="L679" title="All 2 branches covered.">                for (GHPullRequest singlePull : pullRequests) {</span>
+<span class="fc" id="L680">                    singlePull.wrap(owner);</span>
                 }
             }
         }
-<span class="fc" id="L683">        return this;</span>
+<span class="fc" id="L684">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

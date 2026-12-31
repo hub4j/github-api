@@ -24,11 +24,11 @@
 package org.kohsuke.github;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.kohsuke.github.internal.EnumUtils;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URL;
-import java.util.Locale;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -195,7 +195,7 @@ public class GHProject extends GHObject {
      * @return the state
      */
     public ProjectState getState() {
-<span class="fc" id="L198">        return Enum.valueOf(ProjectState.class, state.toUpperCase(Locale.ENGLISH));</span>
+<span class="fc" id="L198">        return EnumUtils.parseEnum(ProjectState.class, state);</span>
     }
 
     /**
@@ -244,8 +244,8 @@ public class GHProject extends GHObject {
      *             the io exception
      */
     public void setOrganizationPermission(GHPermissionType permission) throws IOException {
-<span class="nc" id="L247">        edit(&quot;organization_permission&quot;, permission.toString().toLowerCase());</span>
-<span class="nc" id="L248">    }</span>
+<span class="fc" id="L247">        edit(&quot;organization_permission&quot;, EnumUtils.toLowerCaseName(permission));</span>
+<span class="fc" id="L248">    }</span>
 
     /**
      * Sets visibility of the project within the organization. Only applicable for organization-owned projects.
@@ -268,7 +268,7 @@ public class GHProject extends GHObject {
      *             the io exception
      */
     public void setState(ProjectState state) throws IOException {
-<span class="fc" id="L271">        edit(&quot;state&quot;, state.toString().toLowerCase());</span>
+<span class="fc" id="L271">        edit(&quot;state&quot;, EnumUtils.toLowerCaseName(state));</span>
 <span class="fc" id="L272">    }</span>
 
     private void edit(String key, Object value) throws IOException {

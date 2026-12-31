@@ -17,17 +17,16 @@ import javax.annotation.CheckForNull;
  *
  * @author Kohsuke Kawaguchi
  */
-@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; },
-        justification = &quot;JSON API&quot;)
+@SuppressFBWarnings(value = &quot;UWF_UNWRITTEN_FIELD&quot;, justification = &quot;JSON API&quot;)
 public class GitUser extends GitHubBridgeAdapterObject {
     private String name, email, date, username;
 
     /**
      * Instantiates a new git user.
      */
-<span class="fc" id="L28">    public GitUser() {</span>
+<span class="fc" id="L27">    public GitUser() {</span>
         // Empty constructor for Jackson binding
-<span class="fc" id="L30">    }</span>
+<span class="fc" id="L29">    }</span>
 
     /**
      * Gets date.
@@ -36,7 +35,7 @@ public class GitUser extends GitHubBridgeAdapterObject {
      */
     @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
     public Instant getDate() {
-<span class="fc" id="L39">        return GitHubClient.parseInstant(date);</span>
+<span class="fc" id="L38">        return GitHubClient.parseInstant(date);</span>
     }
 
     /**
@@ -45,7 +44,7 @@ public class GitUser extends GitHubBridgeAdapterObject {
      * @return E-mail address, such as &quot;foo@example.com&quot;
      */
     public String getEmail() {
-<span class="fc" id="L48">        return email;</span>
+<span class="fc" id="L47">        return email;</span>
     }
 
     /**
@@ -54,7 +53,7 @@ public class GitUser extends GitHubBridgeAdapterObject {
      * @return Human readable name of the user, such as &quot;Kohsuke Kawaguchi&quot;
      */
     public String getName() {
-<span class="fc" id="L57">        return name;</span>
+<span class="fc" id="L56">        return name;</span>
     }
 
     /**
@@ -64,7 +63,7 @@ public class GitUser extends GitHubBridgeAdapterObject {
      */
     @CheckForNull
     public String getUsername() {
-<span class="fc" id="L67">        return username;</span>
+<span class="fc" id="L66">        return username;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

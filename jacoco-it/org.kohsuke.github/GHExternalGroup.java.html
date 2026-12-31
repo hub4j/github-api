@@ -149,7 +149,6 @@ public class GHExternalGroup extends GitHubInteractiveObject implements Refresha
     /**
      * The external members linked to this group
      */
-    @SuppressFBWarnings(value = &quot;UWF_UNWRITTEN_FIELD&quot;, justification = &quot;Field comes from JSON deserialization&quot;)
     private List&lt;GHLinkedExternalMember&gt; members;
 
     private GHOrganization organization;
@@ -157,7 +156,6 @@ public class GHExternalGroup extends GitHubInteractiveObject implements Refresha
     /**
      * The teams linked to this group
      */
-    @SuppressFBWarnings(value = &quot;UWF_UNWRITTEN_FIELD&quot;, justification = &quot;Field comes from JSON deserialization&quot;)
     private List&lt;GHLinkedTeam&gt; teams;
 
     /**
@@ -166,10 +164,10 @@ public class GHExternalGroup extends GitHubInteractiveObject implements Refresha
     @SuppressFBWarnings(value = &quot;UWF_UNWRITTEN_FIELD&quot;, justification = &quot;Field comes from JSON deserialization&quot;)
     private String updatedAt;
 
-<span class="fc" id="L169">    GHExternalGroup() {</span>
-<span class="fc" id="L170">        this.teams = Collections.emptyList();</span>
-<span class="fc" id="L171">        this.members = Collections.emptyList();</span>
-<span class="fc" id="L172">    }</span>
+<span class="fc" id="L167">    GHExternalGroup() {</span>
+<span class="fc" id="L168">        this.teams = Collections.emptyList();</span>
+<span class="fc" id="L169">        this.members = Collections.emptyList();</span>
+<span class="fc" id="L170">    }</span>
 
     /**
      * Get the external group id.
@@ -177,7 +175,7 @@ public class GHExternalGroup extends GitHubInteractiveObject implements Refresha
      * @return the id
      */
     public long getId() {
-<span class="fc" id="L180">        return groupId;</span>
+<span class="fc" id="L178">        return groupId;</span>
     }
 
     /**
@@ -186,7 +184,7 @@ public class GHExternalGroup extends GitHubInteractiveObject implements Refresha
      * @return the external members
      */
     public List&lt;GHLinkedExternalMember&gt; getMembers() {
-<span class="fc" id="L189">        return Collections.unmodifiableList(members);</span>
+<span class="fc" id="L187">        return Collections.unmodifiableList(members);</span>
     }
 
     /**
@@ -195,7 +193,7 @@ public class GHExternalGroup extends GitHubInteractiveObject implements Refresha
      * @return the name
      */
     public String getName() {
-<span class="fc" id="L198">        return groupName;</span>
+<span class="fc" id="L196">        return groupName;</span>
     }
 
     /**
@@ -205,7 +203,7 @@ public class GHExternalGroup extends GitHubInteractiveObject implements Refresha
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHOrganization getOrganization() {
-<span class="fc" id="L208">        return organization;</span>
+<span class="fc" id="L206">        return organization;</span>
     }
 
     /**
@@ -214,7 +212,7 @@ public class GHExternalGroup extends GitHubInteractiveObject implements Refresha
      * @return the teams
      */
     public List&lt;GHLinkedTeam&gt; getTeams() {
-<span class="fc" id="L217">        return Collections.unmodifiableList(teams);</span>
+<span class="fc" id="L215">        return Collections.unmodifiableList(teams);</span>
     }
 
     /**
@@ -224,7 +222,7 @@ public class GHExternalGroup extends GitHubInteractiveObject implements Refresha
      */
     @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
     public Instant getUpdatedAt() {
-<span class="fc" id="L227">        return GitHubClient.parseInstant(updatedAt);</span>
+<span class="fc" id="L225">        return GitHubClient.parseInstant(updatedAt);</span>
     }
 
     /**
@@ -235,11 +233,11 @@ public class GHExternalGroup extends GitHubInteractiveObject implements Refresha
      */
     @Override
     public void refresh() throws IOException {
-<span class="fc" id="L238">        root().createRequest().withUrlPath(api(&quot;&quot;)).fetchInto(this).wrapUp(root());</span>
-<span class="fc" id="L239">    }</span>
+<span class="fc" id="L236">        root().createRequest().withUrlPath(api(&quot;&quot;)).fetchInto(this).wrapUp(root());</span>
+<span class="fc" id="L237">    }</span>
 
     private String api(final String tail) {
-<span class="fc" id="L242">        return &quot;/orgs/&quot; + organization.getLogin() + &quot;/external-group/&quot; + getId() + tail;</span>
+<span class="fc" id="L240">        return &quot;/orgs/&quot; + organization.getLogin() + &quot;/external-group/&quot; + getId() + tail;</span>
     }
 
     /**
@@ -249,8 +247,8 @@ public class GHExternalGroup extends GitHubInteractiveObject implements Refresha
      *            the owner
      */
     GHExternalGroup wrapUp(final GHOrganization owner) {
-<span class="fc" id="L252">        this.organization = owner;</span>
-<span class="fc" id="L253">        return this;</span>
+<span class="fc" id="L250">        this.organization = owner;</span>
+<span class="fc" id="L251">        return this;</span>
     }
 
     /**
@@ -260,8 +258,8 @@ public class GHExternalGroup extends GitHubInteractiveObject implements Refresha
      *            the root
      */
     void wrapUp(final GitHub root) { // auto-wrapUp when organization is known from GET /orgs/{org}/external-groups
-<span class="fc" id="L263">        wrapUp(organization);</span>
-<span class="fc" id="L264">    }</span>
+<span class="fc" id="L261">        wrapUp(organization);</span>
+<span class="fc" id="L262">    }</span>
 
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

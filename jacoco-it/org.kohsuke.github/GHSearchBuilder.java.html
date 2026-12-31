@@ -4,6 +4,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import javax.annotation.CheckForNull;
 import javax.annotation.Nonnull;
@@ -18,13 +19,14 @@ import javax.annotation.Nonnull;
  */
 public abstract class GHSearchBuilder&lt;T&gt; extends GHQueryBuilder&lt;T&gt; {
 
+    private final Class&lt;T&gt; itemType;
+
     /**
      * Data transfer object that receives the result of search.
      */
     private final Class&lt;? extends SearchResult&lt;T&gt;&gt; receiverType;
-
     /** The terms. */
-<span class="fc" id="L27">    protected final List&lt;String&gt; terms = new ArrayList&lt;String&gt;();</span>
+<span class="fc" id="L29">    protected final List&lt;String&gt; terms = new ArrayList&lt;String&gt;();</span>
 
     /**
      * Instantiates a new GH search builder.
@@ -34,12 +36,13 @@ public abstract class GHSearchBuilder&lt;T&gt; extends GHQueryBuilder&lt;T&gt; {
      * @param receiverType
      *            the receiver type
      */
-    GHSearchBuilder(GitHub root, Class&lt;? extends SearchResult&lt;T&gt;&gt; receiverType) {
-<span class="fc" id="L38">        super(root);</span>
-<span class="fc" id="L39">        this.receiverType = receiverType;</span>
-<span class="fc" id="L40">        req.withUrlPath(getApiUrl());</span>
-<span class="fc" id="L41">        req.rateLimit(RateLimitTarget.SEARCH);</span>
-<span class="fc" id="L42">    }</span>
+    GHSearchBuilder(GitHub root, Class&lt;? extends SearchResult&lt;T&gt;&gt; receiverType, Class&lt;T&gt; itemType) {
+<span class="fc" id="L40">        super(root);</span>
+<span class="fc" id="L41">        this.receiverType = receiverType;</span>
+<span class="fc" id="L42">        this.itemType = itemType;</span>
+<span class="fc" id="L43">        req.withUrlPath(getApiUrl());</span>
+<span class="fc" id="L44">        req.rateLimit(RateLimitTarget.SEARCH);</span>
+<span class="fc" id="L45">    }</span>
 
     /**
      * Performs the search.
@@ -48,9 +51,7 @@ public abstract class GHSearchBuilder&lt;T&gt; extends GHQueryBuilder&lt;T&gt; {
      */
     @Override
     public PagedSearchIterable&lt;T&gt; list() {
-
-<span class="fc" id="L52">        req.set(&quot;q&quot;, StringUtils.join(terms, &quot; &quot;));</span>
-<span class="fc" id="L53">        return new PagedSearchIterable&lt;&gt;(root(), req.build(), receiverType);</span>
+<span class="fc" id="L54">        return list(null);</span>
     }
 
     /**
@@ -61,8 +62,8 @@ public abstract class GHSearchBuilder&lt;T&gt; extends GHQueryBuilder&lt;T&gt; {
      * @return the gh query builder
      */
     public GHQueryBuilder&lt;T&gt; q(String term) {
-<span class="fc" id="L64">        terms.add(term);</span>
-<span class="fc" id="L65">        return this;</span>
+<span class="fc" id="L65">        terms.add(term);</span>
+<span class="fc" id="L66">        return this;</span>
     }
 
     /**
@@ -71,6 +72,13 @@ public abstract class GHSearchBuilder&lt;T&gt; extends GHQueryBuilder&lt;T&gt; {
      * @return the api url
      */
     protected abstract String getApiUrl();
+
+    PagedSearchIterable&lt;T&gt; list(Consumer&lt;T&gt; itemInitializer) {
+
+<span class="fc" id="L78">        req.set(&quot;q&quot;, StringUtils.join(terms, &quot; &quot;));</span>
+<span class="fc" id="L79">        return new PagedSearchIterable&lt;&gt;(</span>
+<span class="fc" id="L80">                new PaginatedEndpoint&lt;&gt;(root().getClient(), req.build(), receiverType, itemType, itemInitializer));</span>
+    }
 
     /**
      * Add a search term with qualifier.
@@ -84,16 +92,16 @@ public abstract class GHSearchBuilder&lt;T&gt; extends GHQueryBuilder&lt;T&gt; {
      * @return the gh query builder
      */
     GHQueryBuilder&lt;T&gt; q(@Nonnull final String qualifier, @CheckForNull final String value) {
-<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (StringUtils.isEmpty(qualifier)) {</span>
-<span class="fc" id="L88">            throw new IllegalArgumentException(&quot;qualifier cannot be null or empty&quot;);</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        if (StringUtils.isEmpty(qualifier)) {</span>
+<span class="fc" id="L96">            throw new IllegalArgumentException(&quot;qualifier cannot be null or empty&quot;);</span>
         }
-<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (StringUtils.isEmpty(value)) {</span>
-<span class="fc" id="L91">            final String removeQualifier = qualifier + &quot;:&quot;;</span>
-<span class="fc" id="L92">            terms.removeIf(term -&gt; term.startsWith(removeQualifier));</span>
-<span class="fc" id="L93">        } else {</span>
-<span class="fc" id="L94">            terms.add(qualifier + &quot;:&quot; + value);</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        if (StringUtils.isEmpty(value)) {</span>
+<span class="fc" id="L99">            final String removeQualifier = qualifier + &quot;:&quot;;</span>
+<span class="fc" id="L100">            terms.removeIf(term -&gt; term.startsWith(removeQualifier));</span>
+<span class="fc" id="L101">        } else {</span>
+<span class="fc" id="L102">            terms.add(qualifier + &quot;:&quot; + value);</span>
         }
-<span class="fc" id="L96">        return this;</span>
+<span class="fc" id="L104">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

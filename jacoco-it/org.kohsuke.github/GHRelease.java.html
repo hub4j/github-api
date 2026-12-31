@@ -43,10 +43,12 @@ public class GHRelease extends GHObject {
     private List&lt;GHAsset&gt; assets;
 
     private String assetsUrl;
+    private GHUser author;
     private String body;
     private String discussionUrl;
     private boolean draft;
     private String htmlUrl;
+    private int mentionsCount;
     private String name;
     private boolean prerelease;
     private String publishedAt;
@@ -61,8 +63,8 @@ public class GHRelease extends GHObject {
     /**
      * Create default GHRelease instance
      */
-<span class="fc" id="L64">    public GHRelease() {</span>
-<span class="fc" id="L65">    }</span>
+<span class="fc" id="L66">    public GHRelease() {</span>
+<span class="fc" id="L67">    }</span>
 
     /**
      * Deletes this release.
@@ -71,8 +73,8 @@ public class GHRelease extends GHObject {
      *             the io exception
      */
     public void delete() throws IOException {
-<span class="fc" id="L74">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(owner.getApiTailUrl(&quot;releases/&quot; + getId())).send();</span>
-<span class="fc" id="L75">    }</span>
+<span class="fc" id="L76">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(owner.getApiTailUrl(&quot;releases/&quot; + getId())).send();</span>
+<span class="fc" id="L77">    }</span>
 
     /**
      * Get the cached assets.
@@ -80,7 +82,7 @@ public class GHRelease extends GHObject {
      * @return the assets
      */
     public List&lt;GHAsset&gt; getAssets() {
-<span class="fc" id="L83">        return Collections.unmodifiableList(assets);</span>
+<span class="fc" id="L85">        return Collections.unmodifiableList(assets);</span>
     }
 
     /**
@@ -89,7 +91,17 @@ public class GHRelease extends GHObject {
      * @return the assets url
      */
     public String getAssetsUrl() {
-<span class="fc" id="L92">        return assetsUrl;</span>
+<span class="fc" id="L94">        return assetsUrl;</span>
+    }
+
+    /**
+     * Gets the author.
+     *
+     * @return the author
+     */
+    @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
+    public GHUser getAuthor() {
+<span class="fc" id="L104">        return author;</span>
     }
 
     /**
@@ -98,7 +110,7 @@ public class GHRelease extends GHObject {
      * @return the body
      */
     public String getBody() {
-<span class="fc" id="L101">        return body;</span>
+<span class="fc" id="L113">        return body;</span>
     }
 
     /**
@@ -107,7 +119,7 @@ public class GHRelease extends GHObject {
      * @return the discussion url
      */
     public String getDiscussionUrl() {
-<span class="fc" id="L110">        return discussionUrl;</span>
+<span class="fc" id="L122">        return discussionUrl;</span>
     }
 
     /**
@@ -116,7 +128,16 @@ public class GHRelease extends GHObject {
      * @return the html url
      */
     public URL getHtmlUrl() {
-<span class="fc" id="L119">        return GitHubClient.parseURL(htmlUrl);</span>
+<span class="fc" id="L131">        return GitHubClient.parseURL(htmlUrl);</span>
+    }
+
+    /**
+     * Gets the number of users mentioned in the release.
+     *
+     * @return the mentions count, or 0 if GitHub does not include it in the response
+     */
+    public int getMentionsCount() {
+<span class="fc" id="L140">        return mentionsCount;</span>
     }
 
     /**
@@ -125,7 +146,7 @@ public class GHRelease extends GHObject {
      * @return the name
      */
     public String getName() {
-<span class="fc" id="L128">        return name;</span>
+<span class="fc" id="L149">        return name;</span>
     }
 
     /**
@@ -135,16 +156,7 @@ public class GHRelease extends GHObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHRepository getOwner() {
-<span class="fc" id="L138">        return owner;</span>
-    }
-
-    /**
-     * Gets published at.
-     *
-     * @return the published at
-     */
-    public Instant getPublishedAt() {
-<span class="fc" id="L147">        return GitHubClient.parseInstant(publishedAt);</span>
+<span class="fc" id="L159">        return owner;</span>
     }
 
     /**
@@ -155,7 +167,16 @@ public class GHRelease extends GHObject {
      */
     @Deprecated
     public Date getPublished_at() {
-<span class="fc" id="L158">        return Date.from(getPublishedAt());</span>
+<span class="fc" id="L170">        return Date.from(getPublishedAt());</span>
+    }
+
+    /**
+     * Gets published at.
+     *
+     * @return the published at
+     */
+    public Instant getPublishedAt() {
+<span class="fc" id="L179">        return GitHubClient.parseInstant(publishedAt);</span>
     }
 
     /**
@@ -164,7 +185,7 @@ public class GHRelease extends GHObject {
      * @return the tag name
      */
     public String getTagName() {
-<span class="fc" id="L167">        return tagName;</span>
+<span class="fc" id="L188">        return tagName;</span>
     }
 
     /**
@@ -173,7 +194,7 @@ public class GHRelease extends GHObject {
      * @return the tarball url
      */
     public String getTarballUrl() {
-<span class="fc" id="L176">        return tarballUrl;</span>
+<span class="fc" id="L197">        return tarballUrl;</span>
     }
 
     /**
@@ -182,7 +203,7 @@ public class GHRelease extends GHObject {
      * @return the target commitish
      */
     public String getTargetCommitish() {
-<span class="fc" id="L185">        return targetCommitish;</span>
+<span class="fc" id="L206">        return targetCommitish;</span>
     }
 
     /**
@@ -191,7 +212,7 @@ public class GHRelease extends GHObject {
      * @return the upload url
      */
     public String getUploadUrl() {
-<span class="fc" id="L194">        return uploadUrl;</span>
+<span class="fc" id="L215">        return uploadUrl;</span>
     }
 
     /**
@@ -200,7 +221,7 @@ public class GHRelease extends GHObject {
      * @return the zipball url
      */
     public String getZipballUrl() {
-<span class="fc" id="L203">        return zipballUrl;</span>
+<span class="fc" id="L224">        return zipballUrl;</span>
     }
 
     /**
@@ -209,7 +230,7 @@ public class GHRelease extends GHObject {
      * @return the boolean
      */
     public boolean isDraft() {
-<span class="fc" id="L212">        return draft;</span>
+<span class="fc" id="L233">        return draft;</span>
     }
 
     /**
@@ -218,7 +239,7 @@ public class GHRelease extends GHObject {
      * @return the boolean
      */
     public boolean isPrerelease() {
-<span class="fc" id="L221">        return prerelease;</span>
+<span class="fc" id="L242">        return prerelease;</span>
     }
 
     /**
@@ -227,8 +248,8 @@ public class GHRelease extends GHObject {
      * @return the assets iterable
      */
     public PagedIterable&lt;GHAsset&gt; listAssets() {
-<span class="fc" id="L230">        Requester builder = owner.root().createRequest();</span>
-<span class="fc" id="L231">        return builder.withUrlPath(getApiTailUrl(&quot;assets&quot;)).toIterable(GHAsset[].class, item -&gt; item.wrap(this));</span>
+<span class="fc" id="L251">        Requester builder = owner.root().createRequest();</span>
+<span class="fc" id="L252">        return builder.withUrlPath(getApiTailUrl(&quot;assets&quot;)).toIterable(GHAsset[].class, item -&gt; item.wrap(this));</span>
     }
 
     /**
@@ -237,7 +258,7 @@ public class GHRelease extends GHObject {
      * @return the gh release updater
      */
     public GHReleaseUpdater update() {
-<span class="fc" id="L240">        return new GHReleaseUpdater(this);</span>
+<span class="fc" id="L261">        return new GHReleaseUpdater(this);</span>
     }
 
     /**
@@ -255,11 +276,11 @@ public class GHRelease extends GHObject {
      *             the io exception
      */
     public GHAsset uploadAsset(File file, String contentType) throws IOException {
-<span class="fc" id="L258">        FileInputStream s = new FileInputStream(file);</span>
+<span class="fc" id="L279">        FileInputStream s = new FileInputStream(file);</span>
         try {
-<span class="fc" id="L260">            return uploadAsset(file.getName(), s, contentType);</span>
+<span class="fc" id="L281">            return uploadAsset(file.getName(), s, contentType);</span>
         } finally {
-<span class="fc" id="L262">            s.close();</span>
+<span class="fc" id="L283">            s.close();</span>
         }
     }
 
@@ -277,19 +298,19 @@ public class GHRelease extends GHObject {
      *             the io exception
      */
     public GHAsset uploadAsset(String filename, InputStream stream, String contentType) throws IOException {
-<span class="fc" id="L280">        Requester builder = owner.root().createRequest().method(&quot;POST&quot;);</span>
-<span class="fc" id="L281">        String url = getUploadUrl();</span>
+<span class="fc" id="L301">        Requester builder = owner.root().createRequest().method(&quot;POST&quot;);</span>
+<span class="fc" id="L302">        String url = getUploadUrl();</span>
         // strip the helpful garbage from the url
-<span class="fc" id="L283">        int endIndex = url.indexOf('{');</span>
-<span class="pc bpc" id="L284" title="1 of 2 branches missed.">        if (endIndex != -1) {</span>
-<span class="fc" id="L285">            url = url.substring(0, endIndex);</span>
+<span class="fc" id="L304">        int endIndex = url.indexOf('{');</span>
+<span class="pc bpc" id="L305" title="1 of 2 branches missed.">        if (endIndex != -1) {</span>
+<span class="fc" id="L306">            url = url.substring(0, endIndex);</span>
         }
-<span class="fc" id="L287">        url += &quot;?name=&quot; + URLEncoder.encode(filename, &quot;UTF-8&quot;);</span>
-<span class="fc" id="L288">        return builder.contentType(contentType).with(stream).withUrlPath(url).fetch(GHAsset.class).wrap(this);</span>
+<span class="fc" id="L308">        url += &quot;?name=&quot; + URLEncoder.encode(filename, &quot;UTF-8&quot;);</span>
+<span class="fc" id="L309">        return builder.contentType(contentType).with(stream).withUrlPath(url).fetch(GHAsset.class).wrap(this);</span>
     }
 
     private String getApiTailUrl(String end) {
-<span class="fc" id="L292">        return owner.getApiTailUrl(format(&quot;releases/%s/%s&quot;, getId(), end));</span>
+<span class="fc" id="L313">        return owner.getApiTailUrl(format(&quot;releases/%s/%s&quot;, getId(), end));</span>
     }
 
     /**
@@ -300,8 +321,8 @@ public class GHRelease extends GHObject {
      * @return the GH release
      */
     GHRelease wrap(GHRepository owner) {
-<span class="fc" id="L303">        this.owner = owner;</span>
-<span class="fc" id="L304">        return this;</span>
+<span class="fc" id="L324">        this.owner = owner;</span>
+<span class="fc" id="L325">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

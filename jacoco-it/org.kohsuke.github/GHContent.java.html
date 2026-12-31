@@ -312,7 +312,16 @@ public class GHContent extends GitHubInteractiveObject implements Refreshable {
      *             the io exception
      */
     public InputStream read() throws IOException {
-<span class="fc" id="L315">        return new ByteArrayInputStream(readDecodedContent());</span>
+<span class="fc bfc" id="L315" title="All 2 branches covered.">        if (content == null) {</span>
+<span class="fc" id="L316">            refresh();</span>
+        }
+<span class="fc bfc" id="L318" title="All 4 branches covered.">        if (isFile() &amp;&amp; &quot;none&quot;.equals(encoding)) {</span>
+<span class="fc" id="L319">            return root().createRequest()</span>
+<span class="fc" id="L320">                    .setRawUrlPath(url)</span>
+<span class="fc" id="L321">                    .withHeader(&quot;Accept&quot;, &quot;application/vnd.github.raw&quot;)</span>
+<span class="fc" id="L322">                    .fetchStream(Requester::copyInputStream);</span>
+        }
+<span class="fc" id="L324">        return new ByteArrayInputStream(readDecodedContent());</span>
     }
 
     /**
@@ -323,44 +332,12 @@ public class GHContent extends GitHubInteractiveObject implements Refreshable {
      * @throws IOException
      *             Signals that an I/O exception has occurred.
      */
+    @SuppressFBWarnings(value = &quot;USO_UNSAFE_METHOD_SYNCHRONIZATION&quot;,
+            justification = &quot;Existing public/protected synchronized contract; changing the lock could affect subclasses&quot;)
     @Override
     public synchronized void refresh() throws IOException {
-<span class="fc" id="L328">        root().createRequest().setRawUrlPath(url).fetchInto(this);</span>
-<span class="fc" id="L329">    }</span>
-
-    /**
-     * Update gh content update response.
-     *
-     * @param newContent
-     *            the new content
-     * @param commitMessage
-     *            the commit message
-     * @return the gh content update response
-     * @throws IOException
-     *             the io exception
-     */
-    @SuppressFBWarnings(&quot;DM_DEFAULT_ENCODING&quot;)
-    public GHContentUpdateResponse update(String newContent, String commitMessage) throws IOException {
-<span class="fc" id="L344">        return update(newContent.getBytes(), commitMessage, null);</span>
-    }
-
-    /**
-     * Update gh content update response.
-     *
-     * @param newContent
-     *            the new content
-     * @param commitMessage
-     *            the commit message
-     * @param branch
-     *            the branch
-     * @return the gh content update response
-     * @throws IOException
-     *             the io exception
-     */
-    @SuppressFBWarnings(&quot;DM_DEFAULT_ENCODING&quot;)
-    public GHContentUpdateResponse update(String newContent, String commitMessage, String branch) throws IOException {
-<span class="nc" id="L362">        return update(newContent.getBytes(), commitMessage, branch);</span>
-    }
+<span class="fc" id="L339">        root().createRequest().setRawUrlPath(url).fetchInto(this);</span>
+<span class="fc" id="L340">    }</span>
 
     /**
      * Update gh content update response.
@@ -374,7 +351,7 @@ public class GHContent extends GitHubInteractiveObject implements Refreshable {
      *             the io exception
      */
     public GHContentUpdateResponse update(byte[] newContentBytes, String commitMessage) throws IOException {
-<span class="nc" id="L377">        return update(newContentBytes, commitMessage, null);</span>
+<span class="nc" id="L354">        return update(newContentBytes, commitMessage, null);</span>
     }
 
     /**
@@ -392,27 +369,61 @@ public class GHContent extends GitHubInteractiveObject implements Refreshable {
      */
     public GHContentUpdateResponse update(byte[] newContentBytes, String commitMessage, String branch)
             throws IOException {
-<span class="fc" id="L395">        String encodedContent = Base64.getEncoder().encodeToString(newContentBytes);</span>
+<span class="fc" id="L372">        String encodedContent = Base64.getEncoder().encodeToString(newContentBytes);</span>
 
-<span class="fc" id="L397">        Requester requester = root().createRequest()</span>
-<span class="fc" id="L398">                .method(&quot;PUT&quot;)</span>
-<span class="fc" id="L399">                .with(&quot;path&quot;, path)</span>
-<span class="fc" id="L400">                .with(&quot;message&quot;, commitMessage)</span>
-<span class="fc" id="L401">                .with(&quot;sha&quot;, sha)</span>
-<span class="fc" id="L402">                .with(&quot;content&quot;, encodedContent);</span>
+<span class="fc" id="L374">        Requester requester = root().createRequest()</span>
+<span class="fc" id="L375">                .method(&quot;PUT&quot;)</span>
+<span class="fc" id="L376">                .with(&quot;path&quot;, path)</span>
+<span class="fc" id="L377">                .with(&quot;message&quot;, commitMessage)</span>
+<span class="fc" id="L378">                .with(&quot;sha&quot;, sha)</span>
+<span class="fc" id="L379">                .with(&quot;content&quot;, encodedContent);</span>
 
-<span class="pc bpc" id="L404" title="1 of 2 branches missed.">        if (branch != null) {</span>
-<span class="nc" id="L405">            requester.with(&quot;branch&quot;, branch);</span>
+<span class="fc bfc" id="L381" title="All 2 branches covered.">        if (branch != null) {</span>
+<span class="fc" id="L382">            requester.with(&quot;branch&quot;, branch);</span>
         }
 
-<span class="fc" id="L408">        GHContentUpdateResponse response = requester.withUrlPath(getApiRoute(repository, path))</span>
-<span class="fc" id="L409">                .fetch(GHContentUpdateResponse.class);</span>
+<span class="fc" id="L385">        GHContentUpdateResponse response = requester.withUrlPath(getApiRoute(repository, path))</span>
+<span class="fc" id="L386">                .fetch(GHContentUpdateResponse.class);</span>
 
-<span class="fc" id="L411">        response.getContent().wrap(repository);</span>
-<span class="fc" id="L412">        response.getCommit().wrapUp(repository);</span>
+<span class="fc" id="L388">        response.getContent().wrap(repository);</span>
+<span class="fc" id="L389">        response.getCommit().wrapUp(repository);</span>
 
-<span class="fc" id="L414">        this.content = encodedContent;</span>
-<span class="fc" id="L415">        return response;</span>
+<span class="fc" id="L391">        this.content = encodedContent;</span>
+<span class="fc" id="L392">        return response;</span>
+    }
+
+    /**
+     * Update gh content update response.
+     *
+     * @param newContent
+     *            the new content
+     * @param commitMessage
+     *            the commit message
+     * @return the gh content update response
+     * @throws IOException
+     *             the io exception
+     */
+    @SuppressFBWarnings(&quot;DM_DEFAULT_ENCODING&quot;)
+    public GHContentUpdateResponse update(String newContent, String commitMessage) throws IOException {
+<span class="fc" id="L408">        return update(newContent.getBytes(), commitMessage, null);</span>
+    }
+
+    /**
+     * Update gh content update response.
+     *
+     * @param newContent
+     *            the new content
+     * @param commitMessage
+     *            the commit message
+     * @param branch
+     *            the branch
+     * @return the gh content update response
+     * @throws IOException
+     *             the io exception
+     */
+    @SuppressFBWarnings(&quot;DM_DEFAULT_ENCODING&quot;)
+    public GHContentUpdateResponse update(String newContent, String commitMessage, String branch) throws IOException {
+<span class="nc" id="L426">        return update(newContent.getBytes(), commitMessage, branch);</span>
     }
 
     /**
@@ -423,17 +434,17 @@ public class GHContent extends GitHubInteractiveObject implements Refreshable {
      *             the io exception
      */
     private byte[] readDecodedContent() throws IOException {
-<span class="fc" id="L426">        String encodedContent = getEncodedContent();</span>
-<span class="pc bpc" id="L427" title="1 of 2 branches missed.">        if (encoding.equals(&quot;base64&quot;)) {</span>
+<span class="fc" id="L437">        String encodedContent = getEncodedContent();</span>
+<span class="fc bfc" id="L438" title="All 2 branches covered.">        if (encoding.equals(&quot;base64&quot;)) {</span>
             try {
-<span class="fc" id="L429">                Base64.Decoder decoder = Base64.getMimeDecoder();</span>
-<span class="fc" id="L430">                return decoder.decode(encodedContent.getBytes(StandardCharsets.US_ASCII));</span>
-<span class="nc" id="L431">            } catch (IllegalArgumentException e) {</span>
-<span class="nc" id="L432">                throw new AssertionError(e); // US-ASCII is mandatory</span>
+<span class="fc" id="L440">                Base64.Decoder decoder = Base64.getMimeDecoder();</span>
+<span class="fc" id="L441">                return decoder.decode(encodedContent.getBytes(StandardCharsets.US_ASCII));</span>
+<span class="nc" id="L442">            } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L443">                throw new AssertionError(e); // US-ASCII is mandatory</span>
             }
         }
 
-<span class="nc" id="L436">        throw new UnsupportedOperationException(&quot;Unrecognized encoding: &quot; + encoding);</span>
+<span class="fc" id="L447">        throw new UnsupportedOperationException(&quot;Unrecognized encoding: &quot; + encoding);</span>
     }
 
     /**
@@ -445,8 +456,8 @@ public class GHContent extends GitHubInteractiveObject implements Refreshable {
      *             the io exception
      */
     protected synchronized void populate() throws IOException {
-<span class="nc" id="L448">        root().createRequest().withUrlPath(url).fetchInto(this);</span>
-<span class="nc" id="L449">    }</span>
+<span class="nc" id="L459">        root().createRequest().withUrlPath(url).fetchInto(this);</span>
+<span class="nc" id="L460">    }</span>
 
     /**
      * Wrap.
@@ -456,8 +467,8 @@ public class GHContent extends GitHubInteractiveObject implements Refreshable {
      * @return the GH content
      */
     GHContent wrap(GHRepository owner) {
-<span class="fc" id="L459">        this.repository = owner;</span>
-<span class="fc" id="L460">        return this;</span>
+<span class="fc" id="L470">        this.repository = owner;</span>
+<span class="fc" id="L471">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

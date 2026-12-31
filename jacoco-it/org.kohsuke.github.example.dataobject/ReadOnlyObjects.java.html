@@ -203,6 +203,8 @@ public final class ReadOnlyObjects {
          * @param verifiablePasswordAuthentication
          *            true or false
          */
+        @SuppressFBWarnings(value = &quot;CT_CONSTRUCTOR_THROW&quot;,
+                justification = &quot;JSON creator argument validation; class cannot be made final without breaking API&quot;)
         @JsonCreator
         private GHMetaGettersFinalCreator(@Nonnull @JsonProperty(value = &quot;hooks&quot;, required = true) List&lt;String&gt; hooks,
                 @Nonnull @JsonProperty(value = &quot;git&quot;, required = true) List&lt;String&gt; git,
@@ -210,52 +212,46 @@ public final class ReadOnlyObjects {
                 @Nonnull @JsonProperty(&quot;api&quot;) List&lt;String&gt; api,
                 @Nonnull @JsonProperty(&quot;pages&quot;) List&lt;String&gt; pages,
                 @Nonnull @JsonProperty(&quot;importer&quot;) List&lt;String&gt; importer,
-<span class="fc" id="L213">                @JsonProperty(&quot;verifiable_password_authentication&quot;) boolean verifiablePasswordAuthentication) {</span>
+<span class="fc" id="L215">                @JsonProperty(&quot;verifiable_password_authentication&quot;) boolean verifiablePasswordAuthentication) {</span>
 
             // to ensure a value is actually not null we still have to do a null check
-<span class="fc" id="L216">            Objects.requireNonNull(hooks);</span>
+<span class="fc" id="L218">            Objects.requireNonNull(hooks);</span>
 
-<span class="fc" id="L218">            this.verifiablePasswordAuthentication = verifiablePasswordAuthentication;</span>
-<span class="fc" id="L219">            this.hooks = Collections.unmodifiableList(hooks);</span>
-<span class="fc" id="L220">            this.git = Collections.unmodifiableList(git);</span>
-<span class="fc" id="L221">            this.web = Collections.unmodifiableList(web);</span>
-<span class="fc" id="L222">            this.api = Collections.unmodifiableList(api);</span>
-<span class="fc" id="L223">            this.pages = Collections.unmodifiableList(pages);</span>
-<span class="fc" id="L224">            this.importer = Collections.unmodifiableList(importer);</span>
-<span class="fc" id="L225">        }</span>
+<span class="fc" id="L220">            this.verifiablePasswordAuthentication = verifiablePasswordAuthentication;</span>
+<span class="fc" id="L221">            this.hooks = Collections.unmodifiableList(hooks);</span>
+<span class="fc" id="L222">            this.git = Collections.unmodifiableList(git);</span>
+<span class="fc" id="L223">            this.web = Collections.unmodifiableList(web);</span>
+<span class="fc" id="L224">            this.api = Collections.unmodifiableList(api);</span>
+<span class="fc" id="L225">            this.pages = Collections.unmodifiableList(pages);</span>
+<span class="fc" id="L226">            this.importer = Collections.unmodifiableList(importer);</span>
+<span class="fc" id="L227">        }</span>
 
-        @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Unmodifiable but spotbugs doesn't detect&quot;)
         public List&lt;String&gt; getApi() {
-<span class="fc" id="L229">            return api;</span>
+<span class="fc" id="L230">            return api;</span>
         }
 
-        @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Unmodifiable but spotbugs doesn't detect&quot;)
         public List&lt;String&gt; getGit() {
 <span class="fc" id="L234">            return git;</span>
         }
 
-        @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Unmodifiable but spotbugs doesn't detect&quot;)
         public List&lt;String&gt; getHooks() {
-<span class="fc" id="L239">            return hooks;</span>
+<span class="fc" id="L238">            return hooks;</span>
         }
 
-        @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Unmodifiable but spotbugs doesn't detect&quot;)
         public List&lt;String&gt; getImporter() {
-<span class="fc" id="L244">            return importer;</span>
+<span class="fc" id="L242">            return importer;</span>
         }
 
-        @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Unmodifiable but spotbugs doesn't detect&quot;)
         public List&lt;String&gt; getPages() {
-<span class="fc" id="L249">            return pages;</span>
+<span class="fc" id="L246">            return pages;</span>
         }
 
-        @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Unmodifiable but spotbugs doesn't detect&quot;)
         public List&lt;String&gt; getWeb() {
-<span class="fc" id="L254">            return web;</span>
+<span class="fc" id="L250">            return web;</span>
         }
 
         public boolean isVerifiablePasswordAuthentication() {
-<span class="fc" id="L258">            return verifiablePasswordAuthentication;</span>
+<span class="fc" id="L254">            return verifiablePasswordAuthentication;</span>
         }
     }
 
@@ -290,7 +286,7 @@ public final class ReadOnlyObjects {
         /**
          * If this were an optional member, we could fill it with an empty list by default.
          */
-<span class="fc" id="L293">        private List&lt;String&gt; importer = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L289">        private List&lt;String&gt; importer = new ArrayList&lt;&gt;();</span>
         private List&lt;String&gt; pages;
         @JsonProperty(&quot;verifiable_password_authentication&quot;)
         private boolean verifiablePasswordAuthentication;
@@ -298,35 +294,35 @@ public final class ReadOnlyObjects {
         /**
          * Create default GHMetaGettersUnmodifiable instance
          */
-<span class="fc" id="L301">        public GHMetaGettersUnmodifiable() {</span>
-<span class="fc" id="L302">        }</span>
+<span class="fc" id="L297">        public GHMetaGettersUnmodifiable() {</span>
+<span class="fc" id="L298">        }</span>
 
         public List&lt;String&gt; getApi() {
-<span class="fc" id="L305">            return Collections.unmodifiableList(api);</span>
+<span class="fc" id="L301">            return Collections.unmodifiableList(api);</span>
         }
 
         public List&lt;String&gt; getGit() {
-<span class="fc" id="L309">            return Collections.unmodifiableList(git);</span>
+<span class="fc" id="L305">            return Collections.unmodifiableList(git);</span>
         }
 
         public List&lt;String&gt; getHooks() {
-<span class="fc" id="L313">            return Collections.unmodifiableList(hooks);</span>
+<span class="fc" id="L309">            return Collections.unmodifiableList(hooks);</span>
         }
 
         public List&lt;String&gt; getImporter() {
-<span class="fc" id="L317">            return Collections.unmodifiableList(importer);</span>
+<span class="fc" id="L313">            return Collections.unmodifiableList(importer);</span>
         }
 
         public List&lt;String&gt; getPages() {
-<span class="fc" id="L321">            return Collections.unmodifiableList(pages);</span>
+<span class="fc" id="L317">            return Collections.unmodifiableList(pages);</span>
         }
 
         public List&lt;String&gt; getWeb() {
-<span class="fc" id="L325">            return Collections.unmodifiableList(web);</span>
+<span class="fc" id="L321">            return Collections.unmodifiableList(web);</span>
         }
 
         public boolean isVerifiablePasswordAuthentication() {
-<span class="fc" id="L329">            return verifiablePasswordAuthentication;</span>
+<span class="fc" id="L325">            return verifiablePasswordAuthentication;</span>
         }
     }
 
@@ -368,24 +364,24 @@ public final class ReadOnlyObjects {
         /**
          * Create default GHMetaPackage instance
          */
-<span class="fc" id="L371">        public GHMetaPackage() {</span>
-<span class="fc" id="L372">        }</span>
+<span class="fc" id="L367">        public GHMetaPackage() {</span>
+<span class="fc" id="L368">        }</span>
 
         @JsonProperty
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Noted above&quot;)
         public List&lt;String&gt; getApi() {
-<span class="fc" id="L377">            return api;</span>
+<span class="fc" id="L373">            return api;</span>
         }
 
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Noted above&quot;)
         public List&lt;String&gt; getGit() {
-<span class="fc" id="L382">            return git;</span>
+<span class="fc" id="L378">            return git;</span>
         }
 
         @JsonProperty
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Noted above&quot;)
         public List&lt;String&gt; getHooks() {
-<span class="fc" id="L388">            return hooks;</span>
+<span class="fc" id="L384">            return hooks;</span>
         }
 
         /**
@@ -395,23 +391,23 @@ public final class ReadOnlyObjects {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Noted above&quot;)
         public List&lt;String&gt; getImporter() {
-<span class="fc" id="L398">            return importer;</span>
+<span class="fc" id="L394">            return importer;</span>
         }
 
         @JsonProperty
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Noted above&quot;)
         public List&lt;String&gt; getPages() {
-<span class="fc" id="L404">            return pages;</span>
+<span class="fc" id="L400">            return pages;</span>
         }
 
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Noted above&quot;)
         public List&lt;String&gt; getWeb() {
-<span class="fc" id="L409">            return web;</span>
+<span class="fc" id="L405">            return web;</span>
         }
 
         @JsonProperty(&quot;verifiable_password_authentication&quot;)
         public boolean isVerifiablePasswordAuthentication() {
-<span class="fc" id="L414">            return verifiablePasswordAuthentication;</span>
+<span class="fc" id="L410">            return verifiablePasswordAuthentication;</span>
         }
 
         /**
@@ -422,16 +418,16 @@ public final class ReadOnlyObjects {
          *            list of hooks
          */
         private void setHooks(List&lt;String&gt; hooks) {
-<span class="fc" id="L425">            this.hooks = hooks;</span>
-<span class="fc" id="L426">        }</span>
+<span class="fc" id="L421">            this.hooks = hooks;</span>
+<span class="fc" id="L422">        }</span>
 
         private void setVerifiablePasswordAuthentication(boolean verifiablePasswordAuthentication) {
-<span class="fc" id="L429">            this.verifiablePasswordAuthentication = verifiablePasswordAuthentication;</span>
-<span class="fc" id="L430">        }</span>
+<span class="fc" id="L425">            this.verifiablePasswordAuthentication = verifiablePasswordAuthentication;</span>
+<span class="fc" id="L426">        }</span>
 
         void setApi(List&lt;String&gt; api) {
-<span class="fc" id="L433">            this.api = api;</span>
-<span class="fc" id="L434">        }</span>
+<span class="fc" id="L429">            this.api = api;</span>
+<span class="fc" id="L430">        }</span>
 
         /**
          * Since we mostly use Jackson for deserialization, {@link JsonSetter} is also okay, but {@link JsonProperty} is
@@ -442,8 +438,8 @@ public final class ReadOnlyObjects {
          */
         @JsonSetter
         void setGit(List&lt;String&gt; git) {
-<span class="fc" id="L445">            this.git = git;</span>
-<span class="fc" id="L446">        }</span>
+<span class="fc" id="L441">            this.git = git;</span>
+<span class="fc" id="L442">        }</span>
 
         /**
          * Missing {@link JsonProperty} or having it on the field will cause Jackson to ignore getters and setters.
@@ -452,12 +448,12 @@ public final class ReadOnlyObjects {
          *            list of importer addresses
          */
         void setImporter(List&lt;String&gt; importer) {
-<span class="nc" id="L455">            this.importer = importer;</span>
-<span class="nc" id="L456">        }</span>
+<span class="nc" id="L451">            this.importer = importer;</span>
+<span class="nc" id="L452">        }</span>
 
         void setPages(List&lt;String&gt; pages) {
-<span class="fc" id="L459">            this.pages = pages;</span>
-<span class="fc" id="L460">        }</span>
+<span class="fc" id="L455">            this.pages = pages;</span>
+<span class="fc" id="L456">        }</span>
 
         /**
          * The {@link JsonProperty} can got on the getter or setter and still work.
@@ -466,8 +462,8 @@ public final class ReadOnlyObjects {
          *            list of web addresses
          */
         void setWeb(List&lt;String&gt; web) {
-<span class="nc" id="L469">            this.web = web;</span>
-<span class="nc" id="L470">        }</span>
+<span class="nc" id="L465">            this.web = web;</span>
+<span class="nc" id="L466">        }</span>
 
     }
 
@@ -504,41 +500,41 @@ public final class ReadOnlyObjects {
         /**
          * Create default GHMetaPublic instance
          */
-<span class="fc" id="L507">        public GHMetaPublic() {</span>
-<span class="fc" id="L508">        }</span>
+<span class="fc" id="L503">        public GHMetaPublic() {</span>
+<span class="fc" id="L504">        }</span>
 
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Noted above&quot;)
         public List&lt;String&gt; getApi() {
-<span class="fc" id="L512">            return api;</span>
+<span class="fc" id="L508">            return api;</span>
         }
 
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Noted above&quot;)
         public List&lt;String&gt; getGit() {
-<span class="fc" id="L517">            return git;</span>
+<span class="fc" id="L513">            return git;</span>
         }
 
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Noted above&quot;)
         public List&lt;String&gt; getHooks() {
-<span class="fc" id="L522">            return hooks;</span>
+<span class="fc" id="L518">            return hooks;</span>
         }
 
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Noted above&quot;)
         public List&lt;String&gt; getImporter() {
-<span class="fc" id="L527">            return importer;</span>
+<span class="fc" id="L523">            return importer;</span>
         }
 
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Noted above&quot;)
         public List&lt;String&gt; getPages() {
-<span class="fc" id="L532">            return pages;</span>
+<span class="fc" id="L528">            return pages;</span>
         }
 
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Noted above&quot;)
         public List&lt;String&gt; getWeb() {
-<span class="fc" id="L537">            return web;</span>
+<span class="fc" id="L533">            return web;</span>
         }
 
         public boolean isVerifiablePasswordAuthentication() {
-<span class="fc" id="L541">            return verifiablePasswordAuthentication;</span>
+<span class="fc" id="L537">            return verifiablePasswordAuthentication;</span>
         }
 
         /**
@@ -549,8 +545,8 @@ public final class ReadOnlyObjects {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP2&quot; }, justification = &quot;Spotbugs also doesn't like this&quot;)
         public void setApi(List&lt;String&gt; api) {
-<span class="nc" id="L552">            this.api = api;</span>
-<span class="nc" id="L553">        }</span>
+<span class="nc" id="L548">            this.api = api;</span>
+<span class="nc" id="L549">        }</span>
 
         /**
          * Sets git.
@@ -560,8 +556,8 @@ public final class ReadOnlyObjects {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP2&quot; }, justification = &quot;Spotbugs also doesn't like this&quot;)
         public void setGit(List&lt;String&gt; git) {
-<span class="nc" id="L563">            this.git = git;</span>
-<span class="nc" id="L564">        }</span>
+<span class="nc" id="L559">            this.git = git;</span>
+<span class="nc" id="L560">        }</span>
 
         /**
          * Sets hooks.
@@ -571,8 +567,8 @@ public final class ReadOnlyObjects {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP2&quot; }, justification = &quot;Spotbugs also doesn't like this&quot;)
         public void setHooks(List&lt;String&gt; hooks) {
-<span class="nc" id="L574">            this.hooks = hooks;</span>
-<span class="nc" id="L575">        }</span>
+<span class="nc" id="L570">            this.hooks = hooks;</span>
+<span class="nc" id="L571">        }</span>
 
         /**
          * Sets importer.
@@ -582,8 +578,8 @@ public final class ReadOnlyObjects {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP2&quot; }, justification = &quot;Spotbugs also doesn't like this&quot;)
         public void setImporter(List&lt;String&gt; importer) {
-<span class="nc" id="L585">            this.importer = importer;</span>
-<span class="nc" id="L586">        }</span>
+<span class="nc" id="L581">            this.importer = importer;</span>
+<span class="nc" id="L582">        }</span>
 
         /**
          * Sets pages.
@@ -593,8 +589,8 @@ public final class ReadOnlyObjects {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP2&quot; }, justification = &quot;Spotbugs also doesn't like this&quot;)
         public void setPages(List&lt;String&gt; pages) {
-<span class="nc" id="L596">            this.pages = pages;</span>
-<span class="nc" id="L597">        }</span>
+<span class="nc" id="L592">            this.pages = pages;</span>
+<span class="nc" id="L593">        }</span>
 
         /**
          * Sets verifiable password authentication.
@@ -603,8 +599,8 @@ public final class ReadOnlyObjects {
          *            the verifiable password authentication
          */
         public void setVerifiablePasswordAuthentication(boolean verifiablePasswordAuthentication) {
-<span class="nc" id="L606">            this.verifiablePasswordAuthentication = verifiablePasswordAuthentication;</span>
-<span class="nc" id="L607">        }</span>
+<span class="nc" id="L602">            this.verifiablePasswordAuthentication = verifiablePasswordAuthentication;</span>
+<span class="nc" id="L603">        }</span>
 
         /**
          * Sets web.
@@ -614,15 +610,15 @@ public final class ReadOnlyObjects {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP2&quot; }, justification = &quot;Spotbugs also doesn't like this&quot;)
         public void setWeb(List&lt;String&gt; web) {
-<span class="nc" id="L617">            this.web = web;</span>
-<span class="nc" id="L618">        }</span>
+<span class="nc" id="L613">            this.web = web;</span>
+<span class="nc" id="L614">        }</span>
 
     }
 
     /**
      * Placeholder constructor.
      */
-<span class="nc" id="L625">    public ReadOnlyObjects() {</span>
-<span class="nc" id="L626">    }</span>
+<span class="nc" id="L621">    public ReadOnlyObjects() {</span>
+<span class="nc" id="L622">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

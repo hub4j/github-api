@@ -8,13 +8,17 @@
  * @param &lt;T&gt;
  *            the generic type
  */
-<span class="fc" id="L11">abstract class SearchResult&lt;T&gt; {</span>
+<span class="fc" id="L11">abstract class SearchResult&lt;T&gt; implements GitHubPage&lt;T&gt; {</span>
 
     /** The incomplete results. */
     boolean incompleteResults;
 
     /** The total count. */
     int totalCount;
+
+    public T[] getItems() {
+<span class="fc" id="L20">        return getItems(null);</span>
+    }
 
     /**
      * Wraps up the retrieved object and return them. Only called once.

@@ -16,8 +16,7 @@ import java.util.List;
  * @see GHRepository#getTree(String) GHRepository#getTree(String)
  * @see GHTreeEntry#asTree() GHTreeEntry#asTree()
  */
-@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; },
-        justification = &quot;JSON API&quot;)
+@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; }, justification = &quot;JSON API&quot;)
 public class GHTree {
 
     private String sha, url;
@@ -30,8 +29,8 @@ public class GHTree {
     /**
      * Create default GHTree instance
      */
-<span class="fc" id="L33">    public GHTree() {</span>
-<span class="fc" id="L34">    }</span>
+<span class="fc" id="L32">    public GHTree() {</span>
+<span class="fc" id="L33">    }</span>
 
     /**
      * Finds a tree entry by its name.
@@ -43,11 +42,11 @@ public class GHTree {
      * @return the entry
      */
     public GHTreeEntry getEntry(String path) {
-<span class="pc bpc" id="L46" title="1 of 2 branches missed.">        for (GHTreeEntry e : tree) {</span>
-<span class="fc bfc" id="L47" title="All 2 branches covered.">            if (e.getPath().equals(path))</span>
-<span class="fc" id="L48">                return e;</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">        for (GHTreeEntry e : tree) {</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">            if (e.getPath().equals(path))</span>
+<span class="fc" id="L47">                return e;</span>
         }
-<span class="nc" id="L50">        return null;</span>
+<span class="nc" id="L49">        return null;</span>
     }
 
     /**
@@ -56,7 +55,7 @@ public class GHTree {
      * @return the sha
      */
     public String getSha() {
-<span class="fc" id="L59">        return sha;</span>
+<span class="fc" id="L58">        return sha;</span>
     }
 
     /**
@@ -65,7 +64,7 @@ public class GHTree {
      * @return the tree
      */
     public List&lt;GHTreeEntry&gt; getTree() {
-<span class="fc" id="L68">        return Collections.unmodifiableList(Arrays.asList(tree));</span>
+<span class="fc" id="L67">        return Collections.unmodifiableList(Arrays.asList(tree));</span>
     }
 
     /**
@@ -75,7 +74,7 @@ public class GHTree {
      * @return the url
      */
     public URL getUrl() {
-<span class="fc" id="L78">        return GitHubClient.parseURL(url);</span>
+<span class="fc" id="L77">        return GitHubClient.parseURL(url);</span>
     }
 
     /**
@@ -84,7 +83,7 @@ public class GHTree {
      * @return true if the number of items in the tree array exceeded the GitHub maximum limit otherwise false.
      */
     public boolean isTruncated() {
-<span class="nc" id="L87">        return truncated;</span>
+<span class="nc" id="L86">        return truncated;</span>
     }
 
     /**
@@ -95,11 +94,11 @@ public class GHTree {
      * @return the GH tree
      */
     GHTree wrap(GHRepository repo) {
-<span class="fc" id="L98">        this.repo = repo;</span>
-<span class="fc bfc" id="L99" title="All 2 branches covered.">        for (GHTreeEntry e : tree) {</span>
-<span class="fc" id="L100">            e.tree = this;</span>
+<span class="fc" id="L97">        this.repo = repo;</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (GHTreeEntry e : tree) {</span>
+<span class="fc" id="L99">            e.tree = this;</span>
         }
-<span class="fc" id="L102">        return this;</span>
+<span class="fc" id="L101">        return this;</span>
     }
 
 }

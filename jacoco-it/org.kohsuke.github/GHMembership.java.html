@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GHMembership.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">GitHub API for Java</a> &gt; <a href="index.source.html" class="el_package">org.kohsuke.github</a> &gt; <span class="el_source">GHMembership.java</span></div><h1>GHMembership.java</h1><pre class="source lang-java linenums">package org.kohsuke.github;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.kohsuke.github.internal.EnumUtils;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.Locale;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -13,33 +13,32 @@ import java.util.Locale;
  * @author Kohsuke Kawaguchi
  * @see GHMyself#listOrgMemberships() GHMyself#listOrgMemberships()
  */
-@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; },
-        justification = &quot;JSON API&quot;)
+@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_FIELD&quot; }, justification = &quot;JSON API&quot;)
 public class GHMembership extends GitHubInteractiveObject {
 
     /**
      * Role of a user in an organization.
      */
-<span class="fc" id="L23">    public enum Role {</span>
+<span class="fc" id="L22">    public enum Role {</span>
         /**
          * Organization owner.
          */
-<span class="fc" id="L27">        ADMIN,</span>
+<span class="fc" id="L26">        ADMIN,</span>
         /**
          * Non-owner organization member.
          */
-<span class="fc" id="L31">        MEMBER;</span>
+<span class="fc" id="L30">        MEMBER;</span>
     }
 
     /**
      * Whether a role is currently active or waiting for acceptance (pending).
      */
-<span class="fc" id="L37">    public enum State {</span>
+<span class="fc" id="L36">    public enum State {</span>
 
         /** The active. */
-<span class="fc" id="L40">        ACTIVE,</span>
+<span class="fc" id="L39">        ACTIVE,</span>
         /** The pending. */
-<span class="fc" id="L42">        PENDING;</span>
+<span class="fc" id="L41">        PENDING;</span>
     }
 
     /** The organization. */
@@ -60,8 +59,8 @@ public class GHMembership extends GitHubInteractiveObject {
     /**
      * Create default GHMembership instance
      */
-<span class="fc" id="L63">    public GHMembership() {</span>
-<span class="fc" id="L64">    }</span>
+<span class="fc" id="L62">    public GHMembership() {</span>
+<span class="fc" id="L63">    }</span>
 
     /**
      * Accepts a pending invitation to an organization.
@@ -71,8 +70,8 @@ public class GHMembership extends GitHubInteractiveObject {
      * @see GHMyself#getMembership(GHOrganization) GHMyself#getMembership(GHOrganization)
      */
     public void activate() throws IOException {
-<span class="nc" id="L74">        root().createRequest().method(&quot;PATCH&quot;).with(&quot;state&quot;, State.ACTIVE).withUrlPath(url).fetchInto(this);</span>
-<span class="nc" id="L75">    }</span>
+<span class="nc" id="L73">        root().createRequest().method(&quot;PATCH&quot;).with(&quot;state&quot;, State.ACTIVE).withUrlPath(url).fetchInto(this);</span>
+<span class="nc" id="L74">    }</span>
 
     /**
      * Gets organization.
@@ -81,7 +80,7 @@ public class GHMembership extends GitHubInteractiveObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHOrganization getOrganization() {
-<span class="fc" id="L84">        return organization;</span>
+<span class="fc" id="L83">        return organization;</span>
     }
 
     /**
@@ -90,7 +89,7 @@ public class GHMembership extends GitHubInteractiveObject {
      * @return the role
      */
     public Role getRole() {
-<span class="fc" id="L93">        return Enum.valueOf(Role.class, role.toUpperCase(Locale.ENGLISH));</span>
+<span class="fc" id="L92">        return EnumUtils.parseEnum(Role.class, role);</span>
     }
 
     /**
@@ -99,7 +98,7 @@ public class GHMembership extends GitHubInteractiveObject {
      * @return the state
      */
     public State getState() {
-<span class="fc" id="L102">        return Enum.valueOf(State.class, state.toUpperCase(Locale.ENGLISH));</span>
+<span class="fc" id="L101">        return EnumUtils.parseEnum(State.class, state);</span>
     }
 
     /**
@@ -108,7 +107,7 @@ public class GHMembership extends GitHubInteractiveObject {
      * @return the url
      */
     public URL getUrl() {
-<span class="nc" id="L111">        return GitHubClient.parseURL(url);</span>
+<span class="nc" id="L110">        return GitHubClient.parseURL(url);</span>
     }
 
     /**
@@ -118,7 +117,7 @@ public class GHMembership extends GitHubInteractiveObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHUser getUser() {
-<span class="fc" id="L121">        return user;</span>
+<span class="fc" id="L120">        return user;</span>
     }
 
     /**
@@ -129,9 +128,9 @@ public class GHMembership extends GitHubInteractiveObject {
      * @return the GH membership
      */
     GHMembership wrap(GitHub root) {
-<span class="pc bpc" id="L132" title="1 of 2 branches missed.">        if (user != null)</span>
-<span class="fc" id="L133">            user = root.getUser(user);</span>
-<span class="fc" id="L134">        return this;</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">        if (user != null)</span>
+<span class="fc" id="L132">            user = root.getUser(user);</span>
+<span class="fc" id="L133">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

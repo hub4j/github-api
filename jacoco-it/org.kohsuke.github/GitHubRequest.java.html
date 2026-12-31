@@ -5,6 +5,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.kohsuke.github.connector.GitHubConnectorRequest;
+import org.kohsuke.github.internal.EnumUtils;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -57,10 +58,10 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @param value
          *            the value
          */
-<span class="fc" id="L60">        protected Entry(String key, Object value) {</span>
-<span class="fc" id="L61">            this.key = key;</span>
-<span class="fc" id="L62">            this.value = value;</span>
-<span class="fc" id="L63">        }</span>
+<span class="fc" id="L61">        protected Entry(String key, Object value) {</span>
+<span class="fc" id="L62">            this.key = key;</span>
+<span class="fc" id="L63">            this.value = value;</span>
+<span class="fc" id="L64">        }</span>
     }
 
     /**
@@ -114,27 +115,27 @@ public class GitHubRequest implements GitHubConnectorRequest {
                 @Nonnull String method,
                 @Nonnull RateLimitTarget rateLimitTarget,
                 @CheckForNull byte[] body,
-<span class="fc" id="L117">                boolean forceBody) {</span>
-<span class="fc" id="L118">            this.args = new ArrayList&lt;&gt;(args);</span>
-<span class="fc" id="L119">            TreeMap&lt;String, List&lt;String&gt;&gt; caseInsensitiveMap = new TreeMap&lt;&gt;(nullableCaseInsensitiveComparator);</span>
-<span class="fc bfc" id="L120" title="All 2 branches covered.">            for (Map.Entry&lt;String, List&lt;String&gt;&gt; entry : headers.entrySet()) {</span>
-<span class="fc" id="L121">                caseInsensitiveMap.put(entry.getKey(), new ArrayList&lt;&gt;(entry.getValue()));</span>
-<span class="fc" id="L122">            }</span>
-<span class="fc" id="L123">            this.headers = caseInsensitiveMap;</span>
-<span class="fc" id="L124">            this.injectedMappingValues = new LinkedHashMap&lt;&gt;(injectedMappingValues);</span>
-<span class="fc" id="L125">            this.apiUrl = apiUrl;</span>
-<span class="fc" id="L126">            this.urlPath = urlPath;</span>
-<span class="fc" id="L127">            this.method = method;</span>
-<span class="fc" id="L128">            this.rateLimitTarget = rateLimitTarget;</span>
-<span class="fc" id="L129">            this.body = body;</span>
-<span class="fc" id="L130">            this.forceBody = forceBody;</span>
-<span class="fc" id="L131">        }</span>
+<span class="fc" id="L118">                boolean forceBody) {</span>
+<span class="fc" id="L119">            this.args = new ArrayList&lt;&gt;(args);</span>
+<span class="fc" id="L120">            TreeMap&lt;String, List&lt;String&gt;&gt; caseInsensitiveMap = new TreeMap&lt;&gt;(nullableCaseInsensitiveComparator);</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            for (Map.Entry&lt;String, List&lt;String&gt;&gt; entry : headers.entrySet()) {</span>
+<span class="fc" id="L122">                caseInsensitiveMap.put(entry.getKey(), new ArrayList&lt;&gt;(entry.getValue()));</span>
+<span class="fc" id="L123">            }</span>
+<span class="fc" id="L124">            this.headers = caseInsensitiveMap;</span>
+<span class="fc" id="L125">            this.injectedMappingValues = new LinkedHashMap&lt;&gt;(injectedMappingValues);</span>
+<span class="fc" id="L126">            this.apiUrl = apiUrl;</span>
+<span class="fc" id="L127">            this.urlPath = urlPath;</span>
+<span class="fc" id="L128">            this.method = method;</span>
+<span class="fc" id="L129">            this.rateLimitTarget = rateLimitTarget;</span>
+<span class="fc" id="L130">            this.body = body;</span>
+<span class="fc" id="L131">            this.forceBody = forceBody;</span>
+<span class="fc" id="L132">        }</span>
 
         /**
          * Create a new {@link GitHubRequest.Builder}
          */
         protected Builder() {
-<span class="fc" id="L137">            this(new ArrayList&lt;&gt;(),</span>
+<span class="fc" id="L138">            this(new ArrayList&lt;&gt;(),</span>
                     new TreeMap&lt;&gt;(nullableCaseInsensitiveComparator),
                     new LinkedHashMap&lt;&gt;(),
                     GitHubClient.GITHUB_URL,
@@ -143,7 +144,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
                     RateLimitTarget.CORE,
                     null,
                     false);
-<span class="fc" id="L146">        }</span>
+<span class="fc" id="L147">        }</span>
 
         /**
          * Builds a {@link GitHubRequest} from this builder.
@@ -153,7 +154,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
          *             wrapping a {@link MalformedURLException} if the GitHub API URL cannot be constructed
          */
         public GitHubRequest build() {
-<span class="fc" id="L156">            return new GitHubRequest(args,</span>
+<span class="fc" id="L157">            return new GitHubRequest(args,</span>
                     headers,
                     injectedMappingValues,
                     apiUrl,
@@ -172,8 +173,8 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B contentType(String contentType) {
-<span class="fc" id="L175">            this.setHeader(&quot;Content-type&quot;, contentType);</span>
-<span class="fc" id="L176">            return (B) this;</span>
+<span class="fc" id="L176">            this.setHeader(&quot;Content-type&quot;, contentType);</span>
+<span class="fc" id="L177">            return (B) this;</span>
         }
 
         /**
@@ -184,8 +185,8 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B inBody() {
-<span class="fc" id="L187">            forceBody = true;</span>
-<span class="fc" id="L188">            return (B) this;</span>
+<span class="fc" id="L188">            forceBody = true;</span>
+<span class="fc" id="L189">            return (B) this;</span>
         }
 
         /**
@@ -196,7 +197,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B injectMappingValue(@NonNull Object value) {
-<span class="fc" id="L199">            return injectMappingValue(value.getClass().getName(), value);</span>
+<span class="fc" id="L200">            return injectMappingValue(value.getClass().getName(), value);</span>
         }
 
         /**
@@ -209,8 +210,8 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B injectMappingValue(@NonNull String name, Object value) {
-<span class="fc" id="L212">            this.injectedMappingValues.put(name, value);</span>
-<span class="fc" id="L213">            return (B) this;</span>
+<span class="fc" id="L213">            this.injectedMappingValues.put(name, value);</span>
+<span class="fc" id="L214">            return (B) this;</span>
         }
 
         /**
@@ -221,8 +222,8 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B method(@Nonnull String method) {
-<span class="fc" id="L224">            this.method = method;</span>
-<span class="fc" id="L225">            return (B) this;</span>
+<span class="fc" id="L225">            this.method = method;</span>
+<span class="fc" id="L226">            return (B) this;</span>
         }
 
         /**
@@ -233,8 +234,8 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B rateLimit(@Nonnull RateLimitTarget rateLimitTarget) {
-<span class="fc" id="L236">            this.rateLimitTarget = rateLimitTarget;</span>
-<span class="fc" id="L237">            return (B) this;</span>
+<span class="fc" id="L237">            this.rateLimitTarget = rateLimitTarget;</span>
+<span class="fc" id="L238">            return (B) this;</span>
         }
 
         /**
@@ -245,14 +246,14 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B remove(String key) {
-<span class="fc bfc" id="L248" title="All 2 branches covered.">            for (int index = 0; index &lt; args.size();) {</span>
-<span class="fc bfc" id="L249" title="All 2 branches covered.">                if (args.get(index).key.equals(key)) {</span>
-<span class="fc" id="L250">                    args.remove(index);</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">            for (int index = 0; index &lt; args.size();) {</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">                if (args.get(index).key.equals(key)) {</span>
+<span class="fc" id="L251">                    args.remove(index);</span>
                 } else {
-<span class="fc" id="L252">                    index++;</span>
+<span class="fc" id="L253">                    index++;</span>
                 }
             }
-<span class="fc" id="L255">            return (B) this;</span>
+<span class="fc" id="L256">            return (B) this;</span>
         }
 
         /**
@@ -263,8 +264,8 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B removeHeader(String name) {
-<span class="fc" id="L266">            headers.remove(name);</span>
-<span class="fc" id="L267">            return (B) this;</span>
+<span class="fc" id="L267">            headers.remove(name);</span>
+<span class="fc" id="L268">            return (B) this;</span>
         }
 
         /**
@@ -277,8 +278,8 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B set(String key, Object value) {
-<span class="fc" id="L280">            remove(key);</span>
-<span class="fc" id="L281">            return with(key, value);</span>
+<span class="fc" id="L281">            remove(key);</span>
+<span class="fc" id="L282">            return with(key, value);</span>
 
         }
 
@@ -294,10 +295,10 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B setHeader(String name, String value) {
-<span class="fc" id="L297">            List&lt;String&gt; field = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L298">            field.add(value);</span>
-<span class="fc" id="L299">            headers.put(name, field);</span>
-<span class="fc" id="L300">            return (B) this;</span>
+<span class="fc" id="L298">            List&lt;String&gt; field = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L299">            field.add(value);</span>
+<span class="fc" id="L300">            headers.put(name, field);</span>
+<span class="fc" id="L301">            return (B) this;</span>
         }
 
         /**
@@ -310,9 +311,9 @@ public class GitHubRequest implements GitHubConnectorRequest {
          *             Signals that an I/O exception has occurred.
          */
         public B with(@WillClose InputStream body) throws IOException {
-<span class="fc" id="L313">            this.body = IOUtils.toByteArray(body);</span>
-<span class="fc" id="L314">            IOUtils.closeQuietly(body);</span>
-<span class="fc" id="L315">            return (B) this;</span>
+<span class="fc" id="L314">            this.body = IOUtils.toByteArray(body);</span>
+<span class="fc" id="L315">            IOUtils.closeQuietly(body);</span>
+<span class="fc" id="L316">            return (B) this;</span>
         }
 
         /**
@@ -323,81 +324,12 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B with(Map&lt;String, Object&gt; map) {
-<span class="fc bfc" id="L326" title="All 2 branches covered.">            for (Map.Entry&lt;String, Object&gt; entry : map.entrySet()) {</span>
-<span class="fc" id="L327">                with(entry.getKey(), entry.getValue());</span>
-<span class="fc" id="L328">            }</span>
-
-<span class="fc" id="L330">            return (B) this;</span>
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, Collection&lt;?&gt; value) {
-<span class="fc" id="L343">            return with(key, (Object) value);</span>
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param e
-         *            the e
-         * @return the request builder
-         */
-        public B with(String key, Enum&lt;?&gt; e) {
-<span class="fc bfc" id="L356" title="All 2 branches covered.">            if (e == null)</span>
-<span class="fc" id="L357">                return with(key, (Object) null);</span>
-<span class="fc" id="L358">            return with(key, transformEnum(e));</span>
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, Map&lt;?, ?&gt; value) {
-<span class="fc" id="L371">            return with(key, (Object) value);</span>
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, Object value) {
-<span class="fc bfc" id="L384" title="All 2 branches covered.">            if (value != null) {</span>
-<span class="fc" id="L385">                args.add(new Entry(key, value));</span>
+<span class="fc bfc" id="L327" title="All 2 branches covered.">            if (map != null) {</span>
+<span class="fc bfc" id="L328" title="All 2 branches covered.">                for (Map.Entry&lt;String, Object&gt; entry : map.entrySet()) {</span>
+<span class="fc" id="L329">                    with(entry.getKey(), entry.getValue());</span>
+<span class="fc" id="L330">                }</span>
             }
-<span class="fc" id="L387">            return (B) this;</span>
-        }
-
-        /**
-         * With requester.
-         *
-         * @param key
-         *            the key
-         * @param value
-         *            the value
-         * @return the request builder
-         */
-        public B with(String key, String value) {
-<span class="fc" id="L400">            return with(key, (Object) value);</span>
+<span class="fc" id="L332">            return (B) this;</span>
         }
 
         /**
@@ -410,7 +342,35 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B with(String key, boolean value) {
-<span class="fc" id="L413">            return with(key, (Object) value);</span>
+<span class="fc" id="L345">            return with(key, (Object) value);</span>
+        }
+
+        /**
+         * With requester.
+         *
+         * @param key
+         *            the key
+         * @param value
+         *            the value
+         * @return the request builder
+         */
+        public B with(String key, Collection&lt;?&gt; value) {
+<span class="fc" id="L358">            return with(key, (Object) value);</span>
+        }
+
+        /**
+         * With requester.
+         *
+         * @param key
+         *            the key
+         * @param e
+         *            the e
+         * @return the request builder
+         */
+        public B with(String key, Enum&lt;?&gt; e) {
+<span class="fc bfc" id="L371" title="All 2 branches covered.">            if (e == null)</span>
+<span class="fc" id="L372">                return with(key, (Object) null);</span>
+<span class="fc" id="L373">            return with(key, transformEnum(e));</span>
         }
 
         /**
@@ -423,7 +383,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B with(String key, int value) {
-<span class="fc" id="L426">            return with(key, (Object) value);</span>
+<span class="fc" id="L386">            return with(key, (Object) value);</span>
         }
 
         /**
@@ -436,7 +396,49 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B with(String key, long value) {
-<span class="fc" id="L439">            return with(key, (Object) value);</span>
+<span class="fc" id="L399">            return with(key, (Object) value);</span>
+        }
+
+        /**
+         * With requester.
+         *
+         * @param key
+         *            the key
+         * @param value
+         *            the value
+         * @return the request builder
+         */
+        public B with(String key, Map&lt;?, ?&gt; value) {
+<span class="fc" id="L412">            return with(key, (Object) value);</span>
+        }
+
+        /**
+         * With requester.
+         *
+         * @param key
+         *            the key
+         * @param value
+         *            the value
+         * @return the request builder
+         */
+        public B with(String key, Object value) {
+<span class="fc bfc" id="L425" title="All 2 branches covered.">            if (value != null) {</span>
+<span class="fc" id="L426">                args.add(new Entry(key, value));</span>
+            }
+<span class="fc" id="L428">            return (B) this;</span>
+        }
+
+        /**
+         * With requester.
+         *
+         * @param key
+         *            the key
+         * @param value
+         *            the value
+         * @return the request builder
+         */
+        public B with(String key, String value) {
+<span class="fc" id="L441">            return with(key, (Object) value);</span>
         }
 
         /**
@@ -447,7 +449,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the b
          */
         public B withAccept(String name) {
-<span class="fc" id="L450">            return withHeader(&quot;Accept&quot;, name);</span>
+<span class="fc" id="L452">            return withHeader(&quot;Accept&quot;, name);</span>
         }
 
         /**
@@ -458,8 +460,8 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B withApiUrl(String url) {
-<span class="fc" id="L461">            this.apiUrl = url;</span>
-<span class="fc" id="L462">            return (B) this;</span>
+<span class="fc" id="L463">            this.apiUrl = url;</span>
+<span class="fc" id="L464">            return (B) this;</span>
         }
 
         /**
@@ -472,13 +474,13 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B withHeader(String name, String value) {
-<span class="fc" id="L475">            List&lt;String&gt; field = headers.get(name);</span>
-<span class="pc bpc" id="L476" title="1 of 2 branches missed.">            if (field == null) {</span>
-<span class="fc" id="L477">                setHeader(name, value);</span>
+<span class="fc" id="L477">            List&lt;String&gt; field = headers.get(name);</span>
+<span class="pc bpc" id="L478" title="1 of 2 branches missed.">            if (field == null) {</span>
+<span class="fc" id="L479">                setHeader(name, value);</span>
             } else {
-<span class="nc" id="L479">                field.add(value);</span>
+<span class="nc" id="L481">                field.add(value);</span>
             }
-<span class="fc" id="L481">            return (B) this;</span>
+<span class="fc" id="L483">            return (B) this;</span>
         }
 
         /**
@@ -491,8 +493,8 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         public B withNullable(String key, Object value) {
-<span class="fc" id="L494">            args.add(new Entry(key, value));</span>
-<span class="fc" id="L495">            return (B) this;</span>
+<span class="fc" id="L496">            args.add(new Entry(key, value));</span>
+<span class="fc" id="L497">            return (B) this;</span>
         }
 
         /**
@@ -509,30 +511,30 @@ public class GitHubRequest implements GitHubConnectorRequest {
          */
         public B withUrlPath(@Nonnull String urlPath, @Nonnull String... urlPathItems) {
             // full url may be set and reset as needed
-<span class="fc bfc" id="L512" title="All 4 branches covered.">            if (urlPathItems.length == 0 &amp;&amp; !urlPath.startsWith(&quot;/&quot;)) {</span>
-<span class="fc" id="L513">                return setRawUrlPath(urlPath);</span>
+<span class="fc bfc" id="L514" title="All 4 branches covered.">            if (urlPathItems.length == 0 &amp;&amp; !urlPath.startsWith(&quot;/&quot;)) {</span>
+<span class="fc" id="L515">                return setRawUrlPath(urlPath);</span>
             }
 
             // Once full url is set, do not allow path setting
-<span class="pc bpc" id="L517" title="1 of 2 branches missed.">            if (!this.urlPath.startsWith(&quot;/&quot;)) {</span>
-<span class="nc" id="L518">                throw new GHException(&quot;Cannot append to url path after setting a full url&quot;);</span>
+<span class="pc bpc" id="L519" title="1 of 2 branches missed.">            if (!this.urlPath.startsWith(&quot;/&quot;)) {</span>
+<span class="nc" id="L520">                throw new GHException(&quot;Cannot append to url path after setting a full url&quot;);</span>
             }
 
-<span class="fc" id="L521">            String tailUrlPath = urlPath;</span>
-<span class="fc bfc" id="L522" title="All 2 branches covered.">            for (String item : urlPathItems) {</span>
-<span class="fc bfc" id="L523" title="All 2 branches covered.">                if (&quot;&quot;.equals(item)) {</span>
+<span class="fc" id="L523">            String tailUrlPath = urlPath;</span>
+<span class="fc bfc" id="L524" title="All 2 branches covered.">            for (String item : urlPathItems) {</span>
+<span class="fc bfc" id="L525" title="All 2 branches covered.">                if (&quot;&quot;.equals(item)) {</span>
                     // This would address the collection instead of one item in it
-<span class="fc" id="L525">                    throw new GHException(&quot;Invalid path, empty name below &quot; + urlPath);</span>
+<span class="fc" id="L527">                    throw new GHException(&quot;Invalid path, empty name below &quot; + urlPath);</span>
                 }
             }
-<span class="fc bfc" id="L528" title="All 2 branches covered.">            if (urlPathItems.length != 0) {</span>
-<span class="fc" id="L529">                tailUrlPath += &quot;/&quot; + String.join(&quot;/&quot;, urlPathItems);</span>
+<span class="fc bfc" id="L530" title="All 2 branches covered.">            if (urlPathItems.length != 0) {</span>
+<span class="fc" id="L531">                tailUrlPath += &quot;/&quot; + String.join(&quot;/&quot;, urlPathItems);</span>
             }
 
-<span class="fc" id="L532">            tailUrlPath = StringUtils.prependIfMissing(tailUrlPath, &quot;/&quot;);</span>
+<span class="fc" id="L534">            tailUrlPath = StringUtils.prependIfMissing(tailUrlPath, &quot;/&quot;);</span>
 
-<span class="fc" id="L534">            this.urlPath = urlPathEncode(tailUrlPath);</span>
-<span class="fc" id="L535">            return (B) this;</span>
+<span class="fc" id="L536">            this.urlPath = urlPathEncode(tailUrlPath);</span>
+<span class="fc" id="L537">            return (B) this;</span>
         }
 
         /**
@@ -549,30 +551,51 @@ public class GitHubRequest implements GitHubConnectorRequest {
          * @return the request builder
          */
         B setRawUrlPath(@Nonnull String rawUrlPath) {
-<span class="fc" id="L552">            Objects.requireNonNull(rawUrlPath);</span>
+<span class="fc" id="L554">            Objects.requireNonNull(rawUrlPath);</span>
             // This method should only work for full urls, which must start with &quot;http&quot;
-<span class="fc bfc" id="L554" title="All 2 branches covered.">            if (!rawUrlPath.startsWith(&quot;http&quot;)) {</span>
-<span class="fc" id="L555">                throw new GHException(&quot;Raw URL must start with 'http'&quot;);</span>
+<span class="fc bfc" id="L556" title="All 2 branches covered.">            if (!rawUrlPath.startsWith(&quot;http&quot;)) {</span>
+<span class="fc" id="L557">                throw new GHException(&quot;Raw URL must start with 'http'&quot;);</span>
             }
-<span class="fc" id="L557">            this.urlPath = rawUrlPath;</span>
-<span class="fc" id="L558">            return (B) this;</span>
+<span class="fc" id="L559">            this.urlPath = encodeBracketsInPath(rawUrlPath);</span>
+<span class="fc" id="L560">            return (B) this;</span>
         }
     }
-<span class="fc" id="L561">    private static final List&lt;String&gt; METHODS_WITHOUT_BODY = asList(&quot;GET&quot;, &quot;DELETE&quot;);</span>
-<span class="fc" id="L562">    private static final Comparator&lt;String&gt; nullableCaseInsensitiveComparator = Comparator</span>
-<span class="fc" id="L563">            .nullsFirst(String.CASE_INSENSITIVE_ORDER);</span>
+<span class="fc" id="L563">    private static final List&lt;String&gt; METHODS_WITHOUT_BODY = asList(&quot;GET&quot;, &quot;DELETE&quot;);</span>
+<span class="fc" id="L564">    private static final Comparator&lt;String&gt; nullableCaseInsensitiveComparator = Comparator</span>
+<span class="fc" id="L565">            .nullsFirst(String.CASE_INSENSITIVE_ORDER);</span>
     /**
      * Rejects {@code .} and {@code ..} in paths. Some HTTP clients resolve them before they send a request, also in
      * their encoded form, and the request then goes to another resource.
      */
     private static void checkPath(String url) {
-<span class="fc" id="L569">        String path = url.split(&quot;[?#]&quot;, 2)[0];</span>
-<span class="fc bfc" id="L570" title="All 2 branches covered.">        for (String segment : path.split(&quot;[/\\\\]&quot;)) {</span>
-<span class="fc bfc" id="L571" title="All 2 branches covered.">            if (segment.matches(&quot;(?i)(\\.|%2e){1,2}&quot;)) {</span>
-<span class="fc" id="L572">                throw new GHException(&quot;Invalid path, '.' and '..' are not allowed: &quot; + path);</span>
+<span class="fc" id="L571">        String path = url.split(&quot;[?#]&quot;, 2)[0];</span>
+<span class="fc bfc" id="L572" title="All 2 branches covered.">        for (String segment : path.split(&quot;[/\\\\]&quot;)) {</span>
+<span class="fc bfc" id="L573" title="All 2 branches covered.">            if (segment.matches(&quot;(?i)(\\.|%2e){1,2}&quot;)) {</span>
+<span class="fc" id="L574">                throw new GHException(&quot;Invalid path, '.' and '..' are not allowed: &quot; + path);</span>
             }
         }
-<span class="fc" id="L575">    }</span>
+<span class="fc" id="L577">    }</span>
+
+    /**
+     * Encode square brackets in the path of a full url.
+     * &lt;p&gt;
+     * GitHub encodes other special characters in the urls it returns, but not square brackets. {@link URI} rejects them
+     * in a path. It accepts them in the query and around an IPv6 host, so those stay as they are.
+     *
+     * @param url
+     *            the full url
+     * @return the url with encoded square brackets in the path
+     */
+    private static String encodeBracketsInPath(String url) {
+<span class="fc" id="L590">        int pathStart = url.indexOf('/', url.indexOf(&quot;://&quot;) + 3);</span>
+<span class="fc" id="L591">        int queryStart = url.indexOf('?');</span>
+<span class="fc bfc" id="L592" title="All 2 branches covered.">        int pathEnd = queryStart &lt; 0 ? url.length() : queryStart;</span>
+<span class="fc bfc" id="L593" title="All 4 branches covered.">        if (pathStart &lt; 0 || pathStart &gt; pathEnd) {</span>
+<span class="fc" id="L594">            return url;</span>
+        }
+<span class="fc" id="L596">        String path = url.substring(pathStart, pathEnd).replace(&quot;[&quot;, &quot;%5B&quot;).replace(&quot;]&quot;, &quot;%5D&quot;);</span>
+<span class="fc" id="L597">        return url.substring(0, pathStart) + path + url.substring(pathEnd);</span>
+    }
 
     /**
      * Encode the path to url safe string.
@@ -583,9 +606,9 @@ public class GitHubRequest implements GitHubConnectorRequest {
      */
     private static String urlPathEncode(String value) {
         try {
-<span class="fc" id="L586">            return new URI(null, null, value, null, null).toASCIIString();</span>
-<span class="nc" id="L587">        } catch (URISyntaxException ex) {</span>
-<span class="nc" id="L588">            throw new AssertionError(ex);</span>
+<span class="fc" id="L609">            return new URI(null, null, value, null, null).toASCIIString();</span>
+<span class="nc" id="L610">        } catch (URISyntaxException ex) {</span>
+<span class="nc" id="L611">            throw new AssertionError(ex);</span>
         }
     }
     /**
@@ -601,21 +624,21 @@ public class GitHubRequest implements GitHubConnectorRequest {
      */
     @Nonnull
     static URL getApiURL(String apiUrl, String tailApiUrl) {
-<span class="fc" id="L604">        checkPath(tailApiUrl);</span>
+<span class="fc" id="L627">        checkPath(tailApiUrl);</span>
         try {
-<span class="fc bfc" id="L606" title="All 2 branches covered.">            if (!tailApiUrl.startsWith(&quot;/&quot;)) {</span>
-<span class="fc" id="L607">                apiUrl = &quot;&quot;;</span>
-<span class="fc bfc" id="L608" title="All 2 branches covered.">            } else if (&quot;github.com&quot;.equals(apiUrl)) {</span>
+<span class="fc bfc" id="L629" title="All 2 branches covered.">            if (!tailApiUrl.startsWith(&quot;/&quot;)) {</span>
+<span class="fc" id="L630">                apiUrl = &quot;&quot;;</span>
+<span class="fc bfc" id="L631" title="All 2 branches covered.">            } else if (&quot;github.com&quot;.equals(apiUrl)) {</span>
                 // backward compatibility
-<span class="fc" id="L610">                apiUrl = GitHubClient.GITHUB_URL;</span>
+<span class="fc" id="L633">                apiUrl = GitHubClient.GITHUB_URL;</span>
             }
-<span class="fc" id="L612">            return new URI(apiUrl + tailApiUrl).toURL();</span>
-<span class="fc" id="L613">        } catch (Exception e) {</span>
+<span class="fc" id="L635">            return new URI(apiUrl + tailApiUrl).toURL();</span>
+<span class="fc" id="L636">        } catch (Exception e) {</span>
             // The data going into constructing this URL should be controlled by the GitHub API framework,
             // so a malformed URL here is a framework runtime error.
             // All callers of this method ended up wrapping and throwing GHException,
             // indicating the functionality should be moved to the common code path.
-<span class="fc" id="L618">            throw new GHException(&quot;Unable to build GitHub API URL&quot;, e);</span>
+<span class="fc" id="L641">            throw new GHException(&quot;Unable to build GitHub API URL&quot;, e);</span>
         }
     }
     /**
@@ -624,7 +647,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
      * @return a new {@link Builder}.
      */
     static Builder&lt;?&gt; newBuilder() {
-<span class="fc" id="L627">        return new Builder&lt;&gt;();</span>
+<span class="fc" id="L650">        return new Builder&lt;&gt;();</span>
     }
     /**
      * Transform Java Enum into Github constants given its conventions.
@@ -637,7 +660,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
         // by convention Java constant names are upper cases, but github uses
         // lower-case constants. GitHub also uses '-', which in Java we always
         // replace with '_'
-<span class="fc" id="L640">        return en.toString().toLowerCase(Locale.ENGLISH).replace('_', '-');</span>
+<span class="fc" id="L663">        return EnumUtils.toLowerCaseName(en).replace('_', '-');</span>
     }
     private final String apiUrl;
     private final List&lt;Entry&gt; args;
@@ -666,23 +689,23 @@ public class GitHubRequest implements GitHubConnectorRequest {
             @Nonnull String method,
             @Nonnull RateLimitTarget rateLimitTarget,
             @CheckForNull byte[] body,
-<span class="fc" id="L669">            boolean forceBody) {</span>
-<span class="fc" id="L670">        this.args = Collections.unmodifiableList(new ArrayList&lt;&gt;(args));</span>
-<span class="fc" id="L671">        TreeMap&lt;String, List&lt;String&gt;&gt; caseInsensitiveMap = new TreeMap&lt;&gt;(nullableCaseInsensitiveComparator);</span>
-<span class="fc bfc" id="L672" title="All 2 branches covered.">        for (Map.Entry&lt;String, List&lt;String&gt;&gt; entry : headers.entrySet()) {</span>
-<span class="fc" id="L673">            caseInsensitiveMap.put(entry.getKey(), Collections.unmodifiableList(new ArrayList&lt;&gt;(entry.getValue())));</span>
-<span class="fc" id="L674">        }</span>
-<span class="fc" id="L675">        this.headers = Collections.unmodifiableMap(caseInsensitiveMap);</span>
-<span class="fc" id="L676">        this.injectedMappingValues = Collections.unmodifiableMap(new LinkedHashMap&lt;&gt;(injectedMappingValues));</span>
-<span class="fc" id="L677">        this.apiUrl = apiUrl;</span>
-<span class="fc" id="L678">        this.urlPath = urlPath;</span>
-<span class="fc" id="L679">        this.method = method;</span>
-<span class="fc" id="L680">        this.rateLimitTarget = rateLimitTarget;</span>
-<span class="fc" id="L681">        this.body = body;</span>
-<span class="fc" id="L682">        this.forceBody = forceBody;</span>
-<span class="fc" id="L683">        String tailApiUrl = buildTailApiUrl();</span>
-<span class="fc" id="L684">        url = getApiURL(apiUrl, tailApiUrl);</span>
-<span class="fc" id="L685">    }</span>
+<span class="fc" id="L692">            boolean forceBody) {</span>
+<span class="fc" id="L693">        this.args = Collections.unmodifiableList(new ArrayList&lt;&gt;(args));</span>
+<span class="fc" id="L694">        TreeMap&lt;String, List&lt;String&gt;&gt; caseInsensitiveMap = new TreeMap&lt;&gt;(nullableCaseInsensitiveComparator);</span>
+<span class="fc bfc" id="L695" title="All 2 branches covered.">        for (Map.Entry&lt;String, List&lt;String&gt;&gt; entry : headers.entrySet()) {</span>
+<span class="fc" id="L696">            caseInsensitiveMap.put(entry.getKey(), Collections.unmodifiableList(new ArrayList&lt;&gt;(entry.getValue())));</span>
+<span class="fc" id="L697">        }</span>
+<span class="fc" id="L698">        this.headers = Collections.unmodifiableMap(caseInsensitiveMap);</span>
+<span class="fc" id="L699">        this.injectedMappingValues = Collections.unmodifiableMap(new LinkedHashMap&lt;&gt;(injectedMappingValues));</span>
+<span class="fc" id="L700">        this.apiUrl = apiUrl;</span>
+<span class="fc" id="L701">        this.urlPath = urlPath;</span>
+<span class="fc" id="L702">        this.method = method;</span>
+<span class="fc" id="L703">        this.rateLimitTarget = rateLimitTarget;</span>
+<span class="fc" id="L704">        this.body = body;</span>
+<span class="fc" id="L705">        this.forceBody = forceBody;</span>
+<span class="fc" id="L706">        String tailApiUrl = buildTailApiUrl();</span>
+<span class="fc" id="L707">        url = getApiURL(apiUrl, tailApiUrl);</span>
+<span class="fc" id="L708">    }</span>
 
     /**
      * The headers for this request.
@@ -690,10 +713,9 @@ public class GitHubRequest implements GitHubConnectorRequest {
      * @return the {@link Map} of headers
      */
     @Override
-    @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Unmodifiable Map of unmodifiable lists&quot;)
     @Nonnull
     public Map&lt;String, List&lt;String&gt;&gt; allHeaders() {
-<span class="fc" id="L696">        return headers;</span>
+<span class="fc" id="L718">        return headers;</span>
     }
 
     /**
@@ -703,7 +725,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
      */
     @Nonnull
     public String apiUrl() {
-<span class="nc" id="L706">        return apiUrl;</span>
+<span class="nc" id="L728">        return apiUrl;</span>
     }
 
     /**
@@ -712,10 +734,9 @@ public class GitHubRequest implements GitHubConnectorRequest {
      *
      * @return the list of arguments
      */
-    @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Already unmodifiable&quot;)
     @Nonnull
     public List&lt;Entry&gt; args() {
-<span class="fc" id="L718">        return args;</span>
+<span class="fc" id="L739">        return args;</span>
     }
 
     /**
@@ -726,7 +747,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
     @Override
     @CheckForNull
     public InputStream body() {
-<span class="fc bfc" id="L729" title="All 2 branches covered.">        return body != null ? new ByteArrayInputStream(body) : null;</span>
+<span class="fc bfc" id="L750" title="All 2 branches covered.">        return body != null ? new ByteArrayInputStream(body) : null;</span>
     }
 
     /**
@@ -736,7 +757,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
      */
     @Override
     public String contentType() {
-<span class="fc" id="L739">        return header(&quot;Content-type&quot;);</span>
+<span class="fc" id="L760">        return header(&quot;Content-type&quot;);</span>
     }
 
     /**
@@ -746,7 +767,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
      */
     @Override
     public boolean hasBody() {
-<span class="fc bfc" id="L749" title="All 4 branches covered.">        return forceBody || !METHODS_WITHOUT_BODY.contains(method);</span>
+<span class="fc bfc" id="L770" title="All 4 branches covered.">        return forceBody || !METHODS_WITHOUT_BODY.contains(method);</span>
     }
 
     /**
@@ -758,11 +779,11 @@ public class GitHubRequest implements GitHubConnectorRequest {
      */
     @CheckForNull
     public String header(String name) {
-<span class="fc" id="L761">        List&lt;String&gt; values = headers.get(name);</span>
-<span class="fc bfc" id="L762" title="All 2 branches covered.">        if (values != null) {</span>
-<span class="fc" id="L763">            return values.get(0);</span>
+<span class="fc" id="L782">        List&lt;String&gt; values = headers.get(name);</span>
+<span class="fc bfc" id="L783" title="All 2 branches covered.">        if (values != null) {</span>
+<span class="fc" id="L784">            return values.get(0);</span>
         }
-<span class="fc" id="L765">        return null;</span>
+<span class="fc" id="L786">        return null;</span>
     }
 
     /**
@@ -770,10 +791,9 @@ public class GitHubRequest implements GitHubConnectorRequest {
      *
      * @return the {@link Map} of headers
      */
-    @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Already unmodifiable&quot;)
     @Nonnull
     public Map&lt;String, Object&gt; injectedMappingValues() {
-<span class="fc" id="L776">        return injectedMappingValues;</span>
+<span class="fc" id="L796">        return injectedMappingValues;</span>
     }
 
     /**
@@ -784,7 +804,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
     @Override
     @Nonnull
     public String method() {
-<span class="fc" id="L787">        return method;</span>
+<span class="fc" id="L807">        return method;</span>
     }
 
     /**
@@ -794,7 +814,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
      */
     @Nonnull
     public RateLimitTarget rateLimitTarget() {
-<span class="fc" id="L797">        return rateLimitTarget;</span>
+<span class="fc" id="L817">        return rateLimitTarget;</span>
     }
 
     /**
@@ -805,7 +825,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
     @Override
     @Nonnull
     public URL url() {
-<span class="fc" id="L808">        return url;</span>
+<span class="fc" id="L828">        return url;</span>
     }
 
     /**
@@ -816,32 +836,32 @@ public class GitHubRequest implements GitHubConnectorRequest {
      */
     @Nonnull
     public String urlPath() {
-<span class="nc" id="L819">        return urlPath;</span>
+<span class="nc" id="L839">        return urlPath;</span>
     }
 
     private String buildTailApiUrl() {
-<span class="fc" id="L823">        String tailApiUrl = urlPath;</span>
-<span class="fc bfc" id="L824" title="All 6 branches covered.">        if (!hasBody() &amp;&amp; !args.isEmpty() &amp;&amp; tailApiUrl.startsWith(&quot;/&quot;)) {</span>
+<span class="fc" id="L843">        String tailApiUrl = urlPath;</span>
+<span class="fc bfc" id="L844" title="All 6 branches covered.">        if (!hasBody() &amp;&amp; !args.isEmpty() &amp;&amp; tailApiUrl.startsWith(&quot;/&quot;)) {</span>
             try {
-<span class="fc" id="L826">                StringBuilder argString = new StringBuilder();</span>
-<span class="pc bpc" id="L827" title="1 of 2 branches missed.">                boolean questionMarkFound = tailApiUrl.indexOf('?') != -1;</span>
-<span class="pc bpc" id="L828" title="1 of 2 branches missed.">                argString.append(questionMarkFound ? '&amp;' : '?');</span>
+<span class="fc" id="L846">                StringBuilder argString = new StringBuilder();</span>
+<span class="pc bpc" id="L847" title="1 of 2 branches missed.">                boolean questionMarkFound = tailApiUrl.indexOf('?') != -1;</span>
+<span class="pc bpc" id="L848" title="1 of 2 branches missed.">                argString.append(questionMarkFound ? '&amp;' : '?');</span>
 
-<span class="fc bfc" id="L830" title="All 2 branches covered.">                for (Iterator&lt;Entry&gt; it = args.listIterator(); it.hasNext();) {</span>
-<span class="fc" id="L831">                    Entry arg = it.next();</span>
-<span class="fc" id="L832">                    argString.append(URLEncoder.encode(arg.key, StandardCharsets.UTF_8.name()));</span>
-<span class="fc" id="L833">                    argString.append('=');</span>
-<span class="fc" id="L834">                    argString.append(URLEncoder.encode(arg.value.toString(), StandardCharsets.UTF_8.name()));</span>
-<span class="fc bfc" id="L835" title="All 2 branches covered.">                    if (it.hasNext()) {</span>
-<span class="fc" id="L836">                        argString.append('&amp;');</span>
+<span class="fc bfc" id="L850" title="All 2 branches covered.">                for (Iterator&lt;Entry&gt; it = args.listIterator(); it.hasNext();) {</span>
+<span class="fc" id="L851">                    Entry arg = it.next();</span>
+<span class="fc" id="L852">                    argString.append(URLEncoder.encode(arg.key, StandardCharsets.UTF_8.name()));</span>
+<span class="fc" id="L853">                    argString.append('=');</span>
+<span class="fc" id="L854">                    argString.append(URLEncoder.encode(arg.value.toString(), StandardCharsets.UTF_8.name()));</span>
+<span class="fc bfc" id="L855" title="All 2 branches covered.">                    if (it.hasNext()) {</span>
+<span class="fc" id="L856">                        argString.append('&amp;');</span>
                     }
-<span class="fc" id="L838">                }</span>
-<span class="fc" id="L839">                tailApiUrl += argString;</span>
-<span class="nc" id="L840">            } catch (UnsupportedEncodingException e) {</span>
-<span class="nc" id="L841">                throw new GHException(&quot;UTF-8 encoding required&quot;, e);</span>
-<span class="fc" id="L842">            }</span>
+<span class="fc" id="L858">                }</span>
+<span class="fc" id="L859">                tailApiUrl += argString;</span>
+<span class="nc" id="L860">            } catch (UnsupportedEncodingException e) {</span>
+<span class="nc" id="L861">                throw new GHException(&quot;UTF-8 encoding required&quot;, e);</span>
+<span class="fc" id="L862">            }</span>
         }
-<span class="fc" id="L844">        return tailApiUrl;</span>
+<span class="fc" id="L864">        return tailApiUrl;</span>
     }
 
     /**
@@ -851,7 +871,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
      * @return a {@link Builder} based on this request.
      */
     Builder&lt;?&gt; toBuilder() {
-<span class="fc" id="L854">        return new Builder&lt;&gt;(args,</span>
+<span class="fc" id="L874">        return new Builder&lt;&gt;(args,</span>
                 headers,
                 injectedMappingValues,
                 apiUrl,

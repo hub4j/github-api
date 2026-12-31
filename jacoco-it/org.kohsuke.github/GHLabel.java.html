@@ -45,7 +45,7 @@ public class GHLabel extends GitHubInteractiveObject {
     public static class Setter extends GHLabelBuilder&lt;GHLabel&gt; {
         private Setter(@Nonnull GHLabel base) {
 <span class="fc" id="L47">            super(GHLabel.class, base.getApiRoot(), base);</span>
-<span class="fc" id="L48">            requester.method(&quot;PATCH&quot;).setRawUrlPath(base.getUrl());</span>
+<span class="fc" id="L48">            requester.method(&quot;PATCH&quot;).setRawUrlPath(base.getRequestUrl());</span>
 <span class="fc" id="L49">        }</span>
     }
     /**
@@ -57,7 +57,7 @@ public class GHLabel extends GitHubInteractiveObject {
     public static class Updater extends GHLabelBuilder&lt;Updater&gt; {
         private Updater(@Nonnull GHLabel base) {
 <span class="fc" id="L59">            super(Updater.class, base.getApiRoot(), base);</span>
-<span class="fc" id="L60">            requester.method(&quot;PATCH&quot;).setRawUrlPath(base.getUrl());</span>
+<span class="fc" id="L60">            requester.method(&quot;PATCH&quot;).setRawUrlPath(base.getRequestUrl());</span>
 <span class="fc" id="L61">        }</span>
     }
 
@@ -152,7 +152,7 @@ public class GHLabel extends GitHubInteractiveObject {
      *             the io exception
      */
     public void delete() throws IOException {
-<span class="fc" id="L155">        root().createRequest().method(&quot;DELETE&quot;).setRawUrlPath(getUrl()).send();</span>
+<span class="fc" id="L155">        root().createRequest().method(&quot;DELETE&quot;).setRawUrlPath(getRequestUrl()).send();</span>
 <span class="fc" id="L156">    }</span>
 
     /**
@@ -273,13 +273,26 @@ public class GHLabel extends GitHubInteractiveObject {
     }
 
     /**
+     * Gets the url to use when sending a request for this label.
+     *
+     * GitHub does not encode question marks in the label urls it returns. The url of a label named &quot;bug?&quot; ends with
+     * &quot;/labels/bug?&quot;, which would address the label named &quot;bug&quot; when used as is.
+     *
+     * @return the url with question marks encoded
+     */
+    @Nonnull
+    private String getRequestUrl() {
+<span class="fc" id="L285">        return url.replace(&quot;?&quot;, &quot;%3F&quot;);</span>
+    }
+
+    /**
      * Gets the api root.
      *
      * @return the api root
      */
     @Nonnull
     GitHub getApiRoot() {
-<span class="fc" id="L282">        return Objects.requireNonNull(root());</span>
+<span class="fc" id="L295">        return Objects.requireNonNull(root());</span>
     }
 
 }

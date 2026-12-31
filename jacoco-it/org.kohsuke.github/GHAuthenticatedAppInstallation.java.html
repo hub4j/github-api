@@ -35,11 +35,9 @@ public class GHAuthenticatedAppInstallation extends GitHubInteractiveObject {
      * @return the paged iterable
      */
     public PagedSearchIterable&lt;GHRepository&gt; listRepositories() {
-        GitHubRequest request;
-
-<span class="fc" id="L40">        request = root().createRequest().withUrlPath(&quot;/installation/repositories&quot;).build();</span>
-
-<span class="fc" id="L42">        return new PagedSearchIterable&lt;&gt;(root(), request, GHAuthenticatedAppInstallationRepositoryResult.class);</span>
+<span class="fc" id="L38">        return new PagedSearchIterable&lt;&gt;(root().createRequest()</span>
+<span class="fc" id="L39">                .withUrlPath(&quot;/installation/repositories&quot;)</span>
+<span class="fc" id="L40">                .toPaginatedEndpoint(GHAuthenticatedAppInstallationRepositoryResult.class, GHRepository.class, null));</span>
     }
 
 }

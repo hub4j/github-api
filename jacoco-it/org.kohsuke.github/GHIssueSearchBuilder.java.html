@@ -24,17 +24,13 @@ public class GHIssueSearchBuilder extends GHSearchBuilder&lt;GHIssue&gt; {
 <span class="fc" id="L24">        UPDATED</span>
     }
 
-    @SuppressFBWarnings(
-            value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; },
-            justification = &quot;JSON API&quot;)
+    @SuppressFBWarnings(value = &quot;UWF_UNWRITTEN_FIELD&quot;, justification = &quot;JSON API&quot;)
     private static class IssueSearchResult extends SearchResult&lt;GHIssue&gt; {
         private GHIssue[] items;
 
         @Override
         GHIssue[] getItems(GitHub root) {
-<span class="fc bfc" id="L35" title="All 2 branches covered.">            for (GHIssue i : items) {</span>
-            }
-<span class="fc" id="L37">            return items;</span>
+<span class="fc" id="L33">            return items;</span>
         }
     }
 
@@ -45,8 +41,8 @@ public class GHIssueSearchBuilder extends GHSearchBuilder&lt;GHIssue&gt; {
      *            the root
      */
     GHIssueSearchBuilder(GitHub root) {
-<span class="fc" id="L48">        super(root, IssueSearchResult.class);</span>
-<span class="fc" id="L49">    }</span>
+<span class="fc" id="L44">        super(root, IssueSearchResult.class, GHIssue.class);</span>
+<span class="fc" id="L45">    }</span>
 
     /**
      * Is closed gh issue search builder.
@@ -54,7 +50,7 @@ public class GHIssueSearchBuilder extends GHSearchBuilder&lt;GHIssue&gt; {
      * @return the gh issue search builder
      */
     public GHIssueSearchBuilder isClosed() {
-<span class="fc" id="L57">        return q(&quot;is:closed&quot;);</span>
+<span class="fc" id="L53">        return q(&quot;is:closed&quot;);</span>
     }
 
     /**
@@ -63,8 +59,8 @@ public class GHIssueSearchBuilder extends GHSearchBuilder&lt;GHIssue&gt; {
      * @return the gh issue search builder
      */
     public GHIssueSearchBuilder isIssue() {
-<span class="fc" id="L66">        terms.removeIf(&quot;is:pr&quot;::equals);</span>
-<span class="fc" id="L67">        return q(&quot;is:issue&quot;);</span>
+<span class="fc" id="L62">        terms.removeIf(&quot;is:pr&quot;::equals);</span>
+<span class="fc" id="L63">        return q(&quot;is:issue&quot;);</span>
     }
 
     /**
@@ -73,7 +69,7 @@ public class GHIssueSearchBuilder extends GHSearchBuilder&lt;GHIssue&gt; {
      * @return the gh issue search builder
      */
     public GHIssueSearchBuilder isMerged() {
-<span class="nc" id="L76">        return q(&quot;is:merged&quot;);</span>
+<span class="nc" id="L72">        return q(&quot;is:merged&quot;);</span>
     }
 
     /**
@@ -82,7 +78,7 @@ public class GHIssueSearchBuilder extends GHSearchBuilder&lt;GHIssue&gt; {
      * @return the gh issue search builder
      */
     public GHIssueSearchBuilder isOpen() {
-<span class="fc" id="L85">        return q(&quot;is:open&quot;);</span>
+<span class="fc" id="L81">        return q(&quot;is:open&quot;);</span>
     }
 
     /**
@@ -91,8 +87,8 @@ public class GHIssueSearchBuilder extends GHSearchBuilder&lt;GHIssue&gt; {
      * @return the gh issue search builder
      */
     public GHIssueSearchBuilder isPullRequest() {
-<span class="fc" id="L94">        terms.removeIf(&quot;is:issue&quot;::equals);</span>
-<span class="fc" id="L95">        return q(&quot;is:pr&quot;);</span>
+<span class="fc" id="L90">        terms.removeIf(&quot;is:issue&quot;::equals);</span>
+<span class="fc" id="L91">        return q(&quot;is:pr&quot;);</span>
     }
 
     /**
@@ -103,7 +99,7 @@ public class GHIssueSearchBuilder extends GHSearchBuilder&lt;GHIssue&gt; {
      * @return the gh issue search builder
      */
     public GHIssueSearchBuilder mentions(GHUser u) {
-<span class="nc" id="L106">        return mentions(u.getLogin());</span>
+<span class="nc" id="L102">        return mentions(u.getLogin());</span>
     }
 
     /**
@@ -114,7 +110,7 @@ public class GHIssueSearchBuilder extends GHSearchBuilder&lt;GHIssue&gt; {
      * @return the gh issue search builder
      */
     public GHIssueSearchBuilder mentions(String login) {
-<span class="fc" id="L117">        return q(&quot;mentions:&quot; + login);</span>
+<span class="fc" id="L113">        return q(&quot;mentions:&quot; + login);</span>
     }
 
     /**
@@ -125,8 +121,8 @@ public class GHIssueSearchBuilder extends GHSearchBuilder&lt;GHIssue&gt; {
      * @return the gh issue search builder
      */
     public GHIssueSearchBuilder order(GHDirection v) {
-<span class="nc" id="L128">        req.with(&quot;order&quot;, v);</span>
-<span class="nc" id="L129">        return this;</span>
+<span class="nc" id="L124">        req.with(&quot;order&quot;, v);</span>
+<span class="nc" id="L125">        return this;</span>
     }
 
     /**
@@ -137,8 +133,8 @@ public class GHIssueSearchBuilder extends GHSearchBuilder&lt;GHIssue&gt; {
      * @return the GH issue search builder
      */
     public GHIssueSearchBuilder q(String term) {
-<span class="fc" id="L140">        super.q(term);</span>
-<span class="fc" id="L141">        return this;</span>
+<span class="fc" id="L136">        super.q(term);</span>
+<span class="fc" id="L137">        return this;</span>
     }
 
     /**
@@ -151,7 +147,7 @@ public class GHIssueSearchBuilder extends GHSearchBuilder&lt;GHIssue&gt; {
      * @return the gh issue search builder
      */
     public GHIssueSearchBuilder repo(String owner, String name) {
-<span class="fc" id="L154">        return q(&quot;repo:&quot; + owner + &quot;/&quot; + name);</span>
+<span class="fc" id="L150">        return q(&quot;repo:&quot; + owner + &quot;/&quot; + name);</span>
     }
 
     /**
@@ -162,8 +158,8 @@ public class GHIssueSearchBuilder extends GHSearchBuilder&lt;GHIssue&gt; {
      * @return the gh issue search builder
      */
     public GHIssueSearchBuilder sort(Sort sort) {
-<span class="fc" id="L165">        req.with(&quot;sort&quot;, sort);</span>
-<span class="fc" id="L166">        return this;</span>
+<span class="fc" id="L161">        req.with(&quot;sort&quot;, sort);</span>
+<span class="fc" id="L162">        return this;</span>
     }
 
     /**
@@ -173,7 +169,7 @@ public class GHIssueSearchBuilder extends GHSearchBuilder&lt;GHIssue&gt; {
      */
     @Override
     protected String getApiUrl() {
-<span class="fc" id="L176">        return &quot;/search/issues&quot;;</span>
+<span class="fc" id="L172">        return &quot;/search/issues&quot;;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

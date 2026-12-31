@@ -161,12 +161,36 @@ public class GHPullRequest extends GHIssue implements Refreshable {
     }
 
     /**
+     * Converts a pull request from ready for review to draft.
+     *
+     * @throws IOException
+     *             the io exception
+     * @throws IllegalStateException
+     *             if the pull request is already a draft
+     */
+    public void convertToDraft() throws IOException {
+<span class="fc bfc" id="L172" title="All 2 branches covered.">        if (draft) {</span>
+<span class="fc" id="L173">            throw new IllegalStateException(&quot;Pull request is already a draft&quot;);</span>
+        }
+
+<span class="fc" id="L176">        StringBuilder inputBuilder = new StringBuilder();</span>
+<span class="fc" id="L177">        addParameter(inputBuilder, &quot;pullRequestId&quot;, this.getNodeId());</span>
+
+<span class="fc" id="L179">        String graphqlBody = &quot;mutation ConvertToDraft { convertPullRequestToDraft(input: {&quot; + inputBuilder</span>
+                + &quot;}) { pullRequest { id } } }&quot;;
+
+<span class="fc" id="L182">        root().createGraphQLRequest(graphqlBody).sendGraphQL();</span>
+
+<span class="fc" id="L184">        refresh();</span>
+<span class="fc" id="L185">    }</span>
+
+    /**
      * Create review gh pull request review builder.
      *
      * @return the gh pull request review builder
      */
     public GHPullRequestReviewBuilder createReview() {
-<span class="fc" id="L169">        return new GHPullRequestReviewBuilder(this);</span>
+<span class="fc" id="L193">        return new GHPullRequestReviewBuilder(this);</span>
     }
 
     /**
@@ -175,7 +199,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the gh pull request review comment builder.
      */
     public GHPullRequestReviewCommentBuilder createReviewComment() {
-<span class="fc" id="L178">        return new GHPullRequestReviewCommentBuilder(this);</span>
+<span class="fc" id="L202">        return new GHPullRequestReviewCommentBuilder(this);</span>
     }
 
     /**
@@ -197,7 +221,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
     @Deprecated
     public GHPullRequestReviewComment createReviewComment(String body, String sha, String path, int position)
             throws IOException {
-<span class="fc" id="L200">        return createReviewComment().body(body).commitId(sha).path(path).position(position).create();</span>
+<span class="fc" id="L224">        return createReviewComment().body(body).commitId(sha).path(path).position(position).create();</span>
     }
 
     /**
@@ -228,22 +252,22 @@ public class GHPullRequest extends GHIssue implements Refreshable {
             String expectedHeadOid,
             MergeMethod mergeMethod) throws IOException {
 
-<span class="fc" id="L231">        StringBuilder inputBuilder = new StringBuilder();</span>
-<span class="fc" id="L232">        addParameter(inputBuilder, &quot;pullRequestId&quot;, this.getNodeId());</span>
-<span class="fc" id="L233">        addOptionalParameter(inputBuilder, &quot;authorEmail&quot;, authorEmail);</span>
-<span class="fc" id="L234">        addOptionalParameter(inputBuilder, &quot;clientMutationId&quot;, clientMutationId);</span>
-<span class="fc" id="L235">        addOptionalParameter(inputBuilder, &quot;commitBody&quot;, commitBody);</span>
-<span class="fc" id="L236">        addOptionalParameter(inputBuilder, &quot;commitHeadline&quot;, commitHeadline);</span>
-<span class="fc" id="L237">        addOptionalParameter(inputBuilder, &quot;expectedHeadOid&quot;, expectedHeadOid);</span>
-<span class="fc" id="L238">        addOptionalParameter(inputBuilder, &quot;mergeMethod&quot;, mergeMethod);</span>
+<span class="fc" id="L255">        StringBuilder inputBuilder = new StringBuilder();</span>
+<span class="fc" id="L256">        addParameter(inputBuilder, &quot;pullRequestId&quot;, this.getNodeId());</span>
+<span class="fc" id="L257">        addOptionalParameter(inputBuilder, &quot;authorEmail&quot;, authorEmail);</span>
+<span class="fc" id="L258">        addOptionalParameter(inputBuilder, &quot;clientMutationId&quot;, clientMutationId);</span>
+<span class="fc" id="L259">        addOptionalParameter(inputBuilder, &quot;commitBody&quot;, commitBody);</span>
+<span class="fc" id="L260">        addOptionalParameter(inputBuilder, &quot;commitHeadline&quot;, commitHeadline);</span>
+<span class="fc" id="L261">        addOptionalParameter(inputBuilder, &quot;expectedHeadOid&quot;, expectedHeadOid);</span>
+<span class="fc" id="L262">        addOptionalParameter(inputBuilder, &quot;mergeMethod&quot;, mergeMethod);</span>
 
-<span class="fc" id="L240">        String graphqlBody = &quot;mutation EnableAutoMerge { enablePullRequestAutoMerge(input: {&quot; + inputBuilder + &quot;}) { &quot;</span>
+<span class="fc" id="L264">        String graphqlBody = &quot;mutation EnableAutoMerge { enablePullRequestAutoMerge(input: {&quot; + inputBuilder + &quot;}) { &quot;</span>
                 + &quot;pullRequest { id } } }&quot;;
 
-<span class="fc" id="L243">        root().createGraphQLRequest(graphqlBody).sendGraphQL();</span>
+<span class="fc" id="L267">        root().createGraphQLRequest(graphqlBody).sendGraphQL();</span>
 
-<span class="fc" id="L245">        refresh();</span>
-<span class="fc" id="L246">    }</span>
+<span class="fc" id="L269">        refresh();</span>
+<span class="fc" id="L270">    }</span>
 
     /**
      * Gets additions.
@@ -253,8 +277,8 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public int getAdditions() throws IOException {
-<span class="fc" id="L256">        populate();</span>
-<span class="fc" id="L257">        return additions;</span>
+<span class="fc" id="L280">        populate();</span>
+<span class="fc" id="L281">        return additions;</span>
     }
 
     /**
@@ -263,7 +287,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the {@linkplain AutoMerge} or {@code null} if no auto merge is set.
      */
     public AutoMerge getAutoMerge() {
-<span class="fc" id="L266">        return autoMerge;</span>
+<span class="fc" id="L290">        return autoMerge;</span>
     }
 
     /**
@@ -272,7 +296,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the base
      */
     public GHCommitPointer getBase() {
-<span class="fc" id="L275">        return base;</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">        return base == null ? null : base.wrapUp(this);</span>
     }
 
     /**
@@ -283,8 +307,8 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public int getChangedFiles() throws IOException {
-<span class="fc" id="L286">        populate();</span>
-<span class="fc" id="L287">        return changedFiles;</span>
+<span class="fc" id="L310">        populate();</span>
+<span class="fc" id="L311">        return changedFiles;</span>
     }
 
     //
@@ -298,7 +322,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      */
     @Override
     public GHUser getClosedBy() {
-<span class="fc" id="L301">        return null;</span>
+<span class="fc" id="L325">        return null;</span>
     }
 
     /**
@@ -309,8 +333,8 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public int getCommits() throws IOException {
-<span class="nc" id="L312">        populate();</span>
-<span class="nc" id="L313">        return commits;</span>
+<span class="nc" id="L336">        populate();</span>
+<span class="nc" id="L337">        return commits;</span>
     }
 
     /**
@@ -321,8 +345,8 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public int getDeletions() throws IOException {
-<span class="fc" id="L324">        populate();</span>
-<span class="fc" id="L325">        return deletions;</span>
+<span class="fc" id="L348">        populate();</span>
+<span class="fc" id="L349">        return deletions;</span>
     }
 
     /**
@@ -331,7 +355,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the diff url
      */
     public URL getDiffUrl() {
-<span class="fc" id="L334">        return GitHubClient.parseURL(diffUrl);</span>
+<span class="fc" id="L358">        return GitHubClient.parseURL(diffUrl);</span>
     }
 
     /**
@@ -340,7 +364,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the head
      */
     public GHCommitPointer getHead() {
-<span class="fc" id="L343">        return head;</span>
+<span class="fc bfc" id="L367" title="All 2 branches covered.">        return head == null ? null : head.wrapUp(this);</span>
     }
 
     /**
@@ -349,19 +373,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the issue url
      */
     public URL getIssueUrl() {
-<span class="fc" id="L352">        return GitHubClient.parseURL(issueUrl);</span>
-    }
-
-    /**
-     * See &lt;a href=&quot;https://developer.github.com/changes/2013-04-25-deprecating-merge-commit-sha&quot;&gt;GitHub blog post&lt;/a&gt;
-     *
-     * @return the merge commit sha
-     * @throws IOException
-     *             the io exception
-     */
-    public String getMergeCommitSha() throws IOException {
-<span class="fc" id="L363">        populate();</span>
-<span class="fc" id="L364">        return mergeCommitSha;</span>
+<span class="fc" id="L376">        return GitHubClient.parseURL(issueUrl);</span>
     }
 
     /**
@@ -374,8 +386,8 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public Boolean getMergeable() throws IOException {
-<span class="fc" id="L377">        refresh(mergeable);</span>
-<span class="fc" id="L378">        return mergeable;</span>
+<span class="fc" id="L389">        refresh(mergeable);</span>
+<span class="fc" id="L390">        return mergeable;</span>
     }
 
     /**
@@ -386,8 +398,24 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public String getMergeableState() throws IOException {
-<span class="fc" id="L389">        populate();</span>
-<span class="fc" id="L390">        return mergeableState;</span>
+<span class="fc" id="L401">        populate();</span>
+<span class="fc" id="L402">        return mergeableState;</span>
+    }
+
+    /**
+     * Gets the merge commit SHA. For an open pull request, this may be the SHA of GitHub's test merge commit. Uses the
+     * SHA from the current payload when available. Call {@link #refresh()} to retrieve the latest value.
+     *
+     * @return the merge commit SHA, or {@code null} if unavailable
+     * @throws IOException
+     *             if refreshing missing pull request details fails
+     * @see &lt;a href=&quot;https://docs.github.com/en/rest/pulls/pulls#get-a-pull-request&quot;&gt;Get a pull request&lt;/a&gt;
+     */
+    public String getMergeCommitSha() throws IOException {
+<span class="fc bfc" id="L415" title="All 2 branches covered.">        if (mergeCommitSha == null) {</span>
+<span class="fc" id="L416">            populate();</span>
+        }
+<span class="fc" id="L418">        return mergeCommitSha;</span>
     }
 
     /**
@@ -397,7 +425,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      */
     @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
     public Instant getMergedAt() {
-<span class="fc" id="L400">        return GitHubClient.parseInstant(mergedAt);</span>
+<span class="fc" id="L428">        return GitHubClient.parseInstant(mergedAt);</span>
     }
 
     /**
@@ -409,8 +437,8 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHUser getMergedBy() throws IOException {
-<span class="fc" id="L412">        populate();</span>
-<span class="fc" id="L413">        return mergedBy;</span>
+<span class="fc" id="L440">        populate();</span>
+<span class="fc" id="L441">        return mergedBy;</span>
     }
 
     /**
@@ -419,7 +447,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the patch url
      */
     public URL getPatchUrl() {
-<span class="fc" id="L422">        return GitHubClient.parseURL(patchUrl);</span>
+<span class="fc" id="L450">        return GitHubClient.parseURL(patchUrl);</span>
     }
 
     /**
@@ -429,7 +457,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      */
     @Override
     public PullRequest getPullRequest() {
-<span class="fc" id="L432">        return null;</span>
+<span class="fc" id="L460">        return null;</span>
     }
 
     /**
@@ -440,8 +468,8 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public List&lt;GHUser&gt; getRequestedReviewers() throws IOException {
-<span class="fc" id="L443">        refresh(requestedReviewers);</span>
-<span class="fc" id="L444">        return Collections.unmodifiableList(Arrays.asList(requestedReviewers));</span>
+<span class="fc" id="L471">        refresh(requestedReviewers);</span>
+<span class="fc" id="L472">        return Collections.unmodifiableList(Arrays.asList(requestedReviewers));</span>
     }
 
     /**
@@ -452,8 +480,8 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public List&lt;GHTeam&gt; getRequestedTeams() throws IOException {
-<span class="fc" id="L455">        refresh(requestedTeams);</span>
-<span class="fc" id="L456">        return Collections.unmodifiableList(Arrays.asList(requestedTeams));</span>
+<span class="fc" id="L483">        refresh(requestedTeams);</span>
+<span class="fc" id="L484">        return Collections.unmodifiableList(Arrays.asList(requestedTeams));</span>
     }
 
     /**
@@ -464,8 +492,8 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public int getReviewComments() throws IOException {
-<span class="fc" id="L467">        populate();</span>
-<span class="fc" id="L468">        return reviewComments;</span>
+<span class="fc" id="L495">        populate();</span>
+<span class="fc" id="L496">        return reviewComments;</span>
     }
 
     /**
@@ -476,8 +504,8 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public boolean isDraft() throws IOException {
-<span class="fc" id="L479">        populate();</span>
-<span class="fc" id="L480">        return draft;</span>
+<span class="fc" id="L507">        populate();</span>
+<span class="fc" id="L508">        return draft;</span>
     }
 
     /**
@@ -488,8 +516,8 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public boolean isMerged() throws IOException {
-<span class="fc" id="L491">        populate();</span>
-<span class="fc" id="L492">        return merged;</span>
+<span class="fc" id="L519">        populate();</span>
+<span class="fc" id="L520">        return merged;</span>
     }
 
     /**
@@ -499,7 +527,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      */
     @Override
     public boolean isPullRequest() {
-<span class="fc" id="L502">        return true;</span>
+<span class="fc" id="L530">        return true;</span>
     }
 
     /**
@@ -508,9 +536,9 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the paged iterable
      */
     public PagedIterable&lt;GHPullRequestCommitDetail&gt; listCommits() {
-<span class="fc" id="L511">        return root().createRequest()</span>
-<span class="fc" id="L512">                .withUrlPath(String.format(&quot;%s/commits&quot;, getApiRoute()))</span>
-<span class="fc" id="L513">                .toIterable(GHPullRequestCommitDetail[].class, item -&gt; item.wrapUp(this));</span>
+<span class="fc" id="L539">        return root().createRequest()</span>
+<span class="fc" id="L540">                .withUrlPath(String.format(&quot;%s/commits&quot;, getApiRoute()))</span>
+<span class="fc" id="L541">                .toIterable(GHPullRequestCommitDetail[].class, item -&gt; item.wrapUp(this));</span>
     }
 
     /**
@@ -522,9 +550,9 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *      files&lt;/a&gt;
      */
     public PagedIterable&lt;GHPullRequestFileDetail&gt; listFiles() {
-<span class="nc" id="L525">        return root().createRequest()</span>
-<span class="nc" id="L526">                .withUrlPath(String.format(&quot;%s/files&quot;, getApiRoute()))</span>
-<span class="nc" id="L527">                .toIterable(GHPullRequestFileDetail[].class, null);</span>
+<span class="nc" id="L553">        return root().createRequest()</span>
+<span class="nc" id="L554">                .withUrlPath(String.format(&quot;%s/files&quot;, getApiRoute()))</span>
+<span class="nc" id="L555">                .toIterable(GHPullRequestFileDetail[].class, null);</span>
     }
 
     /**
@@ -539,9 +567,9 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @see GHPullRequestReview#listReviewComments()
      */
     public PagedIterable&lt;GHPullRequestReviewComment&gt; listReviewComments() {
-<span class="fc" id="L542">        return root().createRequest()</span>
-<span class="fc" id="L543">                .withUrlPath(getApiRoute() + COMMENTS_ACTION)</span>
-<span class="fc" id="L544">                .toIterable(GHPullRequestReviewComment[].class, item -&gt; item.wrapUp(this));</span>
+<span class="fc" id="L570">        return root().createRequest()</span>
+<span class="fc" id="L571">                .withUrlPath(getApiRoute() + COMMENTS_ACTION)</span>
+<span class="fc" id="L572">                .toIterable(GHPullRequestReviewComment[].class, item -&gt; item.wrapUp(this));</span>
     }
 
     /**
@@ -550,9 +578,9 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the paged iterable
      */
     public PagedIterable&lt;GHPullRequestReview&gt; listReviews() {
-<span class="fc" id="L553">        return root().createRequest()</span>
-<span class="fc" id="L554">                .withUrlPath(String.format(&quot;%s/reviews&quot;, getApiRoute()))</span>
-<span class="fc" id="L555">                .toIterable(GHPullRequestReview[].class, item -&gt; item.wrapUp(this));</span>
+<span class="fc" id="L581">        return root().createRequest()</span>
+<span class="fc" id="L582">                .withUrlPath(String.format(&quot;%s/reviews&quot;, getApiRoute()))</span>
+<span class="fc" id="L583">                .toIterable(GHPullRequestReview[].class, item -&gt; item.wrapUp(this));</span>
     }
 
     /**
@@ -564,20 +592,20 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             if the pull request is not a draft
      */
     public void markReadyForReview() throws IOException {
-<span class="fc bfc" id="L567" title="All 2 branches covered.">        if (!draft) {</span>
-<span class="fc" id="L568">            throw new IllegalStateException(&quot;Pull request is not a draft&quot;);</span>
+<span class="fc bfc" id="L595" title="All 2 branches covered.">        if (!draft) {</span>
+<span class="fc" id="L596">            throw new IllegalStateException(&quot;Pull request is not a draft&quot;);</span>
         }
 
-<span class="fc" id="L571">        StringBuilder inputBuilder = new StringBuilder();</span>
-<span class="fc" id="L572">        addParameter(inputBuilder, &quot;pullRequestId&quot;, this.getNodeId());</span>
+<span class="fc" id="L599">        StringBuilder inputBuilder = new StringBuilder();</span>
+<span class="fc" id="L600">        addParameter(inputBuilder, &quot;pullRequestId&quot;, this.getNodeId());</span>
 
-<span class="fc" id="L574">        String graphqlBody = &quot;mutation MarkReadyForReview { markPullRequestReadyForReview(input: {&quot; + inputBuilder</span>
+<span class="fc" id="L602">        String graphqlBody = &quot;mutation MarkReadyForReview { markPullRequestReadyForReview(input: {&quot; + inputBuilder</span>
                 + &quot;}) { pullRequest { id } } }&quot;;
 
-<span class="fc" id="L577">        root().createGraphQLRequest(graphqlBody).sendGraphQL();</span>
+<span class="fc" id="L605">        root().createGraphQLRequest(graphqlBody).sendGraphQL();</span>
 
-<span class="fc" id="L579">        refresh();</span>
-<span class="fc" id="L580">    }</span>
+<span class="fc" id="L607">        refresh();</span>
+<span class="fc" id="L608">    }</span>
 
     /**
      * Merge this pull request.
@@ -591,8 +619,8 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public void merge(String msg) throws IOException {
-<span class="fc" id="L594">        merge(msg, null);</span>
-<span class="fc" id="L595">    }</span>
+<span class="fc" id="L622">        merge(msg, null);</span>
+<span class="fc" id="L623">    }</span>
 
     /**
      * Merge this pull request.
@@ -608,8 +636,8 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public void merge(String msg, String sha) throws IOException {
-<span class="fc" id="L611">        merge(msg, sha, null);</span>
-<span class="fc" id="L612">    }</span>
+<span class="fc" id="L639">        merge(msg, sha, null);</span>
+<span class="fc" id="L640">    }</span>
 
     /**
      * Merge this pull request, using the specified merge method.
@@ -627,14 +655,14 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public void merge(String msg, String sha, MergeMethod method) throws IOException {
-<span class="fc" id="L630">        root().createRequest()</span>
-<span class="fc" id="L631">                .method(&quot;PUT&quot;)</span>
-<span class="fc" id="L632">                .with(&quot;commit_message&quot;, msg)</span>
-<span class="fc" id="L633">                .with(&quot;sha&quot;, sha)</span>
-<span class="fc" id="L634">                .with(&quot;merge_method&quot;, method)</span>
-<span class="fc" id="L635">                .withUrlPath(getApiRoute() + &quot;/merge&quot;)</span>
-<span class="fc" id="L636">                .send();</span>
-<span class="fc" id="L637">    }</span>
+<span class="fc" id="L658">        root().createRequest()</span>
+<span class="fc" id="L659">                .method(&quot;PUT&quot;)</span>
+<span class="fc" id="L660">                .with(&quot;commit_message&quot;, msg)</span>
+<span class="fc" id="L661">                .with(&quot;sha&quot;, sha)</span>
+<span class="fc" id="L662">                .with(&quot;merge_method&quot;, method)</span>
+<span class="fc" id="L663">                .withUrlPath(getApiRoute() + &quot;/merge&quot;)</span>
+<span class="fc" id="L664">                .send();</span>
+<span class="fc" id="L665">    }</span>
 
     /**
      * Repopulates this object.
@@ -643,15 +671,15 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             Signals that an I/O exception has occurred.
      */
     public void refresh() throws IOException {
-<span class="fc bfc" id="L646" title="All 2 branches covered.">        if (isOffline()) {</span>
-<span class="fc" id="L647">            return; // cannot populate, will have to live with what we have</span>
+<span class="fc bfc" id="L674" title="All 2 branches covered.">        if (isOffline()) {</span>
+<span class="fc" id="L675">            return; // cannot populate, will have to live with what we have</span>
         }
 
         // we do not want to use getUrl() here as it points to the issues API
         // and not the pull request one
-<span class="fc" id="L652">        URL absoluteUrl = GitHubRequest.getApiURL(root().getApiUrl(), getApiRoute());</span>
-<span class="fc" id="L653">        root().createRequest().setRawUrlPath(absoluteUrl.toString()).fetchInto(this).wrapUp(owner);</span>
-<span class="fc" id="L654">    }</span>
+<span class="fc" id="L680">        URL absoluteUrl = GitHubRequest.getApiURL(root().getApiUrl(), getApiRoute());</span>
+<span class="fc" id="L681">        root().createRequest().setRawUrlPath(absoluteUrl.toString()).fetchInto(this).wrapUp(owner);</span>
+<span class="fc" id="L682">    }</span>
 
     /**
      * Request reviewers.
@@ -662,12 +690,12 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public void requestReviewers(List&lt;GHUser&gt; reviewers) throws IOException {
-<span class="fc" id="L665">        root().createRequest()</span>
-<span class="fc" id="L666">                .method(&quot;POST&quot;)</span>
-<span class="fc" id="L667">                .with(&quot;reviewers&quot;, getLogins(reviewers))</span>
-<span class="fc" id="L668">                .withUrlPath(getApiRoute() + REQUEST_REVIEWERS)</span>
-<span class="fc" id="L669">                .send();</span>
-<span class="fc" id="L670">    }</span>
+<span class="fc" id="L693">        root().createRequest()</span>
+<span class="fc" id="L694">                .method(&quot;POST&quot;)</span>
+<span class="fc" id="L695">                .with(&quot;reviewers&quot;, getLogins(reviewers))</span>
+<span class="fc" id="L696">                .withUrlPath(getApiRoute() + REQUEST_REVIEWERS)</span>
+<span class="fc" id="L697">                .send();</span>
+<span class="fc" id="L698">    }</span>
 
     /**
      * Request team reviewers.
@@ -678,16 +706,16 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public void requestTeamReviewers(List&lt;GHTeam&gt; teams) throws IOException {
-<span class="fc" id="L681">        List&lt;String&gt; teamReviewers = new ArrayList&lt;String&gt;(teams.size());</span>
-<span class="fc bfc" id="L682" title="All 2 branches covered.">        for (GHTeam team : teams) {</span>
-<span class="fc" id="L683">            teamReviewers.add(team.getSlug());</span>
-<span class="fc" id="L684">        }</span>
-<span class="fc" id="L685">        root().createRequest()</span>
-<span class="fc" id="L686">                .method(&quot;POST&quot;)</span>
-<span class="fc" id="L687">                .with(&quot;team_reviewers&quot;, teamReviewers)</span>
-<span class="fc" id="L688">                .withUrlPath(getApiRoute() + REQUEST_REVIEWERS)</span>
-<span class="fc" id="L689">                .send();</span>
-<span class="fc" id="L690">    }</span>
+<span class="fc" id="L709">        List&lt;String&gt; teamReviewers = new ArrayList&lt;String&gt;(teams.size());</span>
+<span class="fc bfc" id="L710" title="All 2 branches covered.">        for (GHTeam team : teams) {</span>
+<span class="fc" id="L711">            teamReviewers.add(team.getSlug());</span>
+<span class="fc" id="L712">        }</span>
+<span class="fc" id="L713">        root().createRequest()</span>
+<span class="fc" id="L714">                .method(&quot;POST&quot;)</span>
+<span class="fc" id="L715">                .with(&quot;team_reviewers&quot;, teamReviewers)</span>
+<span class="fc" id="L716">                .withUrlPath(getApiRoute() + REQUEST_REVIEWERS)</span>
+<span class="fc" id="L717">                .send();</span>
+<span class="fc" id="L718">    }</span>
 
     /**
      * Set the base branch on the pull request.
@@ -699,11 +727,11 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public GHPullRequest setBaseBranch(String newBaseBranch) throws IOException {
-<span class="fc" id="L702">        return root().createRequest()</span>
-<span class="fc" id="L703">                .method(&quot;PATCH&quot;)</span>
-<span class="fc" id="L704">                .with(&quot;base&quot;, newBaseBranch)</span>
-<span class="fc" id="L705">                .withUrlPath(getApiRoute())</span>
-<span class="fc" id="L706">                .fetch(GHPullRequest.class);</span>
+<span class="fc" id="L730">        return root().createRequest()</span>
+<span class="fc" id="L731">                .method(&quot;PATCH&quot;)</span>
+<span class="fc" id="L732">                .with(&quot;base&quot;, newBaseBranch)</span>
+<span class="fc" id="L733">                .withUrlPath(getApiRoute())</span>
+<span class="fc" id="L734">                .fetch(GHPullRequest.class);</span>
     }
 
     /**
@@ -713,28 +741,28 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public void updateBranch() throws IOException {
-<span class="fc" id="L716">        root().createRequest()</span>
-<span class="fc" id="L717">                .method(&quot;PUT&quot;)</span>
-<span class="fc" id="L718">                .with(&quot;expected_head_sha&quot;, head.getSha())</span>
-<span class="fc" id="L719">                .withUrlPath(getApiRoute() + &quot;/update-branch&quot;)</span>
-<span class="fc" id="L720">                .send();</span>
-<span class="fc" id="L721">    }</span>
+<span class="fc" id="L744">        root().createRequest()</span>
+<span class="fc" id="L745">                .method(&quot;PUT&quot;)</span>
+<span class="fc" id="L746">                .with(&quot;expected_head_sha&quot;, head.getSha())</span>
+<span class="fc" id="L747">                .withUrlPath(getApiRoute() + &quot;/update-branch&quot;)</span>
+<span class="fc" id="L748">                .send();</span>
+<span class="fc" id="L749">    }</span>
 
     private void addOptionalParameter(StringBuilder inputBuilder, String name, Object value) {
-<span class="fc bfc" id="L724" title="All 2 branches covered.">        if (value != null) {</span>
-<span class="fc" id="L725">            addParameter(inputBuilder, name, value);</span>
+<span class="fc bfc" id="L752" title="All 2 branches covered.">        if (value != null) {</span>
+<span class="fc" id="L753">            addParameter(inputBuilder, name, value);</span>
         }
-<span class="fc" id="L727">    }</span>
+<span class="fc" id="L755">    }</span>
 
     private void addParameter(StringBuilder inputBuilder, String name, Object value) {
-<span class="fc" id="L730">        Objects.requireNonNull(value);</span>
-<span class="fc" id="L731">        String formatString = &quot; %s: \&quot;%s\&quot;&quot;;</span>
-<span class="fc bfc" id="L732" title="All 2 branches covered.">        if (value instanceof Enum) {</span>
-<span class="fc" id="L733">            formatString = &quot; %s: %s&quot;;</span>
+<span class="fc" id="L758">        Objects.requireNonNull(value);</span>
+<span class="fc" id="L759">        String formatString = &quot; %s: \&quot;%s\&quot;&quot;;</span>
+<span class="fc bfc" id="L760" title="All 2 branches covered.">        if (value instanceof Enum) {</span>
+<span class="fc" id="L761">            formatString = &quot; %s: %s&quot;;</span>
         }
 
-<span class="fc" id="L736">        inputBuilder.append(String.format(formatString, name, value));</span>
-<span class="fc" id="L737">    }</span>
+<span class="fc" id="L764">        inputBuilder.append(String.format(formatString, name, value));</span>
+<span class="fc" id="L765">    }</span>
 
     /**
      * Fully populate the data by retrieving missing data.
@@ -743,10 +771,10 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * Depending on the original API call where this object is created, it may not contain everything.
      */
     private void populate() throws IOException {
-<span class="fc bfc" id="L746" title="All 2 branches covered.">        if (mergeableState != null)</span>
-<span class="fc" id="L747">            return; // already populated</span>
-<span class="fc" id="L748">        refresh();</span>
-<span class="fc" id="L749">    }</span>
+<span class="fc bfc" id="L774" title="All 2 branches covered.">        if (mergeableState != null)</span>
+<span class="fc" id="L775">            return; // already populated</span>
+<span class="fc" id="L776">        refresh();</span>
+<span class="fc" id="L777">    }</span>
 
     /**
      * Gets the api route.
@@ -755,17 +783,17 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      */
     @Override
     protected String getApiRoute() {
-<span class="fc bfc" id="L758" title="All 2 branches covered.">        if (owner == null) {</span>
+<span class="fc bfc" id="L786" title="All 2 branches covered.">        if (owner == null) {</span>
             // Issues returned from search to do not have an owner. Attempt to use url.
-<span class="fc" id="L760">            final URL url = Objects.requireNonNull(getUrl(), &quot;Missing instance URL!&quot;);</span>
+<span class="fc" id="L788">            final URL url = Objects.requireNonNull(getUrl(), &quot;Missing instance URL!&quot;);</span>
             // The url sourced above is of the form '/repos/&lt;owner&gt;/&lt;reponame&gt;/issues/', which
             // subsequently issues requests against the `/issues/` handler, causing a 404 when
             // asking for, say, a list of commits associated with a PR. Replace the `/issues/`
             // with `/pulls/` to avoid that.
-<span class="fc" id="L765">            return StringUtils.prependIfMissing(url.toString().replace(root().getApiUrl(), &quot;&quot;), &quot;/&quot;)</span>
-<span class="fc" id="L766">                    .replace(&quot;/issues/&quot;, &quot;/pulls/&quot;);</span>
+<span class="fc" id="L793">            return StringUtils.prependIfMissing(url.toString().replace(root().getApiUrl(), &quot;&quot;), &quot;/&quot;)</span>
+<span class="fc" id="L794">                    .replace(&quot;/issues/&quot;, &quot;/pulls/&quot;);</span>
         }
-<span class="fc" id="L768">        return &quot;/repos/&quot; + owner.getOwnerName() + &quot;/&quot; + owner.getName() + &quot;/pulls/&quot; + number;</span>
+<span class="fc" id="L796">        return &quot;/repos/&quot; + owner.getOwnerName() + &quot;/&quot; + owner.getName() + &quot;/pulls/&quot; + number;</span>
     }
 
     /**
@@ -774,7 +802,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the mergeable no refresh
      */
     Boolean getMergeableNoRefresh() {
-<span class="fc" id="L777">        return mergeable;</span>
+<span class="fc" id="L805">        return mergeable;</span>
     }
     /**
      * Wrap up.
@@ -784,8 +812,8 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the GH pull request
      */
     GHPullRequest wrapUp(GHRepository owner) {
-<span class="fc" id="L787">        this.wrap(owner);</span>
-<span class="fc" id="L788">        return this;</span>
+<span class="fc" id="L815">        this.wrap(owner);</span>
+<span class="fc" id="L816">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

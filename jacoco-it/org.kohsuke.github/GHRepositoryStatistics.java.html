@@ -78,9 +78,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
     /**
      * The type CommitActivity.
      */
-    @SuppressFBWarnings(
-            value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; },
-            justification = &quot;JSON API&quot;)
+    @SuppressFBWarnings(value = &quot;UWF_UNWRITTEN_FIELD&quot;, justification = &quot;JSON API&quot;)
     public static class CommitActivity extends GHObject {
 
         private List&lt;Integer&gt; days;
@@ -90,8 +88,8 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
         /**
          * Create default CommitActivity instance
          */
-<span class="fc" id="L93">        public CommitActivity() {</span>
-<span class="fc" id="L94">        }</span>
+<span class="fc" id="L91">        public CommitActivity() {</span>
+<span class="fc" id="L92">        }</span>
 
         /**
          * Gets days.
@@ -99,7 +97,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
          * @return The number of commits for each day of the week. 0 = Sunday, 1 = Monday, etc.
          */
         public List&lt;Integer&gt; getDays() {
-<span class="fc" id="L102">            return Collections.unmodifiableList(days);</span>
+<span class="fc" id="L100">            return Collections.unmodifiableList(days);</span>
         }
 
         /**
@@ -108,7 +106,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
          * @return The total number of commits for the week.
          */
         public int getTotal() {
-<span class="fc" id="L111">            return total;</span>
+<span class="fc" id="L109">            return total;</span>
         }
 
         /**
@@ -117,25 +115,18 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
          * @return The start of the week as a UNIX timestamp.
          */
         public long getWeek() {
-<span class="fc" id="L120">            return week;</span>
+<span class="fc" id="L118">            return week;</span>
         }
     }
     /**
      * The type ContributorStats.
      */
-    @SuppressFBWarnings(
-            value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot;,
-                    &quot;URF_UNREAD_FIELD&quot; },
-            justification = &quot;JSON API&quot;)
+    @SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; }, justification = &quot;JSON API&quot;)
     public static class ContributorStats extends GHObject {
 
         /**
          * The type Week.
          */
-        @SuppressFBWarnings(
-                value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot;,
-                        &quot;URF_UNREAD_FIELD&quot; },
-                justification = &quot;JSON API&quot;)
         public static class Week {
 
             private int a;
@@ -146,8 +137,8 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
             /**
              * Create default Week instance
              */
-<span class="fc" id="L149">            public Week() {</span>
-<span class="fc" id="L150">            }</span>
+<span class="fc" id="L140">            public Week() {</span>
+<span class="fc" id="L141">            }</span>
 
             /**
              * Gets number of additions.
@@ -155,7 +146,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
              * @return The number of additions for the week.
              */
             public int getNumberOfAdditions() {
-<span class="fc" id="L158">                return a;</span>
+<span class="fc" id="L149">                return a;</span>
             }
 
             /**
@@ -164,7 +155,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
              * @return The number of commits for the week.
              */
             public int getNumberOfCommits() {
-<span class="fc" id="L167">                return c;</span>
+<span class="fc" id="L158">                return c;</span>
             }
 
             /**
@@ -173,7 +164,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
              * @return The number of deletions for the week.
              */
             public int getNumberOfDeletions() {
-<span class="fc" id="L176">                return d;</span>
+<span class="fc" id="L167">                return d;</span>
             }
 
             /**
@@ -182,7 +173,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
              * @return Start of the week, as a UNIX timestamp.
              */
             public long getWeekTimestamp() {
-<span class="fc" id="L185">                return w;</span>
+<span class="fc" id="L176">                return w;</span>
             }
 
             /**
@@ -192,7 +183,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
              */
             @Override
             public String toString() {
-<span class="fc" id="L195">                return String.format(&quot;Week starting %d - Additions: %d, Deletions: %d, Commits: %d&quot;, w, a, d, c);</span>
+<span class="fc" id="L186">                return String.format(&quot;Week starting %d - Additions: %d, Deletions: %d, Commits: %d&quot;, w, a, d, c);</span>
             }
         }
 
@@ -203,8 +194,8 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
         /**
          * Create default ContributorStats instance
          */
-<span class="fc" id="L206">        public ContributorStats() {</span>
-<span class="fc" id="L207">        }</span>
+<span class="fc" id="L197">        public ContributorStats() {</span>
+<span class="fc" id="L198">        }</span>
 
         /**
          * Gets author.
@@ -213,7 +204,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
         public GHUser getAuthor() {
-<span class="fc" id="L216">            return author;</span>
+<span class="fc" id="L207">            return author;</span>
         }
 
         /**
@@ -222,7 +213,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
          * @return The total number of commits authored by the contributor.
          */
         public int getTotal() {
-<span class="fc" id="L225">            return total;</span>
+<span class="fc" id="L216">            return total;</span>
         }
 
         /**
@@ -236,14 +227,14 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
          */
         public Week getWeek(long timestamp) throws NoSuchElementException {
             // maybe store the weeks in a map to make this more efficient?
-<span class="pc bpc" id="L239" title="1 of 2 branches missed.">            for (Week week : weeks) {</span>
-<span class="fc bfc" id="L240" title="All 2 branches covered.">                if (week.getWeekTimestamp() == timestamp) {</span>
-<span class="fc" id="L241">                    return week;</span>
+<span class="pc bpc" id="L230" title="1 of 2 branches missed.">            for (Week week : weeks) {</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">                if (week.getWeekTimestamp() == timestamp) {</span>
+<span class="fc" id="L232">                    return week;</span>
                 }
-<span class="fc" id="L243">            }</span>
+<span class="fc" id="L234">            }</span>
 
             // this is safer than returning null
-<span class="nc" id="L246">            throw new NoSuchElementException();</span>
+<span class="nc" id="L237">            throw new NoSuchElementException();</span>
         }
 
         /**
@@ -252,7 +243,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
          * @return The total number of commits authored by the contributor.
          */
         public List&lt;Week&gt; getWeeks() {
-<span class="fc" id="L255">            return Collections.unmodifiableList(weeks);</span>
+<span class="fc" id="L246">            return Collections.unmodifiableList(weeks);</span>
         }
 
         /**
@@ -262,8 +253,8 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
          */
         @Override
         public String toString() {
-<span class="fc" id="L265">            return author.getLogin() + &quot; made &quot; + String.valueOf(total) + &quot; contributions over &quot;</span>
-<span class="fc" id="L266">                    + String.valueOf(weeks.size()) + &quot; weeks&quot;;</span>
+<span class="fc" id="L256">            return author.getLogin() + &quot; made &quot; + String.valueOf(total) + &quot; contributions over &quot;</span>
+<span class="fc" id="L257">                    + String.valueOf(weeks.size()) + &quot; weeks&quot;;</span>
         }
     }
 
@@ -278,8 +269,8 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
         /**
          * Create default Participation instance
          */
-<span class="fc" id="L281">        public Participation() {</span>
-<span class="fc" id="L282">        }</span>
+<span class="fc" id="L272">        public Participation() {</span>
+<span class="fc" id="L273">        }</span>
 
         /**
          * Gets all commits.
@@ -287,7 +278,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
          * @return The list of commit counts for everyone combined, for the last 52 weeks.
          */
         public List&lt;Integer&gt; getAllCommits() {
-<span class="fc" id="L290">            return Collections.unmodifiableList(all);</span>
+<span class="fc" id="L281">            return Collections.unmodifiableList(all);</span>
         }
 
         /**
@@ -296,7 +287,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
          * @return The list of commit counts for the owner, for the last 52 weeks.
          */
         public List&lt;Integer&gt; getOwnerCommits() {
-<span class="fc" id="L299">            return Collections.unmodifiableList(owner);</span>
+<span class="fc" id="L290">            return Collections.unmodifiableList(owner);</span>
         }
     }
 
@@ -310,11 +301,11 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
         private final int numberOfCommits;
 
         @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-<span class="fc" id="L313">        private PunchCardItem(List&lt;Integer&gt; item) {</span>
-<span class="fc" id="L314">            dayOfWeek = item.get(0);</span>
-<span class="fc" id="L315">            hourOfDay = item.get(1);</span>
-<span class="fc" id="L316">            numberOfCommits = item.get(2);</span>
-<span class="fc" id="L317">        }</span>
+<span class="fc" id="L304">        private PunchCardItem(List&lt;Integer&gt; item) {</span>
+<span class="fc" id="L305">            dayOfWeek = item.get(0);</span>
+<span class="fc" id="L306">            hourOfDay = item.get(1);</span>
+<span class="fc" id="L307">            numberOfCommits = item.get(2);</span>
+<span class="fc" id="L308">        }</span>
 
         /**
          * Gets day of week.
@@ -322,7 +313,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
          * @return The day of the week. 0 = Sunday, 1 = Monday, etc.
          */
         public int getDayOfWeek() {
-<span class="fc" id="L325">            return dayOfWeek;</span>
+<span class="fc" id="L316">            return dayOfWeek;</span>
         }
 
         /**
@@ -331,7 +322,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
          * @return The hour of the day from 0 to 23.
          */
         public long getHourOfDay() {
-<span class="fc" id="L334">            return hourOfDay;</span>
+<span class="fc" id="L325">            return hourOfDay;</span>
         }
 
         /**
@@ -340,7 +331,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
          * @return The number of commits for the day and hour.
          */
         public long getNumberOfCommits() {
-<span class="fc" id="L343">            return numberOfCommits;</span>
+<span class="fc" id="L334">            return numberOfCommits;</span>
         }
 
         /**
@@ -349,7 +340,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
          * @return the string
          */
         public String toString() {
-<span class="fc" id="L352">            return &quot;Day &quot; + getDayOfWeek() + &quot; Hour &quot; + getHourOfDay() + &quot;: &quot; + getNumberOfCommits() + &quot; commits&quot;;</span>
+<span class="fc" id="L343">            return &quot;Day &quot; + getDayOfWeek() + &quot; Hour &quot; + getHourOfDay() + &quot;: &quot; + getNumberOfCommits() + &quot; commits&quot;;</span>
         }
     }
 
@@ -367,9 +358,9 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP2&quot; }, justification = &quot;Acceptable risk&quot;)
     public GHRepositoryStatistics(GHRepository repo) {
-<span class="fc" id="L370">        super(repo.root());</span>
-<span class="fc" id="L371">        this.repo = repo;</span>
-<span class="fc" id="L372">    }</span>
+<span class="fc" id="L361">        super(repo.root());</span>
+<span class="fc" id="L362">        this.repo = repo;</span>
+<span class="fc" id="L363">    }</span>
 
     /**
      * Get the number of additions and deletions per week. See
@@ -381,16 +372,16 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
      */
     public List&lt;CodeFrequency&gt; getCodeFrequency() throws IOException {
         try {
-<span class="fc" id="L384">            CodeFrequency[] list = root().createRequest()</span>
-<span class="fc" id="L385">                    .withUrlPath(getApiTailUrl(&quot;code_frequency&quot;))</span>
-<span class="fc" id="L386">                    .fetch(CodeFrequency[].class);</span>
+<span class="fc" id="L375">            CodeFrequency[] list = root().createRequest()</span>
+<span class="fc" id="L376">                    .withUrlPath(getApiTailUrl(&quot;code_frequency&quot;))</span>
+<span class="fc" id="L377">                    .fetch(CodeFrequency[].class);</span>
 
-<span class="fc" id="L388">            return Arrays.asList(list);</span>
-<span class="nc" id="L389">        } catch (MismatchedInputException e) {</span>
+<span class="fc" id="L379">            return Arrays.asList(list);</span>
+<span class="nc" id="L380">        } catch (MismatchedInputException e) {</span>
             // This sometimes happens when retrieving code frequency statistics
             // for a repository for the first time. It is probably still being
             // generated, so return null.
-<span class="nc" id="L393">            return null;</span>
+<span class="nc" id="L384">            return null;</span>
         }
     }
 
@@ -401,9 +392,9 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
      * @return the commit activity
      */
     public PagedIterable&lt;CommitActivity&gt; getCommitActivity() {
-<span class="fc" id="L404">        return root().createRequest()</span>
-<span class="fc" id="L405">                .withUrlPath(getApiTailUrl(&quot;commit_activity&quot;))</span>
-<span class="fc" id="L406">                .toIterable(CommitActivity[].class, null);</span>
+<span class="fc" id="L395">        return root().createRequest()</span>
+<span class="fc" id="L396">                .withUrlPath(getApiTailUrl(&quot;commit_activity&quot;))</span>
+<span class="fc" id="L397">                .toIterable(CommitActivity[].class, null);</span>
     }
 
     /**
@@ -415,7 +406,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
      *             the interrupted exception
      */
     public PagedIterable&lt;ContributorStats&gt; getContributorStats() throws InterruptedException {
-<span class="fc" id="L418">        return getContributorStats(true);</span>
+<span class="fc" id="L409">        return getContributorStats(true);</span>
     }
 
     /**
@@ -431,20 +422,20 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
     @SuppressWarnings(&quot;SleepWhileInLoop&quot;)
     @SuppressFBWarnings(value = { &quot;RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE&quot; }, justification = &quot;JSON API&quot;)
     public PagedIterable&lt;ContributorStats&gt; getContributorStats(boolean waitTillReady) throws InterruptedException {
-<span class="fc" id="L434">        PagedIterable&lt;GHRepositoryStatistics.ContributorStats&gt; stats = getContributorStatsImpl();</span>
+<span class="fc" id="L425">        PagedIterable&lt;GHRepositoryStatistics.ContributorStats&gt; stats = getContributorStatsImpl();</span>
 
-<span class="pc bpc" id="L436" title="3 of 4 branches missed.">        if (stats == null &amp;&amp; waitTillReady) {</span>
-<span class="nc bnc" id="L437" title="All 2 branches missed.">            for (int i = 0; i &lt; MAX_WAIT_ITERATIONS; i += 1) {</span>
+<span class="pc bpc" id="L427" title="3 of 4 branches missed.">        if (stats == null &amp;&amp; waitTillReady) {</span>
+<span class="nc bnc" id="L428" title="All 2 branches missed.">            for (int i = 0; i &lt; MAX_WAIT_ITERATIONS; i += 1) {</span>
                 // Wait a few seconds and try again.
-<span class="nc" id="L439">                Thread.sleep(WAIT_SLEEP_INTERVAL);</span>
-<span class="nc" id="L440">                stats = getContributorStatsImpl();</span>
-<span class="nc bnc" id="L441" title="All 2 branches missed.">                if (stats != null) {</span>
-<span class="nc" id="L442">                    break;</span>
+<span class="nc" id="L430">                Thread.sleep(WAIT_SLEEP_INTERVAL);</span>
+<span class="nc" id="L431">                stats = getContributorStatsImpl();</span>
+<span class="nc bnc" id="L432" title="All 2 branches missed.">                if (stats != null) {</span>
+<span class="nc" id="L433">                    break;</span>
                 }
             }
         }
 
-<span class="fc" id="L447">        return stats;</span>
+<span class="fc" id="L438">        return stats;</span>
     }
 
     /**
@@ -456,7 +447,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
      *             the io exception
      */
     public Participation getParticipation() throws IOException {
-<span class="fc" id="L459">        return root().createRequest().withUrlPath(getApiTailUrl(&quot;participation&quot;)).fetch(Participation.class);</span>
+<span class="fc" id="L450">        return root().createRequest().withUrlPath(getApiTailUrl(&quot;participation&quot;)).fetch(Participation.class);</span>
     }
 
     /**
@@ -468,19 +459,19 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
      *             the io exception
      */
     public List&lt;PunchCardItem&gt; getPunchCard() throws IOException {
-<span class="fc" id="L471">        PunchCardItem[] list = root().createRequest()</span>
-<span class="fc" id="L472">                .withUrlPath(getApiTailUrl(&quot;punch_card&quot;))</span>
-<span class="fc" id="L473">                .fetch(PunchCardItem[].class);</span>
-<span class="fc" id="L474">        return Arrays.asList(list);</span>
+<span class="fc" id="L462">        PunchCardItem[] list = root().createRequest()</span>
+<span class="fc" id="L463">                .withUrlPath(getApiTailUrl(&quot;punch_card&quot;))</span>
+<span class="fc" id="L464">                .fetch(PunchCardItem[].class);</span>
+<span class="fc" id="L465">        return Arrays.asList(list);</span>
     }
 
     /**
      * This gets the actual statistics from the server. Returns null if they are still being cached.
      */
     private PagedIterable&lt;ContributorStats&gt; getContributorStatsImpl() {
-<span class="fc" id="L481">        return root().createRequest()</span>
-<span class="fc" id="L482">                .withUrlPath(getApiTailUrl(&quot;contributors&quot;))</span>
-<span class="fc" id="L483">                .toIterable(ContributorStats[].class, null);</span>
+<span class="fc" id="L472">        return root().createRequest()</span>
+<span class="fc" id="L473">                .withUrlPath(getApiTailUrl(&quot;contributors&quot;))</span>
+<span class="fc" id="L474">                .toIterable(ContributorStats[].class, null);</span>
     }
 
     /**
@@ -491,7 +482,7 @@ public class GHRepositoryStatistics extends GitHubInteractiveObject {
      * @return the api tail url
      */
     String getApiTailUrl(String tail) {
-<span class="fc" id="L494">        return repo.getApiTailUrl(&quot;stats/&quot; + tail);</span>
+<span class="fc" id="L485">        return repo.getApiTailUrl(&quot;stats/&quot; + tail);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

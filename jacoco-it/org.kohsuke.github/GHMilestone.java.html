@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GHMilestone.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">GitHub API for Java</a> &gt; <a href="index.source.html" class="el_package">org.kohsuke.github</a> &gt; <span class="el_source">GHMilestone.java</span></div><h1>GHMilestone.java</h1><pre class="source lang-java linenums">package org.kohsuke.github;
 
 import com.infradna.tool.bridge_method_injector.WithBridgeMethods;
+import edu.umd.cs.findbugs.annotations.CheckForNull;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.kohsuke.github.internal.EnumUtils;
 
 import java.io.IOException;
 import java.net.URL;
 import java.time.Instant;
 import java.util.Date;
-import java.util.Locale;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -31,8 +32,8 @@ public class GHMilestone extends GHObject {
     /**
      * Create default GHMilestone instance
      */
-<span class="fc" id="L34">    public GHMilestone() {</span>
-<span class="fc" id="L35">    }</span>
+<span class="fc" id="L35">    public GHMilestone() {</span>
+<span class="fc" id="L36">    }</span>
 
     /**
      * Closes this milestone.
@@ -41,8 +42,8 @@ public class GHMilestone extends GHObject {
      *             the io exception
      */
     public void close() throws IOException {
-<span class="nc" id="L44">        edit(&quot;state&quot;, &quot;closed&quot;);</span>
-<span class="nc" id="L45">    }</span>
+<span class="nc" id="L45">        edit(&quot;state&quot;, &quot;closed&quot;);</span>
+<span class="nc" id="L46">    }</span>
 
     /**
      * Deletes this milestone.
@@ -51,8 +52,8 @@ public class GHMilestone extends GHObject {
      *             the io exception
      */
     public void delete() throws IOException {
-<span class="nc" id="L54">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(getApiRoute()).send();</span>
-<span class="nc" id="L55">    }</span>
+<span class="nc" id="L55">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(getApiRoute()).send();</span>
+<span class="nc" id="L56">    }</span>
 
     /**
      * When was this milestone closed?.
@@ -61,7 +62,7 @@ public class GHMilestone extends GHObject {
      */
     @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
     public Instant getClosedAt() {
-<span class="fc" id="L64">        return GitHubClient.parseInstant(closedAt);</span>
+<span class="fc" id="L65">        return GitHubClient.parseInstant(closedAt);</span>
     }
 
     /**
@@ -70,7 +71,7 @@ public class GHMilestone extends GHObject {
      * @return the closed issues
      */
     public int getClosedIssues() {
-<span class="fc" id="L73">        return closedIssues;</span>
+<span class="fc" id="L74">        return closedIssues;</span>
     }
 
     /**
@@ -79,7 +80,7 @@ public class GHMilestone extends GHObject {
      * @return the creator
      */
     public GHUser getCreator() {
-<span class="fc" id="L82">        return root().intern(creator);</span>
+<span class="fc" id="L83">        return root().intern(creator);</span>
     }
 
     /**
@@ -88,7 +89,7 @@ public class GHMilestone extends GHObject {
      * @return the description
      */
     public String getDescription() {
-<span class="fc" id="L91">        return description;</span>
+<span class="fc" id="L92">        return description;</span>
     }
 
     /**
@@ -98,7 +99,7 @@ public class GHMilestone extends GHObject {
      */
     @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
     public Instant getDueOn() {
-<span class="fc" id="L101">        return GitHubClient.parseInstant(dueOn);</span>
+<span class="fc" id="L102">        return GitHubClient.parseInstant(dueOn);</span>
     }
 
     /**
@@ -107,7 +108,7 @@ public class GHMilestone extends GHObject {
      * @return the html url
      */
     public URL getHtmlUrl() {
-<span class="fc" id="L110">        return GitHubClient.parseURL(htmlUrl);</span>
+<span class="fc" id="L111">        return GitHubClient.parseURL(htmlUrl);</span>
     }
 
     /**
@@ -116,7 +117,7 @@ public class GHMilestone extends GHObject {
      * @return the number
      */
     public int getNumber() {
-<span class="fc" id="L119">        return number;</span>
+<span class="fc" id="L120">        return number;</span>
     }
 
     /**
@@ -125,7 +126,7 @@ public class GHMilestone extends GHObject {
      * @return the open issues
      */
     public int getOpenIssues() {
-<span class="fc" id="L128">        return openIssues;</span>
+<span class="fc" id="L129">        return openIssues;</span>
     }
 
     /**
@@ -135,16 +136,17 @@ public class GHMilestone extends GHObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHRepository getOwner() {
-<span class="nc" id="L138">        return owner;</span>
+<span class="nc" id="L139">        return owner;</span>
     }
 
     /**
      * Gets state.
      *
-     * @return the state
+     * @return the state, or {@code null} if the state is not available
      */
+    @CheckForNull
     public GHMilestoneState getState() {
-<span class="fc" id="L147">        return Enum.valueOf(GHMilestoneState.class, state.toUpperCase(Locale.ENGLISH));</span>
+<span class="fc" id="L149">        return EnumUtils.getNullableEnumOrDefault(GHMilestoneState.class, state, GHMilestoneState.UNKNOWN);</span>
     }
 
     /**
@@ -153,7 +155,7 @@ public class GHMilestone extends GHObject {
      * @return the title
      */
     public String getTitle() {
-<span class="fc" id="L156">        return title;</span>
+<span class="fc" id="L158">        return title;</span>
     }
 
     /**
@@ -163,8 +165,8 @@ public class GHMilestone extends GHObject {
      *             the io exception
      */
     public void reopen() throws IOException {
-<span class="nc" id="L166">        edit(&quot;state&quot;, &quot;open&quot;);</span>
-<span class="nc" id="L167">    }</span>
+<span class="nc" id="L168">        edit(&quot;state&quot;, &quot;open&quot;);</span>
+<span class="nc" id="L169">    }</span>
 
     /**
      * Sets description.
@@ -175,8 +177,8 @@ public class GHMilestone extends GHObject {
      *             the io exception
      */
     public void setDescription(String description) throws IOException {
-<span class="fc" id="L178">        edit(&quot;description&quot;, description);</span>
-<span class="fc" id="L179">    }</span>
+<span class="fc" id="L180">        edit(&quot;description&quot;, description);</span>
+<span class="fc" id="L181">    }</span>
 
     /**
      * Sets due on.
@@ -189,8 +191,8 @@ public class GHMilestone extends GHObject {
      */
     @Deprecated
     public void setDueOn(Date dueOn) throws IOException {
-<span class="fc" id="L192">        setDueOn(GitHubClient.toInstantOrNull(dueOn));</span>
-<span class="fc" id="L193">    }</span>
+<span class="fc" id="L194">        setDueOn(GitHubClient.toInstantOrNull(dueOn));</span>
+<span class="fc" id="L195">    }</span>
 
     /**
      * Sets due on.
@@ -201,8 +203,8 @@ public class GHMilestone extends GHObject {
      *             the io exception
      */
     public void setDueOn(Instant dueOn) throws IOException {
-<span class="fc" id="L204">        edit(&quot;due_on&quot;, GitHubClient.printInstant(dueOn));</span>
-<span class="fc" id="L205">    }</span>
+<span class="fc" id="L206">        edit(&quot;due_on&quot;, GitHubClient.printInstant(dueOn));</span>
+<span class="fc" id="L207">    }</span>
 
     /**
      * Sets title.
@@ -213,12 +215,12 @@ public class GHMilestone extends GHObject {
      *             the io exception
      */
     public void setTitle(String title) throws IOException {
-<span class="fc" id="L216">        edit(&quot;title&quot;, title);</span>
-<span class="fc" id="L217">    }</span>
+<span class="fc" id="L218">        edit(&quot;title&quot;, title);</span>
+<span class="fc" id="L219">    }</span>
 
     private void edit(String key, Object value) throws IOException {
-<span class="fc" id="L220">        root().createRequest().with(key, value).method(&quot;PATCH&quot;).withUrlPath(getApiRoute()).send();</span>
-<span class="fc" id="L221">    }</span>
+<span class="fc" id="L222">        root().createRequest().with(key, value).method(&quot;PATCH&quot;).withUrlPath(getApiRoute()).send();</span>
+<span class="fc" id="L223">    }</span>
 
     /**
      * Gets api route.
@@ -226,7 +228,7 @@ public class GHMilestone extends GHObject {
      * @return the api route
      */
     protected String getApiRoute() {
-<span class="fc" id="L229">        return &quot;/repos/&quot; + owner.getOwnerName() + &quot;/&quot; + owner.getName() + &quot;/milestones/&quot; + number;</span>
+<span class="fc" id="L231">        return &quot;/repos/&quot; + owner.getOwnerName() + &quot;/&quot; + owner.getName() + &quot;/milestones/&quot; + number;</span>
     }
 
     /**
@@ -237,8 +239,8 @@ public class GHMilestone extends GHObject {
      * @return the gh milestone
      */
     GHMilestone lateBind(GHRepository repo) {
-<span class="fc" id="L240">        this.owner = repo;</span>
-<span class="fc" id="L241">        return this;</span>
+<span class="fc" id="L242">        this.owner = repo;</span>
+<span class="fc" id="L243">        return this;</span>
     }
 
 }

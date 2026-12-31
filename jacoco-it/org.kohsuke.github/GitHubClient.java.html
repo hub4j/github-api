@@ -164,9 +164,9 @@ class GitHubClient {
 
     private static URI getRedirectedUri(URI requestUri, GitHubConnectorResponse connectorResponse) throws IOException {
         URI redirectedURI;
-<span class="fc" id="L167">        redirectedURI = Optional.of(connectorResponse.header(&quot;Location&quot;))</span>
+<span class="fc" id="L167">        redirectedURI = Optional.ofNullable(connectorResponse.header(&quot;Location&quot;))</span>
 <span class="fc" id="L168">                .map(URI::create)</span>
-<span class="pc" id="L169">                .orElseThrow(() -&gt; new IOException(&quot;Invalid redirection&quot;));</span>
+<span class="fc" id="L169">                .orElseThrow(() -&gt; new IOException(&quot;Invalid redirection&quot;));</span>
 
         // redirect could be relative to original URL, but if not
         // then redirect is used.
@@ -823,7 +823,7 @@ class GitHubClient {
 
     private void logResponse(@Nonnull final GitHubConnectorResponse response) {
 <span class="fc" id="L825">        LOGGER.log(FINER, () -&gt; {</span>
-<span class="fc" id="L826">            return String.format(&quot;(%s) GitHub API response: %s&quot;,</span>
+<span class="fc" id="L826">            return String.format(&quot;(%s) GitHub API response: %s %d&quot;,</span>
 <span class="fc" id="L827">                    sendRequestTraceId.get(),</span>
 <span class="fc" id="L828">                    response.request().url().toString(),</span>
 <span class="fc" id="L829">                    response.statusCode());</span>
@@ -953,33 +953,30 @@ class GitHubClient {
     GHRateLimit getRateLimit(@Nonnull RateLimitTarget rateLimitTarget) throws IOException {
         // Even when explicitly asking for rate limit, restrict to sane query frequency
         // return cached value if available
-<span class="fc" id="L956">        GHRateLimit output = sanityCachedRateLimit.get(</span>
-<span class="nc bnc" id="L957" title="All 4 branches missed.">                (currentValue) -&gt; currentValue == null || currentValue.getRecord(rateLimitTarget).isExpired(),</span>
-                () -&gt; {
-                    GHRateLimit result;
-                    try {
-<span class="fc" id="L961">                        final GitHubRequest request = GitHubRequest.newBuilder()</span>
-<span class="fc" id="L962">                                .rateLimit(RateLimitTarget.NONE)</span>
-<span class="fc" id="L963">                                .withApiUrl(getApiUrl())</span>
-<span class="fc" id="L964">                                .withUrlPath(&quot;/rate_limit&quot;)</span>
-<span class="fc" id="L965">                                .build();</span>
-<span class="fc" id="L966">                        result = this</span>
-<span class="fc" id="L967">                                .sendRequest(request,</span>
-<span class="fc" id="L968">                                        (connectorResponse) -&gt; GitHubResponse.parseBody(connectorResponse,</span>
-                                                JsonRateLimit.class))
-<span class="fc" id="L970">                                .body().resources;</span>
-<span class="fc" id="L971">                    } catch (FileNotFoundException e) {</span>
-                        // For some versions of GitHub Enterprise, the rate_limit endpoint returns a 404.
-<span class="fc" id="L973">                        LOGGER.log(FINE, &quot;(%s) /rate_limit returned 404 Not Found.&quot;, sendRequestTraceId.get());</span>
+<span class="fc" id="L956">        GHRateLimit output = sanityCachedRateLimit.get(() -&gt; {</span>
+            GHRateLimit result;
+            try {
+<span class="fc" id="L959">                final GitHubRequest request = GitHubRequest.newBuilder()</span>
+<span class="fc" id="L960">                        .rateLimit(RateLimitTarget.NONE)</span>
+<span class="fc" id="L961">                        .withApiUrl(getApiUrl())</span>
+<span class="fc" id="L962">                        .withUrlPath(&quot;/rate_limit&quot;)</span>
+<span class="fc" id="L963">                        .build();</span>
+<span class="fc" id="L964">                result = this</span>
+<span class="fc" id="L965">                        .sendRequest(request,</span>
+<span class="fc" id="L966">                                (connectorResponse) -&gt; GitHubResponse.parseBody(connectorResponse, JsonRateLimit.class))</span>
+<span class="fc" id="L967">                        .body().resources;</span>
+<span class="fc" id="L968">            } catch (FileNotFoundException e) {</span>
+                // For some versions of GitHub Enterprise, the rate_limit endpoint returns a 404.
+<span class="fc" id="L970">                LOGGER.log(FINE, &quot;(%s) /rate_limit returned 404 Not Found.&quot;, sendRequestTraceId.get());</span>
 
-                        // However some newer versions of GHE include rate limit header information
-                        // If the header info is missing and the endpoint returns 404, fill the rate limit
-                        // with unknown
-<span class="fc" id="L978">                        result = GHRateLimit.fromRecord(GHRateLimit.UnknownLimitRecord.current(), rateLimitTarget);</span>
-<span class="fc" id="L979">                    }</span>
-<span class="fc" id="L980">                    return result;</span>
-                });
-<span class="fc" id="L982">        return updateRateLimit(output);</span>
+                // However some newer versions of GHE include rate limit header information
+                // If the header info is missing and the endpoint returns 404, fill the rate limit
+                // with unknown
+<span class="fc" id="L975">                result = GHRateLimit.fromRecord(GHRateLimit.UnknownLimitRecord.current(), rateLimitTarget);</span>
+<span class="fc" id="L976">            }</span>
+<span class="fc" id="L977">            return result;</span>
+        });
+<span class="fc" id="L979">        return updateRateLimit(output);</span>
     }
 
     /**
@@ -995,7 +992,7 @@ class GitHubClient {
     @Nonnull
     @Deprecated
     GHRateLimit lastRateLimit() {
-<span class="fc" id="L998">        return rateLimit.get();</span>
+<span class="fc" id="L995">        return rateLimit.get();</span>
     }
 
     /**
@@ -1015,28 +1012,28 @@ class GitHubClient {
      */
     @Nonnull
     GHRateLimit rateLimit(@Nonnull RateLimitTarget rateLimitTarget) throws IOException {
-<span class="fc" id="L1018">        GHRateLimit result = rateLimit.get();</span>
+<span class="fc" id="L1015">        GHRateLimit result = rateLimit.get();</span>
         // Most of the time rate limit is not expired, so try to avoid locking.
-<span class="fc bfc" id="L1020" title="All 2 branches covered.">        if (result.getRecord(rateLimitTarget).isExpired()) {</span>
+<span class="fc bfc" id="L1017" title="All 2 branches covered.">        if (result.getRecord(rateLimitTarget).isExpired()) {</span>
             // if the rate limit is expired, synchronize to ensure
             // only one call to getRateLimit() is made to refresh it.
-<span class="fc" id="L1023">            synchronized (this) {</span>
-<span class="pc bpc" id="L1024" title="1 of 2 branches missed.">                if (rateLimit.get().getRecord(rateLimitTarget).isExpired()) {</span>
-<span class="fc" id="L1025">                    getRateLimit(rateLimitTarget);</span>
+<span class="fc" id="L1020">            synchronized (this) {</span>
+<span class="pc bpc" id="L1021" title="1 of 2 branches missed.">                if (rateLimit.get().getRecord(rateLimitTarget).isExpired()) {</span>
+<span class="fc" id="L1022">                    getRateLimit(rateLimitTarget);</span>
                 }
-<span class="fc" id="L1027">            }</span>
-<span class="fc" id="L1028">            result = rateLimit.get();</span>
+<span class="fc" id="L1024">            }</span>
+<span class="fc" id="L1025">            result = rateLimit.get();</span>
         }
-<span class="fc" id="L1030">        return result;</span>
+<span class="fc" id="L1027">        return result;</span>
     }
 
     /**
      * Require credential.
      */
     void requireCredential() {
-<span class="fc bfc" id="L1037" title="All 2 branches covered.">        if (isAnonymous())</span>
-<span class="fc" id="L1038">            throw new IllegalStateException(</span>
+<span class="fc bfc" id="L1034" title="All 2 branches covered.">        if (isAnonymous())</span>
+<span class="fc" id="L1035">            throw new IllegalStateException(</span>
                     &quot;This operation requires a credential but none is given to the GitHub constructor&quot;);
-<span class="fc" id="L1040">    }</span>
+<span class="fc" id="L1037">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

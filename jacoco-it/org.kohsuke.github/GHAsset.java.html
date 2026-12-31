@@ -30,19 +30,21 @@ public class GHAsset extends GHObject {
 
     private String browserDownloadUrl;
     private String contentType;
+    private String digest;
     private long downloadCount;
     private String label;
     private String name;
     private long size;
     private String state;
+    private GHUser uploader;
     /** The owner. */
     GHRepository owner;
 
     /**
      * Create default GHAsset instance
      */
-<span class="fc" id="L44">    public GHAsset() {</span>
-<span class="fc" id="L45">    }</span>
+<span class="fc" id="L46">    public GHAsset() {</span>
+<span class="fc" id="L47">    }</span>
 
     /**
      * Delete.
@@ -51,8 +53,8 @@ public class GHAsset extends GHObject {
      *             the io exception
      */
     public void delete() throws IOException {
-<span class="fc" id="L54">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(getApiRoute()).send();</span>
-<span class="fc" id="L55">    }</span>
+<span class="fc" id="L56">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(getApiRoute()).send();</span>
+<span class="fc" id="L57">    }</span>
 
     /**
      * Gets browser download url.
@@ -60,7 +62,7 @@ public class GHAsset extends GHObject {
      * @return the browser download url
      */
     public String getBrowserDownloadUrl() {
-<span class="fc" id="L63">        return browserDownloadUrl;</span>
+<span class="fc" id="L65">        return browserDownloadUrl;</span>
     }
 
     /**
@@ -69,7 +71,16 @@ public class GHAsset extends GHObject {
      * @return the content type
      */
     public String getContentType() {
-<span class="fc" id="L72">        return contentType;</span>
+<span class="fc" id="L74">        return contentType;</span>
+    }
+
+    /**
+     * Gets the digest of the asset content, such as {@code sha256:...}.
+     *
+     * @return the digest, or null if GitHub has none for this asset
+     */
+    public String getDigest() {
+<span class="fc" id="L83">        return digest;</span>
     }
 
     /**
@@ -78,7 +89,7 @@ public class GHAsset extends GHObject {
      * @return the download count
      */
     public long getDownloadCount() {
-<span class="fc" id="L81">        return downloadCount;</span>
+<span class="fc" id="L92">        return downloadCount;</span>
     }
 
     /**
@@ -87,7 +98,7 @@ public class GHAsset extends GHObject {
      * @return the label
      */
     public String getLabel() {
-<span class="fc" id="L90">        return label;</span>
+<span class="fc" id="L101">        return label;</span>
     }
 
     /**
@@ -96,7 +107,7 @@ public class GHAsset extends GHObject {
      * @return the name
      */
     public String getName() {
-<span class="fc" id="L99">        return name;</span>
+<span class="fc" id="L110">        return name;</span>
     }
 
     /**
@@ -106,7 +117,7 @@ public class GHAsset extends GHObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHRepository getOwner() {
-<span class="fc" id="L109">        return owner;</span>
+<span class="fc" id="L120">        return owner;</span>
     }
 
     /**
@@ -115,7 +126,7 @@ public class GHAsset extends GHObject {
      * @return the size
      */
     public long getSize() {
-<span class="fc" id="L118">        return size;</span>
+<span class="fc" id="L129">        return size;</span>
     }
 
     /**
@@ -124,7 +135,17 @@ public class GHAsset extends GHObject {
      * @return the state
      */
     public String getState() {
-<span class="fc" id="L127">        return state;</span>
+<span class="fc" id="L138">        return state;</span>
+    }
+
+    /**
+     * Gets uploader.
+     *
+     * @return the uploader
+     */
+    @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
+    public GHUser getUploader() {
+<span class="fc" id="L148">        return uploader;</span>
     }
 
     /**
@@ -136,9 +157,9 @@ public class GHAsset extends GHObject {
      *             the io exception
      */
     public void setContentType(String contentType) throws IOException {
-<span class="nc" id="L139">        edit(&quot;content_type&quot;, contentType);</span>
-<span class="nc" id="L140">        this.contentType = contentType;</span>
-<span class="nc" id="L141">    }</span>
+<span class="nc" id="L160">        edit(&quot;content_type&quot;, contentType);</span>
+<span class="nc" id="L161">        this.contentType = contentType;</span>
+<span class="nc" id="L162">    }</span>
 
     /**
      * Sets label.
@@ -149,16 +170,16 @@ public class GHAsset extends GHObject {
      *             the io exception
      */
     public void setLabel(String label) throws IOException {
-<span class="fc" id="L152">        edit(&quot;label&quot;, label);</span>
-<span class="fc" id="L153">        this.label = label;</span>
-<span class="fc" id="L154">    }</span>
+<span class="fc" id="L173">        edit(&quot;label&quot;, label);</span>
+<span class="fc" id="L174">        this.label = label;</span>
+<span class="fc" id="L175">    }</span>
 
     private void edit(String key, Object value) throws IOException {
-<span class="fc" id="L157">        root().createRequest().with(key, value).method(&quot;PATCH&quot;).withUrlPath(getApiRoute()).send();</span>
-<span class="fc" id="L158">    }</span>
+<span class="fc" id="L178">        root().createRequest().with(key, value).method(&quot;PATCH&quot;).withUrlPath(getApiRoute()).send();</span>
+<span class="fc" id="L179">    }</span>
 
     private String getApiRoute() {
-<span class="fc" id="L161">        return &quot;/repos/&quot; + owner.getOwnerName() + &quot;/&quot; + owner.getName() + &quot;/releases/assets/&quot; + getId();</span>
+<span class="fc" id="L182">        return &quot;/repos/&quot; + owner.getOwnerName() + &quot;/&quot; + owner.getName() + &quot;/releases/assets/&quot; + getId();</span>
     }
 
     /**
@@ -169,8 +190,8 @@ public class GHAsset extends GHObject {
      * @return the GH asset
      */
     GHAsset wrap(GHRelease release) {
-<span class="fc" id="L172">        this.owner = release.getOwner();</span>
-<span class="fc" id="L173">        return this;</span>
+<span class="fc" id="L193">        this.owner = release.getOwner();</span>
+<span class="fc" id="L194">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

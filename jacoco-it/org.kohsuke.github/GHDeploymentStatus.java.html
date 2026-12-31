@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GHDeploymentStatus.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">GitHub API for Java</a> &gt; <a href="index.source.html" class="el_package">org.kohsuke.github</a> &gt; <span class="el_source">GHDeploymentStatus.java</span></div><h1>GHDeploymentStatus.java</h1><pre class="source lang-java linenums">package org.kohsuke.github;
 
+import org.kohsuke.github.internal.EnumUtils;
+
 import java.net.URL;
-import java.util.Locale;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -38,8 +39,8 @@ public class GHDeploymentStatus extends GHObject {
     /**
      * Create default GHDeploymentStatus instance
      */
-<span class="fc" id="L41">    public GHDeploymentStatus() {</span>
-<span class="fc" id="L42">    }</span>
+<span class="fc" id="L42">    public GHDeploymentStatus() {</span>
+<span class="fc" id="L43">    }</span>
 
     /**
      * Gets deployment url.
@@ -47,7 +48,7 @@ public class GHDeploymentStatus extends GHObject {
      * @return the deployment url
      */
     public URL getDeploymentUrl() {
-<span class="fc" id="L50">        return GitHubClient.parseURL(deploymentUrl);</span>
+<span class="fc" id="L51">        return GitHubClient.parseURL(deploymentUrl);</span>
     }
 
     /**
@@ -56,7 +57,7 @@ public class GHDeploymentStatus extends GHObject {
      * @return the deployment environment url
      */
     public URL getEnvironmentUrl() {
-<span class="fc" id="L59">        return GitHubClient.parseURL(environmentUrl);</span>
+<span class="fc" id="L60">        return GitHubClient.parseURL(environmentUrl);</span>
     }
 
     /**
@@ -65,7 +66,7 @@ public class GHDeploymentStatus extends GHObject {
      * @return the target url
      */
     public URL getLogUrl() {
-<span class="fc" id="L68">        return GitHubClient.parseURL(logUrl);</span>
+<span class="fc" id="L69">        return GitHubClient.parseURL(logUrl);</span>
     }
 
     /**
@@ -74,7 +75,7 @@ public class GHDeploymentStatus extends GHObject {
      * @return the repository url
      */
     public URL getRepositoryUrl() {
-<span class="fc" id="L77">        return GitHubClient.parseURL(repositoryUrl);</span>
+<span class="fc" id="L78">        return GitHubClient.parseURL(repositoryUrl);</span>
     }
 
     /**
@@ -83,7 +84,7 @@ public class GHDeploymentStatus extends GHObject {
      * @return the state
      */
     public GHDeploymentState getState() {
-<span class="fc" id="L86">        return GHDeploymentState.valueOf(state.toUpperCase(Locale.ENGLISH));</span>
+<span class="fc" id="L87">        return EnumUtils.parseEnum(GHDeploymentState.class, state);</span>
     }
 
     /**
@@ -93,7 +94,7 @@ public class GHDeploymentStatus extends GHObject {
      */
     // test only
     GHRepository getOwner() {
-<span class="fc" id="L96">        return owner;</span>
+<span class="fc" id="L97">        return owner;</span>
     }
 
     /**
@@ -105,8 +106,8 @@ public class GHDeploymentStatus extends GHObject {
      * @return the gh deployment status
      */
     GHDeploymentStatus lateBind(GHRepository owner) {
-<span class="fc" id="L108">        this.owner = owner;</span>
-<span class="fc" id="L109">        return this;</span>
+<span class="fc" id="L109">        this.owner = owner;</span>
+<span class="fc" id="L110">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

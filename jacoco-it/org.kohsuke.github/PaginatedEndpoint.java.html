@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PaginatedEndpoint.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">GitHub API for Java</a> &gt; <a href="index.source.html" class="el_package">org.kohsuke.github</a> &gt; <span class="el_source">PaginatedEndpoint.java</span></div><h1>PaginatedEndpoint.java</h1><pre class="source lang-java linenums">package org.kohsuke.github;
+
+import java.io.IOException;
+import java.lang.reflect.Array;
+import java.util.*;
+import java.util.function.Consumer;
+
+import javax.annotation.Nonnull;
+
+/**
+ * {@link PaginatedEndpoint} implementation that take a {@link Consumer} that initializes all the items on each page as
+ * they are retrieved.
+ *
+ * {@link PaginatedEndpoint} is immutable and thread-safe, but the iterator returned from {@link #iterator()} is not.
+ * Any one instance of iterator should only be called from a single thread.
+ *
+ * @author Liam Newman
+ * @param &lt;Item&gt;
+ *            the type of items on each page
+ */
+class PaginatedEndpoint&lt;Page extends GitHubPage&lt;Item&gt;, Item&gt; {
+
+    static class SinglePageEndpoint&lt;P extends GitHubPage&lt;I&gt;, I&gt; extends PaginatedEndpoint&lt;P, I&gt; {
+        private final P page;
+
+        SinglePageEndpoint(P page, Class&lt;I&gt; itemType) {
+<span class="fc" id="L27">            super(null, null, (Class&lt;P&gt;) page.getClass(), itemType, null);</span>
+<span class="fc" id="L28">            this.page = page;</span>
+<span class="fc" id="L29">        }</span>
+
+        @Nonnull
+        @Override
+        public PaginatedEndpointPages&lt;P, I&gt; pages() {
+<span class="fc" id="L34">            return PaginatedEndpointPages.fromSinglePage(pageType, page);</span>
+        }
+
+    }
+
+    static &lt;I&gt; PaginatedEndpoint&lt;GitHubPageArrayAdapter&lt;I&gt;, I&gt; fromSinglePage(I[] array, Class&lt;I&gt; itemType) {
+<span class="fc" id="L40">        return fromSinglePage(new GitHubPageArrayAdapter&lt;&gt;(array), itemType);</span>
+    }
+
+    static &lt;P extends GitHubPage&lt;I&gt;, I&gt; PaginatedEndpoint&lt;P, I&gt; fromSinglePage(P page, Class&lt;I&gt; itemType) {
+<span class="fc" id="L44">        return new SinglePageEndpoint&lt;&gt;(page, itemType);</span>
+    }
+
+    static &lt;I&gt; PaginatedEndpoint&lt;GitHubPage&lt;I&gt;, I&gt; ofArrayEndpoint(GitHubClient client,
+            GitHubRequest request,
+            Class&lt;I[]&gt; receiverType,
+            Consumer&lt;I&gt; itemInitializer) {
+<span class="fc" id="L51">        Class&lt;I&gt; itemType = (Class&lt;I&gt;) receiverType.getComponentType();</span>
+<span class="fc" id="L52">        return new PaginatedArrayEndpoint&lt;I&gt;(client, request, receiverType, itemType, itemInitializer);</span>
+    }
+
+    /**
+     * Eagerly walk {@link Iterator} of {@link GitHubPage} and return the result in an array.
+     *
+     * @param pageIterator
+     *            the {@link Iterator} of {@link GitHubPage} to read
+     * @return an array of all elements from the {@link Iterator} of pages
+     * @throws IOException
+     *             if an I/O exception occurs.
+     */
+    static &lt;I&gt; List&lt;I&gt; toList(final Iterator&lt;? extends GitHubPage&lt;I&gt;&gt; pageIterator, Class&lt;I&gt; itemType)
+            throws IOException {
+        try {
+<span class="fc" id="L67">            ArrayList&lt;I&gt; pageList = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L68">            pageIterator.forEachRemaining(page -&gt; {</span>
+<span class="fc" id="L69">                pageList.addAll(Arrays.asList(page.getItems()));</span>
+<span class="fc" id="L70">            });</span>
+<span class="fc" id="L71">            return pageList;</span>
+<span class="fc" id="L72">        } catch (GHException e) {</span>
+            // if there was an exception inside the iterator it is wrapped as a GHException
+            // if the wrapped exception is an IOException, throw that
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            if (e.getCause() instanceof IOException) {</span>
+<span class="fc" id="L76">                throw (IOException) e.getCause();</span>
+            } else {
+<span class="fc" id="L78">                throw e;</span>
+            }
+        }
+    }
+
+    protected final GitHubClient client;
+    protected final Consumer&lt;Item&gt; itemInitializer;
+
+    protected final Class&lt;Item&gt; itemType;
+
+    private Consumer&lt;? super Page&gt; pageListener;
+    /**
+     * Page size. 0 is default.
+     */
+<span class="fc" id="L92">    protected int pageSize = 0;</span>
+
+    protected final Class&lt;Page&gt; pageType;
+
+    protected final GitHubRequest request;
+
+    /**
+     * Instantiates a new git hub page contents iterable.
+     *
+     * @param client
+     *            the client
+     * @param request
+     *            the request
+     * @param pageType
+     *            the receiver type
+     * @param itemInitializer
+     *            the item initializer
+     */
+    PaginatedEndpoint(GitHubClient client,
+            GitHubRequest request,
+            Class&lt;Page&gt; pageType,
+            Class&lt;Item&gt; itemType,
+<span class="fc" id="L114">            Consumer&lt;Item&gt; itemInitializer) {</span>
+<span class="fc" id="L115">        this.client = client;</span>
+<span class="fc" id="L116">        this.request = request;</span>
+<span class="fc" id="L117">        this.pageType = pageType;</span>
+<span class="fc" id="L118">        this.itemType = itemType;</span>
+<span class="fc" id="L119">        this.itemInitializer = itemInitializer;</span>
+<span class="fc" id="L120">    }</span>
+
+    @Nonnull
+    public final PaginatedEndpointItems&lt;Page, Item&gt; items() {
+<span class="fc" id="L124">        return new PaginatedEndpointItems&lt;&gt;(this.pages());</span>
+    }
+
+    /**
+     *
+     * @return
+     */
+    @Nonnull
+    public PaginatedEndpointPages&lt;Page, Item&gt; pages() {
+<span class="fc" id="L133">        return new PaginatedEndpointPages&lt;&gt;(client, pageType, request, pageSize, itemInitializer)</span>
+<span class="fc" id="L134">                .withPageListener(pageListener);</span>
+    }
+
+    /**
+     * Eagerly walk {@link Iterable} and return the result in an array.
+     *
+     * @return the list
+     * @throws IOException
+     *             if an I/O exception occurs.
+     */
+    @Nonnull
+    public final Item[] toArray() throws IOException {
+<span class="fc" id="L146">        return toList().toArray((Item[]) Array.newInstance(itemType, 0));</span>
+    }
+
+    /**
+     * Eagerly walk {@link Iterable} and return the result in a list.
+     *
+     * @return the list
+     * @throws IOException
+     *             if an I/O Exception occurs
+     */
+    @Nonnull
+    public final List&lt;Item&gt; toList() throws IOException {
+<span class="fc" id="L158">        return Collections.unmodifiableList(toList(pages(), itemType));</span>
+    }
+
+    /**
+     * Eagerly walk {@link Iterable} and return the result in a set.
+     *
+     * @return the set
+     * @throws IOException
+     *             if an I/O Exception occurs
+     */
+    @Nonnull
+    public final Set&lt;Item&gt; toSet() throws IOException {
+<span class="fc" id="L170">        return Collections.unmodifiableSet(new LinkedHashSet&lt;&gt;(toList()));</span>
+    }
+
+    /**
+     * Sets the pagination size.
+     *
+     * &lt;p&gt;
+     * When set to non-zero, each API call will retrieve this many entries.
+     *
+     * @param size
+     *            the size
+     * @return the paged iterable
+     */
+    public final PaginatedEndpoint&lt;Page, Item&gt; withPageSize(int size) {
+<span class="fc" id="L184">        this.pageSize = size;</span>
+<span class="fc" id="L185">        return this;</span>
+    }
+
+    /**
+     * Sets a listener to call with each page fetched by any iterator from {@link #pages()} or {@link #items()}.
+     *
+     * @param listener
+     *            the listener
+     */
+    final void setPageListener(Consumer&lt;? super Page&gt; listener) {
+<span class="fc" id="L195">        this.pageListener = listener;</span>
+<span class="fc" id="L196">    }</span>
+
+    /**
+     * Eagerly walk {@link Iterable} and return the result in a {@link GitHubResponse} containing an array of {@code T}
+     * items.
+     *
+     * @return the last response with an array containing all the results from all pages.
+     * @throws IOException
+     *             if an I/O exception occurs.
+     */
+    @Nonnull
+    final GitHubResponse&lt;Item[]&gt; toResponse() throws IOException {
+<span class="fc" id="L208">        PaginatedEndpointPages&lt;Page, Item&gt; iterator = pages();</span>
+<span class="fc" id="L209">        Item[] items = toList(iterator, itemType).toArray((Item[]) Array.newInstance(itemType, 0));</span>
+<span class="fc" id="L210">        GitHubResponse&lt;Page&gt; lastResponse = iterator.finalResponse();</span>
+<span class="fc" id="L211">        return new GitHubResponse&lt;&gt;(lastResponse, items);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

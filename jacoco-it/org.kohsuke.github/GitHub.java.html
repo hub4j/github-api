@@ -707,9 +707,9 @@ public class GitHub {
      *             the io exception
      */
     public List&lt;GHInvitation&gt; getMyInvitations() throws IOException {
-<span class="nc" id="L710">        return createRequest().withUrlPath(&quot;/user/repository_invitations&quot;)</span>
-<span class="nc" id="L711">                .toIterable(GHInvitation[].class, null)</span>
-<span class="nc" id="L712">                .toList();</span>
+<span class="fc" id="L710">        return createRequest().withUrlPath(&quot;/user/repository_invitations&quot;)</span>
+<span class="fc" id="L711">                .toIterable(GHInvitation[].class, null)</span>
+<span class="fc" id="L712">                .toList();</span>
     }
 
     /**
@@ -752,6 +752,18 @@ public class GitHub {
     }
 
     /**
+     * Gets the {@link GHUser} that represents yourself.
+     *
+     * @return the myself
+     * @throws IOException
+     *             the io exception
+     */
+    public GHMyself getMyself() throws IOException {
+<span class="fc" id="L762">        client.requireCredential();</span>
+<span class="fc" id="L763">        return setMyself();</span>
+    }
+
+    /**
      * Gets complete map of organizations/teams that current user belongs to.
      * &lt;p&gt;
      * Leverages the new GitHub API /user/teams made available recently to get in a single call the complete set of
@@ -762,32 +774,19 @@ public class GitHub {
      *             the io exception
      */
     public Map&lt;String, Set&lt;GHTeam&gt;&gt; getMyTeams() throws IOException {
-<span class="fc" id="L765">        Map&lt;String, Set&lt;GHTeam&gt;&gt; allMyTeams = new HashMap&lt;&gt;();</span>
-<span class="fc" id="L766">        for (GHTeam team : createRequest().withUrlPath(&quot;/user/teams&quot;)</span>
-<span class="fc" id="L767">                .toIterable(GHTeam[].class, item -&gt; item.wrapUp(this))</span>
-<span class="fc bfc" id="L768" title="All 2 branches covered.">                .toArray()) {</span>
-<span class="fc" id="L769">            String orgLogin = team.getOrganization().getLogin();</span>
-<span class="fc" id="L770">            Set&lt;GHTeam&gt; teamsPerOrg = allMyTeams.get(orgLogin);</span>
-<span class="fc bfc" id="L771" title="All 2 branches covered.">            if (teamsPerOrg == null) {</span>
-<span class="fc" id="L772">                teamsPerOrg = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L777">        Map&lt;String, Set&lt;GHTeam&gt;&gt; allMyTeams = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L778">        for (GHTeam team : createRequest().withUrlPath(&quot;/user/teams&quot;)</span>
+<span class="fc" id="L779">                .toIterable(GHTeam[].class, item -&gt; item.wrapUp(this))</span>
+<span class="fc bfc" id="L780" title="All 2 branches covered.">                .toArray()) {</span>
+<span class="fc" id="L781">            String orgLogin = team.getOrganization().getLogin();</span>
+<span class="fc" id="L782">            Set&lt;GHTeam&gt; teamsPerOrg = allMyTeams.get(orgLogin);</span>
+<span class="fc bfc" id="L783" title="All 2 branches covered.">            if (teamsPerOrg == null) {</span>
+<span class="fc" id="L784">                teamsPerOrg = new HashSet&lt;&gt;();</span>
             }
-<span class="fc" id="L774">            teamsPerOrg.add(team);</span>
-<span class="fc" id="L775">            allMyTeams.put(orgLogin, teamsPerOrg);</span>
+<span class="fc" id="L786">            teamsPerOrg.add(team);</span>
+<span class="fc" id="L787">            allMyTeams.put(orgLogin, teamsPerOrg);</span>
         }
-<span class="fc" id="L777">        return allMyTeams;</span>
-    }
-
-    /**
-     * Gets the {@link GHUser} that represents yourself.
-     *
-     * @return the myself
-     * @throws IOException
-     *             the io exception
-     */
-    @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
-    public GHMyself getMyself() throws IOException {
-<span class="fc" id="L789">        client.requireCredential();</span>
-<span class="fc" id="L790">        return setMyself();</span>
+<span class="fc" id="L789">        return allMyTeams;</span>
     }
 
     /**
@@ -800,12 +799,12 @@ public class GitHub {
      *             the io exception
      */
     public GHOrganization getOrganization(String name) throws IOException {
-<span class="fc" id="L803">        GHOrganization o = orgs.get(name);</span>
-<span class="fc bfc" id="L804" title="All 2 branches covered.">        if (o == null) {</span>
-<span class="fc" id="L805">            o = createRequest().withUrlPath(&quot;/orgs/&quot; + name).fetch(GHOrganization.class);</span>
-<span class="fc" id="L806">            orgs.put(name, o);</span>
+<span class="fc" id="L802">        GHOrganization o = orgs.get(name);</span>
+<span class="fc bfc" id="L803" title="All 2 branches covered.">        if (o == null) {</span>
+<span class="fc" id="L804">            o = createRequest().withUrlPath(&quot;/orgs/&quot; + name).fetch(GHOrganization.class);</span>
+<span class="fc" id="L805">            orgs.put(name, o);</span>
         }
-<span class="fc" id="L808">        return o;</span>
+<span class="fc" id="L807">        return o;</span>
     }
 
     /**
@@ -818,7 +817,7 @@ public class GitHub {
      *             the io exception
      */
     public GHProject getProject(long id) throws IOException {
-<span class="fc" id="L821">        return createRequest().withUrlPath(&quot;/projects/&quot; + id).fetch(GHProject.class);</span>
+<span class="fc" id="L820">        return createRequest().withUrlPath(&quot;/projects/&quot; + id).fetch(GHProject.class);</span>
     }
 
     /**
@@ -831,7 +830,7 @@ public class GitHub {
      *             the io exception
      */
     public GHProjectCard getProjectCard(long id) throws IOException {
-<span class="fc" id="L834">        return createRequest().withUrlPath(&quot;/projects/columns/cards/&quot; + id).fetch(GHProjectCard.class).lateBind(this);</span>
+<span class="fc" id="L833">        return createRequest().withUrlPath(&quot;/projects/columns/cards/&quot; + id).fetch(GHProjectCard.class).lateBind(this);</span>
     }
 
     /**
@@ -844,7 +843,7 @@ public class GitHub {
      *             the io exception
      */
     public GHProjectColumn getProjectColumn(long id) throws IOException {
-<span class="fc" id="L847">        return createRequest().withUrlPath(&quot;/projects/columns/&quot; + id).fetch(GHProjectColumn.class).lateBind(this);</span>
+<span class="fc" id="L846">        return createRequest().withUrlPath(&quot;/projects/columns/&quot; + id).fetch(GHProjectColumn.class).lateBind(this);</span>
     }
 
     /**
@@ -863,7 +862,7 @@ public class GitHub {
      */
     @Nonnull
     public GHRateLimit getRateLimit() throws IOException {
-<span class="fc" id="L866">        return client.getRateLimit();</span>
+<span class="fc" id="L865">        return client.getRateLimit();</span>
     }
 
     /**
@@ -877,11 +876,11 @@ public class GitHub {
      * @see GHRepository#getName() GHRepository#getName()
      */
     public GHRepository getRepository(String name) throws IOException {
-<span class="fc" id="L880">        String[] tokens = name.split(&quot;/&quot;);</span>
-<span class="fc bfc" id="L881" title="All 2 branches covered.">        if (tokens.length != 2) {</span>
-<span class="fc" id="L882">            throw new IllegalArgumentException(&quot;Repository name must be in format owner/repo&quot;);</span>
+<span class="fc" id="L879">        String[] tokens = name.split(&quot;/&quot;);</span>
+<span class="fc bfc" id="L880" title="All 2 branches covered.">        if (tokens.length != 2) {</span>
+<span class="fc" id="L881">            throw new IllegalArgumentException(&quot;Repository name must be in format owner/repo&quot;);</span>
         }
-<span class="fc" id="L884">        return GHRepository.read(this, tokens[0], tokens[1]);</span>
+<span class="fc" id="L883">        return GHRepository.read(this, tokens[0], tokens[1]);</span>
     }
 
     /**
@@ -894,7 +893,7 @@ public class GitHub {
      *             the io exception
      */
     public GHRepository getRepositoryById(long id) throws IOException {
-<span class="fc" id="L897">        return createRequest().withUrlPath(&quot;/repositories/&quot; + id).fetch(GHRepository.class);</span>
+<span class="fc" id="L896">        return createRequest().withUrlPath(&quot;/repositories/&quot; + id).fetch(GHRepository.class);</span>
     }
 
     /**
@@ -907,12 +906,12 @@ public class GitHub {
      *             the io exception
      */
     public GHUser getUser(String login) throws IOException {
-<span class="fc" id="L910">        GHUser u = users.get(login);</span>
-<span class="fc bfc" id="L911" title="All 2 branches covered.">        if (u == null) {</span>
-<span class="fc" id="L912">            u = createRequest().withUrlPath(&quot;/users/&quot; + login).fetch(GHUser.class);</span>
-<span class="fc" id="L913">            users.put(u.getLogin(), u);</span>
+<span class="fc" id="L909">        GHUser u = users.get(login);</span>
+<span class="fc bfc" id="L910" title="All 2 branches covered.">        if (u == null) {</span>
+<span class="fc" id="L911">            u = createRequest().withUrlPath(&quot;/users/&quot; + login).fetch(GHUser.class);</span>
+<span class="fc" id="L912">            users.put(u.getLogin(), u);</span>
         }
-<span class="fc" id="L915">        return u;</span>
+<span class="fc" id="L914">        return u;</span>
     }
 
     /**
@@ -927,9 +926,9 @@ public class GitHub {
      *             the io exception
      */
     public List&lt;GHEventInfo&gt; getUserPublicEvents(String login) throws IOException {
-<span class="fc" id="L930">        return createRequest().withUrlPath(&quot;/users/&quot; + login + &quot;/events/public&quot;)</span>
-<span class="fc" id="L931">                .toIterable(GHEventInfo[].class, null)</span>
-<span class="fc" id="L932">                .toList();</span>
+<span class="fc" id="L929">        return createRequest().withUrlPath(&quot;/users/&quot; + login + &quot;/events/public&quot;)</span>
+<span class="fc" id="L930">                .toIterable(GHEventInfo[].class, null)</span>
+<span class="fc" id="L931">                .toList();</span>
     }
 
     /**
@@ -942,7 +941,7 @@ public class GitHub {
      *             the io exception
      */
     public Map&lt;String, GHOrganization&gt; getUserPublicOrganizations(GHUser user) throws IOException {
-<span class="fc" id="L945">        return getUserPublicOrganizations(user.getLogin());</span>
+<span class="fc" id="L944">        return getUserPublicOrganizations(user.getLogin());</span>
     }
 
     /**
@@ -957,15 +956,15 @@ public class GitHub {
      *             the io exception
      */
     public Map&lt;String, GHOrganization&gt; getUserPublicOrganizations(String login) throws IOException {
-<span class="fc" id="L960">        GHOrganization[] orgs = createRequest().withUrlPath(&quot;/users/&quot; + login + &quot;/orgs&quot;)</span>
-<span class="fc" id="L961">                .toIterable(GHOrganization[].class, null)</span>
-<span class="fc" id="L962">                .toArray();</span>
-<span class="fc" id="L963">        Map&lt;String, GHOrganization&gt; r = new HashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L964" title="All 2 branches covered.">        for (GHOrganization o : orgs) {</span>
+<span class="fc" id="L959">        GHOrganization[] orgs = createRequest().withUrlPath(&quot;/users/&quot; + login + &quot;/orgs&quot;)</span>
+<span class="fc" id="L960">                .toIterable(GHOrganization[].class, null)</span>
+<span class="fc" id="L961">                .toArray();</span>
+<span class="fc" id="L962">        Map&lt;String, GHOrganization&gt; r = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L963" title="All 2 branches covered.">        for (GHOrganization o : orgs) {</span>
             // don't put 'o' into orgs cache because they are shallow records
-<span class="fc" id="L966">            r.put(o.getLogin(), o);</span>
+<span class="fc" id="L965">            r.put(o.getLogin(), o);</span>
         }
-<span class="fc" id="L968">        return r;</span>
+<span class="fc" id="L967">        return r;</span>
     }
 
     /**
@@ -974,7 +973,7 @@ public class GitHub {
      * @return {@code true} if operations that require authentication will fail.
      */
     public boolean isAnonymous() {
-<span class="fc" id="L977">        return client.isAnonymous();</span>
+<span class="fc" id="L976">        return client.isAnonymous();</span>
     }
 
     /**
@@ -983,7 +982,7 @@ public class GitHub {
      * @return the boolean
      */
     public boolean isCredentialValid() {
-<span class="fc" id="L986">        return client.isCredentialValid();</span>
+<span class="fc" id="L985">        return client.isCredentialValid();</span>
     }
 
     /**
@@ -992,7 +991,7 @@ public class GitHub {
      * @return {@code true} if this is an always offline &quot;connection&quot;.
      */
     public boolean isOffline() {
-<span class="fc" id="L995">        return client.isOffline();</span>
+<span class="fc" id="L994">        return client.isOffline();</span>
     }
 
     /**
@@ -1006,7 +1005,7 @@ public class GitHub {
     @Nonnull
     @Deprecated
     public GHRateLimit lastRateLimit() {
-<span class="fc" id="L1009">        return client.lastRateLimit();</span>
+<span class="fc" id="L1008">        return client.lastRateLimit();</span>
     }
 
     /**
@@ -1016,7 +1015,7 @@ public class GitHub {
      * @see &lt;a href=&quot;https://developer.github.com/v3/repos/#list-all-public-repositories&quot;&gt;documentation&lt;/a&gt;
      */
     public PagedIterable&lt;GHRepository&gt; listAllPublicRepositories() {
-<span class="fc" id="L1019">        return listAllPublicRepositories(null);</span>
+<span class="fc" id="L1018">        return listAllPublicRepositories(null);</span>
     }
 
     /**
@@ -1028,7 +1027,7 @@ public class GitHub {
      * @see &lt;a href=&quot;https://developer.github.com/v3/repos/#list-all-public-repositories&quot;&gt;documentation&lt;/a&gt;
      */
     public PagedIterable&lt;GHRepository&gt; listAllPublicRepositories(final String since) {
-<span class="fc" id="L1031">        return createRequest().with(&quot;since&quot;, since).withUrlPath(&quot;/repositories&quot;).toIterable(GHRepository[].class, null);</span>
+<span class="fc" id="L1030">        return createRequest().with(&quot;since&quot;, since).withUrlPath(&quot;/repositories&quot;).toIterable(GHRepository[].class, null);</span>
     }
 
     /**
@@ -1038,7 +1037,7 @@ public class GitHub {
      * @see &lt;a href=&quot;https://developer.github.com/v3/licenses/&quot;&gt;GitHub API - Licenses&lt;/a&gt;
      */
     public PagedIterable&lt;GHLicense&gt; listLicenses() {
-<span class="fc" id="L1041">        return createRequest().withUrlPath(&quot;/licenses&quot;).toIterable(GHLicense[].class, null);</span>
+<span class="fc" id="L1040">        return createRequest().withUrlPath(&quot;/licenses&quot;).toIterable(GHLicense[].class, null);</span>
     }
 
     /**
@@ -1053,7 +1052,7 @@ public class GitHub {
      *      Plans&lt;/a&gt;
      */
     public PagedIterable&lt;GHMarketplacePlan&gt; listMarketplacePlans() {
-<span class="fc" id="L1056">        return createRequest().withUrlPath(&quot;/marketplace_listing/plans&quot;).toIterable(GHMarketplacePlan[].class, null);</span>
+<span class="fc" id="L1055">        return createRequest().withUrlPath(&quot;/marketplace_listing/plans&quot;).toIterable(GHMarketplacePlan[].class, null);</span>
     }
 
     /**
@@ -1064,7 +1063,7 @@ public class GitHub {
      *      authorizations&lt;/a&gt;
      */
     public PagedIterable&lt;GHAuthorization&gt; listMyAuthorizations() {
-<span class="fc" id="L1067">        return createRequest().withUrlPath(&quot;/authorizations&quot;).toIterable(GHAuthorization[].class, null);</span>
+<span class="fc" id="L1066">        return createRequest().withUrlPath(&quot;/authorizations&quot;).toIterable(GHAuthorization[].class, null);</span>
     }
 
     /**
@@ -1073,7 +1072,7 @@ public class GitHub {
      * @return the gh notification stream
      */
     public GHNotificationStream listNotifications() {
-<span class="fc" id="L1076">        return new GHNotificationStream(this, &quot;/notifications&quot;);</span>
+<span class="fc" id="L1075">        return new GHNotificationStream(this, &quot;/notifications&quot;);</span>
     }
 
     /**
@@ -1082,7 +1081,7 @@ public class GitHub {
      * @return the paged iterable
      */
     public PagedIterable&lt;GHOrganization&gt; listOrganizations() {
-<span class="fc" id="L1085">        return listOrganizations(null);</span>
+<span class="fc" id="L1084">        return listOrganizations(null);</span>
     }
 
     /**
@@ -1094,9 +1093,9 @@ public class GitHub {
      * @see &lt;a href=&quot;https://developer.github.com/v3/orgs/#parameters&quot;&gt;List All Orgs - Parameters&lt;/a&gt;
      */
     public PagedIterable&lt;GHOrganization&gt; listOrganizations(final String since) {
-<span class="fc" id="L1097">        return createRequest().with(&quot;since&quot;, since)</span>
-<span class="fc" id="L1098">                .withUrlPath(&quot;/organizations&quot;)</span>
-<span class="fc" id="L1099">                .toIterable(GHOrganization[].class, null);</span>
+<span class="fc" id="L1096">        return createRequest().with(&quot;since&quot;, since)</span>
+<span class="fc" id="L1097">                .withUrlPath(&quot;/organizations&quot;)</span>
+<span class="fc" id="L1098">                .toIterable(GHOrganization[].class, null);</span>
     }
 
     /**
@@ -1105,7 +1104,7 @@ public class GitHub {
      * @return the paged iterable
      */
     public PagedIterable&lt;GHUser&gt; listUsers() {
-<span class="fc" id="L1108">        return createRequest().withUrlPath(&quot;/users&quot;).toIterable(GHUser[].class, null);</span>
+<span class="fc" id="L1107">        return createRequest().withUrlPath(&quot;/users&quot;).toIterable(GHUser[].class, null);</span>
     }
 
     /**
@@ -1125,9 +1124,9 @@ public class GitHub {
      *             the io exception
      */
     public &lt;T extends GHEventPayload&gt; T parseEventPayload(Reader r, Class&lt;T&gt; type) throws IOException {
-<span class="fc" id="L1128">        T t = GitHubClient.getMappingObjectReader(this).forType(type).readValue(r);</span>
-<span class="fc" id="L1129">        t.lateBind();</span>
-<span class="fc" id="L1130">        return t;</span>
+<span class="fc" id="L1127">        T t = GitHubClient.getMappingObjectReader(this).forType(type).readValue(r);</span>
+<span class="fc" id="L1128">        t.lateBind();</span>
+<span class="fc" id="L1129">        return t;</span>
     }
 
     /**
@@ -1142,16 +1141,16 @@ public class GitHub {
     @Nonnull
     @Deprecated
     public GHRateLimit rateLimit() throws IOException {
-<span class="fc" id="L1145">        return client.rateLimit(RateLimitTarget.CORE);</span>
+<span class="fc" id="L1144">        return client.rateLimit(RateLimitTarget.CORE);</span>
     }
 
     /**
      * clears all cached data in order for external changes (modifications and del) to be reflected.
      */
     public void refreshCache() {
-<span class="fc" id="L1152">        users.clear();</span>
-<span class="fc" id="L1153">        orgs.clear();</span>
-<span class="fc" id="L1154">    }</span>
+<span class="fc" id="L1151">        users.clear();</span>
+<span class="fc" id="L1152">        orgs.clear();</span>
+<span class="fc" id="L1153">    }</span>
 
     /**
      * Render a Markdown document in raw mode.
@@ -1168,12 +1167,12 @@ public class GitHub {
      * @see GHRepository#renderMarkdown(String, MarkdownMode) GHRepository#renderMarkdown(String, MarkdownMode)
      */
     public Reader renderMarkdown(String text) throws IOException {
-<span class="fc" id="L1171">        return new InputStreamReader(</span>
-<span class="fc" id="L1172">                createRequest().method(&quot;POST&quot;)</span>
-<span class="fc" id="L1173">                        .with(new ByteArrayInputStream(text.getBytes(&quot;UTF-8&quot;)))</span>
-<span class="fc" id="L1174">                        .contentType(&quot;text/plain;charset=UTF-8&quot;)</span>
-<span class="fc" id="L1175">                        .withUrlPath(&quot;/markdown/raw&quot;)</span>
-<span class="fc" id="L1176">                        .fetchStream(Requester::copyInputStream),</span>
+<span class="fc" id="L1170">        return new InputStreamReader(</span>
+<span class="fc" id="L1171">                createRequest().method(&quot;POST&quot;)</span>
+<span class="fc" id="L1172">                        .with(new ByteArrayInputStream(text.getBytes(&quot;UTF-8&quot;)))</span>
+<span class="fc" id="L1173">                        .contentType(&quot;text/plain;charset=UTF-8&quot;)</span>
+<span class="fc" id="L1174">                        .withUrlPath(&quot;/markdown/raw&quot;)</span>
+<span class="fc" id="L1175">                        .fetchStream(Requester::copyInputStream),</span>
                 &quot;UTF-8&quot;);
     }
 
@@ -1191,9 +1190,9 @@ public class GitHub {
      *      authorization&lt;/a&gt;
      */
     public GHAuthorization resetAuth(@Nonnull String clientId, @Nonnull String accessToken) throws IOException {
-<span class="nc" id="L1194">        return createRequest().method(&quot;POST&quot;)</span>
-<span class="nc" id="L1195">                .withUrlPath(&quot;/applications/&quot; + clientId + &quot;/tokens/&quot; + accessToken)</span>
-<span class="nc" id="L1196">                .fetch(GHAuthorization.class);</span>
+<span class="nc" id="L1193">        return createRequest().method(&quot;POST&quot;)</span>
+<span class="nc" id="L1194">                .withUrlPath(&quot;/applications/&quot; + clientId + &quot;/tokens/&quot; + accessToken)</span>
+<span class="nc" id="L1195">                .fetch(GHAuthorization.class);</span>
     }
 
     /**
@@ -1202,7 +1201,7 @@ public class GitHub {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder searchCommits() {
-<span class="fc" id="L1205">        return new GHCommitSearchBuilder(this);</span>
+<span class="fc" id="L1204">        return new GHCommitSearchBuilder(this);</span>
     }
 
     /**
@@ -1211,7 +1210,7 @@ public class GitHub {
      * @return the gh content search builder
      */
     public GHContentSearchBuilder searchContent() {
-<span class="fc" id="L1214">        return new GHContentSearchBuilder(this);</span>
+<span class="fc" id="L1213">        return new GHContentSearchBuilder(this);</span>
     }
 
     /**
@@ -1220,7 +1219,7 @@ public class GitHub {
      * @return the gh issue search builder
      */
     public GHIssueSearchBuilder searchIssues() {
-<span class="fc" id="L1223">        return new GHIssueSearchBuilder(this);</span>
+<span class="fc" id="L1222">        return new GHIssueSearchBuilder(this);</span>
     }
 
     /**
@@ -1229,7 +1228,7 @@ public class GitHub {
      * @return gh pull request search builder
      */
     public GHPullRequestSearchBuilder searchPullRequests() {
-<span class="fc" id="L1232">        return new GHPullRequestSearchBuilder(this);</span>
+<span class="fc" id="L1231">        return new GHPullRequestSearchBuilder(this);</span>
     }
 
     /**
@@ -1238,7 +1237,7 @@ public class GitHub {
      * @return the gh repository search builder
      */
     public GHRepositorySearchBuilder searchRepositories() {
-<span class="fc" id="L1241">        return new GHRepositorySearchBuilder(this);</span>
+<span class="fc" id="L1240">        return new GHRepositorySearchBuilder(this);</span>
     }
 
     /**
@@ -1247,15 +1246,15 @@ public class GitHub {
      * @return the gh user search builder
      */
     public GHUserSearchBuilder searchUsers() {
-<span class="fc" id="L1250">        return new GHUserSearchBuilder(this);</span>
+<span class="fc" id="L1249">        return new GHUserSearchBuilder(this);</span>
     }
 
     private GHMyself setMyself() throws IOException {
-<span class="fc" id="L1254">        synchronized (this) {</span>
-<span class="fc bfc" id="L1255" title="All 2 branches covered.">            if (this.myself == null) {</span>
-<span class="fc" id="L1256">                this.myself = createRequest().withUrlPath(&quot;/user&quot;).fetch(GHMyself.class);</span>
+<span class="fc" id="L1253">        synchronized (this) {</span>
+<span class="fc bfc" id="L1254" title="All 2 branches covered.">            if (this.myself == null) {</span>
+<span class="fc" id="L1255">                this.myself = createRequest().withUrlPath(&quot;/user&quot;).fetch(GHMyself.class);</span>
             }
-<span class="fc" id="L1258">            return myself;</span>
+<span class="fc" id="L1257">            return myself;</span>
         }
     }
 
@@ -1267,12 +1266,12 @@ public class GitHub {
      * @return the user
      */
     protected GHUser getUser(GHUser orig) {
-<span class="fc" id="L1270">        GHUser u = users.get(orig.getLogin());</span>
-<span class="fc bfc" id="L1271" title="All 2 branches covered.">        if (u == null) {</span>
-<span class="fc" id="L1272">            users.put(orig.getLogin(), orig);</span>
-<span class="fc" id="L1273">            return orig;</span>
+<span class="fc" id="L1269">        GHUser u = users.get(orig.getLogin());</span>
+<span class="fc bfc" id="L1270" title="All 2 branches covered.">        if (u == null) {</span>
+<span class="fc" id="L1271">            users.put(orig.getLogin(), orig);</span>
+<span class="fc" id="L1272">            return orig;</span>
         }
-<span class="fc" id="L1275">        return u;</span>
+<span class="fc" id="L1274">        return u;</span>
     }
 
     /**
@@ -1284,11 +1283,11 @@ public class GitHub {
      */
     @Nonnull
     Requester createGraphQLRequest(String query) {
-<span class="fc" id="L1287">        return createRequest().method(&quot;POST&quot;)</span>
-<span class="fc" id="L1288">                .withApiUrl(getApiUrl().replace(&quot;/api/v3&quot;, &quot;/api&quot;))</span>
-<span class="fc" id="L1289">                .rateLimit(RateLimitTarget.GRAPHQL)</span>
-<span class="fc" id="L1290">                .with(&quot;query&quot;, query)</span>
-<span class="fc" id="L1291">                .withUrlPath(&quot;/graphql&quot;);</span>
+<span class="fc" id="L1286">        return createRequest().method(&quot;POST&quot;)</span>
+<span class="fc" id="L1287">                .withApiUrl(getApiUrl().replace(&quot;/api/v3&quot;, &quot;/api&quot;))</span>
+<span class="fc" id="L1288">                .rateLimit(RateLimitTarget.GRAPHQL)</span>
+<span class="fc" id="L1289">                .with(&quot;query&quot;, query)</span>
+<span class="fc" id="L1290">                .withUrlPath(&quot;/graphql&quot;);</span>
     }
 
     /**
@@ -1298,13 +1297,13 @@ public class GitHub {
      */
     @Nonnull
     Requester createRequest() {
-<span class="fc" id="L1301">        Requester requester = new Requester(client);</span>
-<span class="fc" id="L1302">        requester.injectMappingValue(this);</span>
-<span class="fc bfc" id="L1303" title="All 2 branches covered.">        if (!this.getClass().equals(GitHub.class)) {</span>
+<span class="fc" id="L1300">        Requester requester = new Requester(client);</span>
+<span class="fc" id="L1301">        requester.injectMappingValue(this);</span>
+<span class="fc bfc" id="L1302" title="All 2 branches covered.">        if (!this.getClass().equals(GitHub.class)) {</span>
             // For classes that extend GitHub, treat them still as a GitHub instance
-<span class="fc" id="L1305">            requester.injectMappingValue(GitHub.class.getName(), this);</span>
+<span class="fc" id="L1304">            requester.injectMappingValue(GitHub.class.getName(), this);</span>
         }
-<span class="fc" id="L1307">        return requester;</span>
+<span class="fc" id="L1306">        return requester;</span>
     }
 
     /**
@@ -1314,7 +1313,7 @@ public class GitHub {
      */
     @Nonnull
     GitHubClient getClient() {
-<span class="fc" id="L1317">        return client;</span>
+<span class="fc" id="L1316">        return client;</span>
     }
 
     /**
@@ -1325,15 +1324,15 @@ public class GitHub {
      * @return the GH user
      */
     GHUser intern(GHUser user) {
-<span class="fc bfc" id="L1328" title="All 2 branches covered.">        if (user != null) {</span>
+<span class="fc bfc" id="L1327" title="All 2 branches covered.">        if (user != null) {</span>
             // if we already have this user in our map, get it
             // if not, remember this new user
-<span class="fc" id="L1331">            GHUser existingUser = users.putIfAbsent(user.getLogin(), user);</span>
-<span class="fc bfc" id="L1332" title="All 2 branches covered.">            if (existingUser != null) {</span>
-<span class="fc" id="L1333">                user = existingUser;</span>
+<span class="fc" id="L1330">            GHUser existingUser = users.putIfAbsent(user.getLogin(), user);</span>
+<span class="fc bfc" id="L1331" title="All 2 branches covered.">            if (existingUser != null) {</span>
+<span class="fc" id="L1332">                user = existingUser;</span>
             }
         }
-<span class="fc" id="L1336">        return user;</span>
+<span class="fc" id="L1335">        return user;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

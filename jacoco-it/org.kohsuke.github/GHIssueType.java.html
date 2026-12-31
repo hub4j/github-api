@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GHIssueType.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">GitHub API for Java</a> &gt; <a href="index.source.html" class="el_package">org.kohsuke.github</a> &gt; <span class="el_source">GHIssueType.java</span></div><h1>GHIssueType.java</h1><pre class="source lang-java linenums">package org.kohsuke.github;
+
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+
+/**
+ * Represents an issue type configured for a GitHub organization.
+ *
+ * @see GHOrganization#listIssueTypes() GHOrganization#listIssueTypes()
+ * @see &lt;a href=&quot;https://docs.github.com/en/rest/orgs/issue-types&quot;&gt;Issue types API&lt;/a&gt;
+ */
+@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_FIELD&quot; }, justification = &quot;JSON API&quot;)
+public class GHIssueType extends GHObject {
+
+    private String color;
+    private String description;
+    private boolean isEnabled;
+    private String name;
+
+    /**
+     * Create default GHIssueType instance.
+     */
+<span class="fc" id="L22">    public GHIssueType() {</span>
+<span class="fc" id="L23">    }</span>
+
+    /**
+     * Gets the issue type color.
+     *
+     * @return the color
+     */
+    public String getColor() {
+<span class="fc" id="L31">        return color;</span>
+    }
+
+    /**
+     * Gets the issue type description.
+     *
+     * @return the description
+     */
+    public String getDescription() {
+<span class="fc" id="L40">        return description;</span>
+    }
+
+    /**
+     * Gets the issue type name.
+     *
+     * @return the name
+     */
+    public String getName() {
+<span class="fc" id="L49">        return name;</span>
+    }
+
+    /**
+     * Returns whether the issue type is enabled.
+     *
+     * @return {@code true} if enabled
+     */
+    public boolean isEnabled() {
+<span class="fc" id="L58">        return isEnabled;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

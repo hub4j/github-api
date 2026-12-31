@@ -153,17 +153,19 @@ public class GHWorkflow extends GHObject {
      * @return the paged iterable
      */
     public PagedIterable&lt;GHWorkflowRun&gt; listRuns() {
-<span class="fc" id="L156">        return new GHWorkflowRunsIterable(owner, root().createRequest().withUrlPath(getApiRoute(), &quot;runs&quot;));</span>
+<span class="fc" id="L156">        return root().createRequest()</span>
+<span class="fc" id="L157">                .withUrlPath(getApiRoute(), &quot;runs&quot;)</span>
+<span class="fc" id="L158">                .toIterable(GHWorkflowRunsPage.class, GHWorkflowRun.class, item -&gt; item.wrapUp(owner));</span>
     }
 
     private String getApiRoute() {
-<span class="pc bpc" id="L160" title="1 of 2 branches missed.">        if (owner == null) {</span>
+<span class="pc bpc" id="L162" title="1 of 2 branches missed.">        if (owner == null) {</span>
             // Workflow runs returned from search to do not have an owner. Attempt to use url.
-<span class="nc" id="L162">            final URL url = Objects.requireNonNull(getUrl(), &quot;Missing instance URL!&quot;);</span>
-<span class="nc" id="L163">            return StringUtils.prependIfMissing(url.toString().replace(root().getApiUrl(), &quot;&quot;), &quot;/&quot;);</span>
+<span class="nc" id="L164">            final URL url = Objects.requireNonNull(getUrl(), &quot;Missing instance URL!&quot;);</span>
+<span class="nc" id="L165">            return StringUtils.prependIfMissing(url.toString().replace(root().getApiUrl(), &quot;&quot;), &quot;/&quot;);</span>
 
         }
-<span class="fc" id="L166">        return &quot;/repos/&quot; + owner.getOwnerName() + &quot;/&quot; + owner.getName() + &quot;/actions/workflows/&quot; + getId();</span>
+<span class="fc" id="L168">        return &quot;/repos/&quot; + owner.getOwnerName() + &quot;/&quot; + owner.getName() + &quot;/actions/workflows/&quot; + getId();</span>
     }
 
     /**
@@ -174,8 +176,8 @@ public class GHWorkflow extends GHObject {
      * @return the GH workflow
      */
     GHWorkflow wrapUp(GHRepository owner) {
-<span class="fc" id="L177">        this.owner = owner;</span>
-<span class="fc" id="L178">        return this;</span>
+<span class="fc" id="L179">        this.owner = owner;</span>
+<span class="fc" id="L180">        return this;</span>
     }
 
 }

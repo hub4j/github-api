@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GHRepositoryBuilder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">GitHub API for Java</a> &gt; <a href="index.source.html" class="el_package">org.kohsuke.github</a> &gt; <span class="el_source">GHRepositoryBuilder.java</span></div><h1>GHRepositoryBuilder.java</h1><pre class="source lang-java linenums">package org.kohsuke.github;
 
+import org.kohsuke.github.GHRepository.MergeCommitMessage;
+import org.kohsuke.github.GHRepository.MergeCommitTitle;
+import org.kohsuke.github.GHRepository.SquashMergeCommitMessage;
+import org.kohsuke.github.GHRepository.SquashMergeCommitTitle;
 import org.kohsuke.github.GHRepository.Visibility;
 
 import java.io.IOException;
@@ -25,8 +29,8 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *            the base instance
      */
     protected GHRepositoryBuilder(Class&lt;S&gt; intermediateReturnType, GitHub root, GHRepository baseInstance) {
-<span class="fc" id="L28">        super(GHRepository.class, intermediateReturnType, root, baseInstance);</span>
-<span class="fc" id="L29">    }</span>
+<span class="fc" id="L32">        super(GHRepository.class, intermediateReturnType, root, baseInstance);</span>
+<span class="fc" id="L33">    }</span>
 
     /**
      * Allow or disallow private forks
@@ -38,7 +42,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             In case of any networking error or error from the server.
      */
     public S allowForking(boolean enabled) throws IOException {
-<span class="fc" id="L41">        return with(&quot;allow_forking&quot;, enabled);</span>
+<span class="fc" id="L45">        return with(&quot;allow_forking&quot;, enabled);</span>
     }
 
     /**
@@ -53,7 +57,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             In case of any networking error or error from the server.
      */
     public S allowMergeCommit(boolean enabled) throws IOException {
-<span class="fc" id="L56">        return with(&quot;allow_merge_commit&quot;, enabled);</span>
+<span class="fc" id="L60">        return with(&quot;allow_merge_commit&quot;, enabled);</span>
     }
 
     /**
@@ -68,7 +72,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             In case of any networking error or error from the server.
      */
     public S allowRebaseMerge(boolean enabled) throws IOException {
-<span class="fc" id="L71">        return with(&quot;allow_rebase_merge&quot;, enabled);</span>
+<span class="fc" id="L75">        return with(&quot;allow_rebase_merge&quot;, enabled);</span>
     }
 
     /**
@@ -83,7 +87,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             In case of any networking error or error from the server.
      */
     public S allowSquashMerge(boolean enabled) throws IOException {
-<span class="fc" id="L86">        return with(&quot;allow_squash_merge&quot;, enabled);</span>
+<span class="fc" id="L90">        return with(&quot;allow_squash_merge&quot;, enabled);</span>
     }
 
     /**
@@ -96,7 +100,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             In case of any networking error or error from the server.
      */
     public S defaultBranch(String branch) throws IOException {
-<span class="nc" id="L99">        return with(&quot;default_branch&quot;, branch);</span>
+<span class="nc" id="L103">        return with(&quot;default_branch&quot;, branch);</span>
     }
 
     /**
@@ -111,7 +115,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             In case of any networking error or error from the server.
      */
     public S deleteBranchOnMerge(boolean enabled) throws IOException {
-<span class="fc" id="L114">        return with(&quot;delete_branch_on_merge&quot;, enabled);</span>
+<span class="fc" id="L118">        return with(&quot;delete_branch_on_merge&quot;, enabled);</span>
     }
 
     /**
@@ -124,7 +128,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             In case of any networking error or error from the server.
      */
     public S description(String description) throws IOException {
-<span class="fc" id="L127">        return with(&quot;description&quot;, description);</span>
+<span class="fc" id="L131">        return with(&quot;description&quot;, description);</span>
     }
 
     /**
@@ -136,7 +140,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      */
     @Override
     public GHRepository done() throws IOException {
-<span class="fc" id="L139">        return super.done();</span>
+<span class="fc" id="L143">        return super.done();</span>
     }
 
     /**
@@ -149,7 +153,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             In case of any networking error or error from the server.
      */
     public S downloads(boolean enabled) throws IOException {
-<span class="fc" id="L152">        return with(&quot;has_downloads&quot;, enabled);</span>
+<span class="fc" id="L156">        return with(&quot;has_downloads&quot;, enabled);</span>
     }
 
     /**
@@ -162,7 +166,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             In case of any networking error or error from the server.
      */
     public S homepage(String homepage) throws IOException {
-<span class="fc" id="L165">        return with(&quot;homepage&quot;, homepage);</span>
+<span class="fc" id="L169">        return with(&quot;homepage&quot;, homepage);</span>
     }
 
     /**
@@ -175,20 +179,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             In case of any networking error or error from the server.
      */
     public S homepage(URL homepage) throws IOException {
-<span class="nc" id="L178">        return homepage(homepage.toExternalForm());</span>
-    }
-
-    /**
-     * Specifies whether the repository is a template.
-     *
-     * @param enabled
-     *            true if enabled
-     * @return a builder to continue with building
-     * @throws IOException
-     *             In case of any networking error or error from the server.
-     */
-    public S isTemplate(boolean enabled) throws IOException {
-<span class="fc" id="L191">        return with(&quot;is_template&quot;, enabled);</span>
+<span class="nc" id="L182">        return homepage(homepage.toExternalForm());</span>
     }
 
     /**
@@ -201,7 +192,53 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             In case of any networking error or error from the server.
      */
     public S issues(boolean enabled) throws IOException {
-<span class="fc" id="L204">        return with(&quot;has_issues&quot;, enabled);</span>
+<span class="fc" id="L195">        return with(&quot;has_issues&quot;, enabled);</span>
+    }
+
+    /**
+     * Specifies whether the repository is a template.
+     *
+     * @param enabled
+     *            true if enabled
+     * @return a builder to continue with building
+     * @throws IOException
+     *             In case of any networking error or error from the server.
+     */
+    public S isTemplate(boolean enabled) throws IOException {
+<span class="fc" id="L208">        return with(&quot;is_template&quot;, enabled);</span>
+    }
+
+    /**
+     * Sets the default message for merge commits.
+     *
+     * &lt;p&gt;
+     * GitHub requires the title to be sent in the same request as the message, so also call
+     * {@link #mergeCommitTitle(GHRepository.MergeCommitTitle)} on the same builder. To change an existing repository,
+     * use {@link GHRepository#update()}, because {@link GHRepository#set()} sends each property in its own request.
+     *
+     * @param message
+     *            the default message
+     * @return a builder to continue with building
+     * @throws IOException
+     *             In case of any networking error or error from the server.
+     * @see &lt;a href=&quot;https://docs.github.com/en/rest/repos/repos#update-a-repository&quot;&gt;Update a repository&lt;/a&gt;
+     */
+    public S mergeCommitMessage(MergeCommitMessage message) throws IOException {
+<span class="fc" id="L227">        return with(&quot;merge_commit_message&quot;, message.name());</span>
+    }
+
+    /**
+     * Sets the default title for merge commits.
+     *
+     * @param title
+     *            the default title
+     * @return a builder to continue with building
+     * @throws IOException
+     *             In case of any networking error or error from the server.
+     * @see &lt;a href=&quot;https://docs.github.com/en/rest/repos/repos#update-a-repository&quot;&gt;Update a repository&lt;/a&gt;
+     */
+    public S mergeCommitTitle(MergeCommitTitle title) throws IOException {
+<span class="fc" id="L241">        return with(&quot;merge_commit_title&quot;, title.name());</span>
     }
 
     /**
@@ -214,7 +251,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             In case of any networking error or error from the server.
      */
     public S private_(boolean enabled) throws IOException {
-<span class="fc" id="L217">        return with(&quot;private&quot;, enabled);</span>
+<span class="fc" id="L254">        return with(&quot;private&quot;, enabled);</span>
     }
 
     /**
@@ -227,7 +264,41 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             In case of any networking error or error from the server.
      */
     public S projects(boolean enabled) throws IOException {
-<span class="fc" id="L230">        return with(&quot;has_projects&quot;, enabled);</span>
+<span class="fc" id="L267">        return with(&quot;has_projects&quot;, enabled);</span>
+    }
+
+    /**
+     * Sets the default message for squash merge commits.
+     *
+     * &lt;p&gt;
+     * GitHub requires the title to be sent in the same request as the message, so also call
+     * {@link #squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle)} on the same builder. To change an existing
+     * repository, use {@link GHRepository#update()}, because {@link GHRepository#set()} sends each property in its own
+     * request.
+     *
+     * @param message
+     *            the default message
+     * @return a builder to continue with building
+     * @throws IOException
+     *             In case of any networking error or error from the server.
+     * @see &lt;a href=&quot;https://docs.github.com/en/rest/repos/repos#update-a-repository&quot;&gt;Update a repository&lt;/a&gt;
+     */
+    public S squashMergeCommitMessage(SquashMergeCommitMessage message) throws IOException {
+<span class="fc" id="L287">        return with(&quot;squash_merge_commit_message&quot;, message.name());</span>
+    }
+
+    /**
+     * Sets the default title for squash merge commits.
+     *
+     * @param title
+     *            the default title
+     * @return a builder to continue with building
+     * @throws IOException
+     *             In case of any networking error or error from the server.
+     * @see &lt;a href=&quot;https://docs.github.com/en/rest/repos/repos#update-a-repository&quot;&gt;Update a repository&lt;/a&gt;
+     */
+    public S squashMergeCommitTitle(SquashMergeCommitTitle title) throws IOException {
+<span class="fc" id="L301">        return with(&quot;squash_merge_commit_title&quot;, title.name());</span>
     }
 
     /**
@@ -240,7 +311,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             In case of any networking error or error from the server.
      */
     public S visibility(final Visibility visibility) throws IOException {
-<span class="fc" id="L243">        return with(&quot;visibility&quot;, visibility.toString());</span>
+<span class="fc" id="L314">        return with(&quot;visibility&quot;, visibility.toString());</span>
     }
 
     /**
@@ -253,7 +324,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             In case of any networking error or error from the server.
      */
     public S wiki(boolean enabled) throws IOException {
-<span class="fc" id="L256">        return with(&quot;has_wiki&quot;, enabled);</span>
+<span class="fc" id="L327">        return with(&quot;has_wiki&quot;, enabled);</span>
     }
 
     /**
@@ -264,7 +335,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             Signals that an I/O exception has occurred.
      */
     S archive() throws IOException {
-<span class="fc" id="L267">        return with(&quot;archived&quot;, true);</span>
+<span class="fc" id="L338">        return with(&quot;archived&quot;, true);</span>
     }
 
     /**
@@ -277,7 +348,7 @@ abstract class GHRepositoryBuilder&lt;S&gt; extends AbstractBuilder&lt;GHReposit
      *             Signals that an I/O exception has occurred.
      */
     S name(String name) throws IOException {
-<span class="fc" id="L280">        return with(&quot;name&quot;, name);</span>
+<span class="fc" id="L351">        return with(&quot;name&quot;, name);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

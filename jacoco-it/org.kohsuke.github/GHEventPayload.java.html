@@ -141,7 +141,6 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
      * @see GHEventPayload.IssueComment
      * @see GHEventPayload.PullRequestReviewComment
      */
-    @SuppressFBWarnings(value = &quot;UWF_UNWRITTEN_FIELD&quot;, justification = &quot;JSON API&quot;)
     public static class CommentChanges {
 
         /**
@@ -154,8 +153,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
             /**
              * Create default GHFrom instance
              */
-<span class="fc" id="L157">            public GHFrom() {</span>
-<span class="fc" id="L158">            }</span>
+<span class="fc" id="L156">            public GHFrom() {</span>
+<span class="fc" id="L157">            }</span>
 
             /**
              * Previous comment value that was changed.
@@ -163,7 +162,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return previous value
              */
             public String getFrom() {
-<span class="fc" id="L166">                return from;</span>
+<span class="fc" id="L165">                return from;</span>
             }
         }
 
@@ -172,8 +171,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default CommentChanges instance
          */
-<span class="fc" id="L175">        public CommentChanges() {</span>
-<span class="fc" id="L176">        }</span>
+<span class="fc" id="L174">        public CommentChanges() {</span>
+<span class="fc" id="L175">        }</span>
 
         /**
          * Gets the previous comment body.
@@ -181,7 +180,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return previous comment body (or null if not changed)
          */
         public GHFrom getBody() {
-<span class="fc" id="L184">            return body;</span>
+<span class="fc" id="L183">            return body;</span>
         }
     }
     /**
@@ -199,8 +198,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default CommitComment instance
          */
-<span class="fc" id="L202">        public CommitComment() {</span>
-<span class="fc" id="L203">        }</span>
+<span class="fc" id="L201">        public CommitComment() {</span>
+<span class="fc" id="L202">        }</span>
 
         /**
          * Gets comment.
@@ -209,7 +208,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHCommitComment getComment() {
-<span class="fc" id="L212">            return comment;</span>
+<span class="fc" id="L211">            return comment;</span>
         }
 
         /**
@@ -217,12 +216,12 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @Override
         void lateBind() {
-<span class="fc" id="L220">            super.lateBind();</span>
-<span class="fc" id="L221">            GHRepository repository = getRepository();</span>
-<span class="pc bpc" id="L222" title="1 of 2 branches missed.">            if (repository != null) {</span>
-<span class="fc" id="L223">                comment.wrap(repository);</span>
+<span class="fc" id="L219">            super.lateBind();</span>
+<span class="fc" id="L220">            GHRepository repository = getRepository();</span>
+<span class="pc bpc" id="L221" title="1 of 2 branches missed.">            if (repository != null) {</span>
+<span class="fc" id="L222">                comment.wrap(repository);</span>
             }
-<span class="fc" id="L225">        }</span>
+<span class="fc" id="L224">        }</span>
     }
     /**
      * A repository, branch, or tag was created.
@@ -241,8 +240,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Create instance
          */
-<span class="fc" id="L244">        public Create() {</span>
-<span class="fc" id="L245">        }</span>
+<span class="fc" id="L243">        public Create() {</span>
+<span class="fc" id="L244">        }</span>
 
         /**
          * Gets description.
@@ -250,7 +249,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the description
          */
         public String getDescription() {
-<span class="fc" id="L253">            return description;</span>
+<span class="fc" id="L252">            return description;</span>
         }
 
         /**
@@ -261,7 +260,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the default branch
          */
         public String getMasterBranch() {
-<span class="fc" id="L264">            return masterBranch;</span>
+<span class="fc" id="L263">            return masterBranch;</span>
         }
 
         /**
@@ -270,7 +269,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the ref
          */
         public String getRef() {
-<span class="fc" id="L273">            return ref;</span>
+<span class="fc" id="L272">            return ref;</span>
         }
 
         /**
@@ -279,7 +278,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the ref type
          */
         public String getRefType() {
-<span class="fc" id="L282">            return refType;</span>
+<span class="fc" id="L281">            return refType;</span>
         }
     }
 
@@ -298,8 +297,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Delete instance
          */
-<span class="fc" id="L301">        public Delete() {</span>
-<span class="fc" id="L302">        }</span>
+<span class="fc" id="L300">        public Delete() {</span>
+<span class="fc" id="L301">        }</span>
 
         /**
          * Gets ref.
@@ -307,7 +306,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the ref
          */
         public String getRef() {
-<span class="fc" id="L310">            return ref;</span>
+<span class="fc" id="L309">            return ref;</span>
         }
 
         /**
@@ -316,7 +315,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the ref type
          */
         public String getRefType() {
-<span class="fc" id="L319">            return refType;</span>
+<span class="fc" id="L318">            return refType;</span>
         }
     }
 
@@ -334,8 +333,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Deployment instance
          */
-<span class="fc" id="L337">        public Deployment() {</span>
-<span class="fc" id="L338">        }</span>
+<span class="fc" id="L336">        public Deployment() {</span>
+<span class="fc" id="L337">        }</span>
 
         /**
          * Gets deployment.
@@ -344,7 +343,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHDeployment getDeployment() {
-<span class="fc" id="L347">            return deployment;</span>
+<span class="fc" id="L346">            return deployment;</span>
         }
 
         /**
@@ -352,12 +351,12 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @Override
         void lateBind() {
-<span class="fc" id="L355">            super.lateBind();</span>
-<span class="fc" id="L356">            GHRepository repository = getRepository();</span>
-<span class="pc bpc" id="L357" title="1 of 2 branches missed.">            if (repository != null) {</span>
-<span class="fc" id="L358">                deployment.wrap(repository);</span>
+<span class="fc" id="L354">            super.lateBind();</span>
+<span class="fc" id="L355">            GHRepository repository = getRepository();</span>
+<span class="pc bpc" id="L356" title="1 of 2 branches missed.">            if (repository != null) {</span>
+<span class="fc" id="L357">                deployment.wrap(repository);</span>
             }
-<span class="fc" id="L360">        }</span>
+<span class="fc" id="L359">        }</span>
     }
 
     /**
@@ -376,8 +375,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default DeploymentStatus instance
          */
-<span class="fc" id="L379">        public DeploymentStatus() {</span>
-<span class="fc" id="L380">        }</span>
+<span class="fc" id="L378">        public DeploymentStatus() {</span>
+<span class="fc" id="L379">        }</span>
 
         /**
          * Gets deployment.
@@ -386,7 +385,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHDeployment getDeployment() {
-<span class="fc" id="L389">            return deployment;</span>
+<span class="fc" id="L388">            return deployment;</span>
         }
 
         /**
@@ -396,7 +395,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHDeploymentStatus getDeploymentStatus() {
-<span class="fc" id="L399">            return deploymentStatus;</span>
+<span class="fc" id="L398">            return deploymentStatus;</span>
         }
 
         /**
@@ -404,13 +403,13 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @Override
         void lateBind() {
-<span class="fc" id="L407">            super.lateBind();</span>
-<span class="fc" id="L408">            GHRepository repository = getRepository();</span>
-<span class="pc bpc" id="L409" title="1 of 2 branches missed.">            if (repository != null) {</span>
-<span class="fc" id="L410">                deployment.wrap(repository);</span>
-<span class="fc" id="L411">                deploymentStatus.lateBind(repository);</span>
+<span class="fc" id="L406">            super.lateBind();</span>
+<span class="fc" id="L407">            GHRepository repository = getRepository();</span>
+<span class="pc bpc" id="L408" title="1 of 2 branches missed.">            if (repository != null) {</span>
+<span class="fc" id="L409">                deployment.wrap(repository);</span>
+<span class="fc" id="L410">                deploymentStatus.lateBind(repository);</span>
             }
-<span class="fc" id="L413">        }</span>
+<span class="fc" id="L412">        }</span>
     }
 
     /**
@@ -430,8 +429,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Discussion instance
          */
-<span class="fc" id="L433">        public Discussion() {</span>
-<span class="fc" id="L434">        }</span>
+<span class="fc" id="L432">        public Discussion() {</span>
+<span class="fc" id="L433">        }</span>
 
         /**
          * Gets discussion.
@@ -440,7 +439,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHRepositoryDiscussion getDiscussion() {
-<span class="fc" id="L443">            return discussion;</span>
+<span class="fc" id="L442">            return discussion;</span>
         }
 
         /**
@@ -453,7 +452,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         @CheckForNull
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHLabel getLabel() {
-<span class="fc" id="L456">            return label;</span>
+<span class="fc" id="L455">            return label;</span>
         }
     }
 
@@ -473,8 +472,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default DiscussionComment instance
          */
-<span class="fc" id="L476">        public DiscussionComment() {</span>
-<span class="fc" id="L477">        }</span>
+<span class="fc" id="L475">        public DiscussionComment() {</span>
+<span class="fc" id="L476">        }</span>
 
         /**
          * Gets discussion comment.
@@ -483,7 +482,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHRepositoryDiscussionComment getComment() {
-<span class="fc" id="L486">            return comment;</span>
+<span class="fc" id="L485">            return comment;</span>
         }
 
         /**
@@ -493,7 +492,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHRepositoryDiscussion getDiscussion() {
-<span class="fc" id="L496">            return discussion;</span>
+<span class="fc" id="L495">            return discussion;</span>
         }
     }
 
@@ -511,8 +510,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Fork instance
          */
-<span class="fc" id="L514">        public Fork() {</span>
-<span class="fc" id="L515">        }</span>
+<span class="fc" id="L513">        public Fork() {</span>
+<span class="fc" id="L514">        }</span>
 
         /**
          * Gets forkee.
@@ -521,7 +520,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHRepository getForkee() {
-<span class="fc" id="L524">            return forkee;</span>
+<span class="fc" id="L523">            return forkee;</span>
         }
     }
 
@@ -560,8 +559,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
             /**
              * Create default Repository instance
              */
-<span class="fc" id="L563">            public Repository() {</span>
-<span class="fc" id="L564">            }</span>
+<span class="fc" id="L562">            public Repository() {</span>
+<span class="fc" id="L563">            }</span>
 
             /**
              * Gets the full name.
@@ -569,7 +568,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return the full name
              */
             public String getFullName() {
-<span class="fc" id="L572">                return fullName;</span>
+<span class="fc" id="L571">                return fullName;</span>
             }
 
             /**
@@ -578,7 +577,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return the id
              */
             public long getId() {
-<span class="fc" id="L581">                return id;</span>
+<span class="fc" id="L580">                return id;</span>
             }
 
             /**
@@ -587,7 +586,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return the name
              */
             public String getName() {
-<span class="fc" id="L590">                return name;</span>
+<span class="fc" id="L589">                return name;</span>
             }
 
             /**
@@ -596,7 +595,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return the node id
              */
             public String getNodeId() {
-<span class="fc" id="L599">                return nodeId;</span>
+<span class="fc" id="L598">                return nodeId;</span>
             }
 
             /**
@@ -605,18 +604,18 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return whether the repository is private
              */
             public boolean isPrivate() {
-<span class="fc" id="L608">                return isPrivate;</span>
+<span class="fc" id="L607">                return isPrivate;</span>
             }
         }
 
-<span class="fc" id="L612">        private List&lt;GHRepository&gt; ghRepositories = null;</span>
+<span class="fc" id="L611">        private List&lt;GHRepository&gt; ghRepositories = null;</span>
         private List&lt;Repository&gt; repositories;
 
         /**
          * Create default Installation instance
          */
-<span class="fc" id="L618">        public Installation() {</span>
-<span class="fc" id="L619">        }</span>
+<span class="fc" id="L617">        public Installation() {</span>
+<span class="fc" id="L618">        }</span>
 
         /**
          * Returns a list of raw, unpopulated repositories. Useful when calling from within Installation event with
@@ -625,7 +624,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the list of raw Repository records
          */
         public List&lt;Repository&gt; getRawRepositories() {
-<span class="fc" id="L628">            return Collections.unmodifiableList(repositories);</span>
+<span class="fc" id="L627">            return Collections.unmodifiableList(repositories);</span>
         }
 
         /**
@@ -634,26 +633,26 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the repositories
          */
         public List&lt;GHRepository&gt; getRepositories() {
-<span class="fc bfc" id="L637" title="All 2 branches covered.">            if (&quot;deleted&quot;.equalsIgnoreCase(getAction())) {</span>
-<span class="fc" id="L638">                throw new IllegalStateException(&quot;Can't call #getRepositories() on Installation event &quot;</span>
+<span class="fc bfc" id="L636" title="All 2 branches covered.">            if (&quot;deleted&quot;.equalsIgnoreCase(getAction())) {</span>
+<span class="fc" id="L637">                throw new IllegalStateException(&quot;Can't call #getRepositories() on Installation event &quot;</span>
                         + &quot;with 'deleted' action. Call #getRawRepositories() instead.&quot;);
             }
 
-<span class="fc bfc" id="L642" title="All 2 branches covered.">            if (ghRepositories == null) {</span>
-<span class="fc" id="L643">                ghRepositories = new ArrayList&lt;&gt;(repositories.size());</span>
+<span class="fc bfc" id="L641" title="All 2 branches covered.">            if (ghRepositories == null) {</span>
+<span class="fc" id="L642">                ghRepositories = new ArrayList&lt;&gt;(repositories.size());</span>
                 try {
-<span class="fc bfc" id="L645" title="All 2 branches covered.">                    for (Repository singleRepo : repositories) {</span>
+<span class="fc bfc" id="L644" title="All 2 branches covered.">                    for (Repository singleRepo : repositories) {</span>
                         // populate each repository
                         // the repository information provided here is so limited
                         // as to be unusable without populating, so we do it eagerly
-<span class="fc" id="L649">                        ghRepositories.add(this.root().getRepositoryById(singleRepo.getId()));</span>
-<span class="fc" id="L650">                    }</span>
-<span class="nc" id="L651">                } catch (IOException e) {</span>
-<span class="nc" id="L652">                    throw new GHException(&quot;Failed to refresh repositories&quot;, e);</span>
-<span class="fc" id="L653">                }</span>
+<span class="fc" id="L648">                        ghRepositories.add(this.root().getRepositoryById(singleRepo.getId()));</span>
+<span class="fc" id="L649">                    }</span>
+<span class="nc" id="L650">                } catch (IOException e) {</span>
+<span class="nc" id="L651">                    throw new GHException(&quot;Failed to refresh repositories&quot;, e);</span>
+<span class="fc" id="L652">                }</span>
             }
 
-<span class="fc" id="L656">            return Collections.unmodifiableList(ghRepositories);</span>
+<span class="fc" id="L655">            return Collections.unmodifiableList(ghRepositories);</span>
         }
 
         /**
@@ -661,12 +660,12 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @Override
         void lateBind() {
-<span class="pc bpc" id="L664" title="1 of 2 branches missed.">            if (getInstallation() == null) {</span>
-<span class="nc" id="L665">                throw new IllegalStateException(</span>
+<span class="pc bpc" id="L663" title="1 of 2 branches missed.">            if (getInstallation() == null) {</span>
+<span class="nc" id="L664">                throw new IllegalStateException(</span>
                         &quot;Expected installation payload, but got something else. Maybe we've got another type of event?&quot;);
             }
-<span class="fc" id="L668">            super.lateBind();</span>
-<span class="fc" id="L669">        }</span>
+<span class="fc" id="L667">            super.lateBind();</span>
+<span class="fc" id="L668">        }</span>
     }
 
     /**
@@ -686,8 +685,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default InstallationRepositories instance
          */
-<span class="fc" id="L689">        public InstallationRepositories() {</span>
-<span class="fc" id="L690">        }</span>
+<span class="fc" id="L688">        public InstallationRepositories() {</span>
+<span class="fc" id="L689">        }</span>
 
         /**
          * Gets repositories added.
@@ -695,7 +694,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the repositories
          */
         public List&lt;GHRepository&gt; getRepositoriesAdded() {
-<span class="fc" id="L698">            return Collections.unmodifiableList(repositoriesAdded);</span>
+<span class="fc" id="L697">            return Collections.unmodifiableList(repositoriesAdded);</span>
         }
 
         /**
@@ -704,7 +703,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the repositories
          */
         public List&lt;GHRepository&gt; getRepositoriesRemoved() {
-<span class="fc" id="L707">            return Collections.unmodifiableList(repositoriesRemoved);</span>
+<span class="fc" id="L706">            return Collections.unmodifiableList(repositoriesRemoved);</span>
         }
 
         /**
@@ -713,7 +712,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the installation selection
          */
         public String getRepositorySelection() {
-<span class="fc" id="L716">            return repositorySelection;</span>
+<span class="fc" id="L715">            return repositorySelection;</span>
         }
 
         /**
@@ -721,27 +720,27 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @Override
         void lateBind() {
-<span class="pc bpc" id="L724" title="1 of 2 branches missed.">            if (getInstallation() == null) {</span>
-<span class="nc" id="L725">                throw new IllegalStateException(</span>
+<span class="pc bpc" id="L723" title="1 of 2 branches missed.">            if (getInstallation() == null) {</span>
+<span class="nc" id="L724">                throw new IllegalStateException(</span>
                         &quot;Expected installation_repositories payload, but got something else. Maybe we've got another type of event?&quot;);
             }
-<span class="fc" id="L728">            super.lateBind();</span>
+<span class="fc" id="L727">            super.lateBind();</span>
             List&lt;GHRepository&gt; repositories;
-<span class="pc bpc" id="L730" title="1 of 2 branches missed.">            if (&quot;added&quot;.equals(getAction()))</span>
-<span class="fc" id="L731">                repositories = repositoriesAdded;</span>
+<span class="pc bpc" id="L729" title="1 of 2 branches missed.">            if (&quot;added&quot;.equals(getAction()))</span>
+<span class="fc" id="L730">                repositories = repositoriesAdded;</span>
             else // action == &quot;removed&quot;
-<span class="nc" id="L733">                repositories = repositoriesRemoved;</span>
+<span class="nc" id="L732">                repositories = repositoriesRemoved;</span>
 
-<span class="pc bpc" id="L735" title="2 of 4 branches missed.">            if (repositories != null &amp;&amp; !repositories.isEmpty()) {</span>
+<span class="pc bpc" id="L734" title="2 of 4 branches missed.">            if (repositories != null &amp;&amp; !repositories.isEmpty()) {</span>
                 try {
-<span class="fc bfc" id="L737" title="All 2 branches covered.">                    for (GHRepository singleRepo : repositories) { // warp each of the repository</span>
-<span class="fc" id="L738">                        singleRepo.populate();</span>
-<span class="fc" id="L739">                    }</span>
-<span class="nc" id="L740">                } catch (IOException e) {</span>
-<span class="nc" id="L741">                    throw new GHException(&quot;Failed to refresh repositories&quot;, e);</span>
-<span class="fc" id="L742">                }</span>
+<span class="fc bfc" id="L736" title="All 2 branches covered.">                    for (GHRepository singleRepo : repositories) { // warp each of the repository</span>
+<span class="fc" id="L737">                        singleRepo.populate();</span>
+<span class="fc" id="L738">                    }</span>
+<span class="nc" id="L739">                } catch (IOException e) {</span>
+<span class="nc" id="L740">                    throw new GHException(&quot;Failed to refresh repositories&quot;, e);</span>
+<span class="fc" id="L741">                }</span>
             }
-<span class="fc" id="L744">        }</span>
+<span class="fc" id="L743">        }</span>
     }
 
     /**
@@ -763,17 +762,16 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Issue instance
          */
-<span class="fc" id="L766">        public Issue() {</span>
-<span class="fc" id="L767">        }</span>
+<span class="fc" id="L765">        public Issue() {</span>
+<span class="fc" id="L766">        }</span>
 
         /**
          * Get changes (for action=&quot;edited&quot;).
          *
          * @return changes
          */
-        @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHIssueChanges getChanges() {
-<span class="fc" id="L776">            return changes;</span>
+<span class="fc" id="L774">            return changes;</span>
         }
 
         /**
@@ -783,7 +781,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHIssue getIssue() {
-<span class="fc" id="L786">            return issue;</span>
+<span class="fc" id="L784">            return issue;</span>
         }
 
         /**
@@ -796,7 +794,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         @CheckForNull
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHLabel getLabel() {
-<span class="fc" id="L799">            return label;</span>
+<span class="fc" id="L797">            return label;</span>
         }
 
         /**
@@ -804,12 +802,12 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @Override
         void lateBind() {
-<span class="fc" id="L807">            super.lateBind();</span>
-<span class="fc" id="L808">            GHRepository repository = getRepository();</span>
-<span class="pc bpc" id="L809" title="1 of 2 branches missed.">            if (repository != null) {</span>
-<span class="fc" id="L810">                issue.wrap(repository);</span>
+<span class="fc" id="L805">            super.lateBind();</span>
+<span class="fc" id="L806">            GHRepository repository = getRepository();</span>
+<span class="pc bpc" id="L807" title="1 of 2 branches missed.">            if (repository != null) {</span>
+<span class="fc" id="L808">                issue.wrap(repository);</span>
             }
-<span class="fc" id="L812">        }</span>
+<span class="fc" id="L810">        }</span>
     }
 
     /**
@@ -829,8 +827,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default IssueComment instance
          */
-<span class="fc" id="L832">        public IssueComment() {</span>
-<span class="fc" id="L833">        }</span>
+<span class="fc" id="L830">        public IssueComment() {</span>
+<span class="fc" id="L831">        }</span>
 
         /**
          * Get changes (for action=&quot;edited&quot;).
@@ -838,7 +836,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return changes
          */
         public CommentChanges getChanges() {
-<span class="fc" id="L841">            return changes;</span>
+<span class="fc" id="L839">            return changes;</span>
         }
 
         /**
@@ -848,7 +846,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHIssueComment getComment() {
-<span class="fc" id="L851">            return comment;</span>
+<span class="fc" id="L849">            return comment;</span>
         }
 
         /**
@@ -858,7 +856,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHIssue getIssue() {
-<span class="fc" id="L861">            return issue;</span>
+<span class="fc" id="L859">            return issue;</span>
         }
 
         /**
@@ -866,13 +864,13 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @Override
         void lateBind() {
-<span class="fc" id="L869">            super.lateBind();</span>
-<span class="fc" id="L870">            GHRepository repository = getRepository();</span>
-<span class="pc bpc" id="L871" title="1 of 2 branches missed.">            if (repository != null) {</span>
-<span class="fc" id="L872">                issue.wrap(repository);</span>
+<span class="fc" id="L867">            super.lateBind();</span>
+<span class="fc" id="L868">            GHRepository repository = getRepository();</span>
+<span class="pc bpc" id="L869" title="1 of 2 branches missed.">            if (repository != null) {</span>
+<span class="fc" id="L870">                issue.wrap(repository);</span>
             }
-<span class="fc" id="L874">            comment.wrapUp(issue);</span>
-<span class="fc" id="L875">        }</span>
+<span class="fc" id="L872">            comment.wrapUp(issue);</span>
+<span class="fc" id="L873">        }</span>
     }
 
     /**
@@ -890,8 +888,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Label instance
          */
-<span class="fc" id="L893">        public Label() {</span>
-<span class="fc" id="L894">        }</span>
+<span class="fc" id="L891">        public Label() {</span>
+<span class="fc" id="L892">        }</span>
 
         /**
          * Gets changes (for action=&quot;edited&quot;).
@@ -899,7 +897,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return changes
          */
         public GHLabelChanges getChanges() {
-<span class="fc" id="L902">            return changes;</span>
+<span class="fc" id="L900">            return changes;</span>
         }
 
         /**
@@ -909,7 +907,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
         public GHLabel getLabel() {
-<span class="fc" id="L912">            return label;</span>
+<span class="fc" id="L910">            return label;</span>
         }
     }
 
@@ -927,8 +925,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Member instance
          */
-<span class="fc" id="L930">        public Member() {</span>
-<span class="fc" id="L931">        }</span>
+<span class="fc" id="L928">        public Member() {</span>
+<span class="fc" id="L929">        }</span>
 
         /**
          * Gets the changes made to the member.
@@ -936,7 +934,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the changes made to the member
          */
         public GHMemberChanges getChanges() {
-<span class="fc" id="L939">            return changes;</span>
+<span class="fc" id="L937">            return changes;</span>
         }
 
         /**
@@ -946,7 +944,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHUser getMember() {
-<span class="fc" id="L949">            return member;</span>
+<span class="fc" id="L947">            return member;</span>
         }
     }
 
@@ -964,8 +962,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Membership instance
          */
-<span class="fc" id="L967">        public Membership() {</span>
-<span class="fc" id="L968">        }</span>
+<span class="fc" id="L965">        public Membership() {</span>
+<span class="fc" id="L966">        }</span>
 
         /**
          * Gets the member.
@@ -974,7 +972,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHUser getMember() {
-<span class="fc" id="L977">            return member;</span>
+<span class="fc" id="L975">            return member;</span>
         }
 
         /**
@@ -984,7 +982,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHTeam getTeam() {
-<span class="fc" id="L987">            return team;</span>
+<span class="fc" id="L985">            return team;</span>
         }
 
         /**
@@ -992,17 +990,17 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @Override
         void lateBind() {
-<span class="pc bpc" id="L995" title="1 of 2 branches missed.">            if (team == null) {</span>
-<span class="nc" id="L996">                throw new IllegalStateException(</span>
+<span class="pc bpc" id="L993" title="1 of 2 branches missed.">            if (team == null) {</span>
+<span class="nc" id="L994">                throw new IllegalStateException(</span>
                         &quot;Expected membership payload, but got something else. Maybe we've got another type of event?&quot;);
             }
-<span class="fc" id="L999">            super.lateBind();</span>
-<span class="fc" id="L1000">            GHOrganization organization = getOrganization();</span>
-<span class="pc bpc" id="L1001" title="1 of 2 branches missed.">            if (organization == null) {</span>
-<span class="nc" id="L1002">                throw new IllegalStateException(&quot;Organization must not be null&quot;);</span>
+<span class="fc" id="L997">            super.lateBind();</span>
+<span class="fc" id="L998">            GHOrganization organization = getOrganization();</span>
+<span class="pc bpc" id="L999" title="1 of 2 branches missed.">            if (organization == null) {</span>
+<span class="nc" id="L1000">                throw new IllegalStateException(&quot;Organization must not be null&quot;);</span>
             }
-<span class="fc" id="L1004">            team.wrapUp(organization);</span>
-<span class="fc" id="L1005">        }</span>
+<span class="fc" id="L1002">            team.wrapUp(organization);</span>
+<span class="fc" id="L1003">        }</span>
     }
 
     /**
@@ -1017,8 +1015,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Milestone instance
          */
-<span class="fc" id="L1020">        public Milestone() {</span>
-<span class="fc" id="L1021">        }</span>
+<span class="fc" id="L1018">        public Milestone() {</span>
+<span class="fc" id="L1019">        }</span>
 
         /**
          * Gets the milestone.
@@ -1027,17 +1025,17 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
         public GHMilestone getMilestone() {
-<span class="fc" id="L1030">            return milestone;</span>
+<span class="fc" id="L1028">            return milestone;</span>
         }
 
         @Override
         void lateBind() {
-<span class="fc" id="L1035">            super.lateBind();</span>
-<span class="fc" id="L1036">            GHRepository repository = getRepository();</span>
-<span class="pc bpc" id="L1037" title="2 of 4 branches missed.">            if (repository != null &amp;&amp; milestone != null) {</span>
-<span class="fc" id="L1038">                milestone.lateBind(repository);</span>
+<span class="fc" id="L1033">            super.lateBind();</span>
+<span class="fc" id="L1034">            GHRepository repository = getRepository();</span>
+<span class="pc bpc" id="L1035" title="2 of 4 branches missed.">            if (repository != null &amp;&amp; milestone != null) {</span>
+<span class="fc" id="L1036">                milestone.lateBind(repository);</span>
             }
-<span class="fc" id="L1040">        }</span>
+<span class="fc" id="L1038">        }</span>
     }
 
     /**
@@ -1051,8 +1049,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Ping instance
          */
-<span class="fc" id="L1054">        public Ping() {</span>
-<span class="fc" id="L1055">        }</span>
+<span class="fc" id="L1052">        public Ping() {</span>
+<span class="fc" id="L1053">        }</span>
 
     }
 
@@ -1071,8 +1069,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default ProjectsV2Item instance
          */
-<span class="fc" id="L1074">        public ProjectsV2Item() {</span>
-<span class="fc" id="L1075">        }</span>
+<span class="fc" id="L1072">        public ProjectsV2Item() {</span>
+<span class="fc" id="L1073">        }</span>
 
         /**
          * Gets the changes.
@@ -1080,7 +1078,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the changes
          */
         public GHProjectsV2ItemChanges getChanges() {
-<span class="fc" id="L1083">            return changes;</span>
+<span class="fc" id="L1081">            return changes;</span>
         }
 
         /**
@@ -1090,7 +1088,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHProjectsV2Item getProjectsV2Item() {
-<span class="fc" id="L1093">            return projectsV2Item;</span>
+<span class="fc" id="L1091">            return projectsV2Item;</span>
         }
     }
 
@@ -1105,8 +1103,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Public instance
          */
-<span class="fc" id="L1108">        public Public() {</span>
-<span class="fc" id="L1109">        }</span>
+<span class="fc" id="L1106">        public Public() {</span>
+<span class="fc" id="L1107">        }</span>
 
     }
 
@@ -1118,7 +1116,6 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
      *      pull_request event&lt;/a&gt;
      * @see &lt;a href=&quot;https://docs.github.com/en/rest/reference/pulls&quot;&gt;Pull Requests&lt;/a&gt;
      */
-    @SuppressFBWarnings(value = { &quot;NP_UNWRITTEN_FIELD&quot; }, justification = &quot;JSON API&quot;)
     public static class PullRequest extends GHEventPayload {
 
         private GHPullRequestChanges changes;
@@ -1129,17 +1126,16 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default PullRequest instance
          */
-<span class="fc" id="L1132">        public PullRequest() {</span>
-<span class="fc" id="L1133">        }</span>
+<span class="fc" id="L1129">        public PullRequest() {</span>
+<span class="fc" id="L1130">        }</span>
 
         /**
          * Get changes (for action=&quot;edited&quot;).
          *
          * @return changes
          */
-        @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHPullRequestChanges getChanges() {
-<span class="fc" id="L1142">            return changes;</span>
+<span class="fc" id="L1138">            return changes;</span>
         }
 
         /**
@@ -1152,7 +1148,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         @CheckForNull
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHLabel getLabel() {
-<span class="fc" id="L1155">            return label;</span>
+<span class="fc" id="L1151">            return label;</span>
         }
 
         /**
@@ -1161,7 +1157,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the number
          */
         public int getNumber() {
-<span class="fc" id="L1164">            return number;</span>
+<span class="fc" id="L1160">            return number;</span>
         }
 
         /**
@@ -1171,7 +1167,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHPullRequest getPullRequest() {
-<span class="fc" id="L1174">            return pullRequest;</span>
+<span class="fc" id="L1170">            return pullRequest;</span>
         }
 
         /**
@@ -1179,15 +1175,15 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @Override
         void lateBind() {
-<span class="pc bpc" id="L1182" title="1 of 2 branches missed.">            if (pullRequest == null)</span>
-<span class="nc" id="L1183">                throw new IllegalStateException(</span>
+<span class="pc bpc" id="L1178" title="1 of 2 branches missed.">            if (pullRequest == null)</span>
+<span class="nc" id="L1179">                throw new IllegalStateException(</span>
                         &quot;Expected pull_request payload, but got something else. Maybe we've got another type of event?&quot;);
-<span class="fc" id="L1185">            super.lateBind();</span>
-<span class="fc" id="L1186">            GHRepository repository = getRepository();</span>
-<span class="fc bfc" id="L1187" title="All 2 branches covered.">            if (repository != null) {</span>
-<span class="fc" id="L1188">                pullRequest.wrapUp(repository);</span>
+<span class="fc" id="L1181">            super.lateBind();</span>
+<span class="fc" id="L1182">            GHRepository repository = getRepository();</span>
+<span class="fc bfc" id="L1183" title="All 2 branches covered.">            if (repository != null) {</span>
+<span class="fc" id="L1184">                pullRequest.wrapUp(repository);</span>
             }
-<span class="fc" id="L1190">        }</span>
+<span class="fc" id="L1186">        }</span>
     }
 
     /**
@@ -1206,8 +1202,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default PullRequestReview instance
          */
-<span class="fc" id="L1209">        public PullRequestReview() {</span>
-<span class="fc" id="L1210">        }</span>
+<span class="fc" id="L1205">        public PullRequestReview() {</span>
+<span class="fc" id="L1206">        }</span>
 
         /**
          * Gets pull request.
@@ -1216,7 +1212,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHPullRequest getPullRequest() {
-<span class="fc" id="L1219">            return pullRequest;</span>
+<span class="fc" id="L1215">            return pullRequest;</span>
         }
 
         /**
@@ -1226,7 +1222,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHPullRequestReview getReview() {
-<span class="fc" id="L1229">            return review;</span>
+<span class="fc" id="L1225">            return review;</span>
         }
 
         /**
@@ -1234,18 +1230,18 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @Override
         void lateBind() {
-<span class="pc bpc" id="L1237" title="1 of 2 branches missed.">            if (review == null)</span>
-<span class="nc" id="L1238">                throw new IllegalStateException(</span>
+<span class="pc bpc" id="L1233" title="1 of 2 branches missed.">            if (review == null)</span>
+<span class="nc" id="L1234">                throw new IllegalStateException(</span>
                         &quot;Expected pull_request_review payload, but got something else. Maybe we've got another type of event?&quot;);
-<span class="fc" id="L1240">            super.lateBind();</span>
+<span class="fc" id="L1236">            super.lateBind();</span>
 
-<span class="fc" id="L1242">            review.wrapUp(pullRequest);</span>
+<span class="fc" id="L1238">            review.wrapUp(pullRequest);</span>
 
-<span class="fc" id="L1244">            GHRepository repository = getRepository();</span>
-<span class="fc bfc" id="L1245" title="All 2 branches covered.">            if (repository != null) {</span>
-<span class="fc" id="L1246">                pullRequest.wrapUp(repository);</span>
+<span class="fc" id="L1240">            GHRepository repository = getRepository();</span>
+<span class="fc bfc" id="L1241" title="All 2 branches covered.">            if (repository != null) {</span>
+<span class="fc" id="L1242">                pullRequest.wrapUp(repository);</span>
             }
-<span class="fc" id="L1248">        }</span>
+<span class="fc" id="L1244">        }</span>
     }
 
     /**
@@ -1265,8 +1261,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default PullRequestReviewComment instance
          */
-<span class="fc" id="L1268">        public PullRequestReviewComment() {</span>
-<span class="fc" id="L1269">        }</span>
+<span class="fc" id="L1264">        public PullRequestReviewComment() {</span>
+<span class="fc" id="L1265">        }</span>
 
         /**
          * Get changes (for action=&quot;edited&quot;).
@@ -1274,7 +1270,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return changes
          */
         public CommentChanges getChanges() {
-<span class="fc" id="L1277">            return changes;</span>
+<span class="fc" id="L1273">            return changes;</span>
         }
 
         /**
@@ -1284,7 +1280,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHPullRequestReviewComment getComment() {
-<span class="fc" id="L1287">            return comment;</span>
+<span class="fc" id="L1283">            return comment;</span>
         }
 
         /**
@@ -1294,7 +1290,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHPullRequest getPullRequest() {
-<span class="fc" id="L1297">            return pullRequest;</span>
+<span class="fc" id="L1293">            return pullRequest;</span>
         }
 
         /**
@@ -1302,17 +1298,17 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @Override
         void lateBind() {
-<span class="pc bpc" id="L1305" title="1 of 2 branches missed.">            if (comment == null)</span>
-<span class="nc" id="L1306">                throw new IllegalStateException(</span>
+<span class="pc bpc" id="L1301" title="1 of 2 branches missed.">            if (comment == null)</span>
+<span class="nc" id="L1302">                throw new IllegalStateException(</span>
                         &quot;Expected pull_request_review_comment payload, but got something else. Maybe we've got another type of event?&quot;);
-<span class="fc" id="L1308">            super.lateBind();</span>
-<span class="fc" id="L1309">            comment.wrapUp(pullRequest);</span>
+<span class="fc" id="L1304">            super.lateBind();</span>
+<span class="fc" id="L1305">            comment.wrapUp(pullRequest);</span>
 
-<span class="fc" id="L1311">            GHRepository repository = getRepository();</span>
-<span class="pc bpc" id="L1312" title="1 of 2 branches missed.">            if (repository != null) {</span>
-<span class="fc" id="L1313">                pullRequest.wrapUp(repository);</span>
+<span class="fc" id="L1307">            GHRepository repository = getRepository();</span>
+<span class="pc bpc" id="L1308" title="1 of 2 branches missed.">            if (repository != null) {</span>
+<span class="fc" id="L1309">                pullRequest.wrapUp(repository);</span>
             }
-<span class="fc" id="L1315">        }</span>
+<span class="fc" id="L1311">        }</span>
     }
 
     /**
@@ -1337,8 +1333,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
             /**
              * Create default PushCommit instance
              */
-<span class="fc" id="L1340">            public PushCommit() {</span>
-<span class="fc" id="L1341">            }</span>
+<span class="fc" id="L1336">            public PushCommit() {</span>
+<span class="fc" id="L1337">            }</span>
 
             /**
              * Gets added.
@@ -1346,7 +1342,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return the added
              */
             public List&lt;String&gt; getAdded() {
-<span class="fc" id="L1349">                return Collections.unmodifiableList(added);</span>
+<span class="fc" id="L1345">                return Collections.unmodifiableList(added);</span>
             }
 
             /**
@@ -1355,7 +1351,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return the author
              */
             public GitUser getAuthor() {
-<span class="fc" id="L1358">                return author;</span>
+<span class="fc" id="L1354">                return author;</span>
             }
 
             /**
@@ -1364,7 +1360,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return the committer
              */
             public GitUser getCommitter() {
-<span class="fc" id="L1367">                return committer;</span>
+<span class="fc" id="L1363">                return committer;</span>
             }
 
             /**
@@ -1373,7 +1369,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return the message
              */
             public String getMessage() {
-<span class="fc" id="L1376">                return message;</span>
+<span class="fc" id="L1372">                return message;</span>
             }
 
             /**
@@ -1382,7 +1378,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return the modified
              */
             public List&lt;String&gt; getModified() {
-<span class="fc" id="L1385">                return Collections.unmodifiableList(modified);</span>
+<span class="fc" id="L1381">                return Collections.unmodifiableList(modified);</span>
             }
 
             /**
@@ -1391,7 +1387,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return the removed
              */
             public List&lt;String&gt; getRemoved() {
-<span class="fc" id="L1394">                return Collections.unmodifiableList(removed);</span>
+<span class="fc" id="L1390">                return Collections.unmodifiableList(removed);</span>
             }
 
             /**
@@ -1400,7 +1396,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return the sha
              */
             public String getSha() {
-<span class="fc" id="L1403">                return sha;</span>
+<span class="fc" id="L1399">                return sha;</span>
             }
 
             /**
@@ -1410,7 +1406,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              */
             @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
             public Instant getTimestamp() {
-<span class="fc" id="L1413">                return GitHubClient.parseInstant(timestamp);</span>
+<span class="fc" id="L1409">                return GitHubClient.parseInstant(timestamp);</span>
             }
 
             /**
@@ -1419,7 +1415,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return the url
              */
             public String getUrl() {
-<span class="nc" id="L1422">                return url;</span>
+<span class="nc" id="L1418">                return url;</span>
             }
 
             /**
@@ -1428,13 +1424,13 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return the boolean
              */
             public boolean isDistinct() {
-<span class="nc" id="L1431">                return distinct;</span>
+<span class="nc" id="L1427">                return distinct;</span>
             }
 
             @JsonSetter
             private void setId(String id) {
-<span class="fc" id="L1436">                sha = id;</span>
-<span class="fc" id="L1437">            }</span>
+<span class="fc" id="L1432">                sha = id;</span>
+<span class="fc" id="L1433">            }</span>
 
         }
 
@@ -1448,8 +1444,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
             /**
              * Create default Pusher instance
              */
-<span class="fc" id="L1451">            public Pusher() {</span>
-<span class="fc" id="L1452">            }</span>
+<span class="fc" id="L1447">            public Pusher() {</span>
+<span class="fc" id="L1448">            }</span>
 
             /**
              * Gets email.
@@ -1457,7 +1453,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return the email
              */
             public String getEmail() {
-<span class="fc" id="L1460">                return email;</span>
+<span class="fc" id="L1456">                return email;</span>
             }
 
             /**
@@ -1466,7 +1462,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
              * @return the name
              */
             public String getName() {
-<span class="fc" id="L1469">                return name;</span>
+<span class="fc" id="L1465">                return name;</span>
             }
         }
         private List&lt;PushCommit&gt; commits;
@@ -1482,8 +1478,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Push instance
          */
-<span class="fc" id="L1485">        public Push() {</span>
-<span class="fc" id="L1486">        }</span>
+<span class="fc" id="L1481">        public Push() {</span>
+<span class="fc" id="L1482">        }</span>
 
         /**
          * This is undocumented, but it looks like this captures the commit that the ref was pointing to before the
@@ -1492,7 +1488,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the before
          */
         public String getBefore() {
-<span class="fc" id="L1495">            return before;</span>
+<span class="fc" id="L1491">            return before;</span>
         }
 
         /**
@@ -1501,7 +1497,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the commits
          */
         public List&lt;PushCommit&gt; getCommits() {
-<span class="fc" id="L1504">            return Collections.unmodifiableList(commits);</span>
+<span class="fc" id="L1500">            return Collections.unmodifiableList(commits);</span>
         }
 
         /**
@@ -1510,7 +1506,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return compare
          */
         public String getCompare() {
-<span class="fc" id="L1513">            return compare;</span>
+<span class="fc" id="L1509">            return compare;</span>
         }
 
         /**
@@ -1519,7 +1515,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the head
          */
         public String getHead() {
-<span class="fc" id="L1522">            return head;</span>
+<span class="fc" id="L1518">            return head;</span>
         }
 
         /**
@@ -1529,7 +1525,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public PushCommit getHeadCommit() {
-<span class="fc" id="L1532">            return headCommit;</span>
+<span class="fc" id="L1528">            return headCommit;</span>
         }
 
         /**
@@ -1537,9 +1533,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          *
          * @return the pusher
          */
-        @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public Pusher getPusher() {
-<span class="fc" id="L1542">            return pusher;</span>
+<span class="fc" id="L1537">            return pusher;</span>
         }
 
         /**
@@ -1548,7 +1543,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the ref
          */
         public String getRef() {
-<span class="fc" id="L1551">            return ref;</span>
+<span class="fc" id="L1546">            return ref;</span>
         }
 
         /**
@@ -1557,7 +1552,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the size
          */
         public int getSize() {
-<span class="nc" id="L1560">            return size;</span>
+<span class="nc" id="L1555">            return size;</span>
         }
 
         /**
@@ -1566,7 +1561,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isCreated() {
-<span class="fc" id="L1569">            return created;</span>
+<span class="fc" id="L1564">            return created;</span>
         }
 
         /**
@@ -1575,7 +1570,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isDeleted() {
-<span class="fc" id="L1578">            return deleted;</span>
+<span class="fc" id="L1573">            return deleted;</span>
         }
 
         /**
@@ -1584,13 +1579,13 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isForced() {
-<span class="fc" id="L1587">            return forced;</span>
+<span class="fc" id="L1582">            return forced;</span>
         }
 
         @JsonSetter // alias
         private void setAfter(String after) {
-<span class="fc" id="L1592">            head = after;</span>
-<span class="fc" id="L1593">        }</span>
+<span class="fc" id="L1587">            head = after;</span>
+<span class="fc" id="L1588">        }</span>
     }
 
     /**
@@ -1600,8 +1595,6 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
      *      release event&lt;/a&gt;
      * @see &lt;a href=&quot;https://docs.github.com/en/rest/reference/repos#releases&quot;&gt;Releases&lt;/a&gt;
      */
-    @SuppressFBWarnings(value = { &quot;UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR&quot;, &quot;NP_UNWRITTEN_FIELD&quot; },
-            justification = &quot;Constructed by JSON deserialization&quot;)
     public static class Release extends GHEventPayload {
 
         private GHRelease release;
@@ -1609,8 +1602,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Release instance
          */
-<span class="fc" id="L1612">        public Release() {</span>
-<span class="fc" id="L1613">        }</span>
+<span class="fc" id="L1605">        public Release() {</span>
+<span class="fc" id="L1606">        }</span>
 
         /**
          * Gets release.
@@ -1619,7 +1612,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHRelease getRelease() {
-<span class="fc" id="L1622">            return release;</span>
+<span class="fc" id="L1615">            return release;</span>
         }
     }
 
@@ -1637,8 +1630,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Repository instance
          */
-<span class="fc" id="L1640">        public Repository() {</span>
-<span class="fc" id="L1641">        }</span>
+<span class="fc" id="L1633">        public Repository() {</span>
+<span class="fc" id="L1634">        }</span>
 
         /**
          * Get changes.
@@ -1646,7 +1639,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return GHRepositoryChanges
          */
         public GHRepositoryChanges getChanges() {
-<span class="fc" id="L1649">            return changes;</span>
+<span class="fc" id="L1642">            return changes;</span>
         }
 
     }
@@ -1665,8 +1658,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Star instance
          */
-<span class="fc" id="L1668">        public Star() {</span>
-<span class="fc" id="L1669">        }</span>
+<span class="fc" id="L1661">        public Star() {</span>
+<span class="fc" id="L1662">        }</span>
 
         /**
          * Gets the date when the star is added. Is null when the star is deleted.
@@ -1675,7 +1668,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
         public Instant getStarredAt() {
-<span class="fc" id="L1678">            return GitHubClient.parseInstant(starredAt);</span>
+<span class="fc" id="L1671">            return GitHubClient.parseInstant(starredAt);</span>
         }
     }
 
@@ -1697,8 +1690,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Status instance
          */
-<span class="fc" id="L1700">        public Status() {</span>
-<span class="fc" id="L1701">        }</span>
+<span class="fc" id="L1693">        public Status() {</span>
+<span class="fc" id="L1694">        }</span>
 
         /**
          * Gets the commit associated with the status event.
@@ -1707,7 +1700,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHCommit getCommit() {
-<span class="fc" id="L1710">            return commit;</span>
+<span class="fc" id="L1703">            return commit;</span>
         }
 
         /**
@@ -1716,7 +1709,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return status content
          */
         public String getContext() {
-<span class="fc" id="L1719">            return context;</span>
+<span class="fc" id="L1712">            return context;</span>
         }
 
         /**
@@ -1725,7 +1718,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return status description
          */
         public String getDescription() {
-<span class="fc" id="L1728">            return description;</span>
+<span class="fc" id="L1721">            return description;</span>
         }
 
         /**
@@ -1734,7 +1727,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return status state
          */
         public GHCommitState getState() {
-<span class="fc" id="L1737">            return state;</span>
+<span class="fc" id="L1730">            return state;</span>
         }
 
         /**
@@ -1743,7 +1736,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return a url
          */
         public String getTargetUrl() {
-<span class="fc" id="L1746">            return targetUrl;</span>
+<span class="fc" id="L1739">            return targetUrl;</span>
         }
 
         /**
@@ -1752,17 +1745,17 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         @Override
         void lateBind() {
 
-<span class="pc bpc" id="L1755" title="1 of 2 branches missed.">            if (state == null) {</span>
-<span class="nc" id="L1756">                throw new IllegalStateException(</span>
+<span class="pc bpc" id="L1748" title="1 of 2 branches missed.">            if (state == null) {</span>
+<span class="nc" id="L1749">                throw new IllegalStateException(</span>
                         &quot;Expected status payload, but got something else. Maybe we've got another type of event?&quot;);
             }
-<span class="fc" id="L1759">            super.lateBind();</span>
+<span class="fc" id="L1752">            super.lateBind();</span>
 
-<span class="fc" id="L1761">            GHRepository repository = getRepository();</span>
-<span class="pc bpc" id="L1762" title="1 of 2 branches missed.">            if (repository != null) {</span>
-<span class="fc" id="L1763">                commit.wrapUp(repository);</span>
+<span class="fc" id="L1754">            GHRepository repository = getRepository();</span>
+<span class="pc bpc" id="L1755" title="1 of 2 branches missed.">            if (repository != null) {</span>
+<span class="fc" id="L1756">                commit.wrapUp(repository);</span>
             }
-<span class="fc" id="L1765">        }</span>
+<span class="fc" id="L1758">        }</span>
     }
 
     /**
@@ -1779,8 +1772,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default Team instance
          */
-<span class="fc" id="L1782">        public Team() {</span>
-<span class="fc" id="L1783">        }</span>
+<span class="fc" id="L1775">        public Team() {</span>
+<span class="fc" id="L1776">        }</span>
 
         /**
          * Gets the changes made to the team.
@@ -1788,7 +1781,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the changes made to the team, null unless action is &quot;edited&quot;.
          */
         public GHTeamChanges getChanges() {
-<span class="fc" id="L1791">            return changes;</span>
+<span class="fc" id="L1784">            return changes;</span>
         }
 
         /**
@@ -1798,7 +1791,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHTeam getTeam() {
-<span class="fc" id="L1801">            return team;</span>
+<span class="fc" id="L1794">            return team;</span>
         }
 
         /**
@@ -1806,17 +1799,17 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @Override
         void lateBind() {
-<span class="pc bpc" id="L1809" title="1 of 2 branches missed.">            if (team == null) {</span>
-<span class="nc" id="L1810">                throw new IllegalStateException(</span>
+<span class="pc bpc" id="L1802" title="1 of 2 branches missed.">            if (team == null) {</span>
+<span class="nc" id="L1803">                throw new IllegalStateException(</span>
                         &quot;Expected team payload, but got something else. Maybe we've got another type of event?&quot;);
             }
-<span class="fc" id="L1813">            super.lateBind();</span>
-<span class="fc" id="L1814">            GHOrganization organization = getOrganization();</span>
-<span class="pc bpc" id="L1815" title="1 of 2 branches missed.">            if (organization == null) {</span>
-<span class="nc" id="L1816">                throw new IllegalStateException(&quot;Organization must not be null&quot;);</span>
+<span class="fc" id="L1806">            super.lateBind();</span>
+<span class="fc" id="L1807">            GHOrganization organization = getOrganization();</span>
+<span class="pc bpc" id="L1808" title="1 of 2 branches missed.">            if (organization == null) {</span>
+<span class="nc" id="L1809">                throw new IllegalStateException(&quot;Organization must not be null&quot;);</span>
             }
-<span class="fc" id="L1818">            team.wrapUp(organization);</span>
-<span class="fc" id="L1819">        }</span>
+<span class="fc" id="L1811">            team.wrapUp(organization);</span>
+<span class="fc" id="L1812">        }</span>
     }
 
     /**
@@ -1831,8 +1824,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default TeamAdd instance
          */
-<span class="fc" id="L1834">        public TeamAdd() {</span>
-<span class="fc" id="L1835">        }</span>
+<span class="fc" id="L1827">        public TeamAdd() {</span>
+<span class="fc" id="L1828">        }</span>
 
         /**
          * Gets the team.
@@ -1841,7 +1834,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHTeam getTeam() {
-<span class="fc" id="L1844">            return team;</span>
+<span class="fc" id="L1837">            return team;</span>
         }
 
         /**
@@ -1849,17 +1842,17 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @Override
         void lateBind() {
-<span class="pc bpc" id="L1852" title="1 of 2 branches missed.">            if (team == null) {</span>
-<span class="nc" id="L1853">                throw new IllegalStateException(</span>
+<span class="pc bpc" id="L1845" title="1 of 2 branches missed.">            if (team == null) {</span>
+<span class="nc" id="L1846">                throw new IllegalStateException(</span>
                         &quot;Expected team payload, but got something else. Maybe we've got another type of event?&quot;);
             }
-<span class="fc" id="L1856">            super.lateBind();</span>
-<span class="fc" id="L1857">            GHOrganization organization = getOrganization();</span>
-<span class="pc bpc" id="L1858" title="1 of 2 branches missed.">            if (organization == null) {</span>
-<span class="nc" id="L1859">                throw new IllegalStateException(&quot;Organization must not be null&quot;);</span>
+<span class="fc" id="L1849">            super.lateBind();</span>
+<span class="fc" id="L1850">            GHOrganization organization = getOrganization();</span>
+<span class="pc bpc" id="L1851" title="1 of 2 branches missed.">            if (organization == null) {</span>
+<span class="nc" id="L1852">                throw new IllegalStateException(&quot;Organization must not be null&quot;);</span>
             }
-<span class="fc" id="L1861">            team.wrapUp(organization);</span>
-<span class="fc" id="L1862">        }</span>
+<span class="fc" id="L1854">            team.wrapUp(organization);</span>
+<span class="fc" id="L1855">        }</span>
     }
 
     /**
@@ -1882,8 +1875,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default WorkflowDispatch instance
          */
-<span class="fc" id="L1885">        public WorkflowDispatch() {</span>
-<span class="fc" id="L1886">        }</span>
+<span class="fc" id="L1878">        public WorkflowDispatch() {</span>
+<span class="fc" id="L1879">        }</span>
 
         /**
          * Gets the map of input parameters passed to the workflow.
@@ -1891,7 +1884,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the map of input parameters
          */
         public Map&lt;String, Object&gt; getInputs() {
-<span class="fc" id="L1894">            return Collections.unmodifiableMap(inputs);</span>
+<span class="fc" id="L1887">            return Collections.unmodifiableMap(inputs);</span>
         }
 
         /**
@@ -1900,7 +1893,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the ref of the branch
          */
         public String getRef() {
-<span class="fc" id="L1903">            return ref;</span>
+<span class="fc" id="L1896">            return ref;</span>
         }
 
         /**
@@ -1909,7 +1902,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          * @return the path of the workflow file
          */
         public String getWorkflow() {
-<span class="fc" id="L1912">            return workflow;</span>
+<span class="fc" id="L1905">            return workflow;</span>
         }
     }
 
@@ -1928,8 +1921,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default WorkflowJob instance
          */
-<span class="fc" id="L1931">        public WorkflowJob() {</span>
-<span class="fc" id="L1932">        }</span>
+<span class="fc" id="L1924">        public WorkflowJob() {</span>
+<span class="fc" id="L1925">        }</span>
 
         /**
          * Gets the workflow job.
@@ -1938,7 +1931,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHWorkflowJob getWorkflowJob() {
-<span class="fc" id="L1941">            return workflowJob;</span>
+<span class="fc" id="L1934">            return workflowJob;</span>
         }
 
         /**
@@ -1946,17 +1939,17 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @Override
         void lateBind() {
-<span class="pc bpc" id="L1949" title="1 of 2 branches missed.">            if (workflowJob == null) {</span>
-<span class="nc" id="L1950">                throw new IllegalStateException(</span>
+<span class="pc bpc" id="L1942" title="1 of 2 branches missed.">            if (workflowJob == null) {</span>
+<span class="nc" id="L1943">                throw new IllegalStateException(</span>
                         &quot;Expected workflow_job payload, but got something else.  Maybe we've got another type of event?&quot;);
             }
-<span class="fc" id="L1953">            super.lateBind();</span>
-<span class="fc" id="L1954">            GHRepository repository = getRepository();</span>
-<span class="pc bpc" id="L1955" title="1 of 2 branches missed.">            if (repository == null) {</span>
-<span class="nc" id="L1956">                throw new IllegalStateException(&quot;Repository must not be null&quot;);</span>
+<span class="fc" id="L1946">            super.lateBind();</span>
+<span class="fc" id="L1947">            GHRepository repository = getRepository();</span>
+<span class="pc bpc" id="L1948" title="1 of 2 branches missed.">            if (repository == null) {</span>
+<span class="nc" id="L1949">                throw new IllegalStateException(&quot;Repository must not be null&quot;);</span>
             }
-<span class="fc" id="L1958">            workflowJob.wrapUp(repository);</span>
-<span class="fc" id="L1959">        }</span>
+<span class="fc" id="L1951">            workflowJob.wrapUp(repository);</span>
+<span class="fc" id="L1952">        }</span>
     }
 
     /**
@@ -1975,8 +1968,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
         /**
          * Create default WorkflowRun instance
          */
-<span class="fc" id="L1978">        public WorkflowRun() {</span>
-<span class="fc" id="L1979">        }</span>
+<span class="fc" id="L1971">        public WorkflowRun() {</span>
+<span class="fc" id="L1972">        }</span>
 
         /**
          * Gets the associated workflow.
@@ -1985,7 +1978,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHWorkflow getWorkflow() {
-<span class="fc" id="L1988">            return workflow;</span>
+<span class="fc" id="L1981">            return workflow;</span>
         }
 
         /**
@@ -1995,7 +1988,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
         public GHWorkflowRun getWorkflowRun() {
-<span class="fc" id="L1998">            return workflowRun;</span>
+<span class="fc" id="L1991">            return workflowRun;</span>
         }
 
         /**
@@ -2003,18 +1996,18 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
          */
         @Override
         void lateBind() {
-<span class="pc bpc" id="L2006" title="2 of 4 branches missed.">            if (workflowRun == null || workflow == null) {</span>
-<span class="nc" id="L2007">                throw new IllegalStateException(</span>
+<span class="pc bpc" id="L1999" title="2 of 4 branches missed.">            if (workflowRun == null || workflow == null) {</span>
+<span class="nc" id="L2000">                throw new IllegalStateException(</span>
                         &quot;Expected workflow and workflow_run payload, but got something else. Maybe we've got another type of event?&quot;);
             }
-<span class="fc" id="L2010">            super.lateBind();</span>
-<span class="fc" id="L2011">            GHRepository repository = getRepository();</span>
-<span class="pc bpc" id="L2012" title="1 of 2 branches missed.">            if (repository == null) {</span>
-<span class="nc" id="L2013">                throw new IllegalStateException(&quot;Repository must not be null&quot;);</span>
+<span class="fc" id="L2003">            super.lateBind();</span>
+<span class="fc" id="L2004">            GHRepository repository = getRepository();</span>
+<span class="pc bpc" id="L2005" title="1 of 2 branches missed.">            if (repository == null) {</span>
+<span class="nc" id="L2006">                throw new IllegalStateException(&quot;Repository must not be null&quot;);</span>
             }
-<span class="fc" id="L2015">            workflowRun.wrapUp(repository);</span>
-<span class="fc" id="L2016">            workflow.wrapUp(repository);</span>
-<span class="fc" id="L2017">        }</span>
+<span class="fc" id="L2008">            workflowRun.wrapUp(repository);</span>
+<span class="fc" id="L2009">            workflow.wrapUp(repository);</span>
+<span class="fc" id="L2010">        }</span>
     }
 
     // https://docs.github.com/en/free-pro-team@latest/developers/webhooks-and-events/webhook-events-and-payloads#webhook-payload-object-common-properties
@@ -2032,8 +2025,8 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
     /**
      * Instantiates a new GH event payload.
      */
-<span class="fc" id="L2035">    GHEventPayload() {</span>
-<span class="fc" id="L2036">    }</span>
+<span class="fc" id="L2028">    GHEventPayload() {</span>
+<span class="fc" id="L2029">    }</span>
 
     /**
      * Gets the action for the triggered event. Most but not all webhook payloads contain an action property that
@@ -2042,7 +2035,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
      * @return event action
      */
     public String getAction() {
-<span class="fc" id="L2045">        return action;</span>
+<span class="fc" id="L2038">        return action;</span>
     }
 
     /**
@@ -2052,7 +2045,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
     public GHAppInstallation getInstallation() {
-<span class="fc" id="L2055">        return installation;</span>
+<span class="fc" id="L2048">        return installation;</span>
     }
 
     /**
@@ -2062,7 +2055,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
     public GHOrganization getOrganization() {
-<span class="fc" id="L2065">        return organization;</span>
+<span class="fc" id="L2058">        return organization;</span>
     }
 
     /**
@@ -2072,7 +2065,7 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
     public GHRepository getRepository() {
-<span class="fc" id="L2075">        return repository;</span>
+<span class="fc" id="L2068">        return repository;</span>
     }
 
     /**
@@ -2082,13 +2075,13 @@ public abstract class GHEventPayload extends GitHubInteractiveObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected&quot;)
     public GHUser getSender() {
-<span class="fc" id="L2085">        return sender;</span>
+<span class="fc" id="L2078">        return sender;</span>
     }
 
     /**
      * Late bind.
      */
     void lateBind() {
-<span class="fc" id="L2092">    }</span>
+<span class="fc" id="L2085">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

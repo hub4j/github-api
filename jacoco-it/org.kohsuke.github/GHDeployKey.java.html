@@ -59,20 +59,20 @@ public class GHDeployKey {
      * Gets added_by
      *
      * @return the added_by
+     * @deprecated Use {@link #getAddedBy()}
      */
-    public String getAddedBy() {
-<span class="fc" id="L64">        return addedBy;</span>
+    @Deprecated
+    public String getAdded_by() {
+<span class="fc" id="L66">        return getAddedBy();</span>
     }
 
     /**
      * Gets added_by
      *
      * @return the added_by
-     * @deprecated Use {@link #getAddedBy()}
      */
-    @Deprecated
-    public String getAdded_by() {
-<span class="fc" id="L75">        return getAddedBy();</span>
+    public String getAddedBy() {
+<span class="fc" id="L75">        return addedBy;</span>
     }
 
     /**
@@ -135,20 +135,20 @@ public class GHDeployKey {
      * Is read_only
      *
      * @return true if the key can only read. False if the key has write permission as well.
+     * @deprecated {@link #isReadOnly()}
      */
-    public boolean isReadOnly() {
-<span class="fc" id="L140">        return readOnly;</span>
+    @Deprecated
+    public boolean isRead_only() {
+<span class="fc" id="L142">        return isReadOnly();</span>
     }
 
     /**
      * Is read_only
      *
      * @return true if the key can only read. False if the key has write permission as well.
-     * @deprecated {@link #isReadOnly()}
      */
-    @Deprecated
-    public boolean isRead_only() {
-<span class="fc" id="L151">        return isReadOnly();</span>
+    public boolean isReadOnly() {
+<span class="fc" id="L151">        return readOnly;</span>
     }
 
     /**

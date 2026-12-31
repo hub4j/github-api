@@ -31,9 +31,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  *
  * @author Kelly Campbell
  */
-@SuppressFBWarnings(
-        value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot;,
-                &quot;NP_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot; },
+@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;NP_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot; },
         justification = &quot;JSON API&quot;)
 public class GHEmail {
 
@@ -49,8 +47,8 @@ public class GHEmail {
     /**
      * Create default GHEmail instance
      */
-<span class="fc" id="L52">    public GHEmail() {</span>
-<span class="fc" id="L53">    }</span>
+<span class="fc" id="L50">    public GHEmail() {</span>
+<span class="fc" id="L51">    }</span>
 
     /**
      * Equals.
@@ -61,11 +59,11 @@ public class GHEmail {
      */
     @Override
     public boolean equals(Object obj) {
-<span class="nc bnc" id="L64" title="All 2 branches missed.">        if (obj instanceof GHEmail) {</span>
-<span class="nc" id="L65">            GHEmail that = (GHEmail) obj;</span>
-<span class="nc" id="L66">            return this.email.equals(that.email);</span>
+<span class="nc bnc" id="L62" title="All 2 branches missed.">        if (obj instanceof GHEmail) {</span>
+<span class="nc" id="L63">            GHEmail that = (GHEmail) obj;</span>
+<span class="nc" id="L64">            return this.email.equals(that.email);</span>
         }
-<span class="nc" id="L68">        return false;</span>
+<span class="nc" id="L66">        return false;</span>
     }
 
     /**
@@ -74,7 +72,7 @@ public class GHEmail {
      * @return the email
      */
     public String getEmail() {
-<span class="fc" id="L77">        return email;</span>
+<span class="fc" id="L75">        return email;</span>
     }
 
     /**
@@ -84,7 +82,7 @@ public class GHEmail {
      */
     @Override
     public int hashCode() {
-<span class="nc" id="L87">        return email.hashCode();</span>
+<span class="nc" id="L85">        return email.hashCode();</span>
     }
 
     /**
@@ -93,7 +91,7 @@ public class GHEmail {
      * @return the boolean
      */
     public boolean isPrimary() {
-<span class="nc" id="L96">        return primary;</span>
+<span class="nc" id="L94">        return primary;</span>
     }
 
     /**
@@ -102,7 +100,7 @@ public class GHEmail {
      * @return the boolean
      */
     public boolean isVerified() {
-<span class="nc" id="L105">        return verified;</span>
+<span class="nc" id="L103">        return verified;</span>
     }
 
     /**
@@ -112,7 +110,7 @@ public class GHEmail {
      */
     @Override
     public String toString() {
-<span class="nc" id="L115">        return &quot;Email:&quot; + email;</span>
+<span class="nc" id="L113">        return &quot;Email:&quot; + email;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

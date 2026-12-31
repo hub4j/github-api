@@ -4,9 +4,14 @@
 /**
  * Represents the one page of GHAppInstallations.
  */
-<span class="fc" id="L7">class GHAppInstallationsPage {</span>
+<span class="fc" id="L7">class GHAppInstallationsPage implements GitHubPage&lt;GHAppInstallation&gt; {</span>
     private GHAppInstallation[] installations;
     private int totalCount;
+
+    @Override
+    public GHAppInstallation[] getItems() {
+<span class="fc" id="L13">        return getInstallations();</span>
+    }
 
     /**
      * Gets the total count.
@@ -14,7 +19,7 @@
      * @return the total count
      */
     public int getTotalCount() {
-<span class="nc" id="L17">        return totalCount;</span>
+<span class="nc" id="L22">        return totalCount;</span>
     }
 
     /**
@@ -23,7 +28,7 @@
      * @return the installations
      */
     GHAppInstallation[] getInstallations() {
-<span class="fc" id="L26">        return installations;</span>
+<span class="fc" id="L31">        return installations;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

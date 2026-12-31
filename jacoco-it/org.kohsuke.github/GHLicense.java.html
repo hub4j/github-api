@@ -24,8 +24,6 @@
 
 package org.kohsuke.github;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
@@ -43,8 +41,6 @@ import java.util.Objects;
  * @see &lt;a href=&quot;https://developer.github.com/v3/licenses/&quot;&gt;https://developer.github.com/v3/licenses/&lt;/a&gt;
  */
 @SuppressWarnings({ &quot;UnusedDeclaration&quot; })
-@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; },
-        justification = &quot;JSON API&quot;)
 public class GHLicense extends GHObject {
 
     /** The featured. */
@@ -52,7 +48,7 @@ public class GHLicense extends GHObject {
     protected Boolean featured;
 
     /** The forbidden. */
-<span class="fc" id="L55">    protected List&lt;String&gt; forbidden = new ArrayList&lt;String&gt;();</span>
+<span class="fc" id="L51">    protected List&lt;String&gt; forbidden = new ArrayList&lt;String&gt;();</span>
 
     /** The body. */
     protected String htmlUrl, description, category, implementation, body;
@@ -62,16 +58,16 @@ public class GHLicense extends GHObject {
     protected String key, name, spdxId;
 
     /** The permitted. */
-<span class="fc" id="L65">    protected List&lt;String&gt; permitted = new ArrayList&lt;String&gt;();</span>
+<span class="fc" id="L61">    protected List&lt;String&gt; permitted = new ArrayList&lt;String&gt;();</span>
 
     /** The required. */
-<span class="fc" id="L68">    protected List&lt;String&gt; required = new ArrayList&lt;String&gt;();</span>
+<span class="fc" id="L64">    protected List&lt;String&gt; required = new ArrayList&lt;String&gt;();</span>
 
     /**
      * Create default GHLicense instance
      */
-<span class="fc" id="L73">    public GHLicense() {</span>
-<span class="fc" id="L74">    }</span>
+<span class="fc" id="L69">    public GHLicense() {</span>
+<span class="fc" id="L70">    }</span>
 
     /**
      * Equals.
@@ -82,13 +78,13 @@ public class GHLicense extends GHObject {
      */
     @Override
     public boolean equals(Object o) {
-<span class="pc bpc" id="L85" title="1 of 2 branches missed.">        if (this == o)</span>
-<span class="nc" id="L86">            return true;</span>
-<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (!(o instanceof GHLicense))</span>
-<span class="fc" id="L88">            return false;</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">        if (this == o)</span>
+<span class="nc" id="L82">            return true;</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (!(o instanceof GHLicense))</span>
+<span class="fc" id="L84">            return false;</span>
 
-<span class="fc" id="L90">        GHLicense that = (GHLicense) o;</span>
-<span class="fc" id="L91">        return Objects.equals(getUrl(), that.getUrl());</span>
+<span class="fc" id="L86">        GHLicense that = (GHLicense) o;</span>
+<span class="fc" id="L87">        return Objects.equals(getUrl(), that.getUrl());</span>
     }
 
     /**
@@ -99,8 +95,8 @@ public class GHLicense extends GHObject {
      *             the io exception
      */
     public String getBody() throws IOException {
-<span class="fc" id="L102">        populate();</span>
-<span class="fc" id="L103">        return body;</span>
+<span class="fc" id="L98">        populate();</span>
+<span class="fc" id="L99">        return body;</span>
     }
 
     /**
@@ -111,8 +107,8 @@ public class GHLicense extends GHObject {
      *             the io exception
      */
     public String getCategory() throws IOException {
-<span class="fc" id="L114">        populate();</span>
-<span class="fc" id="L115">        return category;</span>
+<span class="fc" id="L110">        populate();</span>
+<span class="fc" id="L111">        return category;</span>
     }
 
     /**
@@ -123,8 +119,8 @@ public class GHLicense extends GHObject {
      *             the io exception
      */
     public String getDescription() throws IOException {
-<span class="fc" id="L126">        populate();</span>
-<span class="fc" id="L127">        return description;</span>
+<span class="fc" id="L122">        populate();</span>
+<span class="fc" id="L123">        return description;</span>
     }
 
     /**
@@ -135,8 +131,8 @@ public class GHLicense extends GHObject {
      *             the io exception
      */
     public List&lt;String&gt; getForbidden() throws IOException {
-<span class="fc" id="L138">        populate();</span>
-<span class="fc" id="L139">        return Collections.unmodifiableList(forbidden);</span>
+<span class="fc" id="L134">        populate();</span>
+<span class="fc" id="L135">        return Collections.unmodifiableList(forbidden);</span>
     }
 
     /**
@@ -147,8 +143,8 @@ public class GHLicense extends GHObject {
      *             Signals that an I/O exception has occurred.
      */
     public URL getHtmlUrl() throws IOException {
-<span class="fc" id="L150">        populate();</span>
-<span class="fc" id="L151">        return GitHubClient.parseURL(htmlUrl);</span>
+<span class="fc" id="L146">        populate();</span>
+<span class="fc" id="L147">        return GitHubClient.parseURL(htmlUrl);</span>
     }
 
     /**
@@ -159,8 +155,8 @@ public class GHLicense extends GHObject {
      *             the io exception
      */
     public String getImplementation() throws IOException {
-<span class="fc" id="L162">        populate();</span>
-<span class="fc" id="L163">        return implementation;</span>
+<span class="fc" id="L158">        populate();</span>
+<span class="fc" id="L159">        return implementation;</span>
     }
 
     /**
@@ -169,7 +165,7 @@ public class GHLicense extends GHObject {
      * @return a mnemonic for the license
      */
     public String getKey() {
-<span class="fc" id="L172">        return key;</span>
+<span class="fc" id="L168">        return key;</span>
     }
 
     /**
@@ -178,7 +174,7 @@ public class GHLicense extends GHObject {
      * @return the license name
      */
     public String getName() {
-<span class="fc" id="L181">        return name;</span>
+<span class="fc" id="L177">        return name;</span>
     }
 
     /**
@@ -189,8 +185,8 @@ public class GHLicense extends GHObject {
      *             the io exception
      */
     public List&lt;String&gt; getPermitted() throws IOException {
-<span class="fc" id="L192">        populate();</span>
-<span class="fc" id="L193">        return Collections.unmodifiableList(permitted);</span>
+<span class="fc" id="L188">        populate();</span>
+<span class="fc" id="L189">        return Collections.unmodifiableList(permitted);</span>
     }
 
     /**
@@ -201,8 +197,8 @@ public class GHLicense extends GHObject {
      *             the io exception
      */
     public List&lt;String&gt; getRequired() throws IOException {
-<span class="fc" id="L204">        populate();</span>
-<span class="fc" id="L205">        return Collections.unmodifiableList(required);</span>
+<span class="fc" id="L200">        populate();</span>
+<span class="fc" id="L201">        return Collections.unmodifiableList(required);</span>
     }
 
     /**
@@ -211,7 +207,7 @@ public class GHLicense extends GHObject {
      * @return the spdx id
      */
     public String getSpdxId() {
-<span class="fc" id="L214">        return spdxId;</span>
+<span class="fc" id="L210">        return spdxId;</span>
     }
 
     /**
@@ -221,7 +217,7 @@ public class GHLicense extends GHObject {
      */
     @Override
     public int hashCode() {
-<span class="nc" id="L224">        return Objects.hashCode(getUrl());</span>
+<span class="nc" id="L220">        return Objects.hashCode(getUrl());</span>
     }
 
     /**
@@ -232,8 +228,8 @@ public class GHLicense extends GHObject {
      *             the io exception
      */
     public Boolean isFeatured() throws IOException {
-<span class="fc" id="L235">        populate();</span>
-<span class="fc" id="L236">        return featured;</span>
+<span class="fc" id="L231">        populate();</span>
+<span class="fc" id="L232">        return featured;</span>
     }
 
     /**
@@ -245,17 +241,17 @@ public class GHLicense extends GHObject {
      *             the io exception
      */
     protected synchronized void populate() throws IOException {
-<span class="fc bfc" id="L248" title="All 2 branches covered.">        if (description != null)</span>
-<span class="fc" id="L249">            return; // already populated</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">        if (description != null)</span>
+<span class="fc" id="L245">            return; // already populated</span>
 
-<span class="pc bpc" id="L251" title="1 of 2 branches missed.">        if (isOffline()) {</span>
-<span class="nc" id="L252">            return; // cannot populate, will have to live with what we have</span>
+<span class="pc bpc" id="L247" title="1 of 2 branches missed.">        if (isOffline()) {</span>
+<span class="nc" id="L248">            return; // cannot populate, will have to live with what we have</span>
         }
 
-<span class="fc" id="L255">        URL url = getUrl();</span>
-<span class="fc bfc" id="L256" title="All 2 branches covered.">        if (url != null) {</span>
-<span class="fc" id="L257">            root().createRequest().setRawUrlPath(url.toString()).fetchInto(this);</span>
+<span class="fc" id="L251">        URL url = getUrl();</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">        if (url != null) {</span>
+<span class="fc" id="L253">            root().createRequest().setRawUrlPath(url.toString()).fetchInto(this);</span>
         }
-<span class="fc" id="L259">    }</span>
+<span class="fc" id="L255">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

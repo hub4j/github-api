@@ -13,35 +13,32 @@ import java.util.Optional;
 /**
  * Represents a repository rule.
  */
-@SuppressFBWarnings(
-        value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot;,
-                &quot;CT_CONSTRUCTOR_THROW&quot; },
-        justification = &quot;JSON API&quot;)
+@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;CT_CONSTRUCTOR_THROW&quot; }, justification = &quot;JSON API&quot;)
 public class GHRepositoryRule extends GitHubInteractiveObject {
 
     /**
      * Alerts threshold parameter.
      */
-<span class="fc" id="L25">    public static enum AlertsThreshold {</span>
+<span class="fc" id="L22">    public static enum AlertsThreshold {</span>
         /**
          * all
          */
-<span class="fc" id="L29">        ALL,</span>
+<span class="fc" id="L26">        ALL,</span>
 
         /**
          * errors
          */
-<span class="fc" id="L34">        ERRORS,</span>
+<span class="fc" id="L31">        ERRORS,</span>
 
         /**
          * errors_and_warnings
          */
-<span class="fc" id="L39">        ERRORS_AND_WARNINGS,</span>
+<span class="fc" id="L36">        ERRORS_AND_WARNINGS,</span>
 
         /**
          * none
          */
-<span class="fc" id="L44">        NONE</span>
+<span class="fc" id="L41">        NONE</span>
     }
 
     /**
@@ -55,8 +52,8 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          *            the key
          */
         public BooleanParameter(String key) {
-<span class="fc" id="L58">            super(key, Boolean.class);</span>
-<span class="fc" id="L59">        }</span>
+<span class="fc" id="L55">            super(key, Boolean.class);</span>
+<span class="fc" id="L56">        }</span>
     }
     /**
      * Code scanning tool parameter.
@@ -70,8 +67,8 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
         /**
          * Create default CodeScanningTool instance
          */
-<span class="fc" id="L73">        public CodeScanningTool() {</span>
-<span class="fc" id="L74">        }</span>
+<span class="fc" id="L70">        public CodeScanningTool() {</span>
+<span class="fc" id="L71">        }</span>
 
         /**
          * Gets the alerts threshold.
@@ -79,7 +76,7 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          * @return the alerts threshold
          */
         public AlertsThreshold getAlertsThreshold() {
-<span class="fc" id="L82">            return this.alertsThreshold;</span>
+<span class="fc" id="L79">            return this.alertsThreshold;</span>
         }
 
         /**
@@ -88,7 +85,7 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          * @return the security alerts threshold
          */
         public SecurityAlertsThreshold getSecurityAlertsThreshold() {
-<span class="fc" id="L91">            return this.securityAlertsThreshold;</span>
+<span class="fc" id="L88">            return this.securityAlertsThreshold;</span>
         }
 
         /**
@@ -97,7 +94,7 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          * @return the tool
          */
         public String getTool() {
-<span class="fc" id="L100">            return this.tool;</span>
+<span class="fc" id="L97">            return this.tool;</span>
         }
     }
     /**
@@ -111,8 +108,8 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          *            the key
          */
         public IntegerParameter(String key) {
-<span class="fc" id="L114">            super(key, Integer.class);</span>
-<span class="fc" id="L115">        }</span>
+<span class="fc" id="L111">            super(key, Integer.class);</span>
+<span class="fc" id="L112">        }</span>
     }
     /**
      * List parameter for a ruleset.
@@ -131,8 +128,8 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          *            the key
          */
         public ListParameter(String key) {
-<span class="fc" id="L134">            super(key, null);</span>
-<span class="fc" id="L135">            throw new GHException(&quot;This constructor should not have been public.&quot;);</span>
+<span class="fc" id="L131">            super(key, null);</span>
+<span class="fc" id="L132">            throw new GHException(&quot;This constructor should not have been public.&quot;);</span>
         }
 
         /**
@@ -144,43 +141,43 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          *            the class of items in the list parameter
          */
         ListParameter(String key, Class&lt;U&gt; itemClass) {
-<span class="fc" id="L147">            super(key, null);</span>
-<span class="fc" id="L148">            this.itemClass = itemClass;</span>
-<span class="fc" id="L149">        }</span>
+<span class="fc" id="L144">            super(key, null);</span>
+<span class="fc" id="L145">            this.itemClass = itemClass;</span>
+<span class="fc" id="L146">        }</span>
 
         @Override
         List&lt;U&gt; apply(String value, GitHub root) throws IOException {
-<span class="pc bpc" id="L153" title="1 of 2 branches missed.">            if (value == null) {</span>
-<span class="nc" id="L154">                return null;</span>
+<span class="pc bpc" id="L150" title="1 of 2 branches missed.">            if (value == null) {</span>
+<span class="nc" id="L151">                return null;</span>
             }
-<span class="fc" id="L156">            ObjectReader objectReader = GitHubClient.getMappingObjectReader(root);</span>
-<span class="fc" id="L157">            JavaType javaType = objectReader.getTypeFactory().constructParametricType(List.class, itemClass);</span>
-<span class="fc" id="L158">            return objectReader.forType(javaType).readValue(value);</span>
+<span class="fc" id="L153">            ObjectReader objectReader = GitHubClient.getMappingObjectReader(root);</span>
+<span class="fc" id="L154">            JavaType javaType = objectReader.getTypeFactory().constructParametricType(List.class, itemClass);</span>
+<span class="fc" id="L155">            return objectReader.forType(javaType).readValue(value);</span>
         }
     }
     /**
      * Operator parameter.
      */
-<span class="fc" id="L164">    public static enum Operator {</span>
+<span class="fc" id="L161">    public static enum Operator {</span>
         /**
          * contains
          */
-<span class="fc" id="L168">        CONTAINS,</span>
+<span class="fc" id="L165">        CONTAINS,</span>
 
         /**
          * ends_with
          */
-<span class="fc" id="L173">        ENDS_WITH,</span>
+<span class="fc" id="L170">        ENDS_WITH,</span>
 
         /**
          * regex
          */
-<span class="fc" id="L178">        REGEX,</span>
+<span class="fc" id="L175">        REGEX,</span>
 
         /**
          * starts_with
          */
-<span class="fc" id="L183">        STARTS_WITH</span>
+<span class="fc" id="L180">        STARTS_WITH</span>
     }
 
     /**
@@ -200,8 +197,8 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          * @param key
          *            the key
          */
-<span class="fc" id="L203">        protected Parameter(String key) {</span>
-<span class="fc" id="L204">            throw new GHException(&quot;This constructor should not have been protected.&quot;);</span>
+<span class="fc" id="L200">        protected Parameter(String key) {</span>
+<span class="fc" id="L201">            throw new GHException(&quot;This constructor should not have been protected.&quot;);</span>
         }
 
         /**
@@ -212,17 +209,17 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          * @param clazz
          *            the class the the parameter
          */
-<span class="fc" id="L215">        Parameter(String key, Class&lt;T&gt; clazz) {</span>
-<span class="fc" id="L216">            this.key = key;</span>
-<span class="fc" id="L217">            this.clazz = clazz;</span>
-<span class="fc" id="L218">        }</span>
+<span class="fc" id="L212">        Parameter(String key, Class&lt;T&gt; clazz) {</span>
+<span class="fc" id="L213">            this.key = key;</span>
+<span class="fc" id="L214">            this.clazz = clazz;</span>
+<span class="fc" id="L215">        }</span>
 
         T apply(String value, GitHub root) throws IOException {
-<span class="fc bfc" id="L221" title="All 2 branches covered.">            if (value == null) {</span>
-<span class="fc" id="L222">                return null;</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            if (value == null) {</span>
+<span class="fc" id="L219">                return null;</span>
             }
-<span class="fc" id="L224">            ObjectReader objectReader = GitHubClient.getMappingObjectReader(root);</span>
-<span class="fc" id="L225">            return objectReader.forType(clazz).readValue(value);</span>
+<span class="fc" id="L221">            ObjectReader objectReader = GitHubClient.getMappingObjectReader(root);</span>
+<span class="fc" id="L222">            return objectReader.forType(clazz).readValue(value);</span>
         }
 
         /**
@@ -231,7 +228,7 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          * @return the key
          */
         String getKey() {
-<span class="fc" id="L234">            return this.key;</span>
+<span class="fc" id="L231">            return this.key;</span>
         }
     }
 
@@ -242,133 +239,133 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
         /**
          * code_scanning_tools parameter
          */
-<span class="fc" id="L245">        public static final ListParameter&lt;CodeScanningTool&gt; CODE_SCANNING_TOOLS = new ListParameter&lt;CodeScanningTool&gt;(</span>
+<span class="fc" id="L242">        public static final ListParameter&lt;CodeScanningTool&gt; CODE_SCANNING_TOOLS = new ListParameter&lt;CodeScanningTool&gt;(</span>
                 &quot;code_scanning_tools&quot;,
-<span class="fc" id="L247">                CodeScanningTool.class) {</span>
+<span class="fc" id="L244">                CodeScanningTool.class) {</span>
         };
         /**
          * dismiss_stale_reviews_on_push parameter
          */
-<span class="fc" id="L252">        public static final BooleanParameter DISMISS_STALE_REVIEWS_ON_PUSH = new BooleanParameter(</span>
+<span class="fc" id="L249">        public static final BooleanParameter DISMISS_STALE_REVIEWS_ON_PUSH = new BooleanParameter(</span>
                 &quot;dismiss_stale_reviews_on_push&quot;);
         /**
          * name parameter
          */
-<span class="fc" id="L257">        public static final StringParameter NAME = new StringParameter(&quot;name&quot;);</span>
+<span class="fc" id="L254">        public static final StringParameter NAME = new StringParameter(&quot;name&quot;);</span>
         /**
          * negate parameter
          */
-<span class="fc" id="L261">        public static final BooleanParameter NEGATE = new BooleanParameter(&quot;negate&quot;);</span>
+<span class="fc" id="L258">        public static final BooleanParameter NEGATE = new BooleanParameter(&quot;negate&quot;);</span>
         /**
          * operator parameter
          */
-<span class="fc" id="L265">        public static final Parameter&lt;Operator&gt; OPERATOR = new Parameter&lt;Operator&gt;(&quot;operator&quot;, Operator.class) {</span>
+<span class="fc" id="L262">        public static final Parameter&lt;Operator&gt; OPERATOR = new Parameter&lt;Operator&gt;(&quot;operator&quot;, Operator.class) {</span>
         };
         /**
          * regex parameter
          */
-<span class="fc" id="L270">        public static final StringParameter REGEX = new StringParameter(&quot;regex&quot;);</span>
+<span class="fc" id="L267">        public static final StringParameter REGEX = new StringParameter(&quot;regex&quot;);</span>
         /**
          * required_approving_review_count parameter
          */
-<span class="fc" id="L274">        public static final IntegerParameter REQUIRED_APPROVING_REVIEW_COUNT = new IntegerParameter(</span>
+<span class="fc" id="L271">        public static final IntegerParameter REQUIRED_APPROVING_REVIEW_COUNT = new IntegerParameter(</span>
                 &quot;required_approving_review_count&quot;);
         /**
          * required_deployment_environments parameter
          */
-<span class="fc" id="L279">        public static final ListParameter&lt;String&gt; REQUIRED_DEPLOYMENT_ENVIRONMENTS = new ListParameter&lt;String&gt;(</span>
+<span class="fc" id="L276">        public static final ListParameter&lt;String&gt; REQUIRED_DEPLOYMENT_ENVIRONMENTS = new ListParameter&lt;String&gt;(</span>
                 &quot;required_deployment_environments&quot;,
-<span class="fc" id="L281">                String.class) {</span>
+<span class="fc" id="L278">                String.class) {</span>
         };
         /**
          * required_review_thread_resolution parameter
          */
-<span class="fc" id="L286">        public static final BooleanParameter REQUIRED_REVIEW_THREAD_RESOLUTION = new BooleanParameter(</span>
+<span class="fc" id="L283">        public static final BooleanParameter REQUIRED_REVIEW_THREAD_RESOLUTION = new BooleanParameter(</span>
                 &quot;required_review_thread_resolution&quot;);
         /**
          * required_status_checks parameter
          */
-<span class="fc" id="L291">        public static final ListParameter&lt;StatusCheckConfiguration&gt; REQUIRED_STATUS_CHECKS = new ListParameter&lt;StatusCheckConfiguration&gt;(</span>
+<span class="fc" id="L288">        public static final ListParameter&lt;StatusCheckConfiguration&gt; REQUIRED_STATUS_CHECKS = new ListParameter&lt;StatusCheckConfiguration&gt;(</span>
                 &quot;required_status_checks&quot;,
-<span class="fc" id="L293">                StatusCheckConfiguration.class) {</span>
+<span class="fc" id="L290">                StatusCheckConfiguration.class) {</span>
         };
         /**
          * require_code_owner_review parameter
          */
-<span class="fc" id="L298">        public static final BooleanParameter REQUIRE_CODE_OWNER_REVIEW = new BooleanParameter(</span>
+<span class="fc" id="L295">        public static final BooleanParameter REQUIRE_CODE_OWNER_REVIEW = new BooleanParameter(</span>
                 &quot;require_code_owner_review&quot;);
         /**
          * require_last_push_approval parameter
          */
-<span class="fc" id="L303">        public static final BooleanParameter REQUIRE_LAST_PUSH_APPROVAL = new BooleanParameter(</span>
+<span class="fc" id="L300">        public static final BooleanParameter REQUIRE_LAST_PUSH_APPROVAL = new BooleanParameter(</span>
                 &quot;require_last_push_approval&quot;);
         /**
          * strict_required_status_checks_policy parameter
          */
-<span class="fc" id="L308">        public static final BooleanParameter STRICT_REQUIRED_STATUS_CHECKS_POLICY = new BooleanParameter(</span>
+<span class="fc" id="L305">        public static final BooleanParameter STRICT_REQUIRED_STATUS_CHECKS_POLICY = new BooleanParameter(</span>
                 &quot;strict_required_status_checks_policy&quot;);
         /**
          * update_allows_fetch_and_merge parameter
          */
-<span class="fc" id="L313">        public static final BooleanParameter UPDATE_ALLOWS_FETCH_AND_MERGE = new BooleanParameter(</span>
+<span class="fc" id="L310">        public static final BooleanParameter UPDATE_ALLOWS_FETCH_AND_MERGE = new BooleanParameter(</span>
                 &quot;update_allows_fetch_and_merge&quot;);
         /**
          * workflows parameter
          */
-<span class="fc" id="L318">        public static final ListParameter&lt;WorkflowFileReference&gt; WORKFLOWS = new ListParameter&lt;WorkflowFileReference&gt;(</span>
+<span class="fc" id="L315">        public static final ListParameter&lt;WorkflowFileReference&gt; WORKFLOWS = new ListParameter&lt;WorkflowFileReference&gt;(</span>
                 &quot;workflows&quot;,
-<span class="fc" id="L320">                WorkflowFileReference.class) {</span>
+<span class="fc" id="L317">                WorkflowFileReference.class) {</span>
         };
     }
 
     /**
      * The source of the ruleset type.
      */
-<span class="fc" id="L327">    public enum RulesetSourceType {</span>
+<span class="fc" id="L324">    public enum RulesetSourceType {</span>
         /**
          * Organization
          */
-<span class="fc" id="L331">        ORGANIZATION,</span>
+<span class="fc" id="L328">        ORGANIZATION,</span>
 
         /**
          * Repository
          */
-<span class="fc" id="L336">        REPOSITORY,</span>
+<span class="fc" id="L333">        REPOSITORY,</span>
 
         /**
          * unknown
          */
-<span class="fc" id="L341">        UNKNOWN</span>
+<span class="fc" id="L338">        UNKNOWN</span>
     }
 
     /**
      * Security alerts threshold parameter.
      */
-<span class="fc" id="L347">    public static enum SecurityAlertsThreshold {</span>
+<span class="fc" id="L344">    public static enum SecurityAlertsThreshold {</span>
         /**
          * all
          */
-<span class="fc" id="L351">        ALL,</span>
+<span class="fc" id="L348">        ALL,</span>
 
         /**
          * critical
          */
-<span class="fc" id="L356">        CRITICAL,</span>
+<span class="fc" id="L353">        CRITICAL,</span>
 
         /**
          * high_or_higher
          */
-<span class="fc" id="L361">        HIGH_OR_HIGHER,</span>
+<span class="fc" id="L358">        HIGH_OR_HIGHER,</span>
 
         /**
          * medium_or_higher
          */
-<span class="fc" id="L366">        MEDIUM_OR_HIGHER,</span>
+<span class="fc" id="L363">        MEDIUM_OR_HIGHER,</span>
 
         /**
          * none
          */
-<span class="fc" id="L371">        NONE</span>
+<span class="fc" id="L368">        NONE</span>
     }
 
     /**
@@ -382,8 +379,8 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
         /**
          * Create default StatusCheckConfiguration instance
          */
-<span class="fc" id="L385">        public StatusCheckConfiguration() {</span>
-<span class="fc" id="L386">        }</span>
+<span class="fc" id="L382">        public StatusCheckConfiguration() {</span>
+<span class="fc" id="L383">        }</span>
 
         /**
          * Gets the context.
@@ -391,7 +388,7 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          * @return the context
          */
         public String getContext() {
-<span class="fc" id="L394">            return this.context;</span>
+<span class="fc" id="L391">            return this.context;</span>
         }
 
         /**
@@ -400,7 +397,7 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          * @return the integration id
          */
         public Integer getIntegrationId() {
-<span class="fc" id="L403">            return this.integrationId;</span>
+<span class="fc" id="L400">            return this.integrationId;</span>
         }
     }
 
@@ -415,98 +412,98 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          *            the key
          */
         public StringParameter(String key) {
-<span class="fc" id="L418">            super(key, String.class);</span>
-<span class="fc" id="L419">        }</span>
+<span class="fc" id="L415">            super(key, String.class);</span>
+<span class="fc" id="L416">        }</span>
     }
 
     /**
      * The type of the ruleset.
      */
-<span class="fc" id="L425">    public static enum Type {</span>
+<span class="fc" id="L422">    public static enum Type {</span>
         /**
          * branch_name_pattern
          */
-<span class="fc" id="L429">        BRANCH_NAME_PATTERN,</span>
+<span class="fc" id="L426">        BRANCH_NAME_PATTERN,</span>
 
         /**
          * code_scanning
          */
-<span class="fc" id="L434">        CODE_SCANNING,</span>
+<span class="fc" id="L431">        CODE_SCANNING,</span>
 
         /**
          * committer_email_pattern
          */
-<span class="fc" id="L439">        COMMITTER_EMAIL_PATTERN,</span>
+<span class="fc" id="L436">        COMMITTER_EMAIL_PATTERN,</span>
 
         /**
          * commit_author_email_pattern
          */
-<span class="fc" id="L444">        COMMIT_AUTHOR_EMAIL_PATTERN,</span>
+<span class="fc" id="L441">        COMMIT_AUTHOR_EMAIL_PATTERN,</span>
 
         /**
          * commit_message_pattern
          */
-<span class="fc" id="L449">        COMMIT_MESSAGE_PATTERN,</span>
+<span class="fc" id="L446">        COMMIT_MESSAGE_PATTERN,</span>
 
         /**
          * creation
          */
-<span class="fc" id="L454">        CREATION,</span>
+<span class="fc" id="L451">        CREATION,</span>
 
         /**
          * deletion
          */
-<span class="fc" id="L459">        DELETION,</span>
+<span class="fc" id="L456">        DELETION,</span>
 
         /**
          * non_fast_forward
          */
-<span class="fc" id="L464">        NON_FAST_FORWARD,</span>
+<span class="fc" id="L461">        NON_FAST_FORWARD,</span>
 
         /**
          * pull_request
          */
-<span class="fc" id="L469">        PULL_REQUEST,</span>
+<span class="fc" id="L466">        PULL_REQUEST,</span>
 
         /**
          * required_deployments
          */
-<span class="fc" id="L474">        REQUIRED_DEPLOYMENTS,</span>
+<span class="fc" id="L471">        REQUIRED_DEPLOYMENTS,</span>
 
         /**
          * required_linear_history
          */
-<span class="fc" id="L479">        REQUIRED_LINEAR_HISTORY,</span>
+<span class="fc" id="L476">        REQUIRED_LINEAR_HISTORY,</span>
 
         /**
          * required_signatures
          */
-<span class="fc" id="L484">        REQUIRED_SIGNATURES,</span>
+<span class="fc" id="L481">        REQUIRED_SIGNATURES,</span>
 
         /**
          * required_status_checks
          */
-<span class="fc" id="L489">        REQUIRED_STATUS_CHECKS,</span>
+<span class="fc" id="L486">        REQUIRED_STATUS_CHECKS,</span>
 
         /**
          * tag_name_pattern
          */
-<span class="fc" id="L494">        TAG_NAME_PATTERN,</span>
+<span class="fc" id="L491">        TAG_NAME_PATTERN,</span>
 
         /**
          * unknown
          */
-<span class="fc" id="L499">        UNKNOWN,</span>
+<span class="fc" id="L496">        UNKNOWN,</span>
 
         /**
          * update
          */
-<span class="fc" id="L504">        UPDATE,</span>
+<span class="fc" id="L501">        UPDATE,</span>
 
         /**
          * workflows
          */
-<span class="fc" id="L509">        WORKFLOWS</span>
+<span class="fc" id="L506">        WORKFLOWS</span>
     }
 
     /**
@@ -522,8 +519,8 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
         /**
          * Create default WorkflowFileReference instance
          */
-<span class="fc" id="L525">        public WorkflowFileReference() {</span>
-<span class="fc" id="L526">        }</span>
+<span class="fc" id="L522">        public WorkflowFileReference() {</span>
+<span class="fc" id="L523">        }</span>
 
         /**
          * Gets the path.
@@ -531,7 +528,7 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          * @return the path
          */
         public String getPath() {
-<span class="fc" id="L534">            return this.path;</span>
+<span class="fc" id="L531">            return this.path;</span>
         }
 
         /**
@@ -540,7 +537,7 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          * @return the ref
          */
         public String getRef() {
-<span class="fc" id="L543">            return this.ref;</span>
+<span class="fc" id="L540">            return this.ref;</span>
         }
 
         /**
@@ -549,7 +546,7 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          * @return the repository id
          */
         public long getRepositoryId() {
-<span class="fc" id="L552">            return this.repositoryId;</span>
+<span class="fc" id="L549">            return this.repositoryId;</span>
         }
 
         /**
@@ -558,7 +555,7 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
          * @return the sha
          */
         public String getSha() {
-<span class="fc" id="L561">            return this.sha;</span>
+<span class="fc" id="L558">            return this.sha;</span>
         }
     }
 
@@ -575,8 +572,8 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
     /**
      * Create default GHRepositoryRule instance
      */
-<span class="fc" id="L578">    public GHRepositoryRule() {</span>
-<span class="fc" id="L579">    }</span>
+<span class="fc" id="L575">    public GHRepositoryRule() {</span>
+<span class="fc" id="L576">    }</span>
 
     /**
      * Gets a parameter. ({@link GHRepositoryRule.Parameters Parameters} provides a list of available parameters.)
@@ -590,15 +587,15 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
      *             if an I/O error occurs
      */
     public &lt;T&gt; Optional&lt;T&gt; getParameter(Parameter&lt;T&gt; parameter) throws IOException {
-<span class="pc bpc" id="L593" title="1 of 2 branches missed.">        if (this.parameters == null) {</span>
-<span class="nc" id="L594">            return Optional.empty();</span>
+<span class="pc bpc" id="L590" title="1 of 2 branches missed.">        if (this.parameters == null) {</span>
+<span class="nc" id="L591">            return Optional.empty();</span>
         }
-<span class="fc" id="L596">        Object value = this.parameters.get(parameter.getKey());</span>
-<span class="fc bfc" id="L597" title="All 2 branches covered.">        if (value == null) {</span>
-<span class="fc" id="L598">            return Optional.empty();</span>
+<span class="fc" id="L593">        Object value = this.parameters.get(parameter.getKey());</span>
+<span class="fc bfc" id="L594" title="All 2 branches covered.">        if (value == null) {</span>
+<span class="fc" id="L595">            return Optional.empty();</span>
         }
-<span class="fc" id="L600">        return Optional</span>
-<span class="fc" id="L601">                .ofNullable(parameter.apply(GitHubClient.getMappingObjectWriter().writeValueAsString(value), root()));</span>
+<span class="fc" id="L597">        return Optional</span>
+<span class="fc" id="L598">                .ofNullable(parameter.apply(GitHubClient.getMappingObjectWriter().writeValueAsString(value), root()));</span>
     }
 
     /**
@@ -607,7 +604,7 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
      * @return the ruleset id
      */
     public long getRulesetId() {
-<span class="fc" id="L610">        return this.rulesetId;</span>
+<span class="fc" id="L607">        return this.rulesetId;</span>
     }
 
     /**
@@ -616,7 +613,7 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
      * @return the ruleset source
      */
     public String getRulesetSource() {
-<span class="fc" id="L619">        return this.rulesetSource;</span>
+<span class="fc" id="L616">        return this.rulesetSource;</span>
     }
 
     /**
@@ -625,7 +622,7 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
      * @return the ruleset source type
      */
     public RulesetSourceType getRulesetSourceType() {
-<span class="fc" id="L628">        return EnumUtils.getEnumOrDefault(RulesetSourceType.class, this.rulesetSourceType, RulesetSourceType.UNKNOWN);</span>
+<span class="fc" id="L625">        return EnumUtils.getEnumOrDefault(RulesetSourceType.class, this.rulesetSourceType, RulesetSourceType.UNKNOWN);</span>
     }
 
     /**
@@ -634,7 +631,7 @@ public class GHRepositoryRule extends GitHubInteractiveObject {
      * @return the type
      */
     public Type getType() {
-<span class="fc" id="L637">        return EnumUtils.getEnumOrDefault(Type.class, this.type, Type.UNKNOWN);</span>
+<span class="fc" id="L634">        return EnumUtils.getEnumOrDefault(Type.class, this.type, Type.UNKNOWN);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

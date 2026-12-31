@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GitHubConnectorResponse.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">GitHub API for Java</a> &gt; <a href="index.source.html" class="el_package">org.kohsuke.github.connector</a> &gt; <span class="el_source">GitHubConnectorResponse.java</span></div><h1>GitHubConnectorResponse.java</h1><pre class="source lang-java linenums">package org.kohsuke.github.connector;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.io.IOUtils;
 
 import java.io.ByteArrayInputStream;
@@ -57,20 +56,20 @@ public abstract class GitHubConnectorResponse implements Closeable {
         protected ByteArrayResponse(@Nonnull GitHubConnectorRequest request,
                 int statusCode,
                 @Nonnull Map&lt;String, List&lt;String&gt;&gt; headers) {
-<span class="fc" id="L60">            super(request, statusCode, headers);</span>
-<span class="fc" id="L61">        }</span>
+<span class="fc" id="L59">            super(request, statusCode, headers);</span>
+<span class="fc" id="L60">        }</span>
     }
 
-<span class="fc" id="L64">    private static final Comparator&lt;String&gt; nullableCaseInsensitiveComparator = Comparator</span>
-<span class="fc" id="L65">            .nullsFirst(String.CASE_INSENSITIVE_ORDER);</span>
+<span class="fc" id="L63">    private static final Comparator&lt;String&gt; nullableCaseInsensitiveComparator = Comparator</span>
+<span class="fc" id="L64">            .nullsFirst(String.CASE_INSENSITIVE_ORDER);</span>
 
-<span class="fc" id="L67">    private byte[] bodyBytes = null;</span>
-<span class="fc" id="L68">    private InputStream bodyStream = null;</span>
-<span class="fc" id="L69">    private boolean bodyStreamCalled = false;</span>
+<span class="fc" id="L66">    private byte[] bodyBytes = null;</span>
+<span class="fc" id="L67">    private InputStream bodyStream = null;</span>
+<span class="fc" id="L68">    private boolean bodyStreamCalled = false;</span>
     @Nonnull
     private final Map&lt;String, List&lt;String&gt;&gt; headers;
     private boolean isBodyStreamRereadable;
-<span class="fc" id="L73">    private boolean isClosed = false;</span>
+<span class="fc" id="L72">    private boolean isClosed = false;</span>
     @Nonnull
     private final GitHubConnectorRequest request;
 
@@ -88,18 +87,18 @@ public abstract class GitHubConnectorResponse implements Closeable {
      */
     protected GitHubConnectorResponse(@Nonnull GitHubConnectorRequest request,
             int statusCode,
-<span class="fc" id="L91">            @Nonnull Map&lt;String, List&lt;String&gt;&gt; headers) {</span>
-<span class="fc" id="L92">        this.request = request;</span>
-<span class="fc" id="L93">        this.statusCode = statusCode;</span>
+<span class="fc" id="L90">            @Nonnull Map&lt;String, List&lt;String&gt;&gt; headers) {</span>
+<span class="fc" id="L91">        this.request = request;</span>
+<span class="fc" id="L92">        this.statusCode = statusCode;</span>
 
         // Response header field names must be case-insensitive.
-<span class="fc" id="L96">        TreeMap&lt;String, List&lt;String&gt;&gt; caseInsensitiveMap = new TreeMap&lt;&gt;(nullableCaseInsensitiveComparator);</span>
-<span class="fc bfc" id="L97" title="All 2 branches covered.">        for (Map.Entry&lt;String, List&lt;String&gt;&gt; entry : headers.entrySet()) {</span>
-<span class="fc" id="L98">            caseInsensitiveMap.put(entry.getKey(), Collections.unmodifiableList(new ArrayList&lt;&gt;(entry.getValue())));</span>
-<span class="fc" id="L99">        }</span>
-<span class="fc" id="L100">        this.headers = Collections.unmodifiableMap(caseInsensitiveMap);</span>
-<span class="fc" id="L101">        this.isBodyStreamRereadable = false;</span>
-<span class="fc" id="L102">    }</span>
+<span class="fc" id="L95">        TreeMap&lt;String, List&lt;String&gt;&gt; caseInsensitiveMap = new TreeMap&lt;&gt;(nullableCaseInsensitiveComparator);</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        for (Map.Entry&lt;String, List&lt;String&gt;&gt; entry : headers.entrySet()) {</span>
+<span class="fc" id="L97">            caseInsensitiveMap.put(entry.getKey(), Collections.unmodifiableList(new ArrayList&lt;&gt;(entry.getValue())));</span>
+<span class="fc" id="L98">        }</span>
+<span class="fc" id="L99">        this.headers = Collections.unmodifiableMap(caseInsensitiveMap);</span>
+<span class="fc" id="L100">        this.isBodyStreamRereadable = false;</span>
+<span class="fc" id="L101">    }</span>
 
     /**
      * The headers for this response.
@@ -107,9 +106,8 @@ public abstract class GitHubConnectorResponse implements Closeable {
      * @return the headers for this response.
      */
     @Nonnull
-    @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Unmodifiable map of unmodifiable lists&quot;)
     public Map&lt;String, List&lt;String&gt;&gt; allHeaders() {
-<span class="fc" id="L112">        return headers;</span>
+<span class="fc" id="L110">        return headers;</span>
     }
 
     /**
@@ -130,34 +128,34 @@ public abstract class GitHubConnectorResponse implements Closeable {
      */
     @Nonnull
     public InputStream bodyStream() throws IOException {
-<span class="fc" id="L133">        synchronized (this) {</span>
-<span class="fc bfc" id="L134" title="All 2 branches covered.">            if (isClosed) {</span>
-<span class="fc" id="L135">                throw new IOException(&quot;Response is closed&quot;);</span>
+<span class="fc" id="L131">        synchronized (this) {</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">            if (isClosed) {</span>
+<span class="fc" id="L133">                throw new IOException(&quot;Response is closed&quot;);</span>
             }
 
-<span class="fc bfc" id="L138" title="All 2 branches covered.">            if (bodyStreamCalled) {</span>
-<span class="fc bfc" id="L139" title="All 2 branches covered.">                if (!isBodyStreamRereadable()) {</span>
-<span class="fc" id="L140">                    throw new IOException(&quot;Response body not rereadable&quot;);</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">            if (bodyStreamCalled) {</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">                if (!isBodyStreamRereadable()) {</span>
+<span class="fc" id="L138">                    throw new IOException(&quot;Response body not rereadable&quot;);</span>
                 }
             } else {
-<span class="fc" id="L143">                bodyStream = wrapStream(rawBodyStream());</span>
-<span class="fc" id="L144">                bodyStreamCalled = true;</span>
+<span class="fc" id="L141">                bodyStream = wrapStream(rawBodyStream());</span>
+<span class="fc" id="L142">                bodyStreamCalled = true;</span>
             }
 
-<span class="fc bfc" id="L147" title="All 2 branches covered.">            if (bodyStream == null) {</span>
-<span class="fc" id="L148">                throw new IOException(&quot;Response body missing, stream null&quot;);</span>
-<span class="fc bfc" id="L149" title="All 2 branches covered.">            } else if (!isBodyStreamRereadable()) {</span>
-<span class="fc" id="L150">                return bodyStream;</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">            if (bodyStream == null) {</span>
+<span class="fc" id="L146">                throw new IOException(&quot;Response body missing, stream null&quot;);</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">            } else if (!isBodyStreamRereadable()) {</span>
+<span class="fc" id="L148">                return bodyStream;</span>
             }
 
             // Load rereadable byte array
-<span class="fc bfc" id="L154" title="All 2 branches covered.">            if (bodyBytes == null) {</span>
-<span class="fc" id="L155">                bodyBytes = IOUtils.toByteArray(bodyStream);</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">            if (bodyBytes == null) {</span>
+<span class="fc" id="L153">                bodyBytes = IOUtils.toByteArray(bodyStream);</span>
                 // Close the raw body stream after successfully reading
-<span class="fc" id="L157">                IOUtils.closeQuietly(bodyStream);</span>
+<span class="fc" id="L155">                IOUtils.closeQuietly(bodyStream);</span>
             }
 
-<span class="fc" id="L160">            return new ByteArrayInputStream(bodyBytes);</span>
+<span class="fc" id="L158">            return new ByteArrayInputStream(bodyBytes);</span>
         }
     }
 
@@ -166,12 +164,12 @@ public abstract class GitHubConnectorResponse implements Closeable {
      */
     @Override
     public void close() throws IOException {
-<span class="fc" id="L169">        synchronized (this) {</span>
-<span class="fc" id="L170">            IOUtils.closeQuietly(bodyStream);</span>
-<span class="fc" id="L171">            isClosed = true;</span>
-<span class="fc" id="L172">            this.bodyBytes = null;</span>
-<span class="fc" id="L173">        }</span>
-<span class="fc" id="L174">    }</span>
+<span class="fc" id="L167">        synchronized (this) {</span>
+<span class="fc" id="L168">            IOUtils.closeQuietly(bodyStream);</span>
+<span class="fc" id="L169">            isClosed = true;</span>
+<span class="fc" id="L170">            this.bodyBytes = null;</span>
+<span class="fc" id="L171">        }</span>
+<span class="fc" id="L172">    }</span>
 
     /**
      * Gets the value of a header field for this response.
@@ -182,11 +180,11 @@ public abstract class GitHubConnectorResponse implements Closeable {
      */
     @CheckForNull
     public String header(String name) {
-<span class="fc" id="L185">        String result = null;</span>
-<span class="fc bfc" id="L186" title="All 2 branches covered.">        if (headers.containsKey(name)) {</span>
-<span class="fc" id="L187">            result = headers.get(name).get(0);</span>
+<span class="fc" id="L183">        String result = null;</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        if (headers.containsKey(name)) {</span>
+<span class="fc" id="L185">            result = headers.get(name).get(0);</span>
         }
-<span class="fc" id="L189">        return result;</span>
+<span class="fc" id="L187">        return result;</span>
     }
 
     /**
@@ -201,8 +199,8 @@ public abstract class GitHubConnectorResponse implements Closeable {
      * @return true when body stream is rereadable.
      */
     public boolean isBodyStreamRereadable() {
-<span class="fc" id="L204">        synchronized (this) {</span>
-<span class="fc bfc" id="L205" title="All 4 branches covered.">            return isBodyStreamRereadable || statusCode != HTTP_OK;</span>
+<span class="fc" id="L202">        synchronized (this) {</span>
+<span class="fc bfc" id="L203" title="All 4 branches covered.">            return isBodyStreamRereadable || statusCode != HTTP_OK;</span>
         }
     }
 
@@ -217,10 +215,10 @@ public abstract class GitHubConnectorResponse implements Closeable {
      */
     public final int parseInt(String name) throws NumberFormatException {
         try {
-<span class="fc" id="L220">            String headerValue = header(name);</span>
-<span class="fc" id="L221">            return Integer.parseInt(headerValue);</span>
-<span class="fc" id="L222">        } catch (NumberFormatException e) {</span>
-<span class="fc" id="L223">            throw new NumberFormatException(name + &quot;: &quot; + e.getMessage());</span>
+<span class="fc" id="L218">            String headerValue = header(name);</span>
+<span class="fc" id="L219">            return Integer.parseInt(headerValue);</span>
+<span class="fc" id="L220">        } catch (NumberFormatException e) {</span>
+<span class="fc" id="L221">            throw new NumberFormatException(name + &quot;: &quot; + e.getMessage());</span>
         }
     }
 
@@ -231,7 +229,7 @@ public abstract class GitHubConnectorResponse implements Closeable {
      */
     @Nonnull
     public GitHubConnectorRequest request() {
-<span class="fc" id="L234">        return request;</span>
+<span class="fc" id="L232">        return request;</span>
     }
 
     /**
@@ -247,13 +245,13 @@ public abstract class GitHubConnectorResponse implements Closeable {
      * {@link #bodyStream()}.
      */
     public void setBodyStreamRereadable() {
-<span class="fc" id="L250">        synchronized (this) {</span>
-<span class="fc bfc" id="L251" title="All 4 branches covered.">            if (bodyStreamCalled &amp;&amp; !isBodyStreamRereadable()) {</span>
-<span class="fc" id="L252">                throw new RuntimeException(&quot;bodyStream() already called in read-once mode&quot;);</span>
+<span class="fc" id="L248">        synchronized (this) {</span>
+<span class="fc bfc" id="L249" title="All 4 branches covered.">            if (bodyStreamCalled &amp;&amp; !isBodyStreamRereadable()) {</span>
+<span class="fc" id="L250">                throw new RuntimeException(&quot;bodyStream() already called in read-once mode&quot;);</span>
             }
-<span class="fc" id="L254">            isBodyStreamRereadable = true;</span>
-<span class="fc" id="L255">        }</span>
-<span class="fc" id="L256">    }</span>
+<span class="fc" id="L252">            isBodyStreamRereadable = true;</span>
+<span class="fc" id="L253">        }</span>
+<span class="fc" id="L254">    }</span>
 
     /**
      * The status code for this response.
@@ -261,7 +259,7 @@ public abstract class GitHubConnectorResponse implements Closeable {
      * @return the status code for this response.
      */
     public int statusCode() {
-<span class="fc" id="L264">        return statusCode;</span>
+<span class="fc" id="L262">        return statusCode;</span>
     }
 
     /**
@@ -290,13 +288,13 @@ public abstract class GitHubConnectorResponse implements Closeable {
      *             if an I/O Exception occurs.
      */
     protected InputStream wrapStream(InputStream stream) throws IOException {
-<span class="fc" id="L293">        String encoding = header(&quot;Content-Encoding&quot;);</span>
-<span class="pc bpc" id="L294" title="1 of 4 branches missed.">        if (encoding == null || stream == null)</span>
-<span class="fc" id="L295">            return stream;</span>
-<span class="pc bpc" id="L296" title="1 of 2 branches missed.">        if (encoding.equals(&quot;gzip&quot;))</span>
-<span class="fc" id="L297">            return new GZIPInputStream(stream);</span>
+<span class="fc" id="L291">        String encoding = header(&quot;Content-Encoding&quot;);</span>
+<span class="pc bpc" id="L292" title="1 of 4 branches missed.">        if (encoding == null || stream == null)</span>
+<span class="fc" id="L293">            return stream;</span>
+<span class="pc bpc" id="L294" title="1 of 2 branches missed.">        if (encoding.equals(&quot;gzip&quot;))</span>
+<span class="fc" id="L295">            return new GZIPInputStream(stream);</span>
 
-<span class="nc" id="L299">        throw new UnsupportedOperationException(&quot;Unexpected Content-Encoding: &quot; + encoding);</span>
+<span class="nc" id="L297">        throw new UnsupportedOperationException(&quot;Unexpected Content-Encoding: &quot; + encoding);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

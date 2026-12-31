@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PaginatedArrayEndpoint.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">GitHub API for Java</a> &gt; <a href="index.source.html" class="el_package">org.kohsuke.github</a> &gt; <span class="el_source">PaginatedArrayEndpoint.java</span></div><h1>PaginatedArrayEndpoint.java</h1><pre class="source lang-java linenums">package org.kohsuke.github;
+
+import org.jetbrains.annotations.NotNull;
+
+import java.io.IOException;
+import java.util.*;
+import java.util.function.Consumer;
+
+import javax.annotation.Nonnull;
+
+/**
+ * {@link PaginatedEndpoint} implementation that take a {@link Consumer} that initializes all the items on each page as
+ * they are retrieved.
+ *
+ * {@link PaginatedEndpoint} is immutable and thread-safe, but the iterator returned from {@link #iterator()} is not.
+ * Any one instance of iterator should only be called from a single thread.
+ *
+ * @author Liam Newman
+ * @param &lt;Item&gt;
+ *            the type of items on each page
+ */
+class PaginatedArrayEndpoint&lt;Item&gt; extends PaginatedEndpoint&lt;GitHubPage&lt;Item&gt;, Item&gt; {
+
+    private class ArrayPages extends PaginatedEndpointPages&lt;GitHubPage&lt;Item&gt;, Item&gt; {
+
+        ArrayPages(GitHubClient client,
+                Class&lt;GitHubPage&lt;Item&gt;&gt; pageType,
+                GitHubRequest request,
+                int pageSize,
+<span class="fc" id="L30">                Consumer&lt;Item&gt; itemInitializer) {</span>
+<span class="fc" id="L31">            super(client, pageType, request, pageSize, itemInitializer);</span>
+<span class="fc" id="L32">        }</span>
+
+        @Override
+        @NotNull protected GitHubResponse&lt;GitHubPage&lt;Item&gt;&gt; sendNextRequest() throws IOException {
+<span class="fc" id="L36">            GitHubResponse&lt;Item[]&gt; response = client.sendRequest(nextRequest,</span>
+<span class="fc" id="L37">                    (connectorResponse) -&gt; GitHubResponse.parseBody(connectorResponse, arrayReceiverType));</span>
+<span class="fc" id="L38">            return new GitHubResponse&lt;&gt;(response, new GitHubPageArrayAdapter&lt;&gt;(response.body()));</span>
+        }
+    }
+
+    /**
+     * Pretend to get a specific page class type for the sake of the compile time strong typing.
+     *
+     * This class never uses {@code pageType}, so it is safe to pass null as the actual class value.
+     *
+     * @param &lt;I&gt;
+     *            The type of items in the array page.
+     * @param itemType
+     *            The class instance for items in the array page.
+     * @return Always null, but cast to the appropriate class for compile time strong typing.
+     */
+    private static &lt;I&gt; Class&lt;GitHubPage&lt;I&gt;&gt; getArrayPageClass(Class&lt;I&gt; itemType) {
+<span class="fc" id="L54">        return (Class&lt;GitHubPage&lt;I&gt;&gt;) null;</span>
+    }
+
+    private final Class&lt;Item[]&gt; arrayReceiverType;
+
+    PaginatedArrayEndpoint(GitHubClient client,
+            GitHubRequest request,
+            Class&lt;Item[]&gt; arrayReceiverType,
+            Class&lt;Item&gt; itemType,
+            Consumer&lt;Item&gt; itemInitializer) {
+<span class="fc" id="L64">        super(client, request, getArrayPageClass(itemType), itemType, itemInitializer);</span>
+<span class="fc" id="L65">        this.arrayReceiverType = arrayReceiverType;</span>
+<span class="fc" id="L66">    }</span>
+
+    @Nonnull
+    @Override
+    public PaginatedEndpointPages&lt;GitHubPage&lt;Item&gt;, Item&gt; pages() {
+<span class="fc" id="L71">        return new ArrayPages(client, pageType, request, pageSize, itemInitializer);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

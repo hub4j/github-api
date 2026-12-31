@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GHMarketplacePurchase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">GitHub API for Java</a> &gt; <a href="index.source.html" class="el_package">org.kohsuke.github</a> &gt; <span class="el_source">GHMarketplacePurchase.java</span></div><h1>GHMarketplacePurchase.java</h1><pre class="source lang-java linenums">package org.kohsuke.github;
 
 import com.infradna.tool.bridge_method_injector.WithBridgeMethods;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 import java.time.Instant;
 import java.util.Date;
@@ -20,15 +19,14 @@ public class GHMarketplacePurchase extends GitHubInteractiveObject {
     private String freeTrialEndsOn;
     private String nextBillingDate;
     private boolean onFreeTrial;
-    @SuppressFBWarnings(value = &quot;UWF_UNWRITTEN_FIELD&quot;, justification = &quot;Field comes from JSON deserialization&quot;)
     private GHMarketplacePlan plan;
     private Long unitCount;
     private String updatedAt;
     /**
      * Create default GHMarketplacePurchase instance
      */
-<span class="fc" id="L30">    public GHMarketplacePurchase() {</span>
-<span class="fc" id="L31">    }</span>
+<span class="fc" id="L28">    public GHMarketplacePurchase() {</span>
+<span class="fc" id="L29">    }</span>
 
     /**
      * Gets billing cycle.
@@ -36,7 +34,7 @@ public class GHMarketplacePurchase extends GitHubInteractiveObject {
      * @return the billing cycle
      */
     public String getBillingCycle() {
-<span class="fc" id="L39">        return billingCycle;</span>
+<span class="fc" id="L37">        return billingCycle;</span>
     }
 
     /**
@@ -46,7 +44,7 @@ public class GHMarketplacePurchase extends GitHubInteractiveObject {
      */
     @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
     public Instant getFreeTrialEndsOn() {
-<span class="fc" id="L49">        return GitHubClient.parseInstant(freeTrialEndsOn);</span>
+<span class="fc" id="L47">        return GitHubClient.parseInstant(freeTrialEndsOn);</span>
     }
 
     /**
@@ -56,7 +54,7 @@ public class GHMarketplacePurchase extends GitHubInteractiveObject {
      */
     @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
     public Instant getNextBillingDate() {
-<span class="fc" id="L59">        return GitHubClient.parseInstant(nextBillingDate);</span>
+<span class="fc" id="L57">        return GitHubClient.parseInstant(nextBillingDate);</span>
     }
 
     /**
@@ -65,7 +63,7 @@ public class GHMarketplacePurchase extends GitHubInteractiveObject {
      * @return the plan
      */
     public GHMarketplacePlan getPlan() {
-<span class="fc" id="L68">        return plan;</span>
+<span class="fc" id="L66">        return plan;</span>
     }
 
     /**
@@ -74,7 +72,7 @@ public class GHMarketplacePurchase extends GitHubInteractiveObject {
      * @return the unit count
      */
     public Long getUnitCount() {
-<span class="fc" id="L77">        return unitCount;</span>
+<span class="fc" id="L75">        return unitCount;</span>
     }
 
     /**
@@ -84,7 +82,7 @@ public class GHMarketplacePurchase extends GitHubInteractiveObject {
      */
     @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
     public Instant getUpdatedAt() {
-<span class="fc" id="L87">        return GitHubClient.parseInstant(updatedAt);</span>
+<span class="fc" id="L85">        return GitHubClient.parseInstant(updatedAt);</span>
     }
 
     /**
@@ -93,7 +91,7 @@ public class GHMarketplacePurchase extends GitHubInteractiveObject {
      * @return the boolean
      */
     public boolean isOnFreeTrial() {
-<span class="fc" id="L96">        return onFreeTrial;</span>
+<span class="fc" id="L94">        return onFreeTrial;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

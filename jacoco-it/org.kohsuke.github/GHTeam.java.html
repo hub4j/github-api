@@ -21,31 +21,51 @@ import static org.kohsuke.github.GitHubRequest.transformEnum;
 public class GHTeam extends GHObject implements Refreshable {
 
     /**
+     * Notification setting across a team
+     */
+<span class="fc" id="L26">    public enum NotificationSetting {</span>
+        /**
+         * No one receives notifications.
+         */
+<span class="fc" id="L30">        NOTIFICATIONS_DISABLED,</span>
+        /**
+         * Team members receive notifications when the team is @mentioned.
+         */
+<span class="fc" id="L34">        NOTIFICATIONS_ENABLED,</span>
+        /**
+         * Unknown notification setting.
+         */
+<span class="fc" id="L38">        UNKNOWN</span>
+    }
+
+    /**
      * The Enum Privacy.
      */
-<span class="fc" id="L26">    public enum Privacy {</span>
+<span class="fc" id="L44">    public enum Privacy {</span>
 
         /** The closed. */
         // only visible to organization owners and members of this team.
-<span class="fc" id="L30">        CLOSED,</span>
+<span class="fc" id="L48">        CLOSED,</span>
         /** The secret. */
-<span class="fc" id="L32">        SECRET, // visible to all members of this organization.</span>
+<span class="fc" id="L50">        SECRET, // visible to all members of this organization.</span>
         /** Unknown privacy value */
-<span class="fc" id="L34">        UNKNOWN</span>
+<span class="fc" id="L52">        UNKNOWN</span>
     }
 
     /**
      * Member's role in a team.
      */
-<span class="fc" id="L40">    public enum Role {</span>
+<span class="fc" id="L58">    public enum Role {</span>
 
         /**
          * Able to add/remove other team members, promote other team members to team maintainer, and edit the team's
          * name and description.
          */
-<span class="fc" id="L46">        MAINTAINER,</span>
+<span class="fc" id="L64">        MAINTAINER,</span>
         /** A normal member of the team. */
-<span class="fc" id="L48">        MEMBER</span>
+<span class="fc" id="L66">        MEMBER,</span>
+        /** Unknown role. */
+<span class="fc" id="L68">        UNKNOWN</span>
     }
 
     /**
@@ -65,8 +85,8 @@ public class GHTeam extends GHObject implements Refreshable {
     /**
      * Create default GHTeam instance
      */
-<span class="fc" id="L68">    public GHTeam() {</span>
-<span class="fc" id="L69">    }</span>
+<span class="fc" id="L88">    public GHTeam() {</span>
+<span class="fc" id="L89">    }</span>
 
     /**
      * Add.
@@ -77,8 +97,8 @@ public class GHTeam extends GHObject implements Refreshable {
      *             the io exception
      */
     public void add(GHRepository r) throws IOException {
-<span class="fc" id="L80">        add(r, (GHOrganization.RepositoryRole) null);</span>
-<span class="fc" id="L81">    }</span>
+<span class="fc" id="L100">        add(r, (GHOrganization.RepositoryRole) null);</span>
+<span class="fc" id="L101">    }</span>
 
     /**
      * Add.
@@ -91,13 +111,13 @@ public class GHTeam extends GHObject implements Refreshable {
      *             the io exception
      */
     public void add(GHRepository r, GHOrganization.RepositoryRole permission) throws IOException {
-<span class="fc" id="L94">        root().createRequest()</span>
-<span class="fc" id="L95">                .method(&quot;PUT&quot;)</span>
-<span class="fc" id="L96">                .with(&quot;permission&quot;,</span>
-<span class="fc" id="L97">                        Optional.ofNullable(permission).map(GHOrganization.RepositoryRole::toString).orElse(null))</span>
-<span class="fc" id="L98">                .withUrlPath(api(&quot;/repos/&quot; + r.getOwnerName() + '/' + r.getName()))</span>
-<span class="fc" id="L99">                .send();</span>
-<span class="fc" id="L100">    }</span>
+<span class="fc" id="L114">        root().createRequest()</span>
+<span class="fc" id="L115">                .method(&quot;PUT&quot;)</span>
+<span class="fc" id="L116">                .with(&quot;permission&quot;,</span>
+<span class="fc" id="L117">                        Optional.ofNullable(permission).map(GHOrganization.RepositoryRole::toString).orElse(null))</span>
+<span class="fc" id="L118">                .withUrlPath(api(&quot;/repos/&quot; + r.getOwnerName() + '/' + r.getName()))</span>
+<span class="fc" id="L119">                .send();</span>
+<span class="fc" id="L120">    }</span>
 
     /**
      * Adds a member to the team.
@@ -111,8 +131,8 @@ public class GHTeam extends GHObject implements Refreshable {
      * @since 1.59
      */
     public void add(GHUser u) throws IOException {
-<span class="nc" id="L114">        root().createRequest().method(&quot;PUT&quot;).withUrlPath(api(&quot;/memberships/&quot; + u.getLogin())).send();</span>
-<span class="nc" id="L115">    }</span>
+<span class="nc" id="L134">        root().createRequest().method(&quot;PUT&quot;).withUrlPath(api(&quot;/memberships/&quot; + u.getLogin())).send();</span>
+<span class="nc" id="L135">    }</span>
 
     /**
      * Adds a member to the team
@@ -127,12 +147,12 @@ public class GHTeam extends GHObject implements Refreshable {
      *             the io exception
      */
     public void add(GHUser user, Role role) throws IOException {
-<span class="fc" id="L130">        root().createRequest()</span>
-<span class="fc" id="L131">                .method(&quot;PUT&quot;)</span>
-<span class="fc" id="L132">                .with(&quot;role&quot;, role)</span>
-<span class="fc" id="L133">                .withUrlPath(api(&quot;/memberships/&quot; + user.getLogin()))</span>
-<span class="fc" id="L134">                .send();</span>
-<span class="fc" id="L135">    }</span>
+<span class="fc" id="L150">        root().createRequest()</span>
+<span class="fc" id="L151">                .method(&quot;PUT&quot;)</span>
+<span class="fc" id="L152">                .with(&quot;role&quot;, role)</span>
+<span class="fc" id="L153">                .withUrlPath(api(&quot;/memberships/&quot; + user.getLogin()))</span>
+<span class="fc" id="L154">                .send();</span>
+<span class="fc" id="L155">    }</span>
 
     /**
      * Connect an external group to the team
@@ -146,7 +166,7 @@ public class GHTeam extends GHObject implements Refreshable {
      *      &quot;https://docs.github.com/en/enterprise-cloud@latest/rest/teams/external-groups?apiVersion=2022-11-28#update-the-connection-between-an-external-group-and-a-team&quot;&gt;documentation&lt;/a&gt;
      */
     public GHExternalGroup connectToExternalGroup(final GHExternalGroup group) throws IOException {
-<span class="fc" id="L149">        return connectToExternalGroup(group.getId());</span>
+<span class="fc" id="L169">        return connectToExternalGroup(group.getId());</span>
     }
 
     /**
@@ -162,16 +182,16 @@ public class GHTeam extends GHObject implements Refreshable {
      */
     public GHExternalGroup connectToExternalGroup(final long group_id) throws IOException {
         try {
-<span class="fc" id="L165">            return root().createRequest()</span>
-<span class="fc" id="L166">                    .method(&quot;PATCH&quot;)</span>
-<span class="fc" id="L167">                    .with(&quot;group_id&quot;, group_id)</span>
-<span class="fc" id="L168">                    .withUrlPath(publicApi(EXTERNAL_GROUPS))</span>
-<span class="fc" id="L169">                    .fetch(GHExternalGroup.class)</span>
-<span class="fc" id="L170">                    .wrapUp(getOrganization());</span>
-<span class="fc" id="L171">        } catch (final HttpException e) {</span>
-<span class="fc" id="L172">            throw EnterpriseManagedSupport.forOrganization(getOrganization())</span>
-<span class="fc" id="L173">                    .filterException(e, &quot;Could not connect team to external group&quot;)</span>
-<span class="fc" id="L174">                    .orElse(e);</span>
+<span class="fc" id="L185">            return root().createRequest()</span>
+<span class="fc" id="L186">                    .method(&quot;PATCH&quot;)</span>
+<span class="fc" id="L187">                    .with(&quot;group_id&quot;, group_id)</span>
+<span class="fc" id="L188">                    .withUrlPath(publicApi(EXTERNAL_GROUPS))</span>
+<span class="fc" id="L189">                    .fetch(GHExternalGroup.class)</span>
+<span class="fc" id="L190">                    .wrapUp(getOrganization());</span>
+<span class="fc" id="L191">        } catch (final HttpException e) {</span>
+<span class="fc" id="L192">            throw EnterpriseManagedSupport.forOrganization(getOrganization())</span>
+<span class="fc" id="L193">                    .filterException(e, &quot;Could not connect team to external group&quot;)</span>
+<span class="fc" id="L194">                    .orElse(e);</span>
         }
     }
 
@@ -187,7 +207,7 @@ public class GHTeam extends GHObject implements Refreshable {
      *             the io exception
      */
     public GHDiscussion.Creator createDiscussion(String title) throws IOException {
-<span class="fc" id="L190">        return GHDiscussion.create(this).title(title);</span>
+<span class="fc" id="L210">        return GHDiscussion.create(this).title(title);</span>
     }
 
     /**
@@ -197,8 +217,8 @@ public class GHTeam extends GHObject implements Refreshable {
      *             the io exception
      */
     public void delete() throws IOException {
-<span class="nc" id="L200">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(api(&quot;&quot;)).send();</span>
-<span class="nc" id="L201">    }</span>
+<span class="nc" id="L220">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(api(&quot;&quot;)).send();</span>
+<span class="nc" id="L221">    }</span>
 
     /**
      * Remove the connection of the team to an external group
@@ -209,8 +229,8 @@ public class GHTeam extends GHObject implements Refreshable {
      *      &quot;https://docs.github.com/en/enterprise-cloud@latest/rest/teams/external-groups?apiVersion=2022-11-28#remove-the-connection-between-an-external-group-and-a-team&quot;&gt;documentation&lt;/a&gt;
      */
     public void deleteExternalGroupConnection() throws IOException {
-<span class="fc" id="L212">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(publicApi(EXTERNAL_GROUPS)).send();</span>
-<span class="fc" id="L213">    }</span>
+<span class="fc" id="L232">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(publicApi(EXTERNAL_GROUPS)).send();</span>
+<span class="fc" id="L233">    }</span>
 
     /**
      * Equals.
@@ -221,16 +241,16 @@ public class GHTeam extends GHObject implements Refreshable {
      */
     @Override
     public boolean equals(Object o) {
-<span class="fc bfc" id="L224" title="All 2 branches covered.">        if (this == o) {</span>
-<span class="fc" id="L225">            return true;</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">        if (this == o) {</span>
+<span class="fc" id="L245">            return true;</span>
         }
-<span class="pc bpc" id="L227" title="2 of 4 branches missed.">        if (o == null || getClass() != o.getClass()) {</span>
-<span class="nc" id="L228">            return false;</span>
+<span class="pc bpc" id="L247" title="2 of 4 branches missed.">        if (o == null || getClass() != o.getClass()) {</span>
+<span class="nc" id="L248">            return false;</span>
         }
-<span class="fc" id="L230">        GHTeam ghTeam = (GHTeam) o;</span>
-<span class="pc bpc" id="L231" title="2 of 4 branches missed.">        return Objects.equals(name, ghTeam.name) &amp;&amp; Objects.equals(getUrl(), ghTeam.getUrl())</span>
-<span class="pc bpc" id="L232" title="2 of 4 branches missed.">                &amp;&amp; Objects.equals(permission, ghTeam.permission) &amp;&amp; Objects.equals(slug, ghTeam.slug)</span>
-<span class="pc bpc" id="L233" title="2 of 4 branches missed.">                &amp;&amp; Objects.equals(description, ghTeam.description) &amp;&amp; Objects.equals(privacy, ghTeam.privacy);</span>
+<span class="fc" id="L250">        GHTeam ghTeam = (GHTeam) o;</span>
+<span class="pc bpc" id="L251" title="2 of 4 branches missed.">        return Objects.equals(name, ghTeam.name) &amp;&amp; Objects.equals(getUrl(), ghTeam.getUrl())</span>
+<span class="pc bpc" id="L252" title="2 of 4 branches missed.">                &amp;&amp; Objects.equals(permission, ghTeam.permission) &amp;&amp; Objects.equals(slug, ghTeam.slug)</span>
+<span class="pc bpc" id="L253" title="2 of 4 branches missed.">                &amp;&amp; Objects.equals(description, ghTeam.description) &amp;&amp; Objects.equals(privacy, ghTeam.privacy);</span>
     }
 
     /**
@@ -239,7 +259,7 @@ public class GHTeam extends GHObject implements Refreshable {
      * @return the description
      */
     public String getDescription() {
-<span class="fc" id="L242">        return description;</span>
+<span class="fc" id="L262">        return description;</span>
     }
 
     /**
@@ -254,7 +274,7 @@ public class GHTeam extends GHObject implements Refreshable {
      */
     @Nonnull
     public GHDiscussion getDiscussion(long discussionNumber) throws IOException {
-<span class="fc" id="L257">        return GHDiscussion.read(this, discussionNumber);</span>
+<span class="fc" id="L277">        return GHDiscussion.read(this, discussionNumber);</span>
     }
 
     /**
@@ -268,15 +288,15 @@ public class GHTeam extends GHObject implements Refreshable {
      */
     public List&lt;GHExternalGroup&gt; getExternalGroups() throws IOException {
         try {
-<span class="fc" id="L271">            return Collections.unmodifiableList(Arrays.asList(root().createRequest()</span>
-<span class="fc" id="L272">                    .method(&quot;GET&quot;)</span>
-<span class="fc" id="L273">                    .withUrlPath(publicApi(EXTERNAL_GROUPS))</span>
-<span class="fc" id="L274">                    .fetch(GHExternalGroupPage.class)</span>
-<span class="fc" id="L275">                    .getGroups()));</span>
-<span class="fc" id="L276">        } catch (final HttpException e) {</span>
-<span class="fc" id="L277">            throw EnterpriseManagedSupport.forOrganization(getOrganization())</span>
-<span class="fc" id="L278">                    .filterException(e, &quot;Could not retrieve team external groups&quot;)</span>
-<span class="fc" id="L279">                    .orElse(e);</span>
+<span class="fc" id="L291">            return Collections.unmodifiableList(Arrays.asList(root().createRequest()</span>
+<span class="fc" id="L292">                    .method(&quot;GET&quot;)</span>
+<span class="fc" id="L293">                    .withUrlPath(publicApi(EXTERNAL_GROUPS))</span>
+<span class="fc" id="L294">                    .fetch(GHExternalGroupPage.class)</span>
+<span class="fc" id="L295">                    .getGroups()));</span>
+<span class="fc" id="L296">        } catch (final HttpException e) {</span>
+<span class="fc" id="L297">            throw EnterpriseManagedSupport.forOrganization(getOrganization())</span>
+<span class="fc" id="L298">                    .filterException(e, &quot;Could not retrieve team external groups&quot;)</span>
+<span class="fc" id="L299">                    .orElse(e);</span>
         }
     }
 
@@ -286,7 +306,7 @@ public class GHTeam extends GHObject implements Refreshable {
      * @return the html url
      */
     public URL getHtmlUrl() {
-<span class="fc" id="L289">        return GitHubClient.parseURL(htmlUrl);</span>
+<span class="fc" id="L309">        return GitHubClient.parseURL(htmlUrl);</span>
     }
 
     /**
@@ -297,7 +317,7 @@ public class GHTeam extends GHObject implements Refreshable {
      *             the io exception
      */
     public Set&lt;GHUser&gt; getMembers() throws IOException {
-<span class="fc" id="L300">        return listMembers().toSet();</span>
+<span class="fc" id="L320">        return listMembers().toSet();</span>
     }
 
     /**
@@ -306,7 +326,7 @@ public class GHTeam extends GHObject implements Refreshable {
      * @return the name
      */
     public String getName() {
-<span class="fc" id="L309">        return name;</span>
+<span class="fc" id="L329">        return name;</span>
     }
 
     /**
@@ -318,8 +338,8 @@ public class GHTeam extends GHObject implements Refreshable {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHOrganization getOrganization() throws IOException {
-<span class="fc" id="L321">        refresh(organization);</span>
-<span class="fc" id="L322">        return organization;</span>
+<span class="fc" id="L341">        refresh(organization);</span>
+<span class="fc" id="L342">        return organization;</span>
     }
 
     /**
@@ -328,7 +348,7 @@ public class GHTeam extends GHObject implements Refreshable {
      * @return the permission
      */
     public String getPermission() {
-<span class="fc" id="L331">        return permission;</span>
+<span class="fc" id="L351">        return permission;</span>
     }
 
     /**
@@ -337,7 +357,7 @@ public class GHTeam extends GHObject implements Refreshable {
      * @return the privacy state.
      */
     public Privacy getPrivacy() {
-<span class="fc" id="L340">        return EnumUtils.getNullableEnumOrDefault(Privacy.class, privacy, Privacy.UNKNOWN);</span>
+<span class="fc" id="L360">        return EnumUtils.getNullableEnumOrDefault(Privacy.class, privacy, Privacy.UNKNOWN);</span>
     }
 
     /**
@@ -346,11 +366,11 @@ public class GHTeam extends GHObject implements Refreshable {
      * @return the repositories
      */
     public Map&lt;String, GHRepository&gt; getRepositories() {
-<span class="fc" id="L349">        Map&lt;String, GHRepository&gt; m = new TreeMap&lt;&gt;();</span>
-<span class="fc bfc" id="L350" title="All 2 branches covered.">        for (GHRepository r : listRepositories()) {</span>
-<span class="fc" id="L351">            m.put(r.getName(), r);</span>
-<span class="fc" id="L352">        }</span>
-<span class="fc" id="L353">        return m;</span>
+<span class="fc" id="L369">        Map&lt;String, GHRepository&gt; m = new TreeMap&lt;&gt;();</span>
+<span class="fc bfc" id="L370" title="All 2 branches covered.">        for (GHRepository r : listRepositories()) {</span>
+<span class="fc" id="L371">            m.put(r.getName(), r);</span>
+<span class="fc" id="L372">        }</span>
+<span class="fc" id="L373">        return m;</span>
     }
 
     /**
@@ -359,7 +379,17 @@ public class GHTeam extends GHObject implements Refreshable {
      * @return the slug
      */
     public String getSlug() {
-<span class="fc" id="L362">        return slug;</span>
+<span class="fc" id="L382">        return slug;</span>
+    }
+
+    /**
+     * Hash code.
+     *
+     * @return the int
+     */
+    @Override
+    public int hashCode() {
+<span class="fc" id="L392">        return Objects.hash(name, getUrl(), permission, slug, description, privacy);</span>
     }
 
     /**
@@ -371,21 +401,11 @@ public class GHTeam extends GHObject implements Refreshable {
      */
     public boolean hasMember(GHUser user) {
         try {
-<span class="fc" id="L374">            root().createRequest().withUrlPath(api(&quot;/memberships/&quot; + user.getLogin())).send();</span>
-<span class="fc" id="L375">            return true;</span>
-<span class="fc" id="L376">        } catch (@SuppressWarnings(&quot;unused&quot;) IOException ignore) {</span>
-<span class="fc" id="L377">            return false;</span>
+<span class="fc" id="L404">            root().createRequest().withUrlPath(api(&quot;/memberships/&quot; + user.getLogin())).send();</span>
+<span class="fc" id="L405">            return true;</span>
+<span class="fc" id="L406">        } catch (@SuppressWarnings(&quot;unused&quot;) IOException ignore) {</span>
+<span class="fc" id="L407">            return false;</span>
         }
-    }
-
-    /**
-     * Hash code.
-     *
-     * @return the int
-     */
-    @Override
-    public int hashCode() {
-<span class="fc" id="L388">        return Objects.hash(name, getUrl(), permission, slug, description, privacy);</span>
     }
 
     /**
@@ -394,9 +414,9 @@ public class GHTeam extends GHObject implements Refreshable {
      * @return the paged iterable
      */
     public PagedIterable&lt;GHTeam&gt; listChildTeams() {
-<span class="fc" id="L397">        return root().createRequest()</span>
-<span class="fc" id="L398">                .withUrlPath(api(&quot;/teams&quot;))</span>
-<span class="fc" id="L399">                .toIterable(GHTeam[].class, item -&gt; item.wrapUp(this.organization));</span>
+<span class="fc" id="L417">        return root().createRequest()</span>
+<span class="fc" id="L418">                .withUrlPath(api(&quot;/teams&quot;))</span>
+<span class="fc" id="L419">                .toIterable(GHTeam[].class, item -&gt; item.wrapUp(this.organization));</span>
     }
 
     /**
@@ -406,7 +426,7 @@ public class GHTeam extends GHObject implements Refreshable {
      */
     @Nonnull
     public PagedIterable&lt;GHDiscussion&gt; listDiscussions() {
-<span class="fc" id="L409">        return GHDiscussion.readAll(this);</span>
+<span class="fc" id="L429">        return GHDiscussion.readAll(this);</span>
     }
 
     /**
@@ -415,7 +435,7 @@ public class GHTeam extends GHObject implements Refreshable {
      * @return the paged iterable
      */
     public PagedIterable&lt;GHUser&gt; listMembers() {
-<span class="fc" id="L418">        return listMembers(&quot;all&quot;);</span>
+<span class="fc" id="L438">        return listMembers(&quot;all&quot;);</span>
     }
 
     /**
@@ -426,7 +446,7 @@ public class GHTeam extends GHObject implements Refreshable {
      * @return the paged iterable
      */
     public PagedIterable&lt;GHUser&gt; listMembers(Role role) {
-<span class="fc" id="L429">        return listMembers(transformEnum(role));</span>
+<span class="fc" id="L449">        return listMembers(transformEnum(role));</span>
     }
 
     /**
@@ -437,7 +457,7 @@ public class GHTeam extends GHObject implements Refreshable {
      * @return the paged iterable
      */
     public PagedIterable&lt;GHUser&gt; listMembers(String role) {
-<span class="fc" id="L440">        return root().createRequest().withUrlPath(api(&quot;/members&quot;)).with(&quot;role&quot;, role).toIterable(GHUser[].class, null);</span>
+<span class="fc" id="L460">        return root().createRequest().withUrlPath(api(&quot;/members&quot;)).with(&quot;role&quot;, role).toIterable(GHUser[].class, null);</span>
     }
 
     /**
@@ -446,7 +466,7 @@ public class GHTeam extends GHObject implements Refreshable {
      * @return the paged iterable
      */
     public PagedIterable&lt;GHRepository&gt; listRepositories() {
-<span class="fc" id="L449">        return root().createRequest().withUrlPath(api(&quot;/repos&quot;)).toIterable(GHRepository[].class, null);</span>
+<span class="fc" id="L469">        return root().createRequest().withUrlPath(api(&quot;/repos&quot;)).toIterable(GHRepository[].class, null);</span>
     }
 
     /**
@@ -457,8 +477,8 @@ public class GHTeam extends GHObject implements Refreshable {
      */
     @Override
     public void refresh() throws IOException {
-<span class="fc" id="L460">        root().createRequest().withUrlPath(api(&quot;&quot;)).fetchInto(this).wrapUp(root());</span>
-<span class="fc" id="L461">    }</span>
+<span class="fc" id="L480">        root().createRequest().withUrlPath(api(&quot;&quot;)).fetchInto(this).wrapUp(root());</span>
+<span class="fc" id="L481">    }</span>
 
     /**
      * Remove.
@@ -469,11 +489,11 @@ public class GHTeam extends GHObject implements Refreshable {
      *             the io exception
      */
     public void remove(GHRepository r) throws IOException {
-<span class="nc" id="L472">        root().createRequest()</span>
-<span class="nc" id="L473">                .method(&quot;DELETE&quot;)</span>
-<span class="nc" id="L474">                .withUrlPath(api(&quot;/repos/&quot; + r.getOwnerName() + '/' + r.getName()))</span>
-<span class="nc" id="L475">                .send();</span>
-<span class="nc" id="L476">    }</span>
+<span class="nc" id="L492">        root().createRequest()</span>
+<span class="nc" id="L493">                .method(&quot;DELETE&quot;)</span>
+<span class="nc" id="L494">                .withUrlPath(api(&quot;/repos/&quot; + r.getOwnerName() + '/' + r.getName()))</span>
+<span class="nc" id="L495">                .send();</span>
+<span class="nc" id="L496">    }</span>
 
     /**
      * Removes a member to the team.
@@ -484,8 +504,8 @@ public class GHTeam extends GHObject implements Refreshable {
      *             the io exception
      */
     public void remove(GHUser u) throws IOException {
-<span class="fc" id="L487">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(api(&quot;/memberships/&quot; + u.getLogin())).send();</span>
-<span class="fc" id="L488">    }</span>
+<span class="fc" id="L507">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(api(&quot;/memberships/&quot; + u.getLogin())).send();</span>
+<span class="fc" id="L508">    }</span>
 
     /**
      * Sets description.
@@ -496,8 +516,8 @@ public class GHTeam extends GHObject implements Refreshable {
      *             the io exception
      */
     public void setDescription(String description) throws IOException {
-<span class="fc" id="L499">        root().createRequest().method(&quot;PATCH&quot;).with(&quot;description&quot;, description).withUrlPath(api(&quot;&quot;)).send();</span>
-<span class="fc" id="L500">    }</span>
+<span class="fc" id="L519">        root().createRequest().method(&quot;PATCH&quot;).with(&quot;description&quot;, description).withUrlPath(api(&quot;&quot;)).send();</span>
+<span class="fc" id="L520">    }</span>
 
     /**
      * Updates the team's privacy setting.
@@ -508,21 +528,30 @@ public class GHTeam extends GHObject implements Refreshable {
      *             the io exception
      */
     public void setPrivacy(Privacy privacy) throws IOException {
-<span class="fc" id="L511">        root().createRequest().method(&quot;PATCH&quot;).with(&quot;privacy&quot;, privacy).withUrlPath(api(&quot;&quot;)).send();</span>
-<span class="fc" id="L512">    }</span>
+<span class="fc" id="L531">        root().createRequest().method(&quot;PATCH&quot;).with(&quot;privacy&quot;, privacy).withUrlPath(api(&quot;&quot;)).send();</span>
+<span class="fc" id="L532">    }</span>
+
+    /**
+     * Start constructing an update request for multiple properties of this team.
+     *
+     * @return a builder to update this team
+     */
+    public GHTeamUpdateBuilder updateTeam() {
+<span class="fc" id="L540">        return new GHTeamUpdateBuilder(root(), api(&quot;&quot;));</span>
+    }
 
     private String api(String tail) {
-<span class="fc bfc" id="L515" title="All 2 branches covered.">        if (organization == null) {</span>
+<span class="fc bfc" id="L544" title="All 2 branches covered.">        if (organization == null) {</span>
             // Teams returned from pull requests to do not have an organization. Attempt to use url.
-<span class="fc" id="L517">            final URL url = Objects.requireNonNull(getUrl(), &quot;Missing instance URL!&quot;);</span>
-<span class="fc" id="L518">            return StringUtils.prependIfMissing(url.toString().replace(root().getApiUrl(), &quot;&quot;), &quot;/&quot;) + tail;</span>
+<span class="fc" id="L546">            final URL url = Objects.requireNonNull(getUrl(), &quot;Missing instance URL!&quot;);</span>
+<span class="fc" id="L547">            return StringUtils.prependIfMissing(url.toString().replace(root().getApiUrl(), &quot;&quot;), &quot;/&quot;) + tail;</span>
         }
 
-<span class="fc" id="L521">        return &quot;/organizations/&quot; + organization.getId() + &quot;/team/&quot; + getId() + tail;</span>
+<span class="fc" id="L550">        return &quot;/organizations/&quot; + organization.getId() + &quot;/team/&quot; + getId() + tail;</span>
     }
 
     private String publicApi(String tail) throws IOException {
-<span class="fc" id="L525">        return &quot;/orgs/&quot; + getOrganization().login + &quot;/teams/&quot; + getSlug() + tail;</span>
+<span class="fc" id="L554">        return &quot;/orgs/&quot; + getOrganization().login + &quot;/teams/&quot; + getSlug() + tail;</span>
     }
 
     /**
@@ -533,8 +562,8 @@ public class GHTeam extends GHObject implements Refreshable {
      * @return the GH team
      */
     GHTeam wrapUp(GHOrganization owner) {
-<span class="fc" id="L536">        this.organization = owner;</span>
-<span class="fc" id="L537">        return this;</span>
+<span class="fc" id="L565">        this.organization = owner;</span>
+<span class="fc" id="L566">        return this;</span>
     }
 
     /**
@@ -545,7 +574,7 @@ public class GHTeam extends GHObject implements Refreshable {
      * @return the GH team
      */
     GHTeam wrapUp(GitHub root) { // auto-wrapUp when organization is known from GET /user/teams
-<span class="fc" id="L548">        return wrapUp(organization);</span>
+<span class="fc" id="L577">        return wrapUp(organization);</span>
     }
 
 }

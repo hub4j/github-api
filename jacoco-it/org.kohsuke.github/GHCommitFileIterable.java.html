@@ -2,11 +2,7 @@
 
 import org.kohsuke.github.GHCommit.File;
 
-import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
-
-import javax.annotation.Nonnull;
 
 /**
  * Iterable for commit listing.
@@ -21,9 +17,22 @@ class GHCommitFileIterable extends PagedIterable&lt;GHCommit.File&gt; {
      */
     private static final int GH_FILE_LIMIT_PER_COMMIT_PAGE = 300;
 
-    private final File[] files;
-    private final GHRepository owner;
-    private final String sha;
+    private static PaginatedEndpoint&lt;GHCommitFilesPage, File&gt; createEndpoint(GHRepository owner,
+            String sha,
+            List&lt;GHCommit.File&gt; files) {
+        PaginatedEndpoint&lt;GHCommitFilesPage, File&gt; endpoint;
+<span class="pc bpc" id="L24" title="1 of 4 branches missed.">        if (files != null &amp;&amp; files.size() &lt; GH_FILE_LIMIT_PER_COMMIT_PAGE) {</span>
+            // create an endpoint that only reads one already loaded page
+<span class="fc" id="L26">            endpoint = PaginatedEndpoint.fromSinglePage(new GHCommitFilesPage(files.toArray(new File[0])),</span>
+                    GHCommit.File.class);
+        } else {
+<span class="fc" id="L29">            endpoint = owner.root()</span>
+<span class="fc" id="L30">                    .createRequest()</span>
+<span class="fc" id="L31">                    .withUrlPath(owner.getApiTailUrl(&quot;commits/&quot; + sha))</span>
+<span class="fc" id="L32">                    .toPaginatedEndpoint(GHCommitFilesPage.class, GHCommit.File.class, null);</span>
+        }
+<span class="fc" id="L34">        return endpoint;</span>
+    }
 
     /**
      * Instantiates a new GH commit iterable.
@@ -35,63 +44,14 @@ class GHCommitFileIterable extends PagedIterable&lt;GHCommit.File&gt; {
      * @param files
      *            the list of files initially populated
      */
-<span class="fc" id="L38">    public GHCommitFileIterable(GHRepository owner, String sha, List&lt;File&gt; files) {</span>
-<span class="fc" id="L39">        this.owner = owner;</span>
-<span class="fc" id="L40">        this.sha = sha;</span>
-<span class="pc bpc" id="L41" title="1 of 2 branches missed.">        this.files = files != null ? files.toArray(new File[0]) : null;</span>
-<span class="fc" id="L42">    }</span>
+    GHCommitFileIterable(GHRepository owner, String sha, List&lt;GHCommit.File&gt; files) {
+<span class="fc" id="L48">        super(createEndpoint(owner, sha, files));</span>
+<span class="fc" id="L49">    }</span>
 
-    /**
-     * Iterator.
-     *
-     * @param pageSize
-     *            the page size
-     * @return the paged iterator
-     */
-    @Nonnull
     @Override
-    public PagedIterator&lt;GHCommit.File&gt; _iterator(int pageSize) {
-
-        Iterator&lt;GHCommit.File[]&gt; pageIterator;
-
-<span class="pc bpc" id="L57" title="1 of 4 branches missed.">        if (files != null &amp;&amp; files.length &lt; GH_FILE_LIMIT_PER_COMMIT_PAGE) {</span>
-            // create a page iterator that only provides one page
-<span class="fc" id="L59">            pageIterator = Collections.singleton(files).iterator();</span>
-        } else {
-            // page size is controlled by the server for this iterator, do not allow it to be set by the caller
-<span class="fc" id="L62">            pageSize = 0;</span>
-
-<span class="fc" id="L64">            GitHubRequest request = owner.root()</span>
-<span class="fc" id="L65">                    .createRequest()</span>
-<span class="fc" id="L66">                    .withUrlPath(owner.getApiTailUrl(&quot;commits/&quot; + sha))</span>
-<span class="fc" id="L67">                    .build();</span>
-
-<span class="fc" id="L69">            pageIterator = adapt(</span>
-<span class="fc" id="L70">                    GitHubPageIterator.create(owner.root().getClient(), GHCommitFilesPage.class, request, pageSize));</span>
-        }
-
-<span class="fc" id="L73">        return new PagedIterator&lt;&gt;(pageIterator, null);</span>
-    }
-
-    /**
-     * Adapt.
-     *
-     * @param base
-     *            the base commit page
-     * @return the iterator
-     */
-    protected Iterator&lt;GHCommit.File[]&gt; adapt(final Iterator&lt;GHCommitFilesPage&gt; base) {
-<span class="fc" id="L84">        return new Iterator&lt;GHCommit.File[]&gt;() {</span>
-
-            public boolean hasNext() {
-<span class="fc" id="L87">                return base.hasNext();</span>
-            }
-
-            public GHCommit.File[] next() {
-<span class="fc" id="L91">                GHCommitFilesPage v = base.next();</span>
-<span class="fc" id="L92">                return v.getFiles();</span>
-            }
-        };
+    public PagedIterable&lt;File&gt; withPageSize(int i) {
+        // page size is controlled by the server for this iterable, do not allow it to be set by the caller
+<span class="fc" id="L54">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

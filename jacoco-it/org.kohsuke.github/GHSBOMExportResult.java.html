@@ -8,8 +8,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  * @see GHRepository#getSBOM()
  * @see &lt;a href=&quot;https://docs.github.com/en/rest/dependency-graph/sboms&quot;&gt;GitHub SBOM API&lt;/a&gt;
  */
-@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot; },
-        justification = &quot;JSON API&quot;)
+@SuppressFBWarnings(value = &quot;UWF_UNWRITTEN_FIELD&quot;, justification = &quot;JSON API&quot;)
 public class GHSBOMExportResult {
 
     private GHSBOM sbom;
@@ -17,17 +16,16 @@ public class GHSBOMExportResult {
     /**
      * Create default GHSBOMExportResult instance.
      */
-<span class="fc" id="L20">    public GHSBOMExportResult() {</span>
-<span class="fc" id="L21">    }</span>
+<span class="fc" id="L19">    public GHSBOMExportResult() {</span>
+<span class="fc" id="L20">    }</span>
 
     /**
      * Gets the SBOM.
      *
      * @return the SBOM
      */
-    @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHSBOM getSbom() {
-<span class="fc" id="L30">        return sbom;</span>
+<span class="fc" id="L28">        return sbom;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

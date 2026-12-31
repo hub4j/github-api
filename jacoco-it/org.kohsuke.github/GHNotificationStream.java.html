@@ -143,23 +143,22 @@ public class GHNotificationStream extends GitHubInteractiveObject implements Ite
                         }
 
 <span class="fc" id="L145">                        Requester requester = req.withUrlPath(apiUrl);</span>
-<span class="fc" id="L146">                        GitHubResponse&lt;GHThread[]&gt; response = ((GitHubPageContentsIterable&lt;GHThread&gt;) requester</span>
-<span class="fc" id="L147">                                .toIterable(GHThread[].class, null)).toResponse();</span>
-<span class="fc" id="L148">                        threads = response.body();</span>
+<span class="fc" id="L146">                        GitHubResponse&lt;GHThread[]&gt; response = requester.toIterable(GHThread[].class, null).toResponse();</span>
+<span class="fc" id="L147">                        threads = response.body();</span>
 
-<span class="pc bpc" id="L150" title="1 of 2 branches missed.">                        if (threads == null) {</span>
-<span class="nc" id="L151">                            threads = EMPTY_ARRAY; // if unmodified, we get empty array</span>
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">                        if (threads == null) {</span>
+<span class="nc" id="L150">                            threads = EMPTY_ARRAY; // if unmodified, we get empty array</span>
                         } else {
                             // we get a new batch, but we want to ignore the ones that we've seen
-<span class="fc" id="L154">                            lastUpdated++;</span>
+<span class="fc" id="L153">                            lastUpdated++;</span>
                         }
-<span class="fc" id="L156">                        idx = threads.length - 1;</span>
+<span class="fc" id="L155">                        idx = threads.length - 1;</span>
 
-<span class="fc" id="L158">                        nextCheckTime = calcNextCheckTime(response);</span>
-<span class="fc" id="L159">                        lastModified = response.header(&quot;Last-Modified&quot;);</span>
-<span class="fc" id="L160">                    }</span>
-<span class="nc" id="L161">                } catch (IOException | InterruptedException e) {</span>
-<span class="nc" id="L162">                    throw new RuntimeException(e);</span>
+<span class="fc" id="L157">                        nextCheckTime = calcNextCheckTime(response);</span>
+<span class="fc" id="L158">                        lastModified = response.header(&quot;Last-Modified&quot;);</span>
+<span class="fc" id="L159">                    }</span>
+<span class="nc" id="L160">                } catch (IOException | InterruptedException e) {</span>
+<span class="nc" id="L161">                    throw new RuntimeException(e);</span>
                 }
             }
         };
@@ -172,8 +171,8 @@ public class GHNotificationStream extends GitHubInteractiveObject implements Ite
      *             the io exception
      */
     public void markAsRead() throws IOException {
-<span class="fc" id="L175">        markAsRead(-1);</span>
-<span class="fc" id="L176">    }</span>
+<span class="fc" id="L174">        markAsRead(-1);</span>
+<span class="fc" id="L175">    }</span>
 
     /**
      * Marks all the notifications as read.
@@ -184,11 +183,11 @@ public class GHNotificationStream extends GitHubInteractiveObject implements Ite
      *             the io exception
      */
     public void markAsRead(long timestamp) throws IOException {
-<span class="fc" id="L187">        final Requester req = root().createRequest();</span>
-<span class="pc bpc" id="L188" title="1 of 2 branches missed.">        if (timestamp &gt;= 0)</span>
-<span class="nc" id="L189">            req.with(&quot;last_read_at&quot;, GitHubClient.printInstant(Instant.ofEpochMilli(timestamp)));</span>
-<span class="fc" id="L190">        req.withUrlPath(apiUrl).fetchHttpStatusCode();</span>
-<span class="fc" id="L191">    }</span>
+<span class="fc" id="L186">        final Requester req = root().createRequest();</span>
+<span class="pc bpc" id="L187" title="1 of 2 branches missed.">        if (timestamp &gt;= 0)</span>
+<span class="nc" id="L188">            req.with(&quot;last_read_at&quot;, GitHubClient.printInstant(Instant.ofEpochMilli(timestamp)));</span>
+<span class="fc" id="L189">        req.withUrlPath(apiUrl).fetchHttpStatusCode();</span>
+<span class="fc" id="L190">    }</span>
 
     /**
      * If set to true, {@link #iterator()} will stop iterating instead of blocking and waiting for the updates to
@@ -199,8 +198,8 @@ public class GHNotificationStream extends GitHubInteractiveObject implements Ite
      * @return the gh notification stream
      */
     public GHNotificationStream nonBlocking(boolean v) {
-<span class="fc" id="L202">        this.nonBlocking = v;</span>
-<span class="fc" id="L203">        return this;</span>
+<span class="fc" id="L201">        this.nonBlocking = v;</span>
+<span class="fc" id="L202">        return this;</span>
     }
 
     /**
@@ -211,8 +210,8 @@ public class GHNotificationStream extends GitHubInteractiveObject implements Ite
      * @return the gh notification stream
      */
     public GHNotificationStream participating(boolean v) {
-<span class="nc" id="L214">        participating = v;</span>
-<span class="nc" id="L215">        return this;</span>
+<span class="nc" id="L213">        participating = v;</span>
+<span class="nc" id="L214">        return this;</span>
     }
 
     /**
@@ -223,8 +222,8 @@ public class GHNotificationStream extends GitHubInteractiveObject implements Ite
      * @return the gh notification stream
      */
     public GHNotificationStream read(boolean v) {
-<span class="fc" id="L226">        all = v;</span>
-<span class="fc" id="L227">        return this;</span>
+<span class="fc" id="L225">        all = v;</span>
+<span class="fc" id="L226">        return this;</span>
     }
 
     /**
@@ -237,7 +236,7 @@ public class GHNotificationStream extends GitHubInteractiveObject implements Ite
      */
     @Deprecated
     public GHNotificationStream since(Date dt) {
-<span class="fc" id="L240">        return since(GitHubClient.toInstantOrNull(dt));</span>
+<span class="fc" id="L239">        return since(GitHubClient.toInstantOrNull(dt));</span>
     }
 
     /**
@@ -248,8 +247,8 @@ public class GHNotificationStream extends GitHubInteractiveObject implements Ite
      * @return the gh notification stream
      */
     public GHNotificationStream since(Instant dt) {
-<span class="fc" id="L251">        since = GitHubClient.printInstant(dt);</span>
-<span class="fc" id="L252">        return this;</span>
+<span class="fc" id="L250">        since = GitHubClient.printInstant(dt);</span>
+<span class="fc" id="L251">        return this;</span>
     }
 
     /**
@@ -260,7 +259,7 @@ public class GHNotificationStream extends GitHubInteractiveObject implements Ite
      * @return the gh notification stream
      */
     public GHNotificationStream since(long timestamp) {
-<span class="fc" id="L263">        return since(new Date(timestamp));</span>
+<span class="fc" id="L262">        return since(new Date(timestamp));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

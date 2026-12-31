@@ -8,8 +8,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  *
  * @see GHRepository#listTags() GHRepository#listTags()
  */
-@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; },
-        justification = &quot;JSON API&quot;)
+@SuppressFBWarnings(value = &quot;UWF_UNWRITTEN_FIELD&quot;, justification = &quot;JSON API&quot;)
 public class GHTag extends GitHubInteractiveObject {
 
     private GHCommit commit;
@@ -20,8 +19,8 @@ public class GHTag extends GitHubInteractiveObject {
     /**
      * Create default GHTag instance
      */
-<span class="fc" id="L23">    public GHTag() {</span>
-<span class="fc" id="L24">    }</span>
+<span class="fc" id="L22">    public GHTag() {</span>
+<span class="fc" id="L23">    }</span>
 
     /**
      * Gets commit.
@@ -30,7 +29,7 @@ public class GHTag extends GitHubInteractiveObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHCommit getCommit() {
-<span class="fc" id="L33">        return commit;</span>
+<span class="fc" id="L32">        return commit;</span>
     }
 
     /**
@@ -39,7 +38,7 @@ public class GHTag extends GitHubInteractiveObject {
      * @return the name
      */
     public String getName() {
-<span class="nc" id="L42">        return name;</span>
+<span class="nc" id="L41">        return name;</span>
     }
 
     /**
@@ -49,7 +48,7 @@ public class GHTag extends GitHubInteractiveObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHRepository getOwner() {
-<span class="nc" id="L52">        return owner;</span>
+<span class="nc" id="L51">        return owner;</span>
     }
 
     /**
@@ -60,10 +59,10 @@ public class GHTag extends GitHubInteractiveObject {
      * @return the GH tag
      */
     GHTag wrap(GHRepository owner) {
-<span class="fc" id="L63">        this.owner = owner;</span>
-<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        if (commit != null)</span>
-<span class="fc" id="L65">            commit.wrapUp(owner);</span>
-<span class="fc" id="L66">        return this;</span>
+<span class="fc" id="L62">        this.owner = owner;</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        if (commit != null)</span>
+<span class="fc" id="L64">            commit.wrapUp(owner);</span>
+<span class="fc" id="L65">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

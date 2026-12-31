@@ -2,7 +2,6 @@
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 import java.util.Collections;
 import java.util.List;
@@ -32,22 +31,19 @@ public class GHGraphQLResponse&lt;T&gt; {
          *            GraphQL failure response, This will be empty if not fail
          */
         @JsonCreator
-        @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP2&quot; }, justification = &quot;Spotbugs also doesn't like this&quot;)
         public ObjectResponse(@JsonProperty(&quot;data&quot;) Object data, @JsonProperty(&quot;errors&quot;) List&lt;GraphQLError&gt; errors) {
-<span class="fc" id="L37">            super(data, errors);</span>
-<span class="fc" id="L38">        }</span>
+<span class="fc" id="L35">            super(data, errors);</span>
+<span class="fc" id="L36">        }</span>
     }
 
     /**
      * A error of GraphQL response. Minimum implementation for GraphQL error.
      */
-    @SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR&quot; },
-            justification = &quot;JSON API&quot;)
     private static class GraphQLError {
         private String message;
 
         public String getMessage() {
-<span class="fc" id="L50">            return message;</span>
+<span class="fc" id="L46">            return message;</span>
         }
     }
 
@@ -64,14 +60,13 @@ public class GHGraphQLResponse&lt;T&gt; {
      *            GraphQL failure response, This will be empty if not fail
      */
     @JsonCreator
-    @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP2&quot; }, justification = &quot;Spotbugs also doesn't like this&quot;)
-<span class="fc" id="L68">    public GHGraphQLResponse(@JsonProperty(&quot;data&quot;) T data, @JsonProperty(&quot;errors&quot;) List&lt;GraphQLError&gt; errors) {</span>
-<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (errors == null) {</span>
-<span class="fc" id="L70">            errors = Collections.emptyList();</span>
+<span class="fc" id="L63">    public GHGraphQLResponse(@JsonProperty(&quot;data&quot;) T data, @JsonProperty(&quot;errors&quot;) List&lt;GraphQLError&gt; errors) {</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (errors == null) {</span>
+<span class="fc" id="L65">            errors = Collections.emptyList();</span>
         }
-<span class="fc" id="L72">        this.data = data;</span>
-<span class="fc" id="L73">        this.errors = Collections.unmodifiableList(errors);</span>
-<span class="fc" id="L74">    }</span>
+<span class="fc" id="L67">        this.data = data;</span>
+<span class="fc" id="L68">        this.errors = Collections.unmodifiableList(errors);</span>
+<span class="fc" id="L69">    }</span>
 
     /**
      * Get response data.
@@ -79,11 +74,11 @@ public class GHGraphQLResponse&lt;T&gt; {
      * @return GraphQL success response
      */
     public T getData() {
-<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (!isSuccessful()) {</span>
-<span class="fc" id="L83">            throw new RuntimeException(&quot;Response not successful, data invalid&quot;);</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (!isSuccessful()) {</span>
+<span class="fc" id="L78">            throw new RuntimeException(&quot;Response not successful, data invalid&quot;);</span>
         }
 
-<span class="fc" id="L86">        return data;</span>
+<span class="fc" id="L81">        return data;</span>
     }
 
     /**
@@ -92,7 +87,7 @@ public class GHGraphQLResponse&lt;T&gt; {
      * @return GraphQL error messages from Github Response. Empty list when no errors occurred.
      */
     public List&lt;String&gt; getErrorMessages() {
-<span class="fc" id="L95">        return errors.stream().map(GraphQLError::getMessage).collect(Collectors.toList());</span>
+<span class="fc" id="L90">        return errors.stream().map(GraphQLError::getMessage).collect(Collectors.toList());</span>
     }
 
     /**
@@ -101,7 +96,7 @@ public class GHGraphQLResponse&lt;T&gt; {
      * @return request is succeeded. True when error list is empty.
      */
     public boolean isSuccessful() {
-<span class="fc" id="L104">        return errors.isEmpty();</span>
+<span class="fc" id="L99">        return errors.isEmpty();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

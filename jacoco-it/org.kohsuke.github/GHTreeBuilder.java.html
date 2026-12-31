@@ -65,21 +65,6 @@ public class GHTreeBuilder {
 <span class="fc" id="L65">    }</span>
 
     /**
-     * Adds a new entry with the given text content to the tree.
-     *
-     * @param path
-     *            the file path in the tree
-     * @param content
-     *            the file content as UTF-8 encoded string
-     * @param executable
-     *            true, if the file should be executable
-     * @return this GHTreeBuilder
-     */
-    public GHTreeBuilder add(String path, String content, boolean executable) {
-<span class="fc" id="L79">        return add(path, content.getBytes(StandardCharsets.UTF_8), executable);</span>
-    }
-
-    /**
      * Adds a new entry with the given binary content to the tree.
      *
      * @param path
@@ -92,11 +77,26 @@ public class GHTreeBuilder {
      */
     public GHTreeBuilder add(String path, byte[] content, boolean executable) {
         try {
-<span class="fc" id="L95">            String dataSha = repo.createBlob().binaryContent(content).create().getSha();</span>
-<span class="fc" id="L96">            return shaEntry(path, dataSha, executable);</span>
-<span class="nc" id="L97">        } catch (IOException e) {</span>
-<span class="nc" id="L98">            throw new GHException(&quot;Cannot create binary content of '&quot; + path + &quot;'&quot;, e);</span>
+<span class="fc" id="L80">            String dataSha = repo.createBlob().binaryContent(content).create().getSha();</span>
+<span class="fc" id="L81">            return shaEntry(path, dataSha, executable);</span>
+<span class="fc" id="L82">        } catch (IOException e) {</span>
+<span class="fc" id="L83">            throw new GHException(&quot;Cannot create binary content of '&quot; + path + &quot;'&quot;, e);</span>
         }
+    }
+
+    /**
+     * Adds a new entry with the given text content to the tree.
+     *
+     * @param path
+     *            the file path in the tree
+     * @param content
+     *            the file content as UTF-8 encoded string
+     * @param executable
+     *            true, if the file should be executable
+     * @return this GHTreeBuilder
+     */
+    public GHTreeBuilder add(String path, String content, boolean executable) {
+<span class="fc" id="L99">        return add(path, content.getBytes(StandardCharsets.UTF_8), executable);</span>
     }
 
     /**

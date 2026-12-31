@@ -15,8 +15,6 @@ import java.net.URL;
  * @see GHCommit#createComment(String, String, Integer, Integer) GHCommit#createComment(String, String, Integer,
  *      Integer)
  */
-@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; },
-        justification = &quot;JSON API&quot;)
 public class GHCommitComment extends GHObject implements Reactable {
 
     private GHRepository owner;
@@ -36,8 +34,8 @@ public class GHCommitComment extends GHObject implements Reactable {
     /**
      * Create default GHCommitComment instance
      */
-<span class="fc" id="L39">    public GHCommitComment() {</span>
-<span class="fc" id="L40">    }</span>
+<span class="fc" id="L37">    public GHCommitComment() {</span>
+<span class="fc" id="L38">    }</span>
 
     /**
      * Creates the reaction.
@@ -49,12 +47,12 @@ public class GHCommitComment extends GHObject implements Reactable {
      *             Signals that an I/O exception has occurred.
      */
     public GHReaction createReaction(ReactionContent content) throws IOException {
-<span class="fc" id="L52">        return owner.root()</span>
-<span class="fc" id="L53">                .createRequest()</span>
-<span class="fc" id="L54">                .method(&quot;POST&quot;)</span>
-<span class="fc" id="L55">                .with(&quot;content&quot;, content.getContent())</span>
-<span class="fc" id="L56">                .withUrlPath(getApiTail() + &quot;/reactions&quot;)</span>
-<span class="fc" id="L57">                .fetch(GHReaction.class);</span>
+<span class="fc" id="L50">        return owner.root()</span>
+<span class="fc" id="L51">                .createRequest()</span>
+<span class="fc" id="L52">                .method(&quot;POST&quot;)</span>
+<span class="fc" id="L53">                .with(&quot;content&quot;, content.getContent())</span>
+<span class="fc" id="L54">                .withUrlPath(getApiTail() + &quot;/reactions&quot;)</span>
+<span class="fc" id="L55">                .fetch(GHReaction.class);</span>
     }
 
     /**
@@ -64,8 +62,8 @@ public class GHCommitComment extends GHObject implements Reactable {
      *             the io exception
      */
     public void delete() throws IOException {
-<span class="fc" id="L67">        owner.root().createRequest().method(&quot;DELETE&quot;).withUrlPath(getApiTail()).send();</span>
-<span class="fc" id="L68">    }</span>
+<span class="fc" id="L65">        owner.root().createRequest().method(&quot;DELETE&quot;).withUrlPath(getApiTail()).send();</span>
+<span class="fc" id="L66">    }</span>
 
     /**
      * Delete reaction.
@@ -76,12 +74,12 @@ public class GHCommitComment extends GHObject implements Reactable {
      *             Signals that an I/O exception has occurred.
      */
     public void deleteReaction(GHReaction reaction) throws IOException {
-<span class="fc" id="L79">        owner.root()</span>
-<span class="fc" id="L80">                .createRequest()</span>
-<span class="fc" id="L81">                .method(&quot;DELETE&quot;)</span>
-<span class="fc" id="L82">                .withUrlPath(getApiTail(), &quot;reactions&quot;, String.valueOf(reaction.getId()))</span>
-<span class="fc" id="L83">                .send();</span>
-<span class="fc" id="L84">    }</span>
+<span class="fc" id="L77">        owner.root()</span>
+<span class="fc" id="L78">                .createRequest()</span>
+<span class="fc" id="L79">                .method(&quot;DELETE&quot;)</span>
+<span class="fc" id="L80">                .withUrlPath(getApiTail(), &quot;reactions&quot;, String.valueOf(reaction.getId()))</span>
+<span class="fc" id="L81">                .send();</span>
+<span class="fc" id="L82">    }</span>
 
     /**
      * Commit comment in the GitHub flavored markdown format.
@@ -89,7 +87,7 @@ public class GHCommitComment extends GHObject implements Reactable {
      * @return the body
      */
     public String getBody() {
-<span class="fc" id="L92">        return body;</span>
+<span class="fc" id="L90">        return body;</span>
     }
 
     /**
@@ -100,7 +98,7 @@ public class GHCommitComment extends GHObject implements Reactable {
      *             the io exception
      */
     public GHCommit getCommit() throws IOException {
-<span class="nc" id="L103">        return getOwner().getCommit(getSHA1());</span>
+<span class="nc" id="L101">        return getOwner().getCommit(getSHA1());</span>
     }
 
     /**
@@ -111,7 +109,7 @@ public class GHCommitComment extends GHObject implements Reactable {
      * @return the html url
      */
     public URL getHtmlUrl() {
-<span class="fc" id="L114">        return GitHubClient.parseURL(htmlUrl);</span>
+<span class="fc" id="L112">        return GitHubClient.parseURL(htmlUrl);</span>
     }
 
     /**
@@ -121,7 +119,7 @@ public class GHCommitComment extends GHObject implements Reactable {
      * @return the line
      */
     public int getLine() {
-<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        return line != null ? line : -1;</span>
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">        return line != null ? line : -1;</span>
     }
 
     /**
@@ -131,7 +129,7 @@ public class GHCommitComment extends GHObject implements Reactable {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHRepository getOwner() {
-<span class="fc" id="L134">        return owner;</span>
+<span class="fc" id="L132">        return owner;</span>
     }
 
     /**
@@ -141,7 +139,7 @@ public class GHCommitComment extends GHObject implements Reactable {
      * @return the path
      */
     public String getPath() {
-<span class="fc" id="L144">        return path;</span>
+<span class="fc" id="L142">        return path;</span>
     }
 
     /**
@@ -150,7 +148,7 @@ public class GHCommitComment extends GHObject implements Reactable {
      * @return the sha 1
      */
     public String getSHA1() {
-<span class="fc" id="L153">        return commitId;</span>
+<span class="fc" id="L151">        return commitId;</span>
     }
 
     /**
@@ -161,7 +159,7 @@ public class GHCommitComment extends GHObject implements Reactable {
      *             the io exception
      */
     public GHUser getUser() throws IOException {
-<span class="pc bpc" id="L164" title="2 of 4 branches missed.">        return owner == null || owner.isOffline() ? user : owner.root().getUser(user.login);</span>
+<span class="pc bpc" id="L162" title="2 of 4 branches missed.">        return owner == null || owner.isOffline() ? user : owner.root().getUser(user.login);</span>
     }
 
     /**
@@ -170,10 +168,10 @@ public class GHCommitComment extends GHObject implements Reactable {
      * @return the paged iterable
      */
     public PagedIterable&lt;GHReaction&gt; listReactions() {
-<span class="fc" id="L173">        return owner.root()</span>
-<span class="fc" id="L174">                .createRequest()</span>
-<span class="fc" id="L175">                .withUrlPath(getApiTail() + &quot;/reactions&quot;)</span>
-<span class="fc" id="L176">                .toIterable(GHReaction[].class, item -&gt; owner.root());</span>
+<span class="fc" id="L171">        return owner.root()</span>
+<span class="fc" id="L172">                .createRequest()</span>
+<span class="fc" id="L173">                .withUrlPath(getApiTail() + &quot;/reactions&quot;)</span>
+<span class="fc" id="L174">                .toIterable(GHReaction[].class, item -&gt; owner.root());</span>
     }
 
     /**
@@ -185,17 +183,17 @@ public class GHCommitComment extends GHObject implements Reactable {
      *             the io exception
      */
     public void update(String body) throws IOException {
-<span class="fc" id="L188">        owner.root()</span>
-<span class="fc" id="L189">                .createRequest()</span>
-<span class="fc" id="L190">                .method(&quot;PATCH&quot;)</span>
-<span class="fc" id="L191">                .with(&quot;body&quot;, body)</span>
-<span class="fc" id="L192">                .withUrlPath(getApiTail())</span>
-<span class="fc" id="L193">                .fetch(GHCommitComment.class);</span>
-<span class="fc" id="L194">        this.body = body;</span>
-<span class="fc" id="L195">    }</span>
+<span class="fc" id="L186">        owner.root()</span>
+<span class="fc" id="L187">                .createRequest()</span>
+<span class="fc" id="L188">                .method(&quot;PATCH&quot;)</span>
+<span class="fc" id="L189">                .with(&quot;body&quot;, body)</span>
+<span class="fc" id="L190">                .withUrlPath(getApiTail())</span>
+<span class="fc" id="L191">                .fetch(GHCommitComment.class);</span>
+<span class="fc" id="L192">        this.body = body;</span>
+<span class="fc" id="L193">    }</span>
 
     private String getApiTail() {
-<span class="fc" id="L198">        return String.format(&quot;/repos/%s/%s/comments/%s&quot;, owner.getOwnerName(), owner.getName(), getId());</span>
+<span class="fc" id="L196">        return String.format(&quot;/repos/%s/%s/comments/%s&quot;, owner.getOwnerName(), owner.getName(), getId());</span>
     }
 
     /**
@@ -206,8 +204,8 @@ public class GHCommitComment extends GHObject implements Reactable {
      * @return the GH commit comment
      */
     GHCommitComment wrap(GHRepository owner) {
-<span class="fc" id="L209">        this.owner = owner;</span>
-<span class="fc" id="L210">        return this;</span>
+<span class="fc" id="L207">        this.owner = owner;</span>
+<span class="fc" id="L208">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

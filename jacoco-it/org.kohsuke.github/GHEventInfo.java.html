@@ -13,16 +13,11 @@ import java.util.*;
  *
  * @author Kohsuke Kawaguchi
  */
-@SuppressFBWarnings(value = &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, justification = &quot;JSON API&quot;)
 public class GHEventInfo extends GitHubInteractiveObject {
 
     /**
      * Inside the event JSON model, GitHub uses a slightly different format.
      */
-    @SuppressFBWarnings(
-            value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;,
-                    &quot;UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR&quot; },
-            justification = &quot;JSON API&quot;)
     public static class GHEventRepository {
 
         @SuppressFBWarnings(value = &quot;UUF_UNUSED_FIELD&quot;, justification = &quot;We don't provide it in API now&quot;)
@@ -34,12 +29,12 @@ public class GHEventInfo extends GitHubInteractiveObject {
         /**
          * Create default GHEventRepository instance
          */
-<span class="fc" id="L37">        public GHEventRepository() {</span>
-<span class="fc" id="L38">        }</span>
+<span class="fc" id="L32">        public GHEventRepository() {</span>
+<span class="fc" id="L33">        }</span>
     }
 
     /** The Constant mapTypeStringToEvent. */
-<span class="fc" id="L42">    static final Map&lt;String, GHEvent&gt; mapTypeStringToEvent = createEventMap();</span>
+<span class="fc" id="L37">    static final Map&lt;String, GHEvent&gt; mapTypeStringToEvent = createEventMap();</span>
 
     /**
      * Map for GitHub Event API Event Type to GHEvent.
@@ -48,23 +43,23 @@ public class GHEventInfo extends GitHubInteractiveObject {
      *      types&lt;/a&gt;
      */
     private static Map&lt;String, GHEvent&gt; createEventMap() {
-<span class="fc" id="L51">        HashMap&lt;String, GHEvent&gt; map = new HashMap&lt;&gt;();</span>
-<span class="fc" id="L52">        map.put(&quot;CommitCommentEvent&quot;, GHEvent.COMMIT_COMMENT);</span>
-<span class="fc" id="L53">        map.put(&quot;CreateEvent&quot;, GHEvent.CREATE);</span>
-<span class="fc" id="L54">        map.put(&quot;DeleteEvent&quot;, GHEvent.DELETE);</span>
-<span class="fc" id="L55">        map.put(&quot;ForkEvent&quot;, GHEvent.FORK);</span>
-<span class="fc" id="L56">        map.put(&quot;GollumEvent&quot;, GHEvent.GOLLUM);</span>
-<span class="fc" id="L57">        map.put(&quot;IssueCommentEvent&quot;, GHEvent.ISSUE_COMMENT);</span>
-<span class="fc" id="L58">        map.put(&quot;IssuesEvent&quot;, GHEvent.ISSUES);</span>
-<span class="fc" id="L59">        map.put(&quot;MemberEvent&quot;, GHEvent.MEMBER);</span>
-<span class="fc" id="L60">        map.put(&quot;PublicEvent&quot;, GHEvent.PUBLIC);</span>
-<span class="fc" id="L61">        map.put(&quot;PullRequestEvent&quot;, GHEvent.PULL_REQUEST);</span>
-<span class="fc" id="L62">        map.put(&quot;PullRequestReviewEvent&quot;, GHEvent.PULL_REQUEST_REVIEW);</span>
-<span class="fc" id="L63">        map.put(&quot;PullRequestReviewCommentEvent&quot;, GHEvent.PULL_REQUEST_REVIEW_COMMENT);</span>
-<span class="fc" id="L64">        map.put(&quot;PushEvent&quot;, GHEvent.PUSH);</span>
-<span class="fc" id="L65">        map.put(&quot;ReleaseEvent&quot;, GHEvent.RELEASE);</span>
-<span class="fc" id="L66">        map.put(&quot;WatchEvent&quot;, GHEvent.WATCH);</span>
-<span class="fc" id="L67">        return Collections.unmodifiableMap(map);</span>
+<span class="fc" id="L46">        HashMap&lt;String, GHEvent&gt; map = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L47">        map.put(&quot;CommitCommentEvent&quot;, GHEvent.COMMIT_COMMENT);</span>
+<span class="fc" id="L48">        map.put(&quot;CreateEvent&quot;, GHEvent.CREATE);</span>
+<span class="fc" id="L49">        map.put(&quot;DeleteEvent&quot;, GHEvent.DELETE);</span>
+<span class="fc" id="L50">        map.put(&quot;ForkEvent&quot;, GHEvent.FORK);</span>
+<span class="fc" id="L51">        map.put(&quot;GollumEvent&quot;, GHEvent.GOLLUM);</span>
+<span class="fc" id="L52">        map.put(&quot;IssueCommentEvent&quot;, GHEvent.ISSUE_COMMENT);</span>
+<span class="fc" id="L53">        map.put(&quot;IssuesEvent&quot;, GHEvent.ISSUES);</span>
+<span class="fc" id="L54">        map.put(&quot;MemberEvent&quot;, GHEvent.MEMBER);</span>
+<span class="fc" id="L55">        map.put(&quot;PublicEvent&quot;, GHEvent.PUBLIC);</span>
+<span class="fc" id="L56">        map.put(&quot;PullRequestEvent&quot;, GHEvent.PULL_REQUEST);</span>
+<span class="fc" id="L57">        map.put(&quot;PullRequestReviewEvent&quot;, GHEvent.PULL_REQUEST_REVIEW);</span>
+<span class="fc" id="L58">        map.put(&quot;PullRequestReviewCommentEvent&quot;, GHEvent.PULL_REQUEST_REVIEW_COMMENT);</span>
+<span class="fc" id="L59">        map.put(&quot;PushEvent&quot;, GHEvent.PUSH);</span>
+<span class="fc" id="L60">        map.put(&quot;ReleaseEvent&quot;, GHEvent.RELEASE);</span>
+<span class="fc" id="L61">        map.put(&quot;WatchEvent&quot;, GHEvent.WATCH);</span>
+<span class="fc" id="L62">        return Collections.unmodifiableMap(map);</span>
     }
     /**
      * Transform type to GH event.
@@ -74,7 +69,7 @@ public class GHEventInfo extends GitHubInteractiveObject {
      * @return the GH event
      */
     static GHEvent transformTypeToGHEvent(String type) {
-<span class="fc" id="L77">        return mapTypeStringToEvent.getOrDefault(type, GHEvent.UNKNOWN);</span>
+<span class="fc" id="L72">        return mapTypeStringToEvent.getOrDefault(type, GHEvent.UNKNOWN);</span>
     }
 
     private GHUser actor;
@@ -102,8 +97,8 @@ public class GHEventInfo extends GitHubInteractiveObject {
     /**
      * Create default GHEventInfo instance
      */
-<span class="fc" id="L105">    public GHEventInfo() {</span>
-<span class="fc" id="L106">    }</span>
+<span class="fc" id="L100">    public GHEventInfo() {</span>
+<span class="fc" id="L101">    }</span>
 
     /**
      * Gets actor.
@@ -112,10 +107,8 @@ public class GHEventInfo extends GitHubInteractiveObject {
      * @throws IOException
      *             on error
      */
-    @SuppressFBWarnings(value = { &quot;UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR&quot; },
-            justification = &quot;The field comes from JSON deserialization&quot;)
     public GHUser getActor() throws IOException {
-<span class="nc" id="L118">        return root().getUser(actor.getLogin());</span>
+<span class="nc" id="L111">        return root().getUser(actor.getLogin());</span>
     }
 
     /**
@@ -124,7 +117,7 @@ public class GHEventInfo extends GitHubInteractiveObject {
      * @return the login of the actor.
      */
     public String getActorLogin() {
-<span class="fc" id="L127">        return actor.getLogin();</span>
+<span class="fc" id="L120">        return actor.getLogin();</span>
     }
 
     /**
@@ -134,7 +127,7 @@ public class GHEventInfo extends GitHubInteractiveObject {
      */
     @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
     public Instant getCreatedAt() {
-<span class="fc" id="L137">        return GitHubClient.parseInstant(createdAt);</span>
+<span class="fc" id="L130">        return GitHubClient.parseInstant(createdAt);</span>
     }
 
     /**
@@ -143,7 +136,7 @@ public class GHEventInfo extends GitHubInteractiveObject {
      * @return the id
      */
     public long getId() {
-<span class="fc" id="L146">        return id;</span>
+<span class="fc" id="L139">        return id;</span>
     }
 
     /**
@@ -153,10 +146,8 @@ public class GHEventInfo extends GitHubInteractiveObject {
      * @throws IOException
      *             the io exception
      */
-    @SuppressFBWarnings(value = { &quot;UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR&quot; },
-            justification = &quot;The field comes from JSON deserialization&quot;)
     public GHOrganization getOrganization() throws IOException {
-<span class="pc bpc" id="L159" title="1 of 4 branches missed.">        return (org == null || org.getLogin() == null) ? null : root().getOrganization(org.getLogin());</span>
+<span class="pc bpc" id="L150" title="1 of 4 branches missed.">        return (org == null || org.getLogin() == null) ? null : root().getOrganization(org.getLogin());</span>
     }
 
     /**
@@ -172,11 +163,11 @@ public class GHEventInfo extends GitHubInteractiveObject {
      *             if payload cannot be parsed
      */
     public &lt;T extends GHEventPayload&gt; T getPayload(Class&lt;T&gt; type) throws IOException {
-<span class="fc" id="L175">        T v = GitHubClient.getMappingObjectReader(root())</span>
-<span class="fc" id="L176">                .forType(type)</span>
-<span class="fc" id="L177">                .readValue(GitHubClient.getMappingObjectWriter().writeValueAsString(payload));</span>
-<span class="fc" id="L178">        v.lateBind();</span>
-<span class="fc" id="L179">        return v;</span>
+<span class="fc" id="L166">        T v = GitHubClient.getMappingObjectReader(root())</span>
+<span class="fc" id="L167">                .forType(type)</span>
+<span class="fc" id="L168">                .readValue(GitHubClient.getMappingObjectWriter().writeValueAsString(payload));</span>
+<span class="fc" id="L169">        v.lateBind();</span>
+<span class="fc" id="L170">        return v;</span>
     }
 
     /**
@@ -186,10 +177,8 @@ public class GHEventInfo extends GitHubInteractiveObject {
      * @throws IOException
      *             on error
      */
-    @SuppressFBWarnings(value = { &quot;UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR&quot; },
-            justification = &quot;The field comes from JSON deserialization&quot;)
     public GHRepository getRepository() throws IOException {
-<span class="fc" id="L192">        return root().getRepository(repo.name);</span>
+<span class="fc" id="L181">        return root().getRepository(repo.name);</span>
     }
 
     /**
@@ -198,7 +187,7 @@ public class GHEventInfo extends GitHubInteractiveObject {
      * @return the type
      */
     public GHEvent getType() {
-<span class="fc" id="L201">        return transformTypeToGHEvent(type);</span>
+<span class="fc" id="L190">        return transformTypeToGHEvent(type);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -10,14 +10,13 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  */
 public class GHAppInstallationRequest extends GHObject {
     private GHOrganization account;
-
     private GHUser requester;
 
     /**
      * Create default GHAppInstallationRequest instance
      */
-<span class="fc" id="L19">    public GHAppInstallationRequest() {</span>
-<span class="fc" id="L20">    }</span>
+<span class="fc" id="L18">    public GHAppInstallationRequest() {</span>
+<span class="fc" id="L19">    }</span>
 
     /**
      * Gets the organization where the app was requested to be installed.
@@ -26,7 +25,7 @@ public class GHAppInstallationRequest extends GHObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot;, &quot;UWF_UNWRITTEN_FIELD&quot; }, justification = &quot;Expected behavior&quot;)
     public GHOrganization getAccount() {
-<span class="fc" id="L29">        return account;</span>
+<span class="fc" id="L28">        return account;</span>
     }
 
     /**
@@ -34,9 +33,9 @@ public class GHAppInstallationRequest extends GHObject {
      *
      * @return the user who requested the installation.
      */
-    @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot;, &quot;UWF_UNWRITTEN_FIELD&quot; }, justification = &quot;Expected behavior&quot;)
+    @SuppressFBWarnings(value = &quot;EI_EXPOSE_REP&quot;, justification = &quot;Expected behavior&quot;)
     public GHUser getRequester() {
-<span class="fc" id="L39">        return requester;</span>
+<span class="fc" id="L38">        return requester;</span>
     }
 
 }

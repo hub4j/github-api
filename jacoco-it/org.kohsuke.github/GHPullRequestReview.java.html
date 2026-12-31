@@ -53,7 +53,6 @@ public class GHPullRequestReview extends GHObject {
      *
      * @see GHPullRequest#listReviewComments()
      */
-    @SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_FIELD&quot; }, justification = &quot;JSON API&quot;)
     public static class ReviewComment extends GHObject {
 
         private GHCommentAuthorAssociation authorAssociation;
@@ -62,10 +61,10 @@ public class GHPullRequestReview extends GHObject {
         private String diffHunk;
         private String htmlUrl;
         private String originalCommitId;
-<span class="fc" id="L65">        private int originalPosition = -1;</span>
+<span class="fc" id="L64">        private int originalPosition = -1;</span>
         private String path;
-<span class="fc" id="L67">        private int position = -1;</span>
-<span class="fc" id="L68">        private Long pullRequestReviewId = -1L;</span>
+<span class="fc" id="L66">        private int position = -1;</span>
+<span class="fc" id="L67">        private Long pullRequestReviewId = -1L;</span>
         private String pullRequestUrl;
         private GHPullRequestReviewCommentReactions reactions;
         private GHUser user;
@@ -75,8 +74,8 @@ public class GHPullRequestReview extends GHObject {
         /**
          * Create default ReviewComment instance
          */
-<span class="fc" id="L78">        public ReviewComment() {</span>
-<span class="fc" id="L79">        }</span>
+<span class="fc" id="L77">        public ReviewComment() {</span>
+<span class="fc" id="L78">        }</span>
 
         /**
          * Gets the author association to the project.
@@ -84,7 +83,7 @@ public class GHPullRequestReview extends GHObject {
          * @return the author association to the project
          */
         public GHCommentAuthorAssociation getAuthorAssociation() {
-<span class="fc" id="L87">            return authorAssociation;</span>
+<span class="fc" id="L86">            return authorAssociation;</span>
         }
 
         /**
@@ -93,7 +92,7 @@ public class GHPullRequestReview extends GHObject {
          * @return the body
          */
         public String getBody() {
-<span class="fc" id="L96">            return body;</span>
+<span class="fc" id="L95">            return body;</span>
         }
 
         /**
@@ -102,7 +101,7 @@ public class GHPullRequestReview extends GHObject {
          * @return the commit id
          */
         public String getCommitId() {
-<span class="fc" id="L105">            return commitId;</span>
+<span class="fc" id="L104">            return commitId;</span>
         }
 
         /**
@@ -111,7 +110,7 @@ public class GHPullRequestReview extends GHObject {
          * @return the diff hunk
          */
         public String getDiffHunk() {
-<span class="fc" id="L114">            return diffHunk;</span>
+<span class="fc" id="L113">            return diffHunk;</span>
         }
 
         /**
@@ -120,7 +119,7 @@ public class GHPullRequestReview extends GHObject {
          * @return the html url
          */
         public URL getHtmlUrl() {
-<span class="fc" id="L123">            return GitHubClient.parseURL(htmlUrl);</span>
+<span class="fc" id="L122">            return GitHubClient.parseURL(htmlUrl);</span>
         }
 
         /**
@@ -129,7 +128,7 @@ public class GHPullRequestReview extends GHObject {
          * @return the original commit id
          */
         public String getOriginalCommitId() {
-<span class="fc" id="L132">            return originalCommitId;</span>
+<span class="fc" id="L131">            return originalCommitId;</span>
         }
 
         /**
@@ -138,7 +137,7 @@ public class GHPullRequestReview extends GHObject {
          * @return the original position
          */
         public int getOriginalPosition() {
-<span class="fc" id="L141">            return originalPosition;</span>
+<span class="fc" id="L140">            return originalPosition;</span>
         }
 
         /**
@@ -147,7 +146,7 @@ public class GHPullRequestReview extends GHObject {
          * @return the path
          */
         public String getPath() {
-<span class="fc" id="L150">            return path;</span>
+<span class="fc" id="L149">            return path;</span>
         }
 
         /**
@@ -156,7 +155,7 @@ public class GHPullRequestReview extends GHObject {
          * @return the position
          */
         public int getPosition() {
-<span class="fc" id="L159">            return position;</span>
+<span class="fc" id="L158">            return position;</span>
         }
 
         /**
@@ -165,7 +164,7 @@ public class GHPullRequestReview extends GHObject {
          * @return {@link Long} the ID of the pull request review
          */
         public Long getPullRequestReviewId() {
-<span class="pc bpc" id="L168" title="1 of 2 branches missed.">            return pullRequestReviewId != null ? pullRequestReviewId : -1;</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">            return pullRequestReviewId != null ? pullRequestReviewId : -1;</span>
         }
 
         /**
@@ -174,7 +173,7 @@ public class GHPullRequestReview extends GHObject {
          * @return {@link URL} the URL of the pull request
          */
         public URL getPullRequestUrl() {
-<span class="fc" id="L177">            return GitHubClient.parseURL(pullRequestUrl);</span>
+<span class="fc" id="L176">            return GitHubClient.parseURL(pullRequestUrl);</span>
         }
 
         /**
@@ -183,7 +182,7 @@ public class GHPullRequestReview extends GHObject {
          * @return {@link GHPullRequestReviewCommentReactions} the reaction rollup
          */
         public GHPullRequestReviewCommentReactions getReactions() {
-<span class="fc" id="L186">            return reactions;</span>
+<span class="fc" id="L185">            return reactions;</span>
         }
 
         /**
@@ -194,7 +193,7 @@ public class GHPullRequestReview extends GHObject {
          *             the io exception
          */
         public GHUser getUser() throws IOException {
-<span class="nc" id="L197">            return owner.root().getUser(user.getLogin());</span>
+<span class="nc" id="L196">            return owner.root().getUser(user.getLogin());</span>
         }
 
         /**
@@ -207,11 +206,11 @@ public class GHPullRequestReview extends GHObject {
          *             if an I/O error occurs
          */
         public GHPullRequestReviewComment readPullRequestReviewComment() throws IOException {
-<span class="fc" id="L210">            return owner.root()</span>
-<span class="fc" id="L211">                    .createRequest()</span>
-<span class="fc" id="L212">                    .withUrlPath(&quot;/repos/&quot; + owner.getRepository().getFullName() + &quot;/pulls/comments/&quot; + getId())</span>
-<span class="fc" id="L213">                    .fetch(GHPullRequestReviewComment.class)</span>
-<span class="fc" id="L214">                    .wrapUp(owner);</span>
+<span class="fc" id="L209">            return owner.root()</span>
+<span class="fc" id="L210">                    .createRequest()</span>
+<span class="fc" id="L211">                    .withUrlPath(&quot;/repos/&quot; + owner.getRepository().getFullName() + &quot;/pulls/comments/&quot; + getId())</span>
+<span class="fc" id="L212">                    .fetch(GHPullRequestReviewComment.class)</span>
+<span class="fc" id="L213">                    .wrapUp(owner);</span>
         }
 
         /**
@@ -222,8 +221,8 @@ public class GHPullRequestReview extends GHObject {
          * @return the review comment
          */
         ReviewComment wrapUp(GHPullRequest owner) {
-<span class="fc" id="L225">            this.owner = owner;</span>
-<span class="fc" id="L226">            return this;</span>
+<span class="fc" id="L224">            this.owner = owner;</span>
+<span class="fc" id="L225">            return this;</span>
         }
     }
 
@@ -240,8 +239,8 @@ public class GHPullRequestReview extends GHObject {
     /**
      * Create default GHPullRequestReview instance
      */
-<span class="fc" id="L243">    public GHPullRequestReview() {</span>
-<span class="fc" id="L244">    }</span>
+<span class="fc" id="L242">    public GHPullRequestReview() {</span>
+<span class="fc" id="L243">    }</span>
 
     /**
      * Deletes this review.
@@ -250,8 +249,8 @@ public class GHPullRequestReview extends GHObject {
      *             the io exception
      */
     public void delete() throws IOException {
-<span class="fc" id="L253">        owner.root().createRequest().method(&quot;DELETE&quot;).withUrlPath(getApiRoute()).send();</span>
-<span class="fc" id="L254">    }</span>
+<span class="fc" id="L252">        owner.root().createRequest().method(&quot;DELETE&quot;).withUrlPath(getApiRoute()).send();</span>
+<span class="fc" id="L253">    }</span>
 
     /**
      * Dismisses this review.
@@ -262,14 +261,14 @@ public class GHPullRequestReview extends GHObject {
      *             the io exception
      */
     public void dismiss(String message) throws IOException {
-<span class="nc" id="L265">        owner.root()</span>
-<span class="nc" id="L266">                .createRequest()</span>
-<span class="nc" id="L267">                .method(&quot;PUT&quot;)</span>
-<span class="nc" id="L268">                .with(&quot;message&quot;, message)</span>
-<span class="nc" id="L269">                .withUrlPath(getApiRoute() + &quot;/dismissals&quot;)</span>
-<span class="nc" id="L270">                .send();</span>
-<span class="nc" id="L271">        state = GHPullRequestReviewState.DISMISSED;</span>
-<span class="nc" id="L272">    }</span>
+<span class="nc" id="L264">        owner.root()</span>
+<span class="nc" id="L265">                .createRequest()</span>
+<span class="nc" id="L266">                .method(&quot;PUT&quot;)</span>
+<span class="nc" id="L267">                .with(&quot;message&quot;, message)</span>
+<span class="nc" id="L268">                .withUrlPath(getApiRoute() + &quot;/dismissals&quot;)</span>
+<span class="nc" id="L269">                .send();</span>
+<span class="nc" id="L270">        state = GHPullRequestReviewState.DISMISSED;</span>
+<span class="nc" id="L271">    }</span>
 
     /**
      * The comment itself.
@@ -277,7 +276,7 @@ public class GHPullRequestReview extends GHObject {
      * @return the body
      */
     public String getBody() {
-<span class="fc" id="L280">        return body;</span>
+<span class="fc" id="L279">        return body;</span>
     }
 
     /**
@@ -286,7 +285,7 @@ public class GHPullRequestReview extends GHObject {
      * @return the commit id
      */
     public String getCommitId() {
-<span class="fc" id="L289">        return commitId;</span>
+<span class="fc" id="L288">        return commitId;</span>
     }
 
     /**
@@ -299,7 +298,7 @@ public class GHPullRequestReview extends GHObject {
     @Override
     @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
     public Instant getCreatedAt() throws IOException {
-<span class="fc" id="L302">        return getSubmittedAt();</span>
+<span class="fc" id="L301">        return getSubmittedAt();</span>
     }
 
     /**
@@ -308,7 +307,7 @@ public class GHPullRequestReview extends GHObject {
      * @return the html url
      */
     public URL getHtmlUrl() {
-<span class="fc" id="L311">        return GitHubClient.parseURL(htmlUrl);</span>
+<span class="fc" id="L310">        return GitHubClient.parseURL(htmlUrl);</span>
     }
 
     /**
@@ -318,7 +317,7 @@ public class GHPullRequestReview extends GHObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHPullRequest getParent() {
-<span class="fc" id="L321">        return owner;</span>
+<span class="fc" id="L320">        return owner;</span>
     }
 
     /**
@@ -328,7 +327,7 @@ public class GHPullRequestReview extends GHObject {
      */
     @CheckForNull
     public GHPullRequestReviewState getState() {
-<span class="fc" id="L331">        return state;</span>
+<span class="fc" id="L330">        return state;</span>
     }
 
     /**
@@ -338,7 +337,7 @@ public class GHPullRequestReview extends GHObject {
      */
     @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
     public Instant getSubmittedAt() {
-<span class="fc" id="L341">        return GitHubClient.parseInstant(submittedAt);</span>
+<span class="fc" id="L340">        return GitHubClient.parseInstant(submittedAt);</span>
     }
 
     /**
@@ -349,7 +348,7 @@ public class GHPullRequestReview extends GHObject {
      *             the io exception
      */
     public GHUser getUser() throws IOException {
-<span class="fc" id="L352">        return owner.root().intern(user);</span>
+<span class="fc" id="L351">        return owner.root().intern(user);</span>
     }
 
     /**
@@ -365,10 +364,10 @@ public class GHPullRequestReview extends GHObject {
      * @see ReviewComment#readPullRequestReviewComment()
      */
     public PagedIterable&lt;ReviewComment&gt; listReviewComments() {
-<span class="fc" id="L368">        return owner.root()</span>
-<span class="fc" id="L369">                .createRequest()</span>
-<span class="fc" id="L370">                .withUrlPath(getApiRoute() + &quot;/comments&quot;)</span>
-<span class="fc" id="L371">                .toIterable(ReviewComment[].class, item -&gt; item.wrapUp(owner));</span>
+<span class="fc" id="L367">        return owner.root()</span>
+<span class="fc" id="L368">                .createRequest()</span>
+<span class="fc" id="L369">                .withUrlPath(getApiRoute() + &quot;/comments&quot;)</span>
+<span class="fc" id="L370">                .toIterable(ReviewComment[].class, item -&gt; item.wrapUp(owner));</span>
     }
 
     /**
@@ -382,16 +381,16 @@ public class GHPullRequestReview extends GHObject {
      *             the io exception
      */
     public void submit(String body, GHPullRequestReviewEvent event) throws IOException {
-<span class="fc" id="L385">        owner.root()</span>
-<span class="fc" id="L386">                .createRequest()</span>
-<span class="fc" id="L387">                .method(&quot;POST&quot;)</span>
-<span class="fc" id="L388">                .with(&quot;body&quot;, body)</span>
-<span class="fc" id="L389">                .with(&quot;event&quot;, event.action())</span>
-<span class="fc" id="L390">                .withUrlPath(getApiRoute() + &quot;/events&quot;)</span>
-<span class="fc" id="L391">                .fetchInto(this);</span>
-<span class="fc" id="L392">        this.body = body;</span>
-<span class="fc" id="L393">        this.state = event.toState();</span>
-<span class="fc" id="L394">    }</span>
+<span class="fc" id="L384">        owner.root()</span>
+<span class="fc" id="L385">                .createRequest()</span>
+<span class="fc" id="L386">                .method(&quot;POST&quot;)</span>
+<span class="fc" id="L387">                .with(&quot;body&quot;, body)</span>
+<span class="fc" id="L388">                .with(&quot;event&quot;, event.action())</span>
+<span class="fc" id="L389">                .withUrlPath(getApiRoute() + &quot;/events&quot;)</span>
+<span class="fc" id="L390">                .fetchInto(this);</span>
+<span class="fc" id="L391">        this.body = body;</span>
+<span class="fc" id="L392">        this.state = event.toState();</span>
+<span class="fc" id="L393">    }</span>
 
     /**
      * Gets api route.
@@ -399,7 +398,7 @@ public class GHPullRequestReview extends GHObject {
      * @return the api route
      */
     protected String getApiRoute() {
-<span class="fc" id="L402">        return owner.getApiRoute() + &quot;/reviews/&quot; + getId();</span>
+<span class="fc" id="L401">        return owner.getApiRoute() + &quot;/reviews/&quot; + getId();</span>
     }
 
     /**
@@ -410,8 +409,8 @@ public class GHPullRequestReview extends GHObject {
      * @return the GH pull request review
      */
     GHPullRequestReview wrapUp(GHPullRequest owner) {
-<span class="fc" id="L413">        this.owner = owner;</span>
-<span class="fc" id="L414">        return this;</span>
+<span class="fc" id="L412">        this.owner = owner;</span>
+<span class="fc" id="L413">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

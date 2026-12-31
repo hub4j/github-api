@@ -2,7 +2,6 @@
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.infradna.tool.bridge_method_injector.WithBridgeMethods;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.builder.ReflectionToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import org.kohsuke.github.connector.GitHubConnectorResponse;
@@ -21,28 +20,26 @@ import javax.annotation.CheckForNull;
 /**
  * Most (all?) domain objects in GitHub seems to have these 4 properties.
  */
-@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; },
-        justification = &quot;JSON API&quot;)
 public abstract class GHObject extends GitHubInteractiveObject {
-<span class="fc" id="L27">    private static final ToStringStyle TOSTRING_STYLE = new ToStringStyle() {</span>
+<span class="fc" id="L24">    private static final ToStringStyle TOSTRING_STYLE = new ToStringStyle() {</span>
         {
-<span class="fc" id="L29">            this.setUseShortClassName(true);</span>
-<span class="fc" id="L30">        }</span>
+<span class="fc" id="L26">            this.setUseShortClassName(true);</span>
+<span class="fc" id="L27">        }</span>
 
         @Override
         public void append(StringBuffer buffer, String fieldName, Object value, Boolean fullDetail) {
             // skip unimportant properties. '_' is a heuristics as important properties tend to have short names
-<span class="pc bpc" id="L35" title="1 of 2 branches missed.">            if (fieldName.contains(&quot;_&quot;))</span>
-<span class="nc" id="L36">                return;</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">            if (fieldName.contains(&quot;_&quot;))</span>
+<span class="nc" id="L33">                return;</span>
             // avoid recursing other GHObject
-<span class="pc bpc" id="L38" title="1 of 2 branches missed.">            if (value instanceof GHObject)</span>
-<span class="nc" id="L39">                return;</span>
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">            if (value instanceof GHObject)</span>
+<span class="nc" id="L36">                return;</span>
             // likewise no point in showing root
-<span class="pc bpc" id="L41" title="1 of 2 branches missed.">            if (value instanceof GitHub)</span>
-<span class="nc" id="L42">                return;</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">            if (value instanceof GitHub)</span>
+<span class="nc" id="L39">                return;</span>
 
-<span class="fc" id="L44">            super.append(buffer, fieldName, value, fullDetail);</span>
-<span class="fc" id="L45">        }</span>
+<span class="fc" id="L41">            super.append(buffer, fieldName, value, fullDetail);</span>
+<span class="fc" id="L42">        }</span>
     };
 
     private String createdAt;
@@ -60,8 +57,8 @@ public abstract class GHObject extends GitHubInteractiveObject {
     /**
      * Instantiates a new GH object.
      */
-<span class="fc" id="L63">    GHObject() {</span>
-<span class="fc" id="L64">    }</span>
+<span class="fc" id="L60">    GHObject() {</span>
+<span class="fc" id="L61">    }</span>
 
     /**
      * When was this resource created?.
@@ -72,7 +69,7 @@ public abstract class GHObject extends GitHubInteractiveObject {
      */
     @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
     public Instant getCreatedAt() throws IOException {
-<span class="fc" id="L75">        return GitHubClient.parseInstant(createdAt);</span>
+<span class="fc" id="L72">        return GitHubClient.parseInstant(createdAt);</span>
     }
 
     /**
@@ -81,7 +78,7 @@ public abstract class GHObject extends GitHubInteractiveObject {
      * @return Unique ID number of this resource.
      */
     public long getId() {
-<span class="fc" id="L84">        return id;</span>
+<span class="fc" id="L81">        return id;</span>
     }
 
     /**
@@ -91,7 +88,7 @@ public abstract class GHObject extends GitHubInteractiveObject {
      * @see &lt;a href=&quot;https://developer.github.com/v4/guides/using-global-node-ids/&quot;&gt;Using Global Node IDs&lt;/a&gt;
      */
     public String getNodeId() {
-<span class="fc" id="L94">        return nodeId;</span>
+<span class="fc" id="L91">        return nodeId;</span>
     }
 
     /**
@@ -109,7 +106,7 @@ public abstract class GHObject extends GitHubInteractiveObject {
     @CheckForNull
     @Deprecated
     public Map&lt;String, List&lt;String&gt;&gt; getResponseHeaderFields() {
-<span class="fc" id="L112">        return GitHubClient.unmodifiableMapOrNull(responseHeaderFields);</span>
+<span class="fc" id="L109">        return GitHubClient.unmodifiableMapOrNull(responseHeaderFields);</span>
     }
 
     /**
@@ -121,7 +118,7 @@ public abstract class GHObject extends GitHubInteractiveObject {
      */
     @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
     public Instant getUpdatedAt() throws IOException {
-<span class="fc" id="L124">        return GitHubClient.parseInstant(updatedAt);</span>
+<span class="fc" id="L121">        return GitHubClient.parseInstant(updatedAt);</span>
     }
 
     /**
@@ -130,7 +127,7 @@ public abstract class GHObject extends GitHubInteractiveObject {
      * @return API URL of this object.
      */
     public URL getUrl() {
-<span class="fc" id="L133">        return GitHubClient.parseURL(url);</span>
+<span class="fc" id="L130">        return GitHubClient.parseURL(url);</span>
     }
 
     /**
@@ -141,12 +138,12 @@ public abstract class GHObject extends GitHubInteractiveObject {
      */
     @Override
     public String toString() {
-<span class="fc" id="L144">        return new ReflectionToStringBuilder(this, TOSTRING_STYLE, null, null, false, false) {</span>
+<span class="fc" id="L141">        return new ReflectionToStringBuilder(this, TOSTRING_STYLE, null, null, false, false) {</span>
             @Override
             protected boolean accept(Field field) {
-<span class="pc bpc" id="L147" title="1 of 4 branches missed.">                return super.accept(field) &amp;&amp; !field.isAnnotationPresent(SkipFromToString.class);</span>
+<span class="pc bpc" id="L144" title="1 of 4 branches missed.">                return super.accept(field) &amp;&amp; !field.isAnnotationPresent(SkipFromToString.class);</span>
             }
-<span class="fc" id="L149">        }.toString();</span>
+<span class="fc" id="L146">        }.toString();</span>
     }
 
     /**
@@ -157,9 +154,9 @@ public abstract class GHObject extends GitHubInteractiveObject {
      */
     @JacksonInject
     protected void setResponseHeaderFields(@CheckForNull GitHubConnectorResponse connectorResponse) {
-<span class="pc bpc" id="L160" title="1 of 2 branches missed.">        if (connectorResponse != null) {</span>
-<span class="fc" id="L161">            responseHeaderFields = connectorResponse.allHeaders();</span>
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">        if (connectorResponse != null) {</span>
+<span class="fc" id="L158">            responseHeaderFields = connectorResponse.allHeaders();</span>
         }
-<span class="fc" id="L163">    }</span>
+<span class="fc" id="L160">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -25,23 +25,13 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
 <span class="fc" id="L25">        COMMITTER_DATE</span>
     }
 
-    @SuppressFBWarnings(
-            value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; },
-            justification = &quot;JSON API&quot;)
+    @SuppressFBWarnings(value = &quot;UWF_UNWRITTEN_FIELD&quot;, justification = &quot;JSON API&quot;)
     private static class CommitSearchResult extends SearchResult&lt;GHCommit&gt; {
         private GHCommit[] items;
 
         @Override
         GHCommit[] getItems(GitHub root) {
-<span class="fc bfc" id="L36" title="All 2 branches covered.">            for (GHCommit commit : items) {</span>
-<span class="fc" id="L37">                String repoName = getRepoName(commit.url);</span>
-                try {
-<span class="fc" id="L39">                    GHRepository repo = root.getRepository(repoName);</span>
-<span class="fc" id="L40">                    commit.wrapUp(repo);</span>
-<span class="nc" id="L41">                } catch (IOException ioe) {</span>
-<span class="fc" id="L42">                }</span>
-            }
-<span class="fc" id="L44">            return items;</span>
+<span class="fc" id="L34">            return items;</span>
         }
     }
 
@@ -51,12 +41,12 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the repo name (&quot;username/reponame&quot;)
      */
     private static String getRepoName(String commitUrl) {
-<span class="pc bpc" id="L54" title="1 of 2 branches missed.">        if (StringUtils.isBlank(commitUrl)) {</span>
-<span class="nc" id="L55">            return null;</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">        if (StringUtils.isBlank(commitUrl)) {</span>
+<span class="nc" id="L45">            return null;</span>
         }
-<span class="fc" id="L57">        int indexOfUsername = (GitHubClient.GITHUB_URL + &quot;/repos/&quot;).length();</span>
-<span class="fc" id="L58">        String[] tokens = commitUrl.substring(indexOfUsername).split(&quot;/&quot;, 3);</span>
-<span class="fc" id="L59">        return tokens[0] + '/' + tokens[1];</span>
+<span class="fc" id="L47">        int indexOfUsername = (GitHubClient.GITHUB_URL + &quot;/repos/&quot;).length();</span>
+<span class="fc" id="L48">        String[] tokens = commitUrl.substring(indexOfUsername).split(&quot;/&quot;, 3);</span>
+<span class="fc" id="L49">        return tokens[0] + '/' + tokens[1];</span>
     }
 
     /**
@@ -66,8 +56,8 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      *            the root
      */
     GHCommitSearchBuilder(GitHub root) {
-<span class="fc" id="L69">        super(root, CommitSearchResult.class);</span>
-<span class="fc" id="L70">    }</span>
+<span class="fc" id="L59">        super(root, CommitSearchResult.class, GHCommit.class);</span>
+<span class="fc" id="L60">    }</span>
 
     /**
      * Author gh commit search builder.
@@ -77,7 +67,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder author(String v) {
-<span class="fc" id="L80">        return q(&quot;author:&quot; + v);</span>
+<span class="fc" id="L70">        return q(&quot;author:&quot; + v);</span>
     }
 
     /**
@@ -88,7 +78,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder authorDate(String v) {
-<span class="nc" id="L91">        return q(&quot;author-date:&quot; + v);</span>
+<span class="nc" id="L81">        return q(&quot;author-date:&quot; + v);</span>
     }
 
     /**
@@ -99,7 +89,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder authorEmail(String v) {
-<span class="nc" id="L102">        return q(&quot;author-email:&quot; + v);</span>
+<span class="nc" id="L92">        return q(&quot;author-email:&quot; + v);</span>
     }
 
     /**
@@ -110,7 +100,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder authorName(String v) {
-<span class="nc" id="L113">        return q(&quot;author-name:&quot; + v);</span>
+<span class="nc" id="L103">        return q(&quot;author-name:&quot; + v);</span>
     }
 
     /**
@@ -121,7 +111,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder committer(String v) {
-<span class="nc" id="L124">        return q(&quot;committer:&quot; + v);</span>
+<span class="nc" id="L114">        return q(&quot;committer:&quot; + v);</span>
     }
 
     /**
@@ -132,7 +122,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder committerDate(String v) {
-<span class="nc" id="L135">        return q(&quot;committer-date:&quot; + v);</span>
+<span class="nc" id="L125">        return q(&quot;committer-date:&quot; + v);</span>
     }
 
     /**
@@ -143,7 +133,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder committerEmail(String v) {
-<span class="nc" id="L146">        return q(&quot;committer-email:&quot; + v);</span>
+<span class="nc" id="L136">        return q(&quot;committer-email:&quot; + v);</span>
     }
 
     /**
@@ -154,7 +144,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder committerName(String v) {
-<span class="nc" id="L157">        return q(&quot;committer-name:&quot; + v);</span>
+<span class="nc" id="L147">        return q(&quot;committer-name:&quot; + v);</span>
     }
 
     /**
@@ -165,7 +155,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder hash(String v) {
-<span class="nc" id="L168">        return q(&quot;hash:&quot; + v);</span>
+<span class="nc" id="L158">        return q(&quot;hash:&quot; + v);</span>
     }
 
     /**
@@ -176,7 +166,12 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder is(String v) {
-<span class="nc" id="L179">        return q(&quot;is:&quot; + v);</span>
+<span class="nc" id="L169">        return q(&quot;is:&quot; + v);</span>
+    }
+
+    @Override
+    public PagedSearchIterable&lt;GHCommit&gt; list() {
+<span class="fc" id="L174">        return list(this::lateBindGHCommit);</span>
     }
 
     /**
@@ -187,7 +182,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder merge(boolean merge) {
-<span class="nc" id="L190">        return q(&quot;merge:&quot; + Boolean.valueOf(merge).toString().toLowerCase());</span>
+<span class="fc" id="L185">        return q(&quot;merge:&quot; + merge);</span>
     }
 
     /**
@@ -198,8 +193,8 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder order(GHDirection v) {
-<span class="nc" id="L201">        req.with(&quot;order&quot;, v);</span>
-<span class="nc" id="L202">        return this;</span>
+<span class="nc" id="L196">        req.with(&quot;order&quot;, v);</span>
+<span class="nc" id="L197">        return this;</span>
     }
 
     /**
@@ -210,7 +205,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder org(String v) {
-<span class="fc" id="L213">        return q(&quot;org:&quot; + v);</span>
+<span class="fc" id="L208">        return q(&quot;org:&quot; + v);</span>
     }
 
     /**
@@ -221,7 +216,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder parent(String v) {
-<span class="nc" id="L224">        return q(&quot;parent:&quot; + v);</span>
+<span class="nc" id="L219">        return q(&quot;parent:&quot; + v);</span>
     }
 
     /**
@@ -232,8 +227,8 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the GH commit search builder
      */
     public GHCommitSearchBuilder q(String term) {
-<span class="fc" id="L235">        super.q(term);</span>
-<span class="fc" id="L236">        return this;</span>
+<span class="fc" id="L230">        super.q(term);</span>
+<span class="fc" id="L231">        return this;</span>
     }
 
     /**
@@ -244,7 +239,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder repo(String v) {
-<span class="fc" id="L247">        return q(&quot;repo:&quot; + v);</span>
+<span class="fc" id="L242">        return q(&quot;repo:&quot; + v);</span>
     }
 
     /**
@@ -255,8 +250,8 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder sort(Sort sort) {
-<span class="fc" id="L258">        req.with(&quot;sort&quot;, sort);</span>
-<span class="fc" id="L259">        return this;</span>
+<span class="fc" id="L253">        req.with(&quot;sort&quot;, sort);</span>
+<span class="fc" id="L254">        return this;</span>
     }
 
     /**
@@ -267,7 +262,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder tree(String v) {
-<span class="nc" id="L270">        return q(&quot;tree:&quot; + v);</span>
+<span class="nc" id="L265">        return q(&quot;tree:&quot; + v);</span>
     }
 
     /**
@@ -278,7 +273,7 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      * @return the gh commit search builder
      */
     public GHCommitSearchBuilder user(String v) {
-<span class="nc" id="L281">        return q(&quot;user:&quot; + v);</span>
+<span class="nc" id="L276">        return q(&quot;user:&quot; + v);</span>
     }
 
     /**
@@ -288,7 +283,19 @@ public class GHCommitSearchBuilder extends GHSearchBuilder&lt;GHCommit&gt; {
      */
     @Override
     protected String getApiUrl() {
-<span class="fc" id="L291">        return &quot;/search/commits&quot;;</span>
+<span class="fc" id="L286">        return &quot;/search/commits&quot;;</span>
     }
+
+    /**
+     * Exposed internally for testing only.
+     */
+    void lateBindGHCommit(GHCommit item) {
+<span class="fc" id="L293">        String repoName = getRepoName(item.getUrl().toString());</span>
+        try {
+<span class="fc" id="L295">            GHRepository repo = root().getRepository(repoName);</span>
+<span class="fc" id="L296">            item.wrapUp(repo);</span>
+<span class="fc" id="L297">        } catch (IOException ioe) {</span>
+<span class="fc" id="L298">        }</span>
+<span class="fc" id="L299">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

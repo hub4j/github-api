@@ -16,13 +16,12 @@ import java.util.Date;
  * @see &lt;a href=&quot;https://developer.github.com/v3/activity/notifications/&quot;&gt;documentation&lt;/a&gt;
  * @see GHNotificationStream
  */
-@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; },
-        justification = &quot;JSON API&quot;)
+@SuppressFBWarnings(value = &quot;UWF_UNWRITTEN_FIELD&quot;, justification = &quot;JSON API&quot;)
 public class GHThread extends GHObject {
     /**
      * The Class Subject.
      */
-<span class="fc" id="L25">    static class Subject extends GitHubBridgeAdapterObject {</span>
+<span class="fc" id="L24">    static class Subject extends GitHubBridgeAdapterObject {</span>
 
         /** The latest comment url. */
         String latestCommentUrl;
@@ -55,9 +54,9 @@ public class GHThread extends GHObject {
      *             the io exception
      */
     public GHCommit getBoundCommit() throws IOException {
-<span class="nc bnc" id="L58" title="All 2 branches missed.">        if (!&quot;Commit&quot;.equals(subject.type))</span>
-<span class="nc" id="L59">            return null;</span>
-<span class="nc" id="L60">        return repository.getCommit(subject.url.substring(subject.url.lastIndexOf('/') + 1));</span>
+<span class="nc bnc" id="L57" title="All 2 branches missed.">        if (!&quot;Commit&quot;.equals(subject.type))</span>
+<span class="nc" id="L58">            return null;</span>
+<span class="nc" id="L59">        return repository.getCommit(subject.url.substring(subject.url.lastIndexOf('/') + 1));</span>
     }
 
     /**
@@ -68,9 +67,9 @@ public class GHThread extends GHObject {
      *             the io exception
      */
     public GHIssue getBoundIssue() throws IOException {
-<span class="nc bnc" id="L71" title="All 4 branches missed.">        if (!&quot;Issue&quot;.equals(subject.type) &amp;&amp; &quot;PullRequest&quot;.equals(subject.type))</span>
-<span class="nc" id="L72">            return null;</span>
-<span class="nc" id="L73">        return repository.getIssue(Integer.parseInt(subject.url.substring(subject.url.lastIndexOf('/') + 1)));</span>
+<span class="nc bnc" id="L70" title="All 4 branches missed.">        if (!&quot;Issue&quot;.equals(subject.type) &amp;&amp; &quot;PullRequest&quot;.equals(subject.type))</span>
+<span class="nc" id="L71">            return null;</span>
+<span class="nc" id="L72">        return repository.getIssue(Integer.parseInt(subject.url.substring(subject.url.lastIndexOf('/') + 1)));</span>
     }
 
     /**
@@ -81,9 +80,9 @@ public class GHThread extends GHObject {
      *             the io exception
      */
     public GHPullRequest getBoundPullRequest() throws IOException {
-<span class="nc bnc" id="L84" title="All 2 branches missed.">        if (!&quot;PullRequest&quot;.equals(subject.type))</span>
-<span class="nc" id="L85">            return null;</span>
-<span class="nc" id="L86">        return repository.getPullRequest(Integer.parseInt(subject.url.substring(subject.url.lastIndexOf('/') + 1)));</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">        if (!&quot;PullRequest&quot;.equals(subject.type))</span>
+<span class="nc" id="L84">            return null;</span>
+<span class="nc" id="L85">        return repository.getPullRequest(Integer.parseInt(subject.url.substring(subject.url.lastIndexOf('/') + 1)));</span>
     }
 
     // TODO: how to expose the subject?
@@ -94,7 +93,7 @@ public class GHThread extends GHObject {
      * @return the last comment url
      */
     public String getLastCommentUrl() {
-<span class="fc" id="L97">        return subject.latestCommentUrl;</span>
+<span class="fc" id="L96">        return subject.latestCommentUrl;</span>
     }
 
     /**
@@ -104,7 +103,7 @@ public class GHThread extends GHObject {
      */
     @WithBridgeMethods(value = Date.class, adapterMethod = &quot;instantToDate&quot;)
     public Instant getLastReadAt() {
-<span class="fc" id="L107">        return GitHubClient.parseInstant(lastReadAt);</span>
+<span class="fc" id="L106">        return GitHubClient.parseInstant(lastReadAt);</span>
     }
 
     /**
@@ -113,7 +112,7 @@ public class GHThread extends GHObject {
      * @return the reason
      */
     public String getReason() {
-<span class="fc" id="L116">        return reason;</span>
+<span class="fc" id="L115">        return reason;</span>
     }
 
     /**
@@ -123,7 +122,7 @@ public class GHThread extends GHObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHRepository getRepository() {
-<span class="fc" id="L126">        return repository;</span>
+<span class="fc" id="L125">        return repository;</span>
     }
 
     /**
@@ -135,9 +134,9 @@ public class GHThread extends GHObject {
      */
     public GHSubscription getSubscription() throws IOException {
         try {
-<span class="nc" id="L138">            return root().createRequest().method(&quot;POST&quot;).withUrlPath(subscriptionUrl).fetch(GHSubscription.class);</span>
-<span class="nc" id="L139">        } catch (FileNotFoundException e) {</span>
-<span class="nc" id="L140">            return null;</span>
+<span class="nc" id="L137">            return root().createRequest().method(&quot;POST&quot;).withUrlPath(subscriptionUrl).fetch(GHSubscription.class);</span>
+<span class="nc" id="L138">        } catch (FileNotFoundException e) {</span>
+<span class="nc" id="L139">            return null;</span>
         }
     }
 
@@ -147,7 +146,7 @@ public class GHThread extends GHObject {
      * @return the title
      */
     public String getTitle() {
-<span class="fc" id="L150">        return subject.title;</span>
+<span class="fc" id="L149">        return subject.title;</span>
     }
 
     /**
@@ -156,7 +155,7 @@ public class GHThread extends GHObject {
      * @return the type
      */
     public String getType() {
-<span class="fc" id="L159">        return subject.type;</span>
+<span class="fc" id="L158">        return subject.type;</span>
     }
 
     /**
@@ -165,7 +164,7 @@ public class GHThread extends GHObject {
      * @return the boolean
      */
     public boolean isRead() {
-<span class="pc bpc" id="L168" title="1 of 2 branches missed.">        return !unread;</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">        return !unread;</span>
     }
 
     /**
@@ -175,8 +174,8 @@ public class GHThread extends GHObject {
      *             the io exception
      */
     public void markAsRead() throws IOException {
-<span class="fc" id="L178">        root().createRequest().method(&quot;PATCH&quot;).withUrlPath(url).send();</span>
-<span class="fc" id="L179">    }</span>
+<span class="fc" id="L177">        root().createRequest().method(&quot;PATCH&quot;).withUrlPath(url).send();</span>
+<span class="fc" id="L178">    }</span>
 
     /**
      * Subscribes to this conversation to get notifications.
@@ -190,12 +189,12 @@ public class GHThread extends GHObject {
      *             the io exception
      */
     public GHSubscription subscribe(boolean subscribed, boolean ignored) throws IOException {
-<span class="nc" id="L193">        return root().createRequest()</span>
-<span class="nc" id="L194">                .method(&quot;PUT&quot;)</span>
-<span class="nc" id="L195">                .with(&quot;subscribed&quot;, subscribed)</span>
-<span class="nc" id="L196">                .with(&quot;ignored&quot;, ignored)</span>
-<span class="nc" id="L197">                .withUrlPath(subscriptionUrl)</span>
-<span class="nc" id="L198">                .fetch(GHSubscription.class);</span>
+<span class="nc" id="L192">        return root().createRequest()</span>
+<span class="nc" id="L193">                .method(&quot;PUT&quot;)</span>
+<span class="nc" id="L194">                .with(&quot;subscribed&quot;, subscribed)</span>
+<span class="nc" id="L195">                .with(&quot;ignored&quot;, ignored)</span>
+<span class="nc" id="L196">                .withUrlPath(subscriptionUrl)</span>
+<span class="nc" id="L197">                .fetch(GHSubscription.class);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

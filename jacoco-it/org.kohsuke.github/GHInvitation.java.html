@@ -11,44 +11,45 @@ import java.net.URL;
  *
  * @see GitHub#getMyInvitations() GitHub#getMyInvitations()
  * @see GHRepository#listInvitations() GHRepository#listInvitations()
+ * @see &lt;a href=&quot;https://docs.github.com/en/rest/collaborators/invitations&quot;&gt;Repository invitations API&lt;/a&gt;
  */
-@SuppressFBWarnings(
-        value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot;,
-                &quot;UUF_UNUSED_FIELD&quot; },
-        justification = &quot;JSON API&quot;)
 public class GHInvitation extends GHObject {
 
+    private boolean expired;
     private String htmlUrl;
-
-    private int id;
     private GHUser invitee, inviter;
     private String permissions;
     private GHRepository repository;
+
     /**
      * Create default GHInvitation instance
      */
-<span class="nc" id="L30">    public GHInvitation() {</span>
-<span class="nc" id="L31">    }</span>
+<span class="fc" id="L27">    public GHInvitation() {</span>
+<span class="fc" id="L28">    }</span>
 
     /**
      * Accept a repository invitation.
      *
      * @throws IOException
      *             the io exception
+     * @see &lt;a href= &quot;https://docs.github.com/en/rest/collaborators/invitations#accept-a-repository-invitation&quot;&gt;Accept a
+     *      repository invitation&lt;/a&gt;
      */
     public void accept() throws IOException {
-<span class="nc" id="L40">        root().createRequest().method(&quot;PATCH&quot;).withUrlPath(&quot;/user/repository_invitations/&quot; + id).send();</span>
-<span class="nc" id="L41">    }</span>
+<span class="fc" id="L39">        root().createRequest().method(&quot;PATCH&quot;).withUrlPath(&quot;/user/repository_invitations/&quot; + getId()).send();</span>
+<span class="fc" id="L40">    }</span>
 
     /**
      * Decline a repository invitation.
      *
      * @throws IOException
      *             the io exception
+     * @see &lt;a href= &quot;https://docs.github.com/en/rest/collaborators/invitations#decline-a-repository-invitation&quot;&gt;Decline
+     *      a repository invitation&lt;/a&gt;
      */
     public void decline() throws IOException {
-<span class="nc" id="L50">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(&quot;/user/repository_invitations/&quot; + id).send();</span>
-<span class="nc" id="L51">    }</span>
+<span class="fc" id="L51">        root().createRequest().method(&quot;DELETE&quot;).withUrlPath(&quot;/user/repository_invitations/&quot; + getId()).send();</span>
+<span class="fc" id="L52">    }</span>
 
     /**
      * Gets the html url.
@@ -56,7 +57,55 @@ public class GHInvitation extends GHObject {
      * @return the html url
      */
     public URL getHtmlUrl() {
-<span class="nc" id="L59">        return GitHubClient.parseURL(htmlUrl);</span>
+<span class="fc" id="L60">        return GitHubClient.parseURL(htmlUrl);</span>
+    }
+
+    /**
+     * Gets the invitee (the user being invited).
+     *
+     * @return the invitee
+     */
+    @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
+    public GHUser getInvitee() {
+<span class="fc" id="L70">        return invitee;</span>
+    }
+
+    /**
+     * Gets the inviter (the user who created the invitation).
+     *
+     * @return the inviter
+     */
+    @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
+    public GHUser getInviter() {
+<span class="fc" id="L80">        return inviter;</span>
+    }
+
+    /**
+     * Gets the permission associated with the invitation.
+     *
+     * @return the permission (e.g. &quot;read&quot;, &quot;write&quot;, &quot;admin&quot;, &quot;triage&quot;, &quot;maintain&quot;)
+     */
+    public String getPermission() {
+<span class="fc" id="L89">        return permissions;</span>
+    }
+
+    /**
+     * Gets the repository for this invitation.
+     *
+     * @return the repository
+     */
+    @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
+    public GHRepository getRepository() {
+<span class="fc" id="L99">        return repository;</span>
+    }
+
+    /**
+     * Whether this invitation has expired.
+     *
+     * @return true if expired
+     */
+    public boolean isExpired() {
+<span class="fc" id="L108">        return expired;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

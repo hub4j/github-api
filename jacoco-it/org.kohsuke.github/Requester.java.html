@@ -189,17 +189,55 @@ class Requester extends GitHubRequest.Builder&lt;Requester&gt; {
      * or {@link Iterator#hasNext()} are called.
      * &lt;/p&gt;
      *
+     * @param &lt;P&gt;
+     *            the page type for the pages returned from
      * @param &lt;R&gt;
      *            the element type for the pages returned from
-     * @param type
+     * @param pageType
      *            the type of the pages to retrieve.
      * @param itemInitializer
      *            the consumer to execute on each paged item retrieved.
      * @return the {@link PagedIterable} for this builder.
      */
-    public &lt;R&gt; PagedIterable&lt;R&gt; toIterable(Class&lt;R[]&gt; type, Consumer&lt;R&gt; itemInitializer) {
-<span class="fc" id="L201">        return new GitHubPageContentsIterable&lt;&gt;(client, build(), type, itemInitializer);</span>
+    public &lt;P extends GitHubPage&lt;R&gt;, R&gt; PagedIterable&lt;R&gt; toIterable(Class&lt;P&gt; pageType,
+            Class&lt;R&gt; itemType,
+            Consumer&lt;R&gt; itemInitializer) {
+<span class="fc" id="L205">        return new PagedIterable&lt;&gt;(toPaginatedEndpoint(pageType, itemType, itemInitializer));</span>
+    }
 
+    /**
+     * Creates {@link PagedIterable &lt;R&gt;} from this builder using the provided {@link Consumer}{@code &lt;R&gt;}.
+     * &lt;p&gt;
+     * This method and the {@link PagedIterable &lt;R&gt;} do not actually begin fetching data until {@link Iterator#next()}
+     * or {@link Iterator#hasNext()} are called.
+     * &lt;/p&gt;
+     *
+     * @param &lt;R&gt;
+     *            the element type for the pages returned from
+     * @param receiverType
+     *            the type of the array to retrieve.
+     * @param itemInitializer
+     *            the consumer to execute on each paged item retrieved.
+     * @return the {@link PagedIterable} for this builder.
+     */
+    public &lt;R&gt; PagedIterable&lt;R&gt; toIterable(Class&lt;R[]&gt; receiverType, Consumer&lt;R&gt; itemInitializer) {
+<span class="fc" id="L224">        GitHubRequest request = buildPagedRequest();</span>
+<span class="fc" id="L225">        return new PagedIterable&lt;&gt;(PaginatedEndpoint.ofArrayEndpoint(client, request, receiverType, itemInitializer));</span>
+    }
+
+    private GitHubRequest buildPagedRequest() {
+<span class="fc" id="L229">        GitHubRequest request = build();</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">        if (!&quot;GET&quot;.equals(request.method())) {</span>
+<span class="fc" id="L231">            throw new IllegalArgumentException(&quot;Request method \&quot;GET\&quot; is required for page iterator.&quot;);</span>
+        }
+<span class="fc" id="L233">        return request;</span>
+    }
+
+    &lt;P extends GitHubPage&lt;R&gt;, R&gt; PaginatedEndpoint&lt;P, R&gt; toPaginatedEndpoint(Class&lt;P&gt; pageType,
+            Class&lt;R&gt; itemType,
+            Consumer&lt;R&gt; itemInitializer) {
+<span class="fc" id="L239">        GitHubRequest request = buildPagedRequest();</span>
+<span class="fc" id="L240">        return new PaginatedEndpoint&lt;&gt;(client, request, pageType, itemType, itemInitializer);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

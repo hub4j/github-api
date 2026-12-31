@@ -14,10 +14,7 @@ import java.util.Collections;
  *
  * @see &lt;a href=&quot;https://docs.github.com/en/rest/reference/repos#get-branch-protection&quot;&gt;GitHub Branch Protection&lt;/a&gt;
  */
-@SuppressFBWarnings(
-        value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot;,
-                &quot;URF_UNREAD_FIELD&quot; },
-        justification = &quot;JSON API&quot;)
+@SuppressFBWarnings(value = &quot;UWF_UNWRITTEN_FIELD&quot;, justification = &quot;JSON API&quot;)
 public class GHBranchProtection extends GitHubInteractiveObject {
 
     /**
@@ -31,8 +28,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
         /**
          * Create default AllowDeletions instance
          */
-<span class="fc" id="L34">        public AllowDeletions() {</span>
-<span class="fc" id="L35">        }</span>
+<span class="fc" id="L31">        public AllowDeletions() {</span>
+<span class="fc" id="L32">        }</span>
 
         /**
          * Is enabled boolean.
@@ -40,7 +37,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isEnabled() {
-<span class="fc" id="L43">            return enabled;</span>
+<span class="fc" id="L40">            return enabled;</span>
         }
     }
 
@@ -55,8 +52,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
         /**
          * Create default AllowForcePushes instance
          */
-<span class="fc" id="L58">        public AllowForcePushes() {</span>
-<span class="fc" id="L59">        }</span>
+<span class="fc" id="L55">        public AllowForcePushes() {</span>
+<span class="fc" id="L56">        }</span>
 
         /**
          * Is enabled boolean.
@@ -64,7 +61,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isEnabled() {
-<span class="fc" id="L67">            return enabled;</span>
+<span class="fc" id="L64">            return enabled;</span>
         }
     }
 
@@ -79,8 +76,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
         /**
          * Create default AllowForkSyncing instance
          */
-<span class="fc" id="L82">        public AllowForkSyncing() {</span>
-<span class="fc" id="L83">        }</span>
+<span class="fc" id="L79">        public AllowForkSyncing() {</span>
+<span class="fc" id="L80">        }</span>
 
         /**
          * Is enabled boolean.
@@ -88,7 +85,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isEnabled() {
-<span class="fc" id="L91">            return enabled;</span>
+<span class="fc" id="L88">            return enabled;</span>
         }
     }
 
@@ -103,8 +100,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
         /**
          * Create default BlockCreations instance
          */
-<span class="fc" id="L106">        public BlockCreations() {</span>
-<span class="fc" id="L107">        }</span>
+<span class="fc" id="L103">        public BlockCreations() {</span>
+<span class="fc" id="L104">        }</span>
 
         /**
          * Is enabled boolean.
@@ -112,7 +109,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isEnabled() {
-<span class="fc" id="L115">            return enabled;</span>
+<span class="fc" id="L112">            return enabled;</span>
         }
     }
 
@@ -128,8 +125,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
         /**
          * no-arg constructor for the serializer
          */
-<span class="fc" id="L131">        public Check() {</span>
-<span class="fc" id="L132">        }</span>
+<span class="fc" id="L128">        public Check() {</span>
+<span class="fc" id="L129">        }</span>
 
         /**
          * Regular constructor for use in user business logic
@@ -141,10 +138,10 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          *            set the status. Pass &quot;null&quot; to automatically select the GitHub App that has recently provided this
          *            check.
          */
-<span class="fc" id="L144">        public Check(String context, Integer appId) {</span>
-<span class="fc" id="L145">            this.context = context;</span>
-<span class="fc" id="L146">            this.appId = appId;</span>
-<span class="fc" id="L147">        }</span>
+<span class="fc" id="L141">        public Check(String context, Integer appId) {</span>
+<span class="fc" id="L142">            this.context = context;</span>
+<span class="fc" id="L143">            this.appId = appId;</span>
+<span class="fc" id="L144">        }</span>
 
         /**
          * The application ID the check is supposed to come from. The value &quot;-1&quot; indicates &quot;any source&quot;.
@@ -152,7 +149,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the integer
          */
         public Integer getAppId() {
-<span class="fc" id="L155">            return appId;</span>
+<span class="fc" id="L152">            return appId;</span>
         }
 
         /**
@@ -161,7 +158,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the string
          */
         public String getContext() {
-<span class="fc" id="L164">            return context;</span>
+<span class="fc" id="L161">            return context;</span>
         }
     }
 
@@ -179,8 +176,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
         /**
          * Create default EnforceAdmins instance
          */
-<span class="fc" id="L182">        public EnforceAdmins() {</span>
-<span class="fc" id="L183">        }</span>
+<span class="fc" id="L179">        public EnforceAdmins() {</span>
+<span class="fc" id="L180">        }</span>
 
         /**
          * Gets url.
@@ -188,7 +185,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the url
          */
         public String getUrl() {
-<span class="nc" id="L191">            return url;</span>
+<span class="nc" id="L188">            return url;</span>
         }
 
         /**
@@ -197,7 +194,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isEnabled() {
-<span class="fc" id="L200">            return enabled;</span>
+<span class="fc" id="L197">            return enabled;</span>
         }
     }
 
@@ -212,8 +209,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
         /**
          * Create default LockBranch instance
          */
-<span class="fc" id="L215">        public LockBranch() {</span>
-<span class="fc" id="L216">        }</span>
+<span class="fc" id="L212">        public LockBranch() {</span>
+<span class="fc" id="L213">        }</span>
 
         /**
          * Is enabled boolean.
@@ -221,7 +218,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isEnabled() {
-<span class="fc" id="L224">            return enabled;</span>
+<span class="fc" id="L221">            return enabled;</span>
         }
     }
 
@@ -236,8 +233,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
         /**
          * Create default RequiredConversationResolution instance
          */
-<span class="fc" id="L239">        public RequiredConversationResolution() {</span>
-<span class="fc" id="L240">        }</span>
+<span class="fc" id="L236">        public RequiredConversationResolution() {</span>
+<span class="fc" id="L237">        }</span>
 
         /**
          * Is enabled boolean.
@@ -245,7 +242,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isEnabled() {
-<span class="fc" id="L248">            return enabled;</span>
+<span class="fc" id="L245">            return enabled;</span>
         }
     }
 
@@ -260,8 +257,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
         /**
          * Create default RequiredLinearHistory instance
          */
-<span class="fc" id="L263">        public RequiredLinearHistory() {</span>
-<span class="fc" id="L264">        }</span>
+<span class="fc" id="L260">        public RequiredLinearHistory() {</span>
+<span class="fc" id="L261">        }</span>
 
         /**
          * Is enabled boolean.
@@ -269,7 +266,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isEnabled() {
-<span class="fc" id="L272">            return enabled;</span>
+<span class="fc" id="L269">            return enabled;</span>
         }
     }
 
@@ -299,8 +296,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
         /**
          * Create default RequiredReviews instance
          */
-<span class="fc" id="L302">        public RequiredReviews() {</span>
-<span class="fc" id="L303">        }</span>
+<span class="fc" id="L299">        public RequiredReviews() {</span>
+<span class="fc" id="L300">        }</span>
 
         /**
          * Gets dismissal restrictions.
@@ -308,7 +305,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the dismissal restrictions
          */
         public Restrictions getDismissalRestrictions() {
-<span class="nc" id="L311">            return dismissalRestriction;</span>
+<span class="nc" id="L308">            return dismissalRestriction;</span>
         }
 
         /**
@@ -317,7 +314,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the required reviewers
          */
         public int getRequiredReviewers() {
-<span class="fc" id="L320">            return requiredReviewers;</span>
+<span class="fc" id="L317">            return requiredReviewers;</span>
         }
 
         /**
@@ -326,7 +323,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the url
          */
         public String getUrl() {
-<span class="nc" id="L329">            return url;</span>
+<span class="nc" id="L326">            return url;</span>
         }
 
         /**
@@ -335,7 +332,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isDismissStaleReviews() {
-<span class="fc" id="L338">            return dismissStaleReviews;</span>
+<span class="fc" id="L335">            return dismissStaleReviews;</span>
         }
 
         /**
@@ -344,7 +341,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isRequireCodeOwnerReviews() {
-<span class="fc" id="L347">            return requireCodeOwnerReviews;</span>
+<span class="fc" id="L344">            return requireCodeOwnerReviews;</span>
         }
 
         /**
@@ -353,7 +350,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isRequireLastPushApproval() {
-<span class="fc" id="L356">            return requireLastPushApproval;</span>
+<span class="fc" id="L353">            return requireLastPushApproval;</span>
         }
     }
 
@@ -377,8 +374,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
         /**
          * Create default RequiredStatusChecks instance
          */
-<span class="fc" id="L380">        public RequiredStatusChecks() {</span>
-<span class="fc" id="L381">        }</span>
+<span class="fc" id="L377">        public RequiredStatusChecks() {</span>
+<span class="fc" id="L378">        }</span>
 
         /**
          * Gets checks.
@@ -386,7 +383,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the checks
          */
         public Collection&lt;Check&gt; getChecks() {
-<span class="fc" id="L389">            return Collections.unmodifiableCollection(checks);</span>
+<span class="fc" id="L386">            return Collections.unmodifiableCollection(checks);</span>
         }
 
         /**
@@ -395,7 +392,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the contexts
          */
         public Collection&lt;String&gt; getContexts() {
-<span class="fc" id="L398">            return Collections.unmodifiableCollection(contexts);</span>
+<span class="fc" id="L395">            return Collections.unmodifiableCollection(contexts);</span>
         }
 
         /**
@@ -404,7 +401,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the url
          */
         public String getUrl() {
-<span class="nc" id="L407">            return url;</span>
+<span class="nc" id="L404">            return url;</span>
         }
 
         /**
@@ -413,7 +410,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isRequiresBranchUpToDate() {
-<span class="fc" id="L416">            return strict;</span>
+<span class="fc" id="L413">            return strict;</span>
         }
     }
 
@@ -438,8 +435,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
         /**
          * Create default Restrictions instance
          */
-<span class="nc" id="L441">        public Restrictions() {</span>
-<span class="nc" id="L442">        }</span>
+<span class="nc" id="L438">        public Restrictions() {</span>
+<span class="nc" id="L439">        }</span>
 
         /**
          * Gets teams.
@@ -447,7 +444,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the teams
          */
         public Collection&lt;GHTeam&gt; getTeams() {
-<span class="nc" id="L450">            return Collections.unmodifiableCollection(teams);</span>
+<span class="nc" id="L447">            return Collections.unmodifiableCollection(teams);</span>
         }
 
         /**
@@ -456,7 +453,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the teams url
          */
         public String getTeamsUrl() {
-<span class="nc" id="L459">            return teamsUrl;</span>
+<span class="nc" id="L456">            return teamsUrl;</span>
         }
 
         /**
@@ -465,7 +462,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the url
          */
         public String getUrl() {
-<span class="nc" id="L468">            return url;</span>
+<span class="nc" id="L465">            return url;</span>
         }
 
         /**
@@ -474,7 +471,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the users
          */
         public Collection&lt;GHUser&gt; getUsers() {
-<span class="nc" id="L477">            return Collections.unmodifiableCollection(users);</span>
+<span class="nc" id="L474">            return Collections.unmodifiableCollection(users);</span>
         }
 
         /**
@@ -483,7 +480,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the users url
          */
         public String getUsersUrl() {
-<span class="nc" id="L486">            return usersUrl;</span>
+<span class="nc" id="L483">            return usersUrl;</span>
         }
     }
 
@@ -500,7 +497,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the url
          */
         public String getUrl() {
-<span class="nc" id="L503">            return url;</span>
+<span class="nc" id="L500">            return url;</span>
         }
 
         /**
@@ -509,7 +506,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
          * @return the boolean
          */
         public boolean isEnabled() {
-<span class="nc" id="L512">            return enabled;</span>
+<span class="nc" id="L509">            return enabled;</span>
         }
     }
 
@@ -558,8 +555,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
     /**
      * Create default GHBranchProtection instance
      */
-<span class="fc" id="L561">    public GHBranchProtection() {</span>
-<span class="fc" id="L562">    }</span>
+<span class="fc" id="L558">    public GHBranchProtection() {</span>
+<span class="fc" id="L559">    }</span>
 
     /**
      * Disable signed commits.
@@ -568,8 +565,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      *             the io exception
      */
     public void disableSignedCommits() throws IOException {
-<span class="fc" id="L571">        branch.protectionRequest(REQUIRED_SIGNATURES).method(&quot;DELETE&quot;).send();</span>
-<span class="fc" id="L572">    }</span>
+<span class="fc" id="L568">        branch.protectionRequest(REQUIRED_SIGNATURES).method(&quot;DELETE&quot;).send();</span>
+<span class="fc" id="L569">    }</span>
 
     /**
      * Enabled signed commits.
@@ -578,8 +575,8 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      *             the io exception
      */
     public void enabledSignedCommits() throws IOException {
-<span class="fc" id="L581">        branch.protectionRequest(REQUIRED_SIGNATURES).method(&quot;POST&quot;).fetch(RequiredSignatures.class);</span>
-<span class="fc" id="L582">    }</span>
+<span class="fc" id="L578">        branch.protectionRequest(REQUIRED_SIGNATURES).method(&quot;POST&quot;).fetch(RequiredSignatures.class);</span>
+<span class="fc" id="L579">    }</span>
 
     /**
      * Gets allow deletions.
@@ -587,7 +584,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      * @return the enforce admins
      */
     public AllowDeletions getAllowDeletions() {
-<span class="fc" id="L590">        return allowDeletions;</span>
+<span class="fc" id="L587">        return allowDeletions;</span>
     }
 
     /**
@@ -596,7 +593,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      * @return the enforce admins
      */
     public AllowForcePushes getAllowForcePushes() {
-<span class="fc" id="L599">        return allowForcePushes;</span>
+<span class="fc" id="L596">        return allowForcePushes;</span>
     }
 
     /**
@@ -605,7 +602,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      * @return the enforce admins
      */
     public AllowForkSyncing getAllowForkSyncing() {
-<span class="fc" id="L608">        return allowForkSyncing;</span>
+<span class="fc" id="L605">        return allowForkSyncing;</span>
     }
 
     /**
@@ -614,7 +611,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      * @return the enforce admins
      */
     public BlockCreations getBlockCreations() {
-<span class="fc" id="L617">        return blockCreations;</span>
+<span class="fc" id="L614">        return blockCreations;</span>
     }
 
     /**
@@ -623,7 +620,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      * @return the enforce admins
      */
     public EnforceAdmins getEnforceAdmins() {
-<span class="fc" id="L626">        return enforceAdmins;</span>
+<span class="fc" id="L623">        return enforceAdmins;</span>
     }
 
     /**
@@ -632,7 +629,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      * @return the enforce admins
      */
     public LockBranch getLockBranch() {
-<span class="fc" id="L635">        return lockBranch;</span>
+<span class="fc" id="L632">        return lockBranch;</span>
     }
 
     /**
@@ -641,7 +638,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      * @return the enforce admins
      */
     public RequiredConversationResolution getRequiredConversationResolution() {
-<span class="fc" id="L644">        return requiredConversationResolution;</span>
+<span class="fc" id="L641">        return requiredConversationResolution;</span>
     }
 
     /**
@@ -650,7 +647,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      * @return the enforce admins
      */
     public RequiredLinearHistory getRequiredLinearHistory() {
-<span class="fc" id="L653">        return requiredLinearHistory;</span>
+<span class="fc" id="L650">        return requiredLinearHistory;</span>
     }
 
     /**
@@ -659,7 +656,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      * @return the required reviews
      */
     public RequiredReviews getRequiredReviews() {
-<span class="fc" id="L662">        return requiredReviews;</span>
+<span class="fc" id="L659">        return requiredReviews;</span>
     }
 
     /**
@@ -670,7 +667,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      *             the io exception
      */
     public boolean getRequiredSignatures() throws IOException {
-<span class="fc" id="L673">        return branch.protectionRequest(REQUIRED_SIGNATURES).fetch(RequiredSignatures.class).enabled;</span>
+<span class="fc" id="L670">        return branch.protectionRequest(REQUIRED_SIGNATURES).fetch(RequiredSignatures.class).enabled;</span>
     }
 
     /**
@@ -679,7 +676,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      * @return the required status checks
      */
     public RequiredStatusChecks getRequiredStatusChecks() {
-<span class="fc" id="L682">        return requiredStatusChecks;</span>
+<span class="fc" id="L679">        return requiredStatusChecks;</span>
     }
 
     /**
@@ -688,7 +685,7 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      * @return the restrictions
      */
     public Restrictions getRestrictions() {
-<span class="nc" id="L691">        return restrictions;</span>
+<span class="nc" id="L688">        return restrictions;</span>
     }
 
     /**
@@ -697,12 +694,12 @@ public class GHBranchProtection extends GitHubInteractiveObject {
      * @return the url
      */
     public String getUrl() {
-<span class="nc" id="L700">        return url;</span>
+<span class="nc" id="L697">        return url;</span>
     }
 
     GHBranchProtection wrap(GHBranch branch) {
-<span class="fc" id="L704">        this.branch = branch;</span>
-<span class="fc" id="L705">        return this;</span>
+<span class="fc" id="L701">        this.branch = branch;</span>
+<span class="fc" id="L702">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -27,7 +27,7 @@ public final class EnumUtils {
     public static &lt;E extends Enum&lt;E&gt;&gt; E getEnumOrDefault(Class&lt;E&gt; enumClass, String value, E defaultEnum) {
         try {
 <span class="fc bfc" id="L29" title="All 2 branches covered.">            if (value != null) {</span>
-<span class="fc" id="L30">                return Enum.valueOf(enumClass, value.toUpperCase(Locale.ROOT));</span>
+<span class="fc" id="L30">                return parseEnum(enumClass, value);</span>
             }
 <span class="fc" id="L32">        } catch (IllegalArgumentException e) {</span>
 <span class="fc" id="L33">        }</span>
@@ -58,6 +58,39 @@ public final class EnumUtils {
 <span class="fc" id="L58">            return null;</span>
         }
 <span class="fc" id="L60">        return getEnumOrDefault(enumClass, value, defaultEnum);</span>
+    }
+
+    /**
+     * Returns the enum value matching the value.
+     * &lt;p&gt;
+     * The value is converted to uppercase before being matched to the enum values. The default locale does not affect
+     * the result.
+     *
+     * @param &lt;E&gt;
+     *            the type of the enum
+     * @param enumClass
+     *            the type of the enum
+     * @param value
+     *            the value to interpret
+     * @return an enum value
+     * @throws IllegalArgumentException
+     *             if the value cannot be matched to a value of the enum
+     */
+    public static &lt;E extends Enum&lt;E&gt;&gt; E parseEnum(Class&lt;E&gt; enumClass, String value) {
+<span class="fc" id="L80">        return Enum.valueOf(enumClass, value.toUpperCase(Locale.ROOT));</span>
+    }
+
+    /**
+     * Returns the name of the enum value in lowercase, which is the form GitHub uses. Underscores stay as they are.
+     * &lt;p&gt;
+     * The default locale does not affect the result.
+     *
+     * @param value
+     *            the enum value
+     * @return the name in lowercase
+     */
+    public static String toLowerCaseName(Enum&lt;?&gt; value) {
+<span class="fc" id="L93">        return value.name().toLowerCase(Locale.ROOT);</span>
     }
 
     private EnumUtils() {

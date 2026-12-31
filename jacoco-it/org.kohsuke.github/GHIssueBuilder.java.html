@@ -108,5 +108,18 @@ public class GHIssueBuilder {
 <span class="fc" id="L108">            builder.with(&quot;milestone&quot;, milestone.getNumber());</span>
 <span class="fc" id="L109">        return this;</span>
     }
+
+    /**
+     * Assigns an issue type by name.
+     *
+     * @param type
+     *            the issue type name
+     * @return the gh issue builder
+     */
+    public GHIssueBuilder type(String type) {
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        if (type != null)</span>
+<span class="fc" id="L121">            builder.with(&quot;type&quot;, type);</span>
+<span class="fc" id="L122">        return this;</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

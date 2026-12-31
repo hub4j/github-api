@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GHTeamUpdateBuilder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">GitHub API for Java</a> &gt; <a href="index.source.html" class="el_package">org.kohsuke.github</a> &gt; <span class="el_source">GHTeamUpdateBuilder.java</span></div><h1>GHTeamUpdateBuilder.java</h1><pre class="source lang-java linenums">package org.kohsuke.github;
+
+import org.kohsuke.github.internal.EnumUtils;
+
+import java.io.IOException;
+import java.util.Optional;
+
+/**
+ * Updates a team.
+ *
+ * @see &lt;a href=https://developer.github.com/v3/teams/#update-team&gt;Update team docs&lt;/a&gt;
+ * @author Rory Kelly
+ */
+public class GHTeamUpdateBuilder extends GitHubInteractiveObject {
+
+    private final Requester builder;
+    private final String urlPath;
+
+    /**
+     * Instantiates a new GH team update builder.
+     *
+     * @param root
+     *            the root
+     * @param urlPath
+     *            the API path of the team to update
+     */
+    GHTeamUpdateBuilder(GitHub root, String urlPath) {
+<span class="fc" id="L28">        super(root);</span>
+<span class="fc" id="L29">        this.urlPath = urlPath;</span>
+<span class="fc" id="L30">        this.builder = root.createRequest();</span>
+<span class="fc" id="L31">    }</span>
+
+    /**
+     * Description for this team.
+     *
+     * @param description
+     *            description of team
+     * @return a builder to continue with building
+     */
+    public GHTeamUpdateBuilder description(String description) {
+<span class="fc" id="L41">        this.builder.with(&quot;description&quot;, description);</span>
+<span class="fc" id="L42">        return this;</span>
+    }
+
+    /**
+     * Name for this team.
+     *
+     * @param name
+     *            name of team
+     * @return a builder to continue with building
+     */
+    public GHTeamUpdateBuilder name(String name) {
+<span class="fc" id="L53">        this.builder.with(&quot;name&quot;, name);</span>
+<span class="fc" id="L54">        return this;</span>
+    }
+
+    /**
+     * The notification setting explicitly set for this team.
+     *
+     * @param notificationSetting
+     *            notification setting to be applied
+     * @return a builder to continue with building
+     */
+    public GHTeamUpdateBuilder notifications(GHTeam.NotificationSetting notificationSetting) {
+        // GitHub uses underscores in these values. Passing the enum itself would send hyphens.
+<span class="fc" id="L66">        this.builder.with(&quot;notification_setting&quot;,</span>
+<span class="fc" id="L67">                Optional.ofNullable(notificationSetting).map(EnumUtils::toLowerCaseName).orElse(null));</span>
+<span class="fc" id="L68">        return this;</span>
+    }
+
+    /**
+     * Parent team id for this team.
+     *
+     * @param parentTeamId
+     *            parentTeamId of team, or null if you are removing the parent
+     * @return a builder to continue with building
+     */
+    public GHTeamUpdateBuilder parentTeamId(Long parentTeamId) {
+        // GitHub removes the parent only when the request contains an explicit null.
+<span class="fc" id="L80">        this.builder.withNullable(&quot;parent_team_id&quot;, parentTeamId);</span>
+<span class="fc" id="L81">        return this;</span>
+    }
+
+    /**
+     * The permission that new repositories will be added to the team with when none is specified.
+     *
+     * @param permission
+     *            permission to be applied
+     * @return a builder to continue with building
+     * @deprecated see &lt;a href=https://developer.github.com/v3/teams/#update-team&gt;Update team docs&lt;/a&gt;
+     */
+    @Deprecated
+    public GHTeamUpdateBuilder permission(GHOrganization.Permission permission) {
+<span class="fc" id="L94">        this.builder.with(&quot;permission&quot;, permission);</span>
+<span class="fc" id="L95">        return this;</span>
+    }
+
+    /**
+     * Privacy for this team.
+     *
+     * @param privacy
+     *            privacy of team
+     * @return a builder to continue with building
+     */
+    public GHTeamUpdateBuilder privacy(GHTeam.Privacy privacy) {
+<span class="fc" id="L106">        this.builder.with(&quot;privacy&quot;, privacy);</span>
+<span class="fc" id="L107">        return this;</span>
+    }
+
+    /**
+     * Updates a team with all the provided parameters.
+     *
+     * @return the gh team
+     * @throws IOException
+     *             if team cannot be updated
+     */
+    public GHTeam update() throws IOException {
+<span class="fc" id="L118">        return builder.method(&quot;PATCH&quot;).withUrlPath(urlPath).fetch(GHTeam.class).wrapUp(root());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

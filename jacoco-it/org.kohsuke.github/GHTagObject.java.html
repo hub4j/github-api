@@ -8,8 +8,6 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
  *
  * @see GHRepository#getTagObject(String) GHRepository#getTagObject(String)
  */
-@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; },
-        justification = &quot;JSON API&quot;)
 public class GHTagObject extends GitHubInteractiveObject {
 
     private String message;
@@ -25,8 +23,8 @@ public class GHTagObject extends GitHubInteractiveObject {
     /**
      * Create default GHTagObject instance
      */
-<span class="fc" id="L28">    public GHTagObject() {</span>
-<span class="fc" id="L29">    }</span>
+<span class="fc" id="L26">    public GHTagObject() {</span>
+<span class="fc" id="L27">    }</span>
 
     /**
      * Gets message.
@@ -34,7 +32,7 @@ public class GHTagObject extends GitHubInteractiveObject {
      * @return the message
      */
     public String getMessage() {
-<span class="fc" id="L37">        return message;</span>
+<span class="fc" id="L35">        return message;</span>
     }
 
     /**
@@ -43,7 +41,7 @@ public class GHTagObject extends GitHubInteractiveObject {
      * @return the object
      */
     public GHRef.GHObject getObject() {
-<span class="fc" id="L46">        return object;</span>
+<span class="fc" id="L44">        return object;</span>
     }
 
     /**
@@ -53,7 +51,7 @@ public class GHTagObject extends GitHubInteractiveObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHRepository getOwner() {
-<span class="fc" id="L56">        return owner;</span>
+<span class="fc" id="L54">        return owner;</span>
     }
 
     /**
@@ -62,7 +60,7 @@ public class GHTagObject extends GitHubInteractiveObject {
      * @return the sha
      */
     public String getSha() {
-<span class="fc" id="L65">        return sha;</span>
+<span class="fc" id="L63">        return sha;</span>
     }
 
     /**
@@ -71,7 +69,7 @@ public class GHTagObject extends GitHubInteractiveObject {
      * @return the tag
      */
     public String getTag() {
-<span class="fc" id="L74">        return tag;</span>
+<span class="fc" id="L72">        return tag;</span>
     }
 
     /**
@@ -80,7 +78,7 @@ public class GHTagObject extends GitHubInteractiveObject {
      * @return the tagger
      */
     public GitUser getTagger() {
-<span class="fc" id="L83">        return tagger;</span>
+<span class="fc" id="L81">        return tagger;</span>
     }
 
     /**
@@ -89,7 +87,7 @@ public class GHTagObject extends GitHubInteractiveObject {
      * @return the url
      */
     public String getUrl() {
-<span class="fc" id="L92">        return url;</span>
+<span class="fc" id="L90">        return url;</span>
     }
 
     /**
@@ -98,7 +96,7 @@ public class GHTagObject extends GitHubInteractiveObject {
      * @return the Verification status
      */
     public GHVerification getVerification() {
-<span class="fc" id="L101">        return verification;</span>
+<span class="fc" id="L99">        return verification;</span>
     }
 
     /**
@@ -109,8 +107,8 @@ public class GHTagObject extends GitHubInteractiveObject {
      * @return the GH tag object
      */
     GHTagObject wrap(GHRepository owner) {
-<span class="fc" id="L112">        this.owner = owner;</span>
-<span class="fc" id="L113">        return this;</span>
+<span class="fc" id="L110">        this.owner = owner;</span>
+<span class="fc" id="L111">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

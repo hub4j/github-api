@@ -6,11 +6,15 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 /**
  * Represents the one page of workflow result when listing workflows.
  */
-@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; },
-        justification = &quot;JSON API&quot;)
-<span class="fc" id="L11">class GHWorkflowsPage {</span>
+@SuppressFBWarnings(value = &quot;UWF_UNWRITTEN_FIELD&quot;, justification = &quot;JSON API&quot;)
+<span class="fc" id="L10">class GHWorkflowsPage implements GitHubPage&lt;GHWorkflow&gt; {</span>
     private int totalCount;
     private GHWorkflow[] workflows;
+
+    @Override
+    public GHWorkflow[] getItems() {
+<span class="fc" id="L16">        return workflows;</span>
+    }
 
     /**
      * Gets the total count.
@@ -18,21 +22,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
      * @return the total count
      */
     public int getTotalCount() {
-<span class="nc" id="L21">        return totalCount;</span>
-    }
-
-    /**
-     * Gets the workflows.
-     *
-     * @param owner
-     *            the owner
-     * @return the workflows
-     */
-    GHWorkflow[] getWorkflows(GHRepository owner) {
-<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (GHWorkflow workflow : workflows) {</span>
-<span class="fc" id="L33">            workflow.wrapUp(owner);</span>
-        }
-<span class="fc" id="L35">        return workflows;</span>
+<span class="fc" id="L25">        return totalCount;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

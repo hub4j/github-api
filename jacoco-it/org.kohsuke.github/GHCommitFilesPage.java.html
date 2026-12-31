@@ -7,25 +7,24 @@ import org.kohsuke.github.GHCommit.File;
  *
  * @author Stephen Horgan
  */
-class GHCommitFilesPage {
+class GHCommitFilesPage implements GitHubPage&lt;GHCommit.File&gt; {
     private File[] files;
 
 <span class="fc" id="L13">    public GHCommitFilesPage() {</span>
 <span class="fc" id="L14">    }</span>
 
-<span class="nc" id="L16">    public GHCommitFilesPage(File[] files) {</span>
-<span class="nc" id="L17">        this.files = files;</span>
-<span class="nc" id="L18">    }</span>
+<span class="fc" id="L16">    GHCommitFilesPage(File[] files) {</span>
+<span class="fc" id="L17">        this.files = files;</span>
+<span class="fc" id="L18">    }</span>
 
     /**
      * Gets the files.
      *
-     * @param owner
-     *            the owner
      * @return the files
      */
-    File[] getFiles() {
-<span class="fc" id="L28">        return files;</span>
+    @Override
+    public File[] getItems() {
+<span class="fc" id="L27">        return files;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

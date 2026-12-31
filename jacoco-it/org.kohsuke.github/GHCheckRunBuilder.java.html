@@ -28,6 +28,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import edu.umd.cs.findbugs.annotations.CheckForNull;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.kohsuke.github.internal.EnumUtils;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -35,7 +36,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Locale;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -139,7 +139,7 @@ public final class GHCheckRunBuilder {
 <span class="fc" id="L139">            this.path = path;</span>
 <span class="fc" id="L140">            this.startLine = startLine;</span>
 <span class="fc" id="L141">            this.endLine = endLine;</span>
-<span class="fc" id="L142">            this.annotationLevel = annotationLevel.toString().toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L142">            this.annotationLevel = EnumUtils.toLowerCaseName(annotationLevel);</span>
 <span class="fc" id="L143">            this.message = message;</span>
 <span class="fc" id="L144">        }</span>
 
@@ -323,32 +323,32 @@ public final class GHCheckRunBuilder {
      *
      * @param repo
      *            the repo
-     * @param name
-     *            the name
-     * @param headSHA
-     *            the head SHA
+     * @param checkId
+     *            the check id
      */
-    GHCheckRunBuilder(GHRepository repo, String name, String headSHA) {
-<span class="fc" id="L332">        this(repo,</span>
-<span class="fc" id="L333">                repo.root()</span>
-<span class="fc" id="L334">                        .createRequest()</span>
-<span class="fc" id="L335">                        .method(&quot;POST&quot;)</span>
-<span class="fc" id="L336">                        .with(&quot;name&quot;, name)</span>
-<span class="fc" id="L337">                        .with(&quot;head_sha&quot;, headSHA)</span>
-<span class="fc" id="L338">                        .withUrlPath(repo.getApiTailUrl(&quot;check-runs&quot;)));</span>
-<span class="fc" id="L339">    }</span>
+    GHCheckRunBuilder(GHRepository repo, long checkId) {
+<span class="fc" id="L330">        this(repo,</span>
+<span class="fc" id="L331">                repo.root().createRequest().method(&quot;PATCH&quot;).withUrlPath(repo.getApiTailUrl(&quot;check-runs/&quot; + checkId)));</span>
+<span class="fc" id="L332">    }</span>
 
     /**
      * Instantiates a new GH check run builder.
      *
      * @param repo
      *            the repo
-     * @param checkId
-     *            the check id
+     * @param name
+     *            the name
+     * @param headSHA
+     *            the head SHA
      */
-    GHCheckRunBuilder(GHRepository repo, long checkId) {
-<span class="fc" id="L350">        this(repo,</span>
-<span class="fc" id="L351">                repo.root().createRequest().method(&quot;PATCH&quot;).withUrlPath(repo.getApiTailUrl(&quot;check-runs/&quot; + checkId)));</span>
+    GHCheckRunBuilder(GHRepository repo, String name, String headSHA) {
+<span class="fc" id="L345">        this(repo,</span>
+<span class="fc" id="L346">                repo.root()</span>
+<span class="fc" id="L347">                        .createRequest()</span>
+<span class="fc" id="L348">                        .method(&quot;POST&quot;)</span>
+<span class="fc" id="L349">                        .with(&quot;name&quot;, name)</span>
+<span class="fc" id="L350">                        .with(&quot;head_sha&quot;, headSHA)</span>
+<span class="fc" id="L351">                        .withUrlPath(repo.getApiTailUrl(&quot;check-runs&quot;)));</span>
 <span class="fc" id="L352">    }</span>
 
     /**
@@ -449,7 +449,7 @@ public final class GHCheckRunBuilder {
      */
     public @NonNull GHCheckRunBuilder withConclusion(@CheckForNull GHCheckRun.Conclusion conclusion) {
 <span class="pc bpc" id="L451" title="1 of 2 branches missed.">        if (conclusion != null) {</span>
-<span class="fc" id="L452">            requester.with(&quot;conclusion&quot;, conclusion.toString().toLowerCase(Locale.ROOT));</span>
+<span class="fc" id="L452">            requester.with(&quot;conclusion&quot;, EnumUtils.toLowerCaseName(conclusion));</span>
         }
 <span class="fc" id="L454">        return this;</span>
     }
@@ -531,7 +531,7 @@ public final class GHCheckRunBuilder {
     public @NonNull GHCheckRunBuilder withStatus(@CheckForNull GHCheckRun.Status status) {
 <span class="pc bpc" id="L532" title="1 of 2 branches missed.">        if (status != null) {</span>
             // Do *not* use the overload taking Enum, as that s/_/-/g which would be wrong here.
-<span class="fc" id="L534">            requester.with(&quot;status&quot;, status.toString().toLowerCase(Locale.ROOT));</span>
+<span class="fc" id="L534">            requester.with(&quot;status&quot;, EnumUtils.toLowerCaseName(status));</span>
         }
 <span class="fc" id="L536">        return this;</span>
     }

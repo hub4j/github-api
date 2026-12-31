@@ -28,7 +28,6 @@ import static java.util.logging.Level.FINEST;
  *
  * @author Liam Newman
  */
-@SuppressFBWarnings(value = &quot;URF_UNREAD_PUBLIC_OR_PROTECTED_FIELD&quot;, justification = &quot;JSON API&quot;)
 public class GHRateLimit {
 
     /**
@@ -41,7 +40,7 @@ public class GHRateLimit {
         /**
          * EpochSeconds time (UTC) at which this instance was created.
          */
-<span class="fc" id="L44">        private final long createdAtEpochSeconds = System.currentTimeMillis() / 1000;</span>
+<span class="fc" id="L43">        private final long createdAtEpochSeconds = System.currentTimeMillis() / 1000;</span>
 
         /**
          * Allotted API call per time period.
@@ -81,8 +80,8 @@ public class GHRateLimit {
         public Record(@JsonProperty(value = &quot;limit&quot;, required = true) int limit,
                 @JsonProperty(value = &quot;remaining&quot;, required = true) int remaining,
                 @JsonProperty(value = &quot;reset&quot;, required = true) long resetEpochSeconds) {
-<span class="fc" id="L84">            this(limit, remaining, resetEpochSeconds, null);</span>
-<span class="fc" id="L85">        }</span>
+<span class="fc" id="L83">            this(limit, remaining, resetEpochSeconds, null);</span>
+<span class="fc" id="L84">        }</span>
 
         /**
          * Instantiates a new Record. Called by Jackson data binding or during header parsing.
@@ -100,16 +99,16 @@ public class GHRateLimit {
         Record(@JsonProperty(value = &quot;limit&quot;, required = true) int limit,
                 @JsonProperty(value = &quot;remaining&quot;, required = true) int remaining,
                 @JsonProperty(value = &quot;reset&quot;, required = true) long resetEpochSeconds,
-<span class="fc" id="L103">                @JacksonInject @CheckForNull GitHubConnectorResponse connectorResponse) {</span>
-<span class="fc" id="L104">            this.limit = limit;</span>
-<span class="fc" id="L105">            this.remaining = remaining;</span>
-<span class="fc" id="L106">            this.resetEpochSeconds = resetEpochSeconds;</span>
-<span class="fc" id="L107">            String updatedAt = null;</span>
-<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (connectorResponse != null) {</span>
-<span class="fc" id="L109">                updatedAt = connectorResponse.header(&quot;Date&quot;);</span>
+<span class="fc" id="L102">                @JacksonInject @CheckForNull GitHubConnectorResponse connectorResponse) {</span>
+<span class="fc" id="L103">            this.limit = limit;</span>
+<span class="fc" id="L104">            this.remaining = remaining;</span>
+<span class="fc" id="L105">            this.resetEpochSeconds = resetEpochSeconds;</span>
+<span class="fc" id="L106">            String updatedAt = null;</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            if (connectorResponse != null) {</span>
+<span class="fc" id="L108">                updatedAt = connectorResponse.header(&quot;Date&quot;);</span>
             }
-<span class="fc" id="L111">            this.resetInstant = calculateResetInstant(updatedAt);</span>
-<span class="fc" id="L112">        }</span>
+<span class="fc" id="L110">            this.resetInstant = calculateResetInstant(updatedAt);</span>
+<span class="fc" id="L111">        }</span>
 
         /**
          * Equals.
@@ -120,16 +119,16 @@ public class GHRateLimit {
          */
         @Override
         public boolean equals(Object o) {
-<span class="fc bfc" id="L123" title="All 2 branches covered.">            if (this == o) {</span>
-<span class="fc" id="L124">                return true;</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            if (this == o) {</span>
+<span class="fc" id="L123">                return true;</span>
             }
-<span class="pc bpc" id="L126" title="1 of 4 branches missed.">            if (o == null || getClass() != o.getClass()) {</span>
-<span class="fc" id="L127">                return false;</span>
+<span class="pc bpc" id="L125" title="1 of 4 branches missed.">            if (o == null || getClass() != o.getClass()) {</span>
+<span class="fc" id="L126">                return false;</span>
             }
-<span class="fc" id="L129">            Record record = (Record) o;</span>
-<span class="pc bpc" id="L130" title="1 of 4 branches missed.">            return getRemaining() == record.getRemaining() &amp;&amp; getLimit() == record.getLimit()</span>
-<span class="fc bfc" id="L131" title="All 2 branches covered.">                    &amp;&amp; getResetEpochSeconds() == record.getResetEpochSeconds()</span>
-<span class="pc bpc" id="L132" title="1 of 2 branches missed.">                    &amp;&amp; getResetInstant().equals(record.getResetInstant());</span>
+<span class="fc" id="L128">            Record record = (Record) o;</span>
+<span class="pc bpc" id="L129" title="1 of 4 branches missed.">            return getRemaining() == record.getRemaining() &amp;&amp; getLimit() == record.getLimit()</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                    &amp;&amp; getResetEpochSeconds() == record.getResetEpochSeconds()</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">                    &amp;&amp; getResetInstant().equals(record.getResetInstant());</span>
         }
 
         /**
@@ -138,7 +137,7 @@ public class GHRateLimit {
          * @return an integer
          */
         public int getLimit() {
-<span class="fc" id="L141">            return limit;</span>
+<span class="fc" id="L140">            return limit;</span>
         }
 
         /**
@@ -147,7 +146,7 @@ public class GHRateLimit {
          * @return an integer
          */
         public int getRemaining() {
-<span class="fc" id="L150">            return remaining;</span>
+<span class="fc" id="L149">            return remaining;</span>
         }
 
         /**
@@ -162,7 +161,7 @@ public class GHRateLimit {
         @Nonnull
         @Deprecated
         public Date getResetDate() {
-<span class="fc" id="L165">            return Date.from(getResetInstant());</span>
+<span class="fc" id="L164">            return Date.from(getResetInstant());</span>
         }
 
         /**
@@ -176,7 +175,7 @@ public class GHRateLimit {
          * @see #getResetInstant()
          */
         public long getResetEpochSeconds() {
-<span class="fc" id="L179">            return resetEpochSeconds;</span>
+<span class="fc" id="L178">            return resetEpochSeconds;</span>
         }
 
         /**
@@ -189,7 +188,7 @@ public class GHRateLimit {
          */
         @Nonnull
         public Instant getResetInstant() {
-<span class="fc" id="L192">            return resetInstant;</span>
+<span class="fc" id="L191">            return resetInstant;</span>
         }
 
         /**
@@ -199,7 +198,7 @@ public class GHRateLimit {
          */
         @Override
         public int hashCode() {
-<span class="fc" id="L202">            return Objects.hash(getRemaining(), getLimit(), getResetEpochSeconds(), getResetInstant());</span>
+<span class="fc" id="L201">            return Objects.hash(getRemaining(), getLimit(), getResetEpochSeconds(), getResetInstant());</span>
         }
 
         /**
@@ -210,7 +209,7 @@ public class GHRateLimit {
          * @return true if the rate limit reset date has passed. Otherwise false.
          */
         public boolean isExpired() {
-<span class="fc bfc" id="L213" title="All 2 branches covered.">            return getResetInstant().toEpochMilli() &lt; System.currentTimeMillis();</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">            return getResetInstant().toEpochMilli() &lt; System.currentTimeMillis();</span>
         }
 
         /**
@@ -220,8 +219,8 @@ public class GHRateLimit {
          */
         @Override
         public String toString() {
-<span class="fc" id="L223">            return &quot;{&quot; + &quot;remaining=&quot; + getRemaining() + &quot;, limit=&quot; + getLimit() + &quot;, resetDate=&quot;</span>
-<span class="fc" id="L224">                    + GitHubClient.printInstant(getResetInstant()) + '}';</span>
+<span class="fc" id="L222">            return &quot;{&quot; + &quot;remaining=&quot; + getRemaining() + &quot;, limit=&quot; + getLimit() + &quot;, resetDate=&quot;</span>
+<span class="fc" id="L223">                    + GitHubClient.printInstant(getResetInstant()) + '}';</span>
         }
 
         /**
@@ -253,23 +252,23 @@ public class GHRateLimit {
          */
         @Nonnull
         private Instant calculateResetInstant(@CheckForNull String updatedAt) {
-<span class="fc" id="L256">            long updatedAtEpochSeconds = createdAtEpochSeconds;</span>
-<span class="fc bfc" id="L257" title="All 2 branches covered.">            if (!StringUtils.isBlank(updatedAt)) {</span>
+<span class="fc" id="L255">            long updatedAtEpochSeconds = createdAtEpochSeconds;</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">            if (!StringUtils.isBlank(updatedAt)) {</span>
                 try {
                     // Get the server date and reset data, will always return a time in GMT
-<span class="fc" id="L260">                    updatedAtEpochSeconds = ZonedDateTime.parse(updatedAt, DateTimeFormatter.RFC_1123_DATE_TIME)</span>
-<span class="fc" id="L261">                            .toEpochSecond();</span>
-<span class="nc" id="L262">                } catch (DateTimeParseException e) {</span>
-<span class="nc bnc" id="L263" title="All 2 branches missed.">                    if (LOGGER.isLoggable(FINEST)) {</span>
-<span class="nc" id="L264">                        LOGGER.log(FINEST, &quot;Malformed Date header value &quot; + updatedAt, e);</span>
+<span class="fc" id="L259">                    updatedAtEpochSeconds = ZonedDateTime.parse(updatedAt, DateTimeFormatter.RFC_1123_DATE_TIME)</span>
+<span class="fc" id="L260">                            .toEpochSecond();</span>
+<span class="nc" id="L261">                } catch (DateTimeParseException e) {</span>
+<span class="nc bnc" id="L262" title="All 2 branches missed.">                    if (LOGGER.isLoggable(FINEST)) {</span>
+<span class="nc" id="L263">                        LOGGER.log(FINEST, &quot;Malformed Date header value &quot; + updatedAt, e);</span>
                     }
-<span class="fc" id="L266">                }</span>
+<span class="fc" id="L265">                }</span>
             }
 
             // This may seem odd but it results in an accurate or slightly pessimistic reset date
             // based on system time rather than assuming the system time synchronized with the server
-<span class="fc" id="L271">            long calculatedSecondsUntilReset = resetEpochSeconds - updatedAtEpochSeconds;</span>
-<span class="fc" id="L272">            return Instant.ofEpochMilli((createdAtEpochSeconds + calculatedSecondsUntilReset) * 1000);</span>
+<span class="fc" id="L270">            long calculatedSecondsUntilReset = resetEpochSeconds - updatedAtEpochSeconds;</span>
+<span class="fc" id="L271">            return Instant.ofEpochMilli((createdAtEpochSeconds + calculatedSecondsUntilReset) * 1000);</span>
         }
 
         /**
@@ -296,26 +295,26 @@ public class GHRateLimit {
         Record currentOrUpdated(@Nonnull Record other) {
             // This set of checks avoids most calls to isExpired()
             // Depends on UnknownLimitRecord.current() to prevent continuous updating of GHRateLimit rateLimit()
-<span class="fc bfc" id="L299" title="All 2 branches covered.">            if (getResetEpochSeconds() &gt; other.getResetEpochSeconds()</span>
-<span class="fc bfc" id="L300" title="All 2 branches covered.">                    || (getResetEpochSeconds() == other.getResetEpochSeconds()</span>
-<span class="fc bfc" id="L301" title="All 2 branches covered.">                            &amp;&amp; getRemaining() &lt;= other.getRemaining())) {</span>
+<span class="fc bfc" id="L298" title="All 2 branches covered.">            if (getResetEpochSeconds() &gt; other.getResetEpochSeconds()</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">                    || (getResetEpochSeconds() == other.getResetEpochSeconds()</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">                            &amp;&amp; getRemaining() &lt;= other.getRemaining())) {</span>
                 // If the current record has a later reset
                 // or the current record has the same reset and fewer or same requests remaining
                 // Then it is most recent
-<span class="fc" id="L305">                return this;</span>
-<span class="fc bfc" id="L306" title="All 2 branches covered.">            } else if (!(other instanceof UnknownLimitRecord)) {</span>
+<span class="fc" id="L304">                return this;</span>
+<span class="fc bfc" id="L305" title="All 2 branches covered.">            } else if (!(other instanceof UnknownLimitRecord)) {</span>
                 // If the above is not the case that means other has a later reset
                 // or the same reset and fewer requests remaining.
                 // If the other record is not an unknown record, the other is more recent
-<span class="fc" id="L310">                return other;</span>
-<span class="fc bfc" id="L311" title="All 4 branches covered.">            } else if (this.isExpired() &amp;&amp; !other.isExpired()) {</span>
+<span class="fc" id="L309">                return other;</span>
+<span class="fc bfc" id="L310" title="All 4 branches covered.">            } else if (this.isExpired() &amp;&amp; !other.isExpired()) {</span>
                 // The other is an unknown record.
                 // If the current record has expired and the other hasn't, return the other.
-<span class="fc" id="L314">                return other;</span>
+<span class="fc" id="L313">                return other;</span>
             }
 
             // If none of the above, the current record is most valid.
-<span class="fc" id="L318">            return this;</span>
+<span class="fc" id="L317">            return this;</span>
         }
     }
 
@@ -327,12 +326,12 @@ public class GHRateLimit {
     public static class UnknownLimitRecord extends Record {
 
         // The default UnknownLimitRecord is an expired record.
-<span class="fc" id="L330">        private static final UnknownLimitRecord DEFAULT = new UnknownLimitRecord(Long.MIN_VALUE);</span>
+<span class="fc" id="L329">        private static final UnknownLimitRecord DEFAULT = new UnknownLimitRecord(Long.MIN_VALUE);</span>
 
         // The starting current UnknownLimitRecord is an expired record.
-<span class="fc" id="L333">        private static final AtomicReference&lt;UnknownLimitRecord&gt; current = new AtomicReference&lt;&gt;(DEFAULT);</span>
+<span class="fc" id="L332">        private static final AtomicReference&lt;UnknownLimitRecord&gt; current = new AtomicReference&lt;&gt;(DEFAULT);</span>
 
-<span class="fc" id="L335">        private static final long defaultUnknownLimitResetSeconds = Duration.ofSeconds(30).getSeconds();</span>
+<span class="fc" id="L334">        private static final long defaultUnknownLimitResetSeconds = Duration.ofSeconds(30).getSeconds();</span>
 
         /** The Constant unknownLimit. */
         static final int unknownLimit = 1000000;
@@ -349,7 +348,7 @@ public class GHRateLimit {
          *
          * @see GHRateLimit#getMergedRateLimit(GHRateLimit)
          */
-<span class="fc" id="L352">        static long unknownLimitResetSeconds = defaultUnknownLimitResetSeconds;</span>
+<span class="fc" id="L351">        static volatile long unknownLimitResetSeconds = defaultUnknownLimitResetSeconds;</span>
 
         /** The Constant unknownRemaining. */
         static final int unknownRemaining = 999999;
@@ -360,21 +359,21 @@ public class GHRateLimit {
          * @return the record
          */
         static Record current() {
-<span class="fc" id="L363">            Record result = current.get();</span>
-<span class="fc bfc" id="L364" title="All 2 branches covered.">            if (result.isExpired()) {</span>
-<span class="fc" id="L365">                current.set(new UnknownLimitRecord(System.currentTimeMillis() / 1000L + unknownLimitResetSeconds));</span>
-<span class="fc" id="L366">                result = current.get();</span>
+<span class="fc" id="L362">            Record result = current.get();</span>
+<span class="fc bfc" id="L363" title="All 2 branches covered.">            if (result.isExpired()) {</span>
+<span class="fc" id="L364">                current.set(new UnknownLimitRecord(System.currentTimeMillis() / 1000L + unknownLimitResetSeconds));</span>
+<span class="fc" id="L365">                result = current.get();</span>
             }
-<span class="fc" id="L368">            return result;</span>
+<span class="fc" id="L367">            return result;</span>
         }
 
         /**
          * Reset the current UnknownLimitRecord. For use during testing only.
          */
         static void reset() {
-<span class="fc" id="L375">            current.set(DEFAULT);</span>
-<span class="fc" id="L376">            unknownLimitResetSeconds = defaultUnknownLimitResetSeconds;</span>
-<span class="fc" id="L377">        }</span>
+<span class="fc" id="L374">            current.set(DEFAULT);</span>
+<span class="fc" id="L375">            unknownLimitResetSeconds = defaultUnknownLimitResetSeconds;</span>
+<span class="fc" id="L376">        }</span>
 
         /**
          * Create a new unknown record that resets at the specified time.
@@ -383,11 +382,11 @@ public class GHRateLimit {
          *            the epoch second time when this record will expire.
          */
         private UnknownLimitRecord(long resetEpochSeconds) {
-<span class="fc" id="L386">            super(unknownLimit, unknownRemaining, resetEpochSeconds);</span>
-<span class="fc" id="L387">        }</span>
+<span class="fc" id="L385">            super(unknownLimit, unknownRemaining, resetEpochSeconds);</span>
+<span class="fc" id="L386">        }</span>
     }
 
-<span class="fc" id="L390">    private static final Logger LOGGER = Logger.getLogger(Requester.class.getName());</span>
+<span class="fc" id="L389">    private static final Logger LOGGER = Logger.getLogger(Requester.class.getName());</span>
 
     /**
      * The default GHRateLimit provided to new {@link GitHubClient}s.
@@ -398,7 +397,7 @@ public class GHRateLimit {
      * Private, but made internal for testing.
      */
     @Nonnull
-<span class="fc" id="L401">    static final GHRateLimit DEFAULT = new GHRateLimit(UnknownLimitRecord.DEFAULT,</span>
+<span class="fc" id="L400">    static final GHRateLimit DEFAULT = new GHRateLimit(UnknownLimitRecord.DEFAULT,</span>
             UnknownLimitRecord.DEFAULT,
             UnknownLimitRecord.DEFAULT,
             UnknownLimitRecord.DEFAULT);
@@ -418,28 +417,28 @@ public class GHRateLimit {
      */
     @Nonnull
     static GHRateLimit fromRecord(@Nonnull Record record, @Nonnull RateLimitTarget rateLimitTarget) {
-<span class="fc bfc" id="L421" title="All 4 branches covered.">        if (rateLimitTarget == RateLimitTarget.CORE || rateLimitTarget == RateLimitTarget.NONE) {</span>
-<span class="fc" id="L422">            return new GHRateLimit(record,</span>
+<span class="fc bfc" id="L420" title="All 4 branches covered.">        if (rateLimitTarget == RateLimitTarget.CORE || rateLimitTarget == RateLimitTarget.NONE) {</span>
+<span class="fc" id="L421">            return new GHRateLimit(record,</span>
                     UnknownLimitRecord.DEFAULT,
                     UnknownLimitRecord.DEFAULT,
                     UnknownLimitRecord.DEFAULT);
-<span class="fc bfc" id="L426" title="All 2 branches covered.">        } else if (rateLimitTarget == RateLimitTarget.SEARCH) {</span>
-<span class="fc" id="L427">            return new GHRateLimit(UnknownLimitRecord.DEFAULT,</span>
+<span class="fc bfc" id="L425" title="All 2 branches covered.">        } else if (rateLimitTarget == RateLimitTarget.SEARCH) {</span>
+<span class="fc" id="L426">            return new GHRateLimit(UnknownLimitRecord.DEFAULT,</span>
                     record,
                     UnknownLimitRecord.DEFAULT,
                     UnknownLimitRecord.DEFAULT);
-<span class="fc bfc" id="L431" title="All 2 branches covered.">        } else if (rateLimitTarget == RateLimitTarget.GRAPHQL) {</span>
-<span class="fc" id="L432">            return new GHRateLimit(UnknownLimitRecord.DEFAULT,</span>
+<span class="fc bfc" id="L430" title="All 2 branches covered.">        } else if (rateLimitTarget == RateLimitTarget.GRAPHQL) {</span>
+<span class="fc" id="L431">            return new GHRateLimit(UnknownLimitRecord.DEFAULT,</span>
                     UnknownLimitRecord.DEFAULT,
                     record,
                     UnknownLimitRecord.DEFAULT);
-<span class="pc bpc" id="L436" title="1 of 2 branches missed.">        } else if (rateLimitTarget == RateLimitTarget.INTEGRATION_MANIFEST) {</span>
-<span class="fc" id="L437">            return new GHRateLimit(UnknownLimitRecord.DEFAULT,</span>
+<span class="pc bpc" id="L435" title="1 of 2 branches missed.">        } else if (rateLimitTarget == RateLimitTarget.INTEGRATION_MANIFEST) {</span>
+<span class="fc" id="L436">            return new GHRateLimit(UnknownLimitRecord.DEFAULT,</span>
                     UnknownLimitRecord.DEFAULT,
                     UnknownLimitRecord.DEFAULT,
                     record);
         } else {
-<span class="nc" id="L442">            throw new IllegalArgumentException(&quot;Unknown rate limit target: &quot; + rateLimitTarget.toString());</span>
+<span class="nc" id="L441">            throw new IllegalArgumentException(&quot;Unknown rate limit target: &quot; + rateLimitTarget.toString());</span>
         }
     }
 
@@ -467,22 +466,24 @@ public class GHRateLimit {
      * @param integrationManifest
      *            the integration manifest
      */
+    @SuppressFBWarnings(value = &quot;CT_CONSTRUCTOR_THROW&quot;,
+            justification = &quot;JSON creator argument validation; class cannot be made final without breaking API&quot;)
     @JsonCreator
     GHRateLimit(@Nonnull @JsonProperty(&quot;core&quot;) Record core,
             @Nonnull @JsonProperty(&quot;search&quot;) Record search,
             @Nonnull @JsonProperty(&quot;graphql&quot;) Record graphql,
-<span class="fc" id="L474">            @Nonnull @JsonProperty(&quot;integration_manifest&quot;) Record integrationManifest) {</span>
+<span class="fc" id="L475">            @Nonnull @JsonProperty(&quot;integration_manifest&quot;) Record integrationManifest) {</span>
         // The Nonnull annotation is ignored by Jackson, we have to check manually
-<span class="fc" id="L476">        Objects.requireNonNull(core);</span>
-<span class="fc" id="L477">        Objects.requireNonNull(search);</span>
-<span class="fc" id="L478">        Objects.requireNonNull(graphql);</span>
-<span class="fc" id="L479">        Objects.requireNonNull(integrationManifest);</span>
+<span class="fc" id="L477">        Objects.requireNonNull(core);</span>
+<span class="fc" id="L478">        Objects.requireNonNull(search);</span>
+<span class="fc" id="L479">        Objects.requireNonNull(graphql);</span>
+<span class="fc" id="L480">        Objects.requireNonNull(integrationManifest);</span>
 
-<span class="fc" id="L481">        this.core = core;</span>
-<span class="fc" id="L482">        this.search = search;</span>
-<span class="fc" id="L483">        this.graphql = graphql;</span>
-<span class="fc" id="L484">        this.integrationManifest = integrationManifest;</span>
-<span class="fc" id="L485">    }</span>
+<span class="fc" id="L482">        this.core = core;</span>
+<span class="fc" id="L483">        this.search = search;</span>
+<span class="fc" id="L484">        this.graphql = graphql;</span>
+<span class="fc" id="L485">        this.integrationManifest = integrationManifest;</span>
+<span class="fc" id="L486">    }</span>
 
     /**
      * Equals.
@@ -493,16 +494,16 @@ public class GHRateLimit {
      */
     @Override
     public boolean equals(Object o) {
-<span class="pc bpc" id="L496" title="1 of 2 branches missed.">        if (this == o) {</span>
-<span class="nc" id="L497">            return true;</span>
+<span class="pc bpc" id="L497" title="1 of 2 branches missed.">        if (this == o) {</span>
+<span class="nc" id="L498">            return true;</span>
         }
-<span class="pc bpc" id="L499" title="2 of 4 branches missed.">        if (o == null || getClass() != o.getClass()) {</span>
-<span class="nc" id="L500">            return false;</span>
+<span class="pc bpc" id="L500" title="2 of 4 branches missed.">        if (o == null || getClass() != o.getClass()) {</span>
+<span class="nc" id="L501">            return false;</span>
         }
-<span class="fc" id="L502">        GHRateLimit rateLimit = (GHRateLimit) o;</span>
-<span class="fc bfc" id="L503" title="All 4 branches covered.">        return getCore().equals(rateLimit.getCore()) &amp;&amp; getSearch().equals(rateLimit.getSearch())</span>
-<span class="fc bfc" id="L504" title="All 2 branches covered.">                &amp;&amp; getGraphQL().equals(rateLimit.getGraphQL())</span>
-<span class="pc bpc" id="L505" title="1 of 2 branches missed.">                &amp;&amp; getIntegrationManifest().equals(rateLimit.getIntegrationManifest());</span>
+<span class="fc" id="L503">        GHRateLimit rateLimit = (GHRateLimit) o;</span>
+<span class="fc bfc" id="L504" title="All 4 branches covered.">        return getCore().equals(rateLimit.getCore()) &amp;&amp; getSearch().equals(rateLimit.getSearch())</span>
+<span class="fc bfc" id="L505" title="All 2 branches covered.">                &amp;&amp; getGraphQL().equals(rateLimit.getGraphQL())</span>
+<span class="pc bpc" id="L506" title="1 of 2 branches missed.">                &amp;&amp; getIntegrationManifest().equals(rateLimit.getIntegrationManifest());</span>
     }
 
     /**
@@ -513,7 +514,7 @@ public class GHRateLimit {
      */
     @Nonnull
     public Record getCore() {
-<span class="fc" id="L516">        return core;</span>
+<span class="fc" id="L517">        return core;</span>
     }
 
     /**
@@ -524,7 +525,7 @@ public class GHRateLimit {
      */
     @Nonnull
     public Record getGraphQL() {
-<span class="fc" id="L527">        return graphql;</span>
+<span class="fc" id="L528">        return graphql;</span>
     }
 
     /**
@@ -536,7 +537,7 @@ public class GHRateLimit {
      */
     @Nonnull
     public Record getIntegrationManifest() {
-<span class="fc" id="L539">        return integrationManifest;</span>
+<span class="fc" id="L540">        return integrationManifest;</span>
     }
 
     /**
@@ -548,7 +549,7 @@ public class GHRateLimit {
      */
     @Deprecated
     public int getLimit() {
-<span class="fc" id="L551">        return getCore().getLimit();</span>
+<span class="fc" id="L552">        return getCore().getLimit();</span>
     }
 
     /**
@@ -560,7 +561,7 @@ public class GHRateLimit {
      */
     @Deprecated
     public int getRemaining() {
-<span class="fc" id="L563">        return getCore().getRemaining();</span>
+<span class="fc" id="L564">        return getCore().getRemaining();</span>
     }
 
     /**
@@ -572,7 +573,7 @@ public class GHRateLimit {
     @Nonnull
     @Deprecated
     public Date getResetDate() {
-<span class="fc" id="L575">        return getCore().getResetDate();</span>
+<span class="fc" id="L576">        return getCore().getResetDate();</span>
     }
 
     /**
@@ -584,7 +585,7 @@ public class GHRateLimit {
      */
     @Deprecated
     public long getResetEpochSeconds() {
-<span class="fc" id="L587">        return getCore().getResetEpochSeconds();</span>
+<span class="fc" id="L588">        return getCore().getResetEpochSeconds();</span>
     }
 
     /**
@@ -595,7 +596,7 @@ public class GHRateLimit {
      */
     @Nonnull
     public Record getSearch() {
-<span class="fc" id="L598">        return search;</span>
+<span class="fc" id="L599">        return search;</span>
     }
 
     /**
@@ -605,7 +606,7 @@ public class GHRateLimit {
      */
     @Override
     public int hashCode() {
-<span class="fc" id="L608">        return Objects.hash(getCore(), getSearch(), getGraphQL(), getIntegrationManifest());</span>
+<span class="fc" id="L609">        return Objects.hash(getCore(), getSearch(), getGraphQL(), getIntegrationManifest());</span>
     }
 
     /**
@@ -617,7 +618,7 @@ public class GHRateLimit {
      */
     @Deprecated
     public boolean isExpired() {
-<span class="fc" id="L620">        return getCore().isExpired();</span>
+<span class="fc" id="L621">        return getCore().isExpired();</span>
     }
 
     /**
@@ -627,8 +628,8 @@ public class GHRateLimit {
      */
     @Override
     public String toString() {
-<span class="fc" id="L630">        return &quot;GHRateLimit {&quot; + &quot;core &quot; + getCore().toString() + &quot;, search &quot; + getSearch().toString() + &quot;, graphql &quot;</span>
-<span class="fc" id="L631">                + getGraphQL().toString() + &quot;, integrationManifest &quot; + getIntegrationManifest().toString() + &quot;}&quot;;</span>
+<span class="fc" id="L631">        return &quot;GHRateLimit {&quot; + &quot;core &quot; + getCore().toString() + &quot;, search &quot; + getSearch().toString() + &quot;, graphql &quot;</span>
+<span class="fc" id="L632">                + getGraphQL().toString() + &quot;, integrationManifest &quot; + getIntegrationManifest().toString() + &quot;}&quot;;</span>
     }
 
     /**
@@ -643,16 +644,16 @@ public class GHRateLimit {
     @Nonnull
     GHRateLimit getMergedRateLimit(@Nonnull GHRateLimit newLimit) {
 
-<span class="fc" id="L646">        GHRateLimit merged = new GHRateLimit(getCore().currentOrUpdated(newLimit.getCore()),</span>
-<span class="fc" id="L647">                getSearch().currentOrUpdated(newLimit.getSearch()),</span>
-<span class="fc" id="L648">                getGraphQL().currentOrUpdated(newLimit.getGraphQL()),</span>
-<span class="fc" id="L649">                getIntegrationManifest().currentOrUpdated(newLimit.getIntegrationManifest()));</span>
+<span class="fc" id="L647">        GHRateLimit merged = new GHRateLimit(getCore().currentOrUpdated(newLimit.getCore()),</span>
+<span class="fc" id="L648">                getSearch().currentOrUpdated(newLimit.getSearch()),</span>
+<span class="fc" id="L649">                getGraphQL().currentOrUpdated(newLimit.getGraphQL()),</span>
+<span class="fc" id="L650">                getIntegrationManifest().currentOrUpdated(newLimit.getIntegrationManifest()));</span>
 
-<span class="fc bfc" id="L651" title="All 2 branches covered.">        if (merged.equals(this)) {</span>
-<span class="fc" id="L652">            merged = this;</span>
+<span class="fc bfc" id="L652" title="All 2 branches covered.">        if (merged.equals(this)) {</span>
+<span class="fc" id="L653">            merged = this;</span>
         }
 
-<span class="fc" id="L655">        return merged;</span>
+<span class="fc" id="L656">        return merged;</span>
     }
 
     /**
@@ -667,18 +668,18 @@ public class GHRateLimit {
      */
     @Nonnull
     Record getRecord(@Nonnull RateLimitTarget rateLimitTarget) {
-<span class="fc bfc" id="L670" title="All 2 branches covered.">        if (rateLimitTarget == RateLimitTarget.CORE) {</span>
-<span class="fc" id="L671">            return getCore();</span>
-<span class="fc bfc" id="L672" title="All 2 branches covered.">        } else if (rateLimitTarget == RateLimitTarget.SEARCH) {</span>
-<span class="fc" id="L673">            return getSearch();</span>
-<span class="fc bfc" id="L674" title="All 2 branches covered.">        } else if (rateLimitTarget == RateLimitTarget.GRAPHQL) {</span>
-<span class="fc" id="L675">            return getGraphQL();</span>
-<span class="fc bfc" id="L676" title="All 2 branches covered.">        } else if (rateLimitTarget == RateLimitTarget.INTEGRATION_MANIFEST) {</span>
-<span class="fc" id="L677">            return getIntegrationManifest();</span>
-<span class="pc bpc" id="L678" title="1 of 2 branches missed.">        } else if (rateLimitTarget == RateLimitTarget.NONE) {</span>
-<span class="fc" id="L679">            return UnknownLimitRecord.DEFAULT;</span>
+<span class="fc bfc" id="L671" title="All 2 branches covered.">        if (rateLimitTarget == RateLimitTarget.CORE) {</span>
+<span class="fc" id="L672">            return getCore();</span>
+<span class="fc bfc" id="L673" title="All 2 branches covered.">        } else if (rateLimitTarget == RateLimitTarget.SEARCH) {</span>
+<span class="fc" id="L674">            return getSearch();</span>
+<span class="fc bfc" id="L675" title="All 2 branches covered.">        } else if (rateLimitTarget == RateLimitTarget.GRAPHQL) {</span>
+<span class="fc" id="L676">            return getGraphQL();</span>
+<span class="fc bfc" id="L677" title="All 2 branches covered.">        } else if (rateLimitTarget == RateLimitTarget.INTEGRATION_MANIFEST) {</span>
+<span class="fc" id="L678">            return getIntegrationManifest();</span>
+<span class="pc bpc" id="L679" title="1 of 2 branches missed.">        } else if (rateLimitTarget == RateLimitTarget.NONE) {</span>
+<span class="fc" id="L680">            return UnknownLimitRecord.DEFAULT;</span>
         } else {
-<span class="nc" id="L681">            throw new IllegalArgumentException(&quot;Unknown rate limit target: &quot; + rateLimitTarget.toString());</span>
+<span class="nc" id="L682">            throw new IllegalArgumentException(&quot;Unknown rate limit target: &quot; + rateLimitTarget.toString());</span>
         }
     }
 }

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PaginatedEndpointItems.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">GitHub API for Java</a> &gt; <a href="index.source.html" class="el_package">org.kohsuke.github</a> &gt; <span class="el_source">PaginatedEndpointItems.java</span></div><h1>PaginatedEndpointItems.java</h1><pre class="source lang-java linenums">package org.kohsuke.github;
+
+import java.util.*;
+
+/**
+ * This class is not thread-safe. Any one instance should only be called from a single thread.
+ */
+class PaginatedEndpointItems&lt;Page extends GitHubPage&lt;Item&gt;, Item&gt; implements Iterator&lt;Item&gt; {
+
+    /**
+     * Current batch of items. Each time {@link #next()} is called the next item in this array will be returned. After
+     * the last item of the array is returned, when {@link #next()} is called again, a new page of items will be fetched
+     * and iterating will continue from the first item in the new page.
+     *
+     * @see #fetchNext() {@link #fetchNext()} for details on how this field is used.
+     */
+    private Page currentPage;
+
+    /**
+     * The index of the next item on the page, the item that will be returned when {@link #next()} is called.
+     *
+     * @see #fetchNext() {@link #fetchNext()} for details on how this field is used.
+     */
+    private int nextItemIndex;
+
+    private final PaginatedEndpointPages&lt;Page, Item&gt; pageIterator;
+
+<span class="fc" id="L28">    PaginatedEndpointItems(PaginatedEndpointPages&lt;Page, Item&gt; pageIterator) {</span>
+<span class="fc" id="L29">        this.pageIterator = pageIterator;</span>
+<span class="fc" id="L30">    }</span>
+
+    /**
+     * Get the current page.
+     *
+     * If not previously fetched, will attempt fetch the first page. Will still return the last page even after
+     * hasNext() returns false.
+     */
+    public Page getCurrentPage() {
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (currentPage == null) {</span>
+<span class="fc" id="L40">            fetch();</span>
+        }
+<span class="fc" id="L42">        return currentPage;</span>
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public boolean hasNext() {
+<span class="fc" id="L49">        fetch();</span>
+<span class="fc" id="L50">        return currentPageHasNext();</span>
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public Item next() {
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (!hasNext())</span>
+<span class="fc" id="L58">            throw new NoSuchElementException();</span>
+<span class="fc" id="L59">        return currentPage.getItems()[nextItemIndex++];</span>
+    }
+
+    /**
+     * Gets the next page worth of data.
+     *
+     * @return the list
+     */
+    @Deprecated
+    public List&lt;Item&gt; nextPage() {
+        // if we have not fetched any pages yet, always fetch.
+        // If we have fetched at least one page, check hasNext()
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (currentPage == null) {</span>
+<span class="fc" id="L72">            fetch();</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        } else if (!hasNext()) {</span>
+<span class="fc" id="L74">            throw new NoSuchElementException();</span>
+        }
+
+        // Current should never be null after fetch
+<span class="fc" id="L78">        Objects.requireNonNull(currentPage);</span>
+<span class="fc" id="L79">        Item[] r = currentPage.getItems();</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (nextItemIndex != 0) {</span>
+<span class="fc" id="L81">            r = Arrays.copyOfRange(r, nextItemIndex, r.length);</span>
+        }
+<span class="fc" id="L83">        nextItemIndex = currentPage.getItems().length;</span>
+<span class="fc" id="L84">        return Arrays.asList(r);</span>
+    }
+
+    private boolean currentPageHasNext() {
+<span class="fc bfc" id="L88" title="All 4 branches covered.">        return currentPage != null &amp;&amp; currentPage.getItems().length &gt; nextItemIndex;</span>
+    }
+
+    /**
+     * Fetch another page of data if it is needed and available.
+     * &lt;p&gt;
+     * If {@link #nextItemIndex} points to an item in the current page, no more work is needed. Otherwise, if there is
+     * another page, get it and reset {@link #nextItemIndex} to the start of the new page.
+     * &lt;/p&gt;
+     * &lt;p&gt;
+     * If no more pages are available, leave the page and index unchanged. In this case, {@link #hasNext()} will return
+     * {@code false} and {@link #next()} will throw an exception.
+     * &lt;/p&gt;
+     */
+    private void fetch() {
+<span class="fc bfc" id="L103" title="All 4 branches covered.">        if (!currentPageHasNext() &amp;&amp; pageIterator.hasNext()) {</span>
+            // On first call, always get next page (may be empty array)
+<span class="fc" id="L105">            currentPage = Objects.requireNonNull(pageIterator.next());</span>
+<span class="fc" id="L106">            nextItemIndex = 0;</span>
+        }
+<span class="fc" id="L108">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

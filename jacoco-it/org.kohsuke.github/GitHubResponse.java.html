@@ -162,7 +162,7 @@ class GitHubResponse&lt;T&gt; {
      * @param body
      *            the body
      */
-<span class="fc" id="L165">    GitHubResponse(GitHubResponse&lt;T&gt; response, @CheckForNull T body) {</span>
+<span class="fc" id="L165">    GitHubResponse(GitHubResponse&lt;?&gt; response, @CheckForNull T body) {</span>
 <span class="fc" id="L166">        this.statusCode = response.statusCode();</span>
 <span class="fc" id="L167">        this.headers = response.headers;</span>
 <span class="fc" id="L168">        this.body = body;</span>

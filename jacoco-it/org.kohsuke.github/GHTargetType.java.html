@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GHTargetType.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">GitHub API for Java</a> &gt; <a href="index.source.html" class="el_package">org.kohsuke.github</a> &gt; <span class="el_source">GHTargetType.java</span></div><h1>GHTargetType.java</h1><pre class="source lang-java linenums">package org.kohsuke.github;
 
 import org.apache.commons.lang3.StringUtils;
-
-import java.util.Locale;
+import org.kohsuke.github.internal.EnumUtils;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -11,14 +10,14 @@ import java.util.Locale;
  * @author Paulo Miguel Almeida
  * @see GHAppInstallation
  */
-<span class="fc" id="L14">public enum GHTargetType {</span>
+<span class="fc" id="L13">public enum GHTargetType {</span>
 
     /** The enterprise. */
-<span class="fc" id="L17">    ENTERPRISE,</span>
+<span class="fc" id="L16">    ENTERPRISE,</span>
     /** The organization. */
-<span class="fc" id="L19">    ORGANIZATION,</span>
+<span class="fc" id="L18">    ORGANIZATION,</span>
     /** The user. */
-<span class="fc" id="L21">    USER;</span>
+<span class="fc" id="L20">    USER;</span>
 
     /**
      * Returns GitHub's internal representation of this event.
@@ -26,7 +25,7 @@ import java.util.Locale;
      * @return the string
      */
     String symbol() {
-<span class="nc" id="L29">        return StringUtils.capitalize(name().toLowerCase(Locale.ENGLISH));</span>
+<span class="fc" id="L28">        return StringUtils.capitalize(EnumUtils.toLowerCaseName(this));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

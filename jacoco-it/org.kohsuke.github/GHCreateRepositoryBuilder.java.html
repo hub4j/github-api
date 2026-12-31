@@ -11,6 +11,8 @@ import java.util.Objects;
  */
 public class GHCreateRepositoryBuilder extends GHRepositoryBuilder&lt;GHCreateRepositoryBuilder&gt; {
 
+    private boolean fromTemplate;
+
     /**
      * Instantiates a new GH create repository builder.
      *
@@ -22,15 +24,15 @@ public class GHCreateRepositoryBuilder extends GHRepositoryBuilder&lt;GHCreateRe
      *            the api tail
      */
     public GHCreateRepositoryBuilder(String name, GitHub root, String apiTail) {
-<span class="fc" id="L25">        super(GHCreateRepositoryBuilder.class, root, null);</span>
-<span class="fc" id="L26">        requester.method(&quot;POST&quot;).withUrlPath(apiTail);</span>
+<span class="fc" id="L27">        super(GHCreateRepositoryBuilder.class, root, null);</span>
+<span class="fc" id="L28">        requester.method(&quot;POST&quot;).withUrlPath(apiTail);</span>
 
         try {
-<span class="fc" id="L29">            name(name);</span>
-<span class="nc" id="L30">        } catch (IOException e) {</span>
+<span class="fc" id="L31">            name(name);</span>
+<span class="nc" id="L32">        } catch (IOException e) {</span>
             // not going to happen here
-<span class="fc" id="L32">        }</span>
-<span class="fc" id="L33">    }</span>
+<span class="fc" id="L34">        }</span>
+<span class="fc" id="L35">    }</span>
 
     /**
      * If true, create an initial commit with empty README.
@@ -42,7 +44,7 @@ public class GHCreateRepositoryBuilder extends GHRepositoryBuilder&lt;GHCreateRe
      *             In case of any networking error or error from the server.
      */
     public GHCreateRepositoryBuilder autoInit(boolean enabled) throws IOException {
-<span class="fc" id="L45">        return with(&quot;auto_init&quot;, enabled);</span>
+<span class="fc" id="L47">        return with(&quot;auto_init&quot;, enabled);</span>
     }
 
     /**
@@ -53,7 +55,12 @@ public class GHCreateRepositoryBuilder extends GHRepositoryBuilder&lt;GHCreateRe
      *             if repository cannot be created
      */
     public GHRepository create() throws IOException {
-<span class="fc" id="L56">        return done();</span>
+<span class="fc" id="L58">        GHRepository repository = done();</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (fromTemplate) {</span>
+            // the response to generating from a template can leave out template_repository
+<span class="fc" id="L61">            repository.detailsIncomplete();</span>
+        }
+<span class="fc" id="L63">        return repository;</span>
     }
 
     /**
@@ -64,11 +71,11 @@ public class GHCreateRepositoryBuilder extends GHRepositoryBuilder&lt;GHCreateRe
      * @return a builder to continue with building
      */
     public GHCreateRepositoryBuilder fromTemplateRepository(GHRepository templateRepository) {
-<span class="fc" id="L67">        Objects.requireNonNull(templateRepository, &quot;templateRepository cannot be null&quot;);</span>
-<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (!templateRepository.isTemplate()) {</span>
-<span class="fc" id="L69">            throw new IllegalArgumentException(&quot;The provided repository is not a template repository.&quot;);</span>
+<span class="fc" id="L74">        Objects.requireNonNull(templateRepository, &quot;templateRepository cannot be null&quot;);</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (!templateRepository.isTemplate()) {</span>
+<span class="fc" id="L76">            throw new IllegalArgumentException(&quot;The provided repository is not a template repository.&quot;);</span>
         }
-<span class="fc" id="L71">        return fromTemplateRepository(templateRepository.getOwnerName(), templateRepository.getName());</span>
+<span class="fc" id="L78">        return fromTemplateRepository(templateRepository.getOwnerName(), templateRepository.getName());</span>
     }
 
     /**
@@ -81,8 +88,9 @@ public class GHCreateRepositoryBuilder extends GHRepositoryBuilder&lt;GHCreateRe
      * @return a builder to continue with building
      */
     public GHCreateRepositoryBuilder fromTemplateRepository(String templateOwner, String templateRepo) {
-<span class="fc" id="L84">        requester.withUrlPath(&quot;/repos/&quot; + templateOwner + &quot;/&quot; + templateRepo + &quot;/generate&quot;);</span>
-<span class="fc" id="L85">        return this;</span>
+<span class="fc" id="L91">        requester.withUrlPath(&quot;/repos/&quot; + templateOwner + &quot;/&quot; + templateRepo + &quot;/generate&quot;);</span>
+<span class="fc" id="L92">        fromTemplate = true;</span>
+<span class="fc" id="L93">        return this;</span>
     }
 
     /**
@@ -95,7 +103,7 @@ public class GHCreateRepositoryBuilder extends GHRepositoryBuilder&lt;GHCreateRe
      *             In case of any networking error or error from the server.
      */
     public GHCreateRepositoryBuilder gitignoreTemplate(String language) throws IOException {
-<span class="nc" id="L98">        return with(&quot;gitignore_template&quot;, language);</span>
+<span class="nc" id="L106">        return with(&quot;gitignore_template&quot;, language);</span>
     }
 
     /**
@@ -108,7 +116,7 @@ public class GHCreateRepositoryBuilder extends GHRepositoryBuilder&lt;GHCreateRe
      *             In case of any networking error or error from the server.
      */
     public GHCreateRepositoryBuilder includeAllBranches(boolean includeAllBranches) throws IOException {
-<span class="fc" id="L111">        return with(&quot;include_all_branches&quot;, includeAllBranches);</span>
+<span class="fc" id="L119">        return with(&quot;include_all_branches&quot;, includeAllBranches);</span>
     }
 
     /**
@@ -121,7 +129,7 @@ public class GHCreateRepositoryBuilder extends GHRepositoryBuilder&lt;GHCreateRe
      *             In case of any networking error or error from the server.
      */
     public GHCreateRepositoryBuilder licenseTemplate(String license) throws IOException {
-<span class="nc" id="L124">        return with(&quot;license_template&quot;, license);</span>
+<span class="nc" id="L132">        return with(&quot;license_template&quot;, license);</span>
     }
 
     /**
@@ -134,7 +142,7 @@ public class GHCreateRepositoryBuilder extends GHRepositoryBuilder&lt;GHCreateRe
      *             In case of any networking error or error from the server.
      */
     public GHCreateRepositoryBuilder owner(String owner) throws IOException {
-<span class="fc" id="L137">        return with(&quot;owner&quot;, owner);</span>
+<span class="fc" id="L145">        return with(&quot;owner&quot;, owner);</span>
     }
 
     /**
@@ -147,9 +155,9 @@ public class GHCreateRepositoryBuilder extends GHRepositoryBuilder&lt;GHCreateRe
      *             In case of any networking error or error from the server.
      */
     public GHCreateRepositoryBuilder team(GHTeam team) throws IOException {
-<span class="pc bpc" id="L150" title="1 of 2 branches missed.">        if (team != null)</span>
-<span class="fc" id="L151">            return with(&quot;team_id&quot;, team.getId());</span>
-<span class="nc" id="L152">        return this;</span>
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">        if (team != null)</span>
+<span class="fc" id="L159">            return with(&quot;team_id&quot;, team.getId());</span>
+<span class="nc" id="L160">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -49,7 +49,7 @@ public class GitHubBuilder implements Cloneable {
     public static GitHubBuilder fromEnvironment() {
 <span class="fc" id="L50">        Properties props = new Properties();</span>
 <span class="fc bfc" id="L51" title="All 2 branches covered.">        for (Entry&lt;String, String&gt; e : System.getenv().entrySet()) {</span>
-<span class="fc" id="L52">            String name = e.getKey().toLowerCase(Locale.ENGLISH);</span>
+<span class="fc" id="L52">            String name = e.getKey().toLowerCase(Locale.ROOT);</span>
 <span class="fc bfc" id="L53" title="All 2 branches covered.">            if (name.startsWith(&quot;github_&quot;))</span>
 <span class="fc" id="L54">                name = name.substring(7);</span>
 <span class="fc" id="L55">            props.put(name, e.getValue());</span>

@@ -16,10 +16,7 @@ import javax.annotation.CheckForNull;
  *
  * @author Yusuke Kokubo
  */
-@SuppressFBWarnings(
-        value = { &quot;UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD&quot;, &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot;,
-                &quot;URF_UNREAD_FIELD&quot; },
-        justification = &quot;JSON API&quot;)
+@SuppressFBWarnings(value = { &quot;UWF_UNWRITTEN_FIELD&quot;, &quot;NP_UNWRITTEN_FIELD&quot; }, justification = &quot;JSON API&quot;)
 public class GHBranch extends GitHubInteractiveObject {
     /**
      * The type Commit.
@@ -36,8 +33,8 @@ public class GHBranch extends GitHubInteractiveObject {
         /**
          * Create default Commit instance
          */
-<span class="fc" id="L39">        public Commit() {</span>
-<span class="fc" id="L40">        }</span>
+<span class="fc" id="L36">        public Commit() {</span>
+<span class="fc" id="L37">        }</span>
     }
 
     private Commit commit;
@@ -54,11 +51,13 @@ public class GHBranch extends GitHubInteractiveObject {
      * @param name
      *            the name
      */
+    @SuppressFBWarnings(value = &quot;CT_CONSTRUCTOR_THROW&quot;,
+            justification = &quot;JSON creator argument validation; class cannot be made final without breaking API&quot;)
     @JsonCreator
-<span class="fc" id="L58">    GHBranch(@JsonProperty(value = &quot;name&quot;, required = true) String name) {</span>
-<span class="fc" id="L59">        Objects.requireNonNull(name);</span>
-<span class="fc" id="L60">        this.name = name;</span>
-<span class="fc" id="L61">    }</span>
+<span class="fc" id="L57">    GHBranch(@JsonProperty(value = &quot;name&quot;, required = true) String name) {</span>
+<span class="fc" id="L58">        Objects.requireNonNull(name);</span>
+<span class="fc" id="L59">        this.name = name;</span>
+<span class="fc" id="L60">    }</span>
 
     /**
      * Disables branch protection and allows anyone with push access to push changes.
@@ -67,8 +66,8 @@ public class GHBranch extends GitHubInteractiveObject {
      *             if disabling protection fails
      */
     public void disableProtection() throws IOException {
-<span class="fc" id="L70">        protectionRequest(GHBranchProtection.PATH).method(&quot;DELETE&quot;).send();</span>
-<span class="fc" id="L71">    }</span>
+<span class="fc" id="L69">        protectionRequest(GHBranchProtection.PATH).method(&quot;DELETE&quot;).send();</span>
+<span class="fc" id="L70">    }</span>
 
     /**
      * Enables branch protection to control what commit statuses are required to push.
@@ -77,7 +76,7 @@ public class GHBranch extends GitHubInteractiveObject {
      * @see GHCommitStatus#getContext() GHCommitStatus#getContext()
      */
     public GHBranchProtectionBuilder enableProtection() {
-<span class="fc" id="L80">        return new GHBranchProtectionBuilder(this);</span>
+<span class="fc" id="L79">        return new GHBranchProtectionBuilder(this);</span>
     }
 
     /**
@@ -86,7 +85,7 @@ public class GHBranch extends GitHubInteractiveObject {
      * @return the name
      */
     public String getName() {
-<span class="fc" id="L89">        return name;</span>
+<span class="fc" id="L88">        return name;</span>
     }
 
     /**
@@ -96,7 +95,7 @@ public class GHBranch extends GitHubInteractiveObject {
      */
     @SuppressFBWarnings(value = { &quot;EI_EXPOSE_REP&quot; }, justification = &quot;Expected behavior&quot;)
     public GHRepository getOwner() {
-<span class="fc" id="L99">        return owner;</span>
+<span class="fc" id="L98">        return owner;</span>
     }
 
     /**
@@ -107,7 +106,7 @@ public class GHBranch extends GitHubInteractiveObject {
      *             the io exception
      */
     public GHBranchProtection getProtection() throws IOException {
-<span class="fc" id="L110">        return protectionRequest(GHBranchProtection.PATH).fetch(GHBranchProtection.class).wrap(this);</span>
+<span class="fc" id="L109">        return protectionRequest(GHBranchProtection.PATH).fetch(GHBranchProtection.class).wrap(this);</span>
     }
 
     /**
@@ -116,7 +115,7 @@ public class GHBranch extends GitHubInteractiveObject {
      * @return API URL that deals with the protection of this branch.
      */
     public URL getProtectionUrl() {
-<span class="nc" id="L119">        return GitHubClient.parseURL(protectionUrl);</span>
+<span class="nc" id="L118">        return GitHubClient.parseURL(protectionUrl);</span>
     }
 
     /**
@@ -125,7 +124,7 @@ public class GHBranch extends GitHubInteractiveObject {
      * @return The SHA1 of the commit that this branch currently points to.
      */
     public String getSHA1() {
-<span class="fc" id="L128">        return commit.sha;</span>
+<span class="fc" id="L127">        return commit.sha;</span>
     }
 
     /**
@@ -134,7 +133,7 @@ public class GHBranch extends GitHubInteractiveObject {
      * @return true if the push to this branch is restricted via branch protection.
      */
     public boolean isProtected() {
-<span class="fc" id="L137">        return protection;</span>
+<span class="fc" id="L136">        return protection;</span>
     }
 
     /**
@@ -154,7 +153,7 @@ public class GHBranch extends GitHubInteractiveObject {
      */
     @CheckForNull
     public GHCommit merge(GHBranch headBranch, String commitMessage) throws IOException {
-<span class="fc" id="L157">        return merge(headBranch.getName(), commitMessage);</span>
+<span class="fc" id="L156">        return merge(headBranch.getName(), commitMessage);</span>
     }
 
     /**
@@ -175,19 +174,19 @@ public class GHBranch extends GitHubInteractiveObject {
      */
     @CheckForNull
     public GHCommit merge(String head, String commitMessage) throws IOException {
-<span class="fc" id="L178">        GHCommit result = root().createRequest()</span>
-<span class="fc" id="L179">                .withUrlPath(owner.getApiTailUrl(&quot;merges&quot;))</span>
-<span class="fc" id="L180">                .method(&quot;POST&quot;)</span>
-<span class="fc" id="L181">                .with(&quot;commit_message&quot;, commitMessage)</span>
-<span class="fc" id="L182">                .with(&quot;base&quot;, this.name)</span>
-<span class="fc" id="L183">                .with(&quot;head&quot;, head)</span>
-<span class="fc" id="L184">                .fetch(GHCommit.class);</span>
+<span class="fc" id="L177">        GHCommit result = root().createRequest()</span>
+<span class="fc" id="L178">                .withUrlPath(owner.getApiTailUrl(&quot;merges&quot;))</span>
+<span class="fc" id="L179">                .method(&quot;POST&quot;)</span>
+<span class="fc" id="L180">                .with(&quot;commit_message&quot;, commitMessage)</span>
+<span class="fc" id="L181">                .with(&quot;base&quot;, this.name)</span>
+<span class="fc" id="L182">                .with(&quot;head&quot;, head)</span>
+<span class="fc" id="L183">                .fetch(GHCommit.class);</span>
 
-<span class="fc bfc" id="L186" title="All 2 branches covered.">        if (result != null) {</span>
-<span class="fc" id="L187">            result.wrapUp(owner);</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">        if (result != null) {</span>
+<span class="fc" id="L186">            result.wrapUp(owner);</span>
         }
 
-<span class="fc" id="L190">        return result;</span>
+<span class="fc" id="L189">        return result;</span>
     }
 
     /**
@@ -197,8 +196,8 @@ public class GHBranch extends GitHubInteractiveObject {
      */
     @Override
     public String toString() {
-<span class="nc bnc" id="L200" title="All 2 branches missed.">        final String url = owner != null ? owner.getUrl().toString() : &quot;unknown&quot;;</span>
-<span class="nc" id="L201">        return &quot;Branch:&quot; + name + &quot; in &quot; + url;</span>
+<span class="nc bnc" id="L199" title="All 2 branches missed.">        final String url = owner != null ? owner.getUrl().toString() : &quot;unknown&quot;;</span>
+<span class="nc" id="L200">        return &quot;Branch:&quot; + name + &quot; in &quot; + url;</span>
     }
 
     /**
@@ -207,7 +206,7 @@ public class GHBranch extends GitHubInteractiveObject {
      * @return the api route
      */
     String getApiRoute() {
-<span class="nc" id="L210">        return owner.getApiTailUrl(&quot;/branches/&quot; + name);</span>
+<span class="nc" id="L209">        return owner.getApiTailUrl(&quot;/branches/&quot; + name);</span>
     }
 
     /**
@@ -215,7 +214,7 @@ public class GHBranch extends GitHubInteractiveObject {
      * {@code protection_url}, so that address can lead to another branch.
      */
     Requester protectionRequest(String path) {
-<span class="fc" id="L218">        return root().createRequest().withUrlPath(owner.getApiTailUrl(&quot;branches&quot;), name, path);</span>
+<span class="fc" id="L217">        return root().createRequest().withUrlPath(owner.getApiTailUrl(&quot;branches&quot;), name, path);</span>
     }
 
     /**
@@ -226,8 +225,8 @@ public class GHBranch extends GitHubInteractiveObject {
      * @return the GH branch
      */
     GHBranch wrap(GHRepository repo) {
-<span class="fc" id="L229">        this.owner = repo;</span>
-<span class="fc" id="L230">        return this;</span>
+<span class="fc" id="L228">        this.owner = repo;</span>
+<span class="fc" id="L229">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

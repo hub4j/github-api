@@ -133,7 +133,8 @@ public class GHWorkflowRunQueryBuilder extends GHQueryBuilder&lt;GHWorkflowRun&g
      */
     @Override
     public PagedIterable&lt;GHWorkflowRun&gt; list() {
-<span class="fc" id="L136">        return new GHWorkflowRunsIterable(repo, req.withUrlPath(repo.getApiTailUrl(&quot;actions/runs&quot;)));</span>
+<span class="fc" id="L136">        return req.withUrlPath(repo.getApiTailUrl(&quot;actions/runs&quot;))</span>
+<span class="fc" id="L137">                .toIterable(GHWorkflowRunsPage.class, GHWorkflowRun.class, item -&gt; item.wrapUp(repo));</span>
     }
 
     /**
@@ -144,8 +145,8 @@ public class GHWorkflowRunQueryBuilder extends GHQueryBuilder&lt;GHWorkflowRun&g
      * @return the gh workflow run query builder
      */
     public GHWorkflowRunQueryBuilder status(Status status) {
-<span class="fc" id="L147">        req.with(&quot;status&quot;, status.toString());</span>
-<span class="fc" id="L148">        return this;</span>
+<span class="fc" id="L148">        req.with(&quot;status&quot;, status.toString());</span>
+<span class="fc" id="L149">        return this;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

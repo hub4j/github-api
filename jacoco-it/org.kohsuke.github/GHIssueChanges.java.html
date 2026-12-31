@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GHIssueChanges.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">GitHub API for Java</a> &gt; <a href="index.source.html" class="el_package">org.kohsuke.github</a> &gt; <span class="el_source">GHIssueChanges.java</span></div><h1>GHIssueChanges.java</h1><pre class="source lang-java linenums">package org.kohsuke.github;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-
 // TODO: Auto-generated Javadoc
 /**
  * Wrapper to define changed fields on issues action=&quot;edited&quot;.
  *
  * @see GHEventPayload.Issue
  */
-@SuppressFBWarnings(&quot;UWF_UNWRITTEN_FIELD&quot;)
 public class GHIssueChanges {
 
     /**
@@ -21,8 +18,8 @@ public class GHIssueChanges {
         /**
          * Create default GHFrom instance
          */
-<span class="fc" id="L24">        public GHFrom() {</span>
-<span class="fc" id="L25">        }</span>
+<span class="fc" id="L21">        public GHFrom() {</span>
+<span class="fc" id="L22">        }</span>
 
         /**
          * Previous value that was changed.
@@ -30,7 +27,7 @@ public class GHIssueChanges {
          * @return previous value
          */
         public String getFrom() {
-<span class="fc" id="L33">            return from;</span>
+<span class="fc" id="L30">            return from;</span>
         }
     }
 
@@ -40,8 +37,8 @@ public class GHIssueChanges {
     /**
      * Create default GHIssueChanges instance
      */
-<span class="fc" id="L43">    public GHIssueChanges() {</span>
-<span class="fc" id="L44">    }</span>
+<span class="fc" id="L40">    public GHIssueChanges() {</span>
+<span class="fc" id="L41">    }</span>
 
     /**
      * Old issue body.
@@ -49,7 +46,7 @@ public class GHIssueChanges {
      * @return old issue body (or null if not changed)
      */
     public GHFrom getBody() {
-<span class="fc" id="L52">        return body;</span>
+<span class="fc" id="L49">        return body;</span>
     }
 
     /**
@@ -58,7 +55,7 @@ public class GHIssueChanges {
      * @return old issue title (or null if not changed)
      */
     public GHFrom getTitle() {
-<span class="fc" id="L61">        return title;</span>
+<span class="fc" id="L58">        return title;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -304,9 +304,6 @@ public class ArchTests {
                 .and()
                 // reads the names of environment variables, not enums
                 .doNotHaveFullyQualifiedName(GitHubBuilder.class.getName())
-                .and()
-                // V2ArchTest has the same rule for the 2.x API
-                .resideOutsideOfPackage("org.kohsuke.github.v2..")
                 .should(notUse(caseConversion))
                 .because("EnumUtils converts between enums and the values GitHub uses.");
 

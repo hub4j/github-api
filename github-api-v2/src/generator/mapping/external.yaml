@@ -1,0 +1,92 @@
+# The groups that an identity provider manages for an enterprise with Enterprise Managed Users, and their connections to teams.
+# Only the description of GitHub Enterprise Cloud has them. See docs/generator.md.
+
+descriptions:
+  external-group: ghec
+  external-groups: ghec
+  teams/external-idp-group-info-for-org: ghec
+  teams/link-external-idp-group-to-team-for-org: ghec
+  teams/list-external-idp-groups-for-org: ghec
+  teams/list-linked-external-idp-groups-to-team-for-org: ghec
+  teams/unlink-external-idp-group-from-team-for-org: ghec
+
+types:
+  GHExternalGroupSummary:
+    doc: "The part of an external group that GitHub includes in lists. It does not say which organization it is for, so read the rest with {@link GHOrganizationReference#externalGroup(long)}."
+    schemas: [external-groups/groups]
+    record: ExternalGroupSummaryRecord
+    reference: GHExternalGroupReference
+    address: "GHEndpoint.besideRequest(request, \"external-group\", {group_id})"
+    fields:
+      group_id: { name: getId, doc: "Gets the id of the group.", returns: "the id" }
+      group_name: { name: getName, doc: "Gets the name of the group at the identity provider.", returns: "the name" }
+      updated_at: { doc: "Gets when the group last changed.", returns: "the time", type: Instant }
+  GHExternalGroup:
+    doc: "A group of the identity provider, with its members and its teams."
+    schemas: [external-group]
+    record: ExternalGroupRecord
+    summary: GHExternalGroupSummary
+    fields:
+      members: { doc: "Gets the first 30 members. For all of them, use {@link GHExternalGroupReference#members()}.", returns: "the members", type: GHExternalGroupMember }
+      teams: { doc: "Gets the teams with a connection to the group.", returns: "the teams", type: GHExternalGroupTeam }
+  GHExternalGroupMember:
+    doc: "A member of an external group. As a reference, it leads to the account of the user."
+    schemas: [external-group/members]
+    record: ExternalGroupMemberRecord
+    reference: GHUserReference
+    address: "GHEndpoint.ofUser(root, {member_login})"
+    fields:
+      member_id: { name: getId, doc: "Gets the id of the user.", returns: "the id" }
+      member_login: { name: getLogin, doc: "Gets the login, which ends with the short code of the enterprise.", returns: "the login" }
+      member_name: { name: getName, doc: "Gets the name that people see.", returns: "the name" }
+      member_email: { name: getEmail, doc: "Gets an email address of the user.", returns: "the address" }
+  GHExternalGroupTeam:
+    doc: "A team with a connection to an external group. GitHub sends no slug, so it has no verbs."
+    schemas: [external-group/teams]
+    record: ExternalGroupTeamRecord
+    fields:
+      team_id: { name: getId, doc: "Gets the id of the team, which is the same as {@link GHTeamSummary#getId()}.", returns: "the id" }
+      team_name: { name: getName, doc: "Gets the name of the team that people see.", returns: "the name" }
+
+options:
+  GHExternalGroupQuery:
+    doc: "Which external groups to list."
+    operations: [teams/list-external-idp-groups-for-org]
+    values:
+      display_name: { doc: "Only gets the groups whose name contains a text.", value: "the text" }
+
+references:
+  GHExternalGroupReference:
+    doc: "The address of an external group in an organization."
+    noun: external group
+    type: GHExternalGroup
+    read: teams/external-idp-group-info-for-org
+    nouns:
+      members: { to: GHExternalGroupMembers, doc: "Gets the members.", endpoint: "endpoint()" }
+  GHOrganizationReference:
+    nouns:
+      externalGroup: { to: GHExternalGroupReference, doc: "Gets one external group.", key: "long id", value: "the id that GitHub gave the group: see {@link GHExternalGroupSummary#getId()}" }
+      externalGroups: { to: GHExternalGroups, doc: "Gets the groups of the identity provider that you can connect to teams. Only an enterprise with Enterprise Managed Users has them. For any other, GitHub answers with status 400." }
+  GHTeamReference:
+    nouns:
+      externalGroups: { to: GHTeamExternalGroups, doc: "Gets the external group of the team. With such a group, the identity provider decides who is in the team." }
+
+collections:
+  GHExternalGroups:
+    doc: "The external groups that an organization can connect to its teams. GitHub does not count these pages: it links from each to the next."
+    noun: external groups
+    item: GHExternalGroupSummary
+    list: { operation: teams/list-external-idp-groups-for-org, options: GHExternalGroupQuery, within: { items: groups } }
+  GHExternalGroupMembers:
+    doc: "The members of one external group."
+    noun: members
+    item: GHExternalGroupMember
+    list: { operation: teams/external-idp-group-info-for-org, within: { items: members }, total: false }
+  GHTeamExternalGroups:
+    doc: "The connection of a team to an external group. A team has at most one."
+    noun: external groups
+    item: GHExternalGroupSummary
+    list: { operation: teams/list-linked-external-idp-groups-to-team-for-org, within: { items: groups }, doc: "Gets the external group of the team. The list is empty if there is none, and never has more than one. GitHub answers with status 400 for a team that has members of its own." }
+    actions:
+      link: { doc: "Links the team to an external group. A team can have only one. GitHub refuses a team that has members of its own with status 400.", operation: teams/link-external-idp-group-to-team-for-org, params: { "long group_id": "the id of the group: see {@link GHExternalGroupSummary#getId()}" }, type: GHExternalGroup, returns: "the group" }
+      unlink: { doc: "Removes the link to the external group. The team and the group stay.", operation: teams/unlink-external-idp-group-from-team-for-org }

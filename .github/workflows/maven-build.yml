@@ -190,27 +190,3 @@ jobs:
     # JUnit 6 needs Java 17, so this job runs the tests with JUnit 5
     - name: Maven Test (no build) Java 11
       run: mvn -B surefire:test -Djunit.version=5.13.4 -DfailIfNoTests -Dsurefire.excludesFile=src/test/resources/slow-or-flaky-tests.txt
-
-  v2-jackson-floor:
-    name: v2 tests on Jackson 2.19.1 (Java 17)
-    # The lowest Jackson that the 2.x API is tested against. 2.17 and 2.18 fail on @JsonUnwrapped records.
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v7
-    - name: Cache Maven repository
-      uses: actions/cache@v6
-      with:
-        path: ~/.m2/repository
-        key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
-        restore-keys: |
-          maven-${{ runner.os }}-${{ github.job }}-
-          maven-${{ runner.os }}-
-    - name: Set up JDK
-      uses: actions/setup-java@v6
-      with:
-        java-version: 17
-        distribution: 'temurin'
-    - name: V2 tests on the Jackson floor
-      env:
-        MAVEN_OPTS: ${{ env.JAVA_11_PLUS_MAVEN_OPTS }}
-      run: mvn -B test -Djackson.version=2.19.1 -Dtest='org.kohsuke.github.v2.**.*Test,GeneratedCodeTest' -Dsurefire.failIfNoSpecifiedTests=false

@@ -45,10 +45,6 @@ public class AotTestRuntimeHints implements RuntimeHintsRegistrar {
                     if (!resourceUriString.contains(CLASSPATH_IDENTIFIER)) {
                         return;
                     }
-                    // the 2.x API has its own configuration: see V2NativeImageTest
-                    if (resourceUriString.contains("/org/kohsuke/github/v2/")) {
-                        return;
-                    }
                     String substring = resourceUriString.substring(
                             resourceUriString.indexOf(CLASSPATH_IDENTIFIER) + CLASSPATH_IDENTIFIER.length() + 1);
                     String githubApiClassName = substring.replace('/', '.');

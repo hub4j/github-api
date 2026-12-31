@@ -1,9 +1,10 @@
 package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import org.kohsuke.github.internal.GitHubClient;
+import org.kohsuke.github.v2.internal.GitHubClient;
 
 import java.net.URI;
 import java.util.Base64;
@@ -98,8 +99,11 @@ public abstract class GHReference {
 
     /** Writes an object as JSON, for data whose shape the library does not know. */
     static String toJson(Object value) {
-        return get(value,
-                json -> GHEndpoint.call(() -> GitHubClient.getMappingObjectWriter().writeValueAsString(json)));
+        try {
+            return value == null ? null : GitHubClient.getMappingObjectWriter().writeValueAsString(value);
+        } catch (JsonProcessingException e) {
+            throw new GHException("Failed to write JSON: " + e.getMessage(), e);
+        }
     }
 
     @CheckForNull

@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.Nonnull;
 
 /**
  * GitHub answered a request with an error status.
@@ -16,7 +17,7 @@ public class HttpException extends GHException {
     private static final long serialVersionUID = 1L;
 
     /** What GitHub sent beside the message. It does not survive serialization, because it is only for logs. */
-    private transient Map<String, List<String>> headers;
+    private final transient Map<String, List<String>> headers;
 
     /** The HTTP status code. */
     private final int statusCode;
@@ -30,12 +31,30 @@ public class HttpException extends GHException {
      *            the HTTP status code
      */
     public HttpException(String message, int statusCode) {
-        this(message, statusCode, null);
+        this(message, statusCode, Map.of(), null);
     }
 
-    HttpException(String message, int statusCode, Throwable cause) {
+    /**
+     * Creates an exception from an answer.
+     *
+     * @param message
+     *            the message
+     * @param statusCode
+     *            the HTTP status code
+     * @param headers
+     *            the headers of the answer
+     * @param cause
+     *            the cause, or null if the answer is the reason
+     */
+    public HttpException(String message,
+            int statusCode,
+            @Nonnull Map<String, List<String>> headers,
+            @CheckForNull Throwable cause) {
         super(message, cause);
         this.statusCode = statusCode;
+        Map<String, List<String>> copy = new TreeMap<>(Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER));
+        copy.putAll(headers);
+        this.headers = Collections.unmodifiableMap(copy);
     }
 
     /**
@@ -56,17 +75,5 @@ public class HttpException extends GHException {
      */
     public int getStatusCode() {
         return statusCode;
-    }
-
-    /** Sets the headers. */
-    <E extends HttpException> E withHeaders(@CheckForNull Map<String, List<String>> values) {
-        if (values != null) {
-            Map<String, List<String>> copy = new TreeMap<>(Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER));
-            copy.putAll(values);
-            headers = Collections.unmodifiableMap(copy);
-        }
-        @SuppressWarnings("unchecked")
-        E self = (E) this;
-        return self;
     }
 }

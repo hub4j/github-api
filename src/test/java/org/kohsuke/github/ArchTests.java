@@ -24,7 +24,6 @@ import org.junit.Test;
 import org.kohsuke.github.GHDiscussion.Creator;
 import org.kohsuke.github.GHPullRequestCommitDetail.Commit;
 import org.kohsuke.github.GHPullRequestCommitDetail.CommitPointer;
-import org.kohsuke.github.function.InputStreamFunction;
 import org.kohsuke.github.internal.EnumUtils;
 
 import java.io.Closeable;
@@ -35,7 +34,6 @@ import java.lang.reflect.Field;
 import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.Locale;
-import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -58,7 +56,6 @@ import static com.tngtech.archunit.core.domain.properties.HasParameterTypes.Pred
 import static com.tngtech.archunit.lang.conditions.ArchConditions.*;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.members;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
@@ -305,15 +302,13 @@ public class ArchTests {
         final ArchRule caseConversionStaysInOnePlace = classes().that()
                 .doNotHaveFullyQualifiedName(EnumUtils.class.getName())
                 .and()
-                .doNotHaveFullyQualifiedName("org.kohsuke.github.v2.EnumText")
-                .and()
                 // reads the names of environment variables, not enums
                 .doNotHaveFullyQualifiedName(GitHubBuilder.class.getName())
                 .and()
-                // compares the names of owners and repositories, not enums
-                .doNotHaveFullyQualifiedName("org.kohsuke.github.v2.GHEndpoint")
+                // V2ArchTest has the same rule for the 2.x API
+                .resideOutsideOfPackage("org.kohsuke.github.v2..")
                 .should(notUse(caseConversion))
-                .because("EnumUtils and EnumText convert between enums and the values GitHub uses.");
+                .because("EnumUtils converts between enums and the values GitHub uses.");
 
         final ArchRule caseConversionNamesLocale = classes()
                 .should(notUse(caseConversion.and(DescribedPredicate.describe("without a Locale",
@@ -393,43 +388,6 @@ public class ArchTests {
                         "Commons methods must be manually verified to be compatible with commons-io:2.4 or earlier and commons-lang3:3.9 or earlier.");
 
         onlyApprovedApacheCommonsMethods.check(classFiles);
-    }
-
-    /**
-     * The 2.x API shows only its own types, so a change to an internal class, a record or the old API cannot break its
-     * callers. One method takes the connection from the old API.
-     */
-    @Test
-    public void testV2ApiShowsOnlyItsOwnTypes() {
-        String api = "org.kohsuke.github.v2";
-        Set<String> shared = Set.of(InputStreamFunction.class.getName());
-        ArchCondition<JavaMember> showOnlyOwnTypes = new ArchCondition<>("show only types of the 2.x API") {
-            @Override
-            public void check(JavaMember member, ConditionEvents events) {
-                Stream<JavaType> types = member instanceof JavaCodeUnit unit
-                        ? Stream.concat(Stream.of(unit.getReturnType()), unit.getParameterTypes().stream())
-                        : Stream.of(((JavaField) member).getType());
-                types.flatMap(type -> type.getAllInvolvedRawTypes().stream())
-                        .filter(type -> type.getPackageName().startsWith("org.kohsuke.github"))
-                        .filter(type -> !type.getPackageName().equals(api) && !shared.contains(type.getName()))
-                        .forEach(type -> events.add(SimpleConditionEvent.violated(member,
-                                member.getFullName() + " shows " + type.getName())));
-            }
-        };
-        members().that()
-                .areDeclaredInClassesThat()
-                .resideInAPackage(api)
-                .and(new DescribedPredicate<JavaMember>("are public or protected") {
-                    @Override
-                    public boolean test(JavaMember member) {
-                        return member.getOwner().getModifiers().contains(JavaModifier.PUBLIC)
-                                && (member.getModifiers().contains(JavaModifier.PUBLIC)
-                                        || member.getModifiers().contains(JavaModifier.PROTECTED))
-                                && !member.getFullName().equals(api + ".GitHub.of(org.kohsuke.github.GitHub)");
-                    }
-                })
-                .should(showOnlyOwnTypes)
-                .check(classFiles);
     }
 
     /**

@@ -1,9 +1,7 @@
 package org.kohsuke.github.v2;
 
 import org.junit.Test;
-import org.kohsuke.github.GitHubBuilder;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -94,18 +92,15 @@ public class V2ExternalGroupsTest extends V2TestBase {
     /**
      * GitHub refuses an organization without Enterprise Managed Users, and a team with members of its own. The
      * exception has the text of GitHub, so the caller can tell the two apart.
-     *
-     * @throws IOException
-     *             never
      */
     @Test
-    public void refusals() throws IOException {
+    public void refusals() {
         String notManaged = "This organization is not part of externally managed enterprise.";
         String ownMembers = "This team cannot be externally managed since it has explicit members.";
-        GHOrganizationReference refusing = GitHub.of(new GitHubBuilder().withConnector(request -> {
+        GHOrganizationReference refusing = new GitHubBuilder().withConnector(request -> {
             String message = request.url().getPath().contains("/teams/") ? ownMembers : notManaged;
             return new Response(request, 400, "{\"message\":\"" + message + "\"}", Map.of());
-        }).build()).organization("o");
+        }).build().organization("o");
         GHTeamExternalGroups connection = refusing.team("core").externalGroups();
         for (HttpException refused : List.of(assertThrows(HttpException.class, () -> connection.link(5)),
                 assertThrows(HttpException.class, () -> connection.items().toList()))) {

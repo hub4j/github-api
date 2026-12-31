@@ -1,12 +1,13 @@
 package org.kohsuke.github.v2;
 
-import com.fasterxml.jackson.databind.InjectableValues;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectReader;
-import org.kohsuke.github.internal.GitHubClient;
-import org.kohsuke.github.internal.Requester;
+import org.kohsuke.github.v2.connector.GitHubConnector;
+import org.kohsuke.github.v2.internal.GitHubClient;
+import org.kohsuke.github.v2.internal.Requester;
 
-import java.io.IOException;
-import java.util.Objects;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -14,11 +15,10 @@ import javax.annotation.CheckForNull;
 import javax.annotation.Nonnull;
 
 /**
- * The way into the 2.x API. It uses a connection that you already have, so both APIs can work side by side in one
- * program. They share the credentials, the rate limit checks and the HTTP client.
+ * The way into the 2.x API: a connection to one server.
  *
  * <pre>
- * GitHub github = GitHub.of(new org.kohsuke.github.GitHubBuilder().withOAuthToken(token).build());
+ * GitHub github = new GitHubBuilder().withOAuthToken(token).build();
  * GHRepository repository = github.repository("hub4j/github-api").read();
  * </pre>
  *
@@ -27,7 +27,10 @@ import javax.annotation.Nonnull;
 public final class GitHub {
 
     private static final class Offline {
-        static final GitHub INSTANCE = of(org.kohsuke.github.GitHub.offline());
+        // the address belongs to no server, so its objects are at no address of a real one
+        static final GitHub INSTANCE = new GitHubBuilder().withEndpoint("https://api.github.invalid")
+                .withConnector(GitHubConnector.OFFLINE)
+                .build();
     }
 
     /**
@@ -66,18 +69,6 @@ public final class GitHub {
     }
 
     /**
-     * Uses an existing connection.
-     *
-     * @param connection
-     *            the connection, from {@link org.kohsuke.github.GitHubBuilder}
-     * @return the 2.x API on that connection
-     */
-    @Nonnull
-    public static GitHub of(@Nonnull org.kohsuke.github.GitHub connection) {
-        return new GitHub(Objects.requireNonNull(connection, "connection"), GHQuery.MAX_PAGE_SIZE);
-    }
-
-    /**
      * Gets an instance without a connection. It can {@link #parse(String, Class) parse}, and every request fails.
      *
      * @return the instance
@@ -95,14 +86,14 @@ public final class GitHub {
         return requested.cast(supplier.get());
     }
 
-    private final org.kohsuke.github.GitHub connection;
+    private final GitHubClient client;
 
     /** Null leaves the page size to GitHub. */
     @CheckForNull
     private final Integer defaultPageSize;
 
-    private GitHub(org.kohsuke.github.GitHub connection, @CheckForNull Integer defaultPageSize) {
-        this.connection = connection;
+    GitHub(GitHubClient client, @CheckForNull Integer defaultPageSize) {
+        this.client = client;
         this.defaultPageSize = defaultPageSize;
     }
 
@@ -150,11 +141,7 @@ public final class GitHub {
      *             if nothing answers or the answer is not from a GitHub API
      */
     public void checkApiUrlValidity() {
-        try {
-            connection.checkApiUrlValidity();
-        } catch (IOException e) {
-            throw GHEndpoint.convert(e);
-        }
+        client.checkApiUrlValidity();
     }
 
     /**
@@ -174,7 +161,7 @@ public final class GitHub {
      */
     @Nonnull
     public String getApiUrl() {
-        return connection.getApiUrl();
+        return client.getApiUrl();
     }
 
     /**
@@ -216,7 +203,7 @@ public final class GitHub {
      * @return true if every request fails
      */
     public boolean isOffline() {
-        return connection.isOffline();
+        return client.isOffline();
     }
 
     /**
@@ -352,7 +339,7 @@ public final class GitHub {
                 delivery.keep(json);
             }
             return result;
-        } catch (IOException e) {
+        } catch (JsonProcessingException e) {
             throw new GHException("This is not the JSON of a " + type.getSimpleName() + ": " + e.getMessage(), e);
         }
     }
@@ -445,7 +432,7 @@ public final class GitHub {
      */
     @Nonnull
     public GitHub withDefaultPageSize(int size) {
-        return new GitHub(connection, GHQuery.checkPageSize(size));
+        return new GitHub(client, GHQuery.checkPageSize(size));
     }
 
     /**
@@ -456,19 +443,18 @@ public final class GitHub {
      */
     @Nonnull
     public GitHub withoutDefaultPageSize() {
-        return new GitHub(connection, null);
+        return new GitHub(client, null);
     }
 
     private ObjectReader reader() {
-        ObjectReader reader = GitHubClient.getMappingObjectReader(connection);
-        InjectableValues.Std values = (InjectableValues.Std) reader.getInjectableValues();
-        values.addValue(GitHub.class, this);
-        values.addValue(GHEndpoint.class, null); // no request that could tell where an object belongs
-        return reader;
+        Map<String, Object> injected = new HashMap<>();
+        injected.put(GitHub.class.getName(), this);
+        injected.put(GHEndpoint.class.getName(), null); // no request that could tell where an object belongs
+        return GitHubClient.getMappingObjectReader(injected);
     }
 
     /** Prepares a request, and gives this instance to the objects in the answer. */
     Requester createRequest() {
-        return Requester.of(connection).injectMappingValue(this);
+        return new Requester(client).injectMappingValue(this);
     }
 }

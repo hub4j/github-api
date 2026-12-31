@@ -7,9 +7,8 @@ import org.hamcrest.Description;
 import org.hamcrest.Matcher;
 import org.hamcrest.TypeSafeMatcher;
 import org.junit.Before;
-import org.kohsuke.github.GitHubBuilder;
-import org.kohsuke.github.connector.GitHubConnectorRequest;
-import org.kohsuke.github.connector.GitHubConnectorResponse;
+import org.kohsuke.github.v2.connector.GitHubConnectorRequest;
+import org.kohsuke.github.v2.connector.GitHubConnectorResponse;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -123,13 +122,10 @@ abstract class V2TestBase {
 
     /**
      * Connects to a GitHub that answers from {@link #answers} and with 404 for everything else.
-     *
-     * @throws IOException
-     *             never
      */
     @Before
-    public void connect() throws IOException {
-        gitHub = GitHub.of(new GitHubBuilder().withConnector((GitHubConnectorRequest request) -> {
+    public void connect() {
+        gitHub = new GitHubBuilder().withConnector((GitHubConnectorRequest request) -> {
             String line = request.method() + " " + request.url().toString().replaceFirst("^" + API, "");
             accepts.add(request.header("Accept"));
             String body = request.hasBody() ? IOUtils.toString(request.body(), StandardCharsets.UTF_8) : "";
@@ -160,7 +156,7 @@ abstract class V2TestBase {
                     status,
                     (answer == null ? bodies.getOrDefault(line, "{'message':'Not Found'}") : answer).replace('\'', '"'),
                     headers);
-        }).build());
+        }).build();
         answers.put("GET /repos/o/r", "{" + REPO + ",'subscribers_count':9,'network_count':4,'parent':{" + REPO + "}}");
         repository = gitHub.repository("o/r").read();
         requests.clear();

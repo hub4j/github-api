@@ -9,17 +9,17 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.Test;
-import org.kohsuke.github.GitHubBuilder;
-import org.kohsuke.github.connector.GitHubConnectorRequest;
-import org.kohsuke.github.connector.GitHubConnectorResponse;
-import org.kohsuke.github.function.InputStreamFunction;
 import org.kohsuke.github.v2.GHLabel;
 import org.kohsuke.github.v2.GHPageQuery;
 import org.kohsuke.github.v2.GHQuery;
 import org.kohsuke.github.v2.GHRepositoryReference;
 import org.kohsuke.github.v2.GHSnapshot;
 import org.kohsuke.github.v2.GitHub;
+import org.kohsuke.github.v2.GitHubBuilder;
+import org.kohsuke.github.v2.InputStreamFunction;
 import org.kohsuke.github.v2.PagedIterable;
+import org.kohsuke.github.v2.connector.GitHubConnectorRequest;
+import org.kohsuke.github.v2.connector.GitHubConnectorResponse;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -598,10 +598,16 @@ public class GeneratedCodeTest {
                         "GHTimeoutException",
                         "GHWebhookDelivery",
                         "GitHub",
+                        "GitHubAbuseLimitHandler",
+                        "GitHubBuilder",
+                        "GitHubRateLimitHandler",
                         "HttpException",
+                        "InputStreamFunction",
                         "NumberedQuery",
                         "PagedIterable",
-                        "PagedQuery"));
+                        "PagedQuery",
+                        "RateLimitChecker",
+                        "RateLimitTarget"));
     }
 
     /**
@@ -732,11 +738,11 @@ public class GeneratedCodeTest {
         List<GitHubConnectorRequest> requests = new ArrayList<>();
         List<String> bodies = new ArrayList<>();
         String[] answer = { "" };
-        GitHub gitHub = GitHub.of(new GitHubBuilder().withConnector((GitHubConnectorRequest request) -> {
+        GitHub gitHub = new GitHubBuilder().withConnector((GitHubConnectorRequest request) -> {
             requests.add(request);
             bodies.add(request.hasBody() ? new String(request.body().readAllBytes(), StandardCharsets.UTF_8) : "");
             return new Answer(request, answer[0]);
-        }).build());
+        }).build();
 
         Map<String, Object> targets = new TreeMap<>();
         Deque<Object> open = new ArrayDeque<>(List.of(gitHub.app(),

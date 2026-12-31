@@ -5,12 +5,7 @@ import com.fasterxml.jackson.databind.ObjectWriter;
 import org.apache.commons.io.IOUtils;
 import org.junit.Assert;
 import org.junit.Test;
-import org.kohsuke.github.GHRateLimit;
-import org.kohsuke.github.GitHubBuilder;
-import org.kohsuke.github.RateLimitChecker;
-import org.kohsuke.github.RateLimitTarget;
-import org.kohsuke.github.connector.GitHubConnectorRequest;
-import org.kohsuke.github.function.InputStreamFunction;
+import org.kohsuke.github.v2.connector.GitHubConnectorRequest;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -407,7 +402,7 @@ public class V2ApiTest extends V2TestBase {
         assertThat(repository.pullRequest(5).issue(), isAddressEqualTo(repository.issue(5)));
         assertThat(repository.issue(5).pullRequest(), isAddressEqualTo(repository.pullRequest(5)));
         assertThat(repository.issue(5).issue(), isAddressEqualTo(repository.issue(5)));
-        GitHub enterprise = GitHub.of(new GitHubBuilder().withEndpoint("https://github.example.com/api/v3").build());
+        GitHub enterprise = new GitHubBuilder().withEndpoint("https://github.example.com/api/v3").build();
         assertThat(enterprise.user("o"), not(equalTo(gitHub.user("o"))));
         assertThat(repository, not(equalTo("o/r")));
     }
@@ -418,14 +413,10 @@ public class V2ApiTest extends V2TestBase {
         GHNotFoundException missing = Assert.assertThrows(GHNotFoundException.class,
                 () -> repository.label("missing").read());
         assertThat(missing.getStatusCode(), is(404));
-        assertThat(missing.getCause(), instanceOf(IOException.class));
 
         Iterator<GHLabel> labels = repository.labels().items().iterator();
         Assert.assertThrows(GHNotFoundException.class, labels::hasNext);
         Assert.assertThrows(GHNotFoundException.class, labels::next);
-        assertThat(GHEndpoint.convert(new org.kohsuke.github.HttpException(409, "Conflict", "x", null)).getClass(),
-                is((Object) HttpException.class));
-        assertThat(GHEndpoint.convert(new IOException("dropped")).getClass(), is((Object) GHException.class));
     }
 
     /** GitHub answers for a file and for a directory at the same address. */
@@ -890,23 +881,6 @@ public class V2ApiTest extends V2TestBase {
         assertThrows(NoSuchElementException.class, none::next);
     }
 
-    /** A handler of the caller can throw the exception of 1.x while a loop loads a page. */
-    @Test
-    public void pagesConvertOtherErrors() {
-        var cause = new org.kohsuke.github.GHException("stopped");
-        PagedIterable<String> items = new PagedIterable<>(() -> Stream.of("a", "b").map(item -> {
-            if (item.equals("b")) {
-                throw cause;
-            }
-            return item;
-        }).iterator());
-        Iterator<String> loop = items.iterator();
-        assertThat(loop.next(), is("a"));
-        GHException error = assertThrows(GHException.class, loop::next);
-        assertThat(error.getMessage(), is("stopped"));
-        assertThat(error.getCause(), sameInstance(cause));
-    }
-
     /** Tests can make the results that the library returns. */
     @Test
     public void pagesForTests() {
@@ -941,17 +915,14 @@ public class V2ApiTest extends V2TestBase {
 
     /**
      * The connection decides how many items a request loads when the query does not.
-     *
-     * @throws IOException
-     *             never
      */
     @Test
-    public void pageSizeOfTheConnection() throws IOException {
+    public void pageSizeOfTheConnection() {
         List<String> sent = new ArrayList<>();
-        GitHub usual = GitHub.of(new GitHubBuilder().withConnector((GitHubConnectorRequest request) -> {
+        GitHub usual = new GitHubBuilder().withConnector((GitHubConnectorRequest request) -> {
             sent.add(request.url().getQuery());
             return new Response(request, 200, "[]", Map.of());
-        }).build());
+        }).build();
         GitHub small = usual.withDefaultPageSize(20);
         GitHub none = small.withoutDefaultPageSize();
         assertThat(usual.getDefaultPageSize(), is(Optional.of(100)));
@@ -1439,24 +1410,18 @@ public class V2ApiTest extends V2TestBase {
     }
 
     /**
-     * A search asks for the search rate limit, as the 1.x API does, and not for the core one.
-     *
-     * @throws IOException
-     *             never
+     * A search asks for the search rate limit, and not for the core one.
      */
     @Test
-    public void searchAsksForItsRateLimit() throws IOException {
+    public void searchAsksForItsRateLimit() {
         List<Integer> asked = new ArrayList<>();
-        RateLimitChecker recording = new RateLimitChecker() {
-            @Override
-            protected boolean checkRateLimit(GHRateLimit.Record record, long count) {
-                asked.add(record.getLimit());
-                return false;
-            }
+        RateLimitChecker recording = (limit, count) -> {
+            asked.add(limit.getLimit());
+            return false;
         };
         String core = "{\"limit\":60,\"used\":1,\"remaining\":59,\"reset\":4000000000}";
         String search = "{\"limit\":30,\"used\":1,\"remaining\":29,\"reset\":4000000000}";
-        GitHubBuilder builder = new GitHubBuilder().withConnector(request -> {
+        GitHub counting = new GitHubBuilder().withConnector(request -> {
             String body = request.url().getPath().endsWith("/rate_limit")
                     ? "{\"rate\":" + core + ",\"resources\":{\"core\":" + core + ",\"search\":" + search
                             + ",\"graphql\":" + core + ",\"integration_manifest\":" + core + "}}"
@@ -1464,15 +1429,11 @@ public class V2ApiTest extends V2TestBase {
             return new Response(request, 200, body, Map.of());
         })
                 .withRateLimitChecker(recording, RateLimitTarget.CORE)
-                .withRateLimitChecker(recording, RateLimitTarget.SEARCH);
-        GitHub.of(builder.build()).search().issues().query("is:open").toList();
-        assertThat("the v2 search asks for the search limit", asked, hasItem(30));
-        assertThat("the v2 search does not ask for the core limit", asked, not(hasItem(60)));
-
-        asked.clear();
-        builder.build().searchIssues().q("is:open").list().iterator().hasNext();
-        assertThat("the 1.x search still asks for the search limit", asked, hasItem(30));
-        assertThat("the 1.x search does not ask for the core limit", asked, not(hasItem(60)));
+                .withRateLimitChecker(recording, RateLimitTarget.SEARCH)
+                .build();
+        counting.search().issues().query("is:open").toList();
+        assertThat("the search limit", asked, hasItem(30));
+        assertThat("not the core limit", asked, not(hasItem(60)));
     }
 
     /** A result for code is a file in a repository. The file has an address, and the result has none. */

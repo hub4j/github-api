@@ -2,6 +2,8 @@ package org.kohsuke.github.v2;
 
 import org.junit.Test;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.Instant;
 import java.util.Iterator;
 import java.util.List;
@@ -280,6 +282,22 @@ public class V2RepositoriesTest extends V2TestBase {
         assertThat(requests, sent("GET /repos/o/r/traffic/popular/paths", "GET /repos/o/r/traffic/popular/referrers"));
         statuses.put("GET /repos/o/x/traffic/views", 403);
         assertThrows(HttpException.class, () -> gitHub.repository("o/x").traffic().readViews());
+    }
+
+    /** The caller's file can fail. Then the library sends nothing. */
+    @Test
+    public void uploadOfUnreadableContent() {
+        InputStream broken = new InputStream() {
+            @Override
+            public int read() throws IOException {
+                throw new IOException("disk gone");
+            }
+        };
+        requests.clear();
+        GHException e = assertThrows(GHException.class,
+                () -> repository.release(1).assets().create("a.txt", "text/plain", broken));
+        assertThat(e.getMessage(), is("Failed to read the content to upload: disk gone"));
+        assertThat(requests, empty());
     }
 
     /** GitHub answers with a status only. */

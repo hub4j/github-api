@@ -1,4 +1,4 @@
-package org.kohsuke.github.internal;
+package org.kohsuke.github.v2.internal;
 
 import org.junit.Test;
 
@@ -100,10 +100,10 @@ public class GitHubSanityCachedValueTest {
     }
 
     /**
-     * Tests that a result which is already expired on arrival — for example, the {@code GHRateLimit.UnknownLimitRecord}
-     * returned when a GitHub Enterprise {@code /rate_limit} endpoint responds with 404 — is still held for one second.
-     * Without the time-based TTL, re-checking expiry immediately after a refresh would cause every subsequent call to
-     * re-query, creating a query storm.
+     * Tests that a result which is already expired on arrival, for example the one that stands for no limit, returned
+     * when a GitHub Enterprise {@code /rate_limit} endpoint responds with 404, is still held for one second. Without
+     * the time-based TTL, re-checking expiry immediately after a refresh would cause every subsequent call to re-query,
+     * creating a query storm.
      *
      * @throws Exception
      *             if the test fails
@@ -115,7 +115,7 @@ public class GitHubSanityCachedValueTest {
         AtomicInteger calls = new AtomicInteger();
 
         // Supplier always returns a value that an isExpired() check would immediately reject,
-        // e.g. GHRateLimit.UnknownLimitRecord when GitHub Enterprise returns 404 for /rate_limit.
+        // e.g. an unknown limit when GitHub Enterprise returns 404 for /rate_limit.
         cachedValue.get(() -> {
             calls.incrementAndGet();
             return "expired-on-arrival";

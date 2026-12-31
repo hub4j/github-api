@@ -19,32 +19,6 @@ import javax.annotation.Nonnull;
  */
 public class PagedIterable<T> implements Iterable<T> {
 
-    private static final class ConvertingIterator<T> implements Iterator<T> {
-        private final Iterator<T> pages;
-
-        ConvertingIterator(Iterator<T> pages) {
-            this.pages = pages;
-        }
-
-        @Override
-        public boolean hasNext() {
-            try {
-                return pages.hasNext();
-            } catch (org.kohsuke.github.GHException e) {
-                throw GHEndpoint.convert(e);
-            }
-        }
-
-        @Override
-        public T next() {
-            try {
-                return pages.next();
-            } catch (org.kohsuke.github.GHException e) {
-                throw GHEndpoint.convert(e);
-            }
-        }
-    }
-
     /**
      * Wraps items that are already there, for tests.
      *
@@ -73,7 +47,7 @@ public class PagedIterable<T> implements Iterable<T> {
     @Nonnull
     @Override
     public final Iterator<T> iterator() {
-        return new ConvertingIterator<>(source.get());
+        return source.get();
     }
 
     /**

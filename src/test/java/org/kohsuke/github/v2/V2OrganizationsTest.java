@@ -1,9 +1,7 @@
 package org.kohsuke.github.v2;
 
 import org.junit.Test;
-import org.kohsuke.github.GitHubBuilder;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -385,13 +383,10 @@ public class V2OrganizationsTest extends V2TestBase {
     /**
      * GitHub Enterprise Server has web pages on its own host. If the page names no organization, the team has data and
      * no verbs.
-     *
-     * @throws IOException
-     *             if the client cannot start
      */
     @Test
-    public void teamsWithOtherPages() throws IOException {
-        GitHub server = GitHub.of(new GitHubBuilder().withEndpoint("https://ghe.example.com/api/v3").build());
+    public void teamsWithOtherPages() {
+        GitHub server = new GitHubBuilder().withEndpoint("https://ghe.example.com/api/v3").build();
         GHTeamSummary team = server.parse(
                 "{\"slug\":\"core\",\"html_url\":\"https://ghe.example.com/orgs/o/teams/core\"}",
                 GHTeamSummary.class);

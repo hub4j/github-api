@@ -1,15 +1,8 @@
 package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.exc.MismatchedInputException;
-import org.kohsuke.github.GHFileNotFoundException;
-import org.kohsuke.github.RateLimitTarget;
-import org.kohsuke.github.connector.GitHubConnectorResponse;
-import org.kohsuke.github.function.InputStreamFunction;
-import org.kohsuke.github.internal.GitHubClient;
-import org.kohsuke.github.internal.GitHubPage;
-import org.kohsuke.github.internal.GitHubResponse;
-import org.kohsuke.github.internal.Requester;
+import org.kohsuke.github.v2.internal.GitHubResponse;
+import org.kohsuke.github.v2.internal.Requester;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -37,33 +30,11 @@ import javax.annotation.CheckForNull;
 import javax.annotation.Nonnull;
 
 import static java.net.HttpURLConnection.HTTP_ACCEPTED;
-import static java.net.HttpURLConnection.HTTP_GONE;
-import static java.net.HttpURLConnection.HTTP_MULT_CHOICE;
-import static java.net.HttpURLConnection.HTTP_NOT_FOUND;
 
 /**
- * One address on GitHub, and the only place where the 2.x API sends requests. It turns every {@link IOException} from
- * the layers below into an unchecked {@link GHException}.
+ * One address on GitHub, and the only place where the objects of this API send requests.
  */
 final class GHEndpoint {
-
-    /** Reads an answer also if its status is 202, for requests whose answer says what GitHub will make. */
-    private record AcceptedBody<T>(
-        Class<T> type) implements GitHubClient.BodyHandler<T> {
-        @Override
-        public T apply(GitHubConnectorResponse response) throws IOException {
-            return GitHubResponse.parseBody(response, type);
-        }
-
-        @Override
-        public boolean readsAccepted() {
-            return true;
-        }
-    }
-
-    interface Call<T> {
-        T run() throws IOException;
-    }
 
     /** All items of a list, and the time that GitHub wants to have before the next request for it. */
     record TimedList<T>(
@@ -118,10 +89,10 @@ final class GHEndpoint {
     }
 
     private static <T> Iterator<GHPage<T>> pages(Requester requester, Class<T[]> type) {
-        return convert(requester.toPaginatedEndpoint(type).pages(), GHEndpoint::plainPage);
+        return convert(requester.fetchPages(type), page -> new GHPage<>(Arrays.asList(page)));
     }
 
-    private static <T> GHPage<T> plainPage(GitHubPage<T> page) {
+    private static <T> GHPage<T> plainPage(GHPageData<T> page) {
         return new GHPage<>(Arrays.asList(page.getItems()));
     }
 
@@ -150,18 +121,6 @@ final class GHEndpoint {
         return items;
     }
 
-    /** Explains why the library failed to read the answer to a request that worked. */
-    private static String unreadable(String url, Throwable problem) {
-        for (Throwable cause = problem; cause != null; cause = cause.getCause()) {
-            // an empty path means the whole answer, not one field of it
-            if (cause instanceof MismatchedInputException && ((MismatchedInputException) cause).getPath().isEmpty()) {
-                boolean list = ((MismatchedInputException) cause).getTargetType().isArray();
-                return url + " holds " + (list ? "one object, not a list" : "a list, not one object");
-            }
-        }
-        return problem.getMessage();
-    }
-
     /**
      * Gets the endpoint of an object whose data does not say where it is. It belongs to the repository or to the
      * organization of the request that it came with.
@@ -171,41 +130,6 @@ final class GHEndpoint {
     @CheckForNull
     static GHEndpoint besideRequest(@CheckForNull GHEndpoint request, Object... segments) {
         return request == null ? null : below(PARENT_PATH, request.root, request.path, segments);
-    }
-
-    static <T> T call(Call<T> call) {
-        try {
-            return call.run();
-        } catch (IOException e) {
-            throw convert(e);
-        } catch (org.kohsuke.github.GHException e) {
-            throw convert(e);
-        }
-    }
-
-    static GHException convert(IOException e) {
-        for (Throwable cause = e; cause != null; cause = cause.getCause()) {
-            if (cause instanceof GHFileNotFoundException missing) {
-                return new GHNotFoundException(e.getMessage(), HTTP_NOT_FOUND, e)
-                        .withHeaders(missing.getResponseHeaderFields());
-            }
-            if (cause instanceof org.kohsuke.github.HttpException answer && answer.getResponseCode() > 0) {
-                int status = answer.getResponseCode();
-                if (status < HTTP_MULT_CHOICE && answer.getCause() != null) {
-                    return new GHException(unreadable(answer.getUrl(), answer.getCause()), e);
-                }
-                HttpException problem = status == HTTP_GONE
-                        ? new GHNotFoundException(e.getMessage(), status, e)
-                        : new HttpException(e.getMessage(), status, e);
-                return problem.withHeaders(answer.getResponseHeaderFields());
-            }
-        }
-        return new GHException(e.getMessage(), e);
-    }
-
-    /** The paging code wraps the cause, which hides the status from the caller. */
-    static GHException convert(org.kohsuke.github.GHException e) {
-        return e.getCause() instanceof IOException cause ? convert(cause) : new GHException(e.getMessage(), e);
     }
 
     /** GitHub Enterprise Server has GraphQL beside the REST API, and the other servers have it below. */
@@ -386,14 +310,14 @@ final class GHEndpoint {
         if (accept != null) {
             requester.setHeader("Accept", accept);
         }
-        return call(() -> requester.fetchResponse(response -> {
+        return requester.fetchResponse(response -> {
             // GitHub has no bytes for a directory or a submodule, and sends their description
             String type = response.header("Content-Type");
             if (RAW.equals(accept) && type != null && type.startsWith("application/json")) {
                 throw new GHException(this + " is not a file");
             }
             return reader.apply(response.bodyStream());
-        }));
+        });
     }
 
     private String key() {
@@ -445,9 +369,11 @@ final class GHEndpoint {
             requester.setHeader("Accept", accept);
         }
         if (path.equals(RATE_LIMIT)) {
-            requester.rateLimit(RateLimitTarget.NONE);
+            requester.rateLimit(null);
         } else if (path.startsWith("/search/")) {
             requester.rateLimit(RateLimitTarget.SEARCH);
+        } else if (path.startsWith("/app-manifests/")) {
+            requester.rateLimit(RateLimitTarget.INTEGRATION_MANIFEST);
         }
         if (ref != null) {
             requester.with(method.equals("GET") ? "ref" : "branch", ref);
@@ -458,35 +384,31 @@ final class GHEndpoint {
     private Requester request(String method, GHOptions<?> options) {
         Requester requester = request(method);
         for (Map.Entry<String, Object> value : options.snapshot().entrySet()) {
-            requester.withNullable(value.getKey(), value.getValue());
+            requester.with(value.getKey(), value.getValue());
         }
         return requester;
     }
 
     /** Sends a request whose answer says nothing. */
     private void send(String method, GHOptions<?> options) {
-        call(() -> {
-            request(method, options).send();
-            return null;
-        });
+        request(method, options).send();
     }
 
     private <T, P extends GHPageData<T>, R extends GHPage<T>> PageSource<T, R> source(Class<P> pageType,
             Class<T> type,
             GHOptions<?> query,
             Function<P, R> toPage) {
-        return new PageSource<>(
-                from -> convert(page(query, from).toPaginatedEndpoint(pageType, type, null).pages(), toPage),
-                () -> call(() -> request("GET", RequestValues.copyOf(query).put(GHQuery.PAGE_SIZE, 1)).fetch(pageType))
+        return new PageSource<>(from -> convert(page(query, from).fetchPages(pageType), toPage),
+                () -> request("GET", RequestValues.copyOf(query).put(GHQuery.PAGE_SIZE, 1)).fetch(pageType)
                         .totalCount());
     }
 
     private <T> PageSource<T, GHPage<T>> source(Class<T[]> type, GHOptions<?> query) {
-        return new PageSource<>(from -> pages(page(query, from), type), () -> call(() -> {
+        return new PageSource<>(from -> pages(page(query, from), type), () -> {
             GitHubResponse<T[]> onePerPage = request("GET", RequestValues.copyOf(query).put(GHQuery.PAGE_SIZE, 1))
-                    .fetchResponse(response -> GitHubResponse.parseBody(response, type));
+                    .fetchResponse(type);
             return total(onePerPage.header("Link"), onePerPage.body().length);
-        }));
+        });
     }
 
     /** Gets the same address, for requests that ask for another media type. */
@@ -519,27 +441,21 @@ final class GHEndpoint {
     }
 
     void delete() {
-        call(() -> {
-            request("DELETE").send();
-            return null;
-        });
+        request("DELETE").send();
     }
 
     <T> T delete(Class<T> type) {
-        return call(() -> request("DELETE").fetch(type));
+        return request("DELETE").fetch(type);
     }
 
     <T> T delete(Class<T> type, GHOptions<?> options) {
-        return call(() -> request("DELETE", options).inBody().fetch(type));
+        return request("DELETE", options).inBody().fetch(type);
     }
 
     /** Asks GitHub whether something exists that it does not describe any further. */
     boolean exists() {
         try {
-            call(() -> {
-                request("GET").send();
-                return null;
-            });
+            request("GET").send();
             return true;
         } catch (GHNotFoundException e) {
             return false;
@@ -574,8 +490,8 @@ final class GHEndpoint {
 
     /** Prepares a list that GitHub sends inside an object, and does not split into pages. */
     <T, P extends GHPageData<T>> PagedIterable<T> listAll(Class<P> pageType, Class<T> type) {
-        return new PagedIterable<>(() -> PageSource.items(
-                convert(request("GET").toPaginatedEndpoint(pageType, type, null).pages(), GHEndpoint::<T>plainPage)));
+        return new PagedIterable<>(
+                () -> PageSource.items(convert(request("GET").fetchPages(pageType), GHEndpoint::<T>plainPage)));
     }
 
     /** Prepares a list that GitHub does not split into pages. */
@@ -647,15 +563,12 @@ final class GHEndpoint {
     void mutate(String mutation, GHOptions<?> input) {
         String type = mutation.substring(0, 1).toUpperCase(Locale.ROOT) + mutation.substring(1) + "Input";
         String document = "mutation($input: " + type + "!) { " + mutation + "(input: $input) { clientMutationId } }";
-        call(() -> {
-            request().method("POST")
-                    .rateLimit(RateLimitTarget.GRAPHQL)
-                    .withUrlPath(graphqlUrl(root.getApiUrl()))
-                    .with("query", document)
-                    .with("variables", Map.of("input", input.snapshot()))
-                    .sendGraphQL();
-            return null;
-        });
+        request().method("POST")
+                .rateLimit(RateLimitTarget.GRAPHQL)
+                .withUrlPath(graphqlUrl(root.getApiUrl()))
+                .with("query", document)
+                .with("variables", Map.of("input", input.snapshot()))
+                .sendGraphQL();
     }
 
     /** Gets the owner from an endpoint whose path starts with {@code /repos/owner/name} or {@code /orgs/owner}. */
@@ -664,7 +577,7 @@ final class GHEndpoint {
     }
 
     <T> T patch(Class<T> type, GHOptions<?> options) {
-        return call(() -> request("PATCH", options).fetch(type));
+        return request("PATCH", options).fetch(type);
     }
 
     /** Changes something that GitHub does not send back. */
@@ -673,7 +586,7 @@ final class GHEndpoint {
     }
 
     <T> T post(Class<T> type, GHOptions<?> options) {
-        return call(() -> request("POST", options).fetch(type));
+        return request("POST", options).fetch(type);
     }
 
     /** Starts something, and ignores the answer because GitHub sends none that says anything. */
@@ -683,16 +596,16 @@ final class GHEndpoint {
 
     /** Asks for something that GitHub makes later, and gets what GitHub says about it now. */
     <T> T postAccepted(Class<T> type, GHOptions<?> options) {
-        return call(() -> request("POST", options).fetchResponse(new AcceptedBody<>(type)).body());
+        return request("POST", options).fetchAccepted(type);
     }
 
     /** Sends values and gets text, for the few addresses that do not answer with JSON. */
     String postText(GHOptions<?> options) {
-        return call(() -> request("POST", options).fetchResponse(GitHubResponse::getBodyAsString).body());
+        return request("POST", options).fetchResponse(GitHubResponse::getBodyAsString).body();
     }
 
     <T> T put(Class<T> type, GHOptions<?> options) {
-        return call(() -> request("PUT", options).fetch(type));
+        return request("PUT", options).fetch(type);
     }
 
     /** Sets something that GitHub does not send back. */
@@ -701,11 +614,11 @@ final class GHEndpoint {
     }
 
     <T> T read(Class<T> type) {
-        return call(() -> request("GET").fetch(type));
+        return request("GET").fetch(type);
     }
 
     <T> T read(Class<T> type, GHOptions<?> options) {
-        return call(() -> request("GET", options).fetch(type));
+        return request("GET", options).fetch(type);
     }
 
     <T> Optional<T> readOptional(Class<T> type) {
@@ -718,9 +631,7 @@ final class GHEndpoint {
 
     /** Reads something once GitHub made it. It answers with status 202 until then. */
     <D, T> GHPending<T> readPending(Class<D> type, Function<D, T> toResult) {
-        return pending(
-                () -> call(() -> request("GET").fetchResponse(response -> GitHubResponse.parseBody(response, type))),
-                toResult);
+        return pending(() -> request("GET").fetchResponse(type), toResult);
     }
 
     /**
@@ -740,16 +651,13 @@ final class GHEndpoint {
 
     /** Reads all pages of a list for which GitHub says how often to ask. */
     <T> TimedList<T> readTimed(Class<T[]> type, GHOptions<?> query) {
-        return call(() -> {
-            GitHubResponse<T[]> first = page(query, 1)
-                    .fetchResponse(response -> GitHubResponse.parseBody(response, type));
-            List<T> items = new ArrayList<>(Arrays.asList(first.body()));
-            String link = first.header("Link");
-            if (link != null && link.contains("rel=\"next\"")) {
-                source(type, query).pages(2).get().forEachRemaining(page -> items.addAll(page.getItems()));
-            }
-            return new TimedList<>(items, seconds(first, "X-Poll-Interval"));
-        });
+        GitHubResponse<T[]> first = page(query, 1).fetchResponse(type);
+        List<T> items = new ArrayList<>(Arrays.asList(first.body()));
+        String link = first.header("Link");
+        if (link != null && link.contains("rel=\"next\"")) {
+            source(type, query).pages(2).get().forEachRemaining(page -> items.addAll(page.getItems()));
+        }
+        return new TimedList<>(items, seconds(first, "X-Poll-Interval"));
     }
 
     /** Gets the repository of an endpoint, whose path starts with {@code /repos/owner/name}. */
@@ -775,19 +683,19 @@ final class GHEndpoint {
 
     /** Sends a file to the server for uploads, which has the same paths as the API. */
     <T> T upload(Class<T> type, String contentType, InputStream content, GHOptions<?> query) {
-        return call(() -> {
-            StringBuilder url = new StringBuilder(uploadUrl(root.getApiUrl()) + path);
-            query.snapshot()
-                    .forEach((name, value) -> url.append(url.indexOf("?") < 0 ? '?' : '&')
-                            .append(name)
-                            .append('=')
-                            .append(URLEncoder.encode(value.toString(), StandardCharsets.UTF_8)));
-            return request().method("POST")
-                    .contentType(contentType)
-                    .with(content)
-                    .withUrlPath(url.toString())
-                    .fetch(type);
-        });
+        StringBuilder url = new StringBuilder(uploadUrl(root.getApiUrl()) + path);
+        query.snapshot()
+                .forEach((name, value) -> url.append(url.indexOf("?") < 0 ? '?' : '&')
+                        .append(name)
+                        .append('=')
+                        .append(URLEncoder.encode(value.toString(), StandardCharsets.UTF_8)));
+        Requester requester = request().method("POST").withUrlPath(url.toString());
+        try {
+            requester.body(content.readAllBytes(), contentType);
+        } catch (IOException e) {
+            throw new GHException("Failed to read the content to upload: " + e.getMessage(), e);
+        }
+        return requester.fetch(type);
     }
 
     /** Gets everything from an address that otherwise takes the start of a name. It has to end with a slash. */

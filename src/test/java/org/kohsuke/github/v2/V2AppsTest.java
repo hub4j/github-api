@@ -4,11 +4,6 @@ import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import org.apache.commons.io.IOUtils;
 import org.junit.Test;
-import org.kohsuke.github.GHRateLimit.Record;
-import org.kohsuke.github.GitHubBuilder;
-import org.kohsuke.github.RateLimitChecker;
-import org.kohsuke.github.RateLimitTarget;
-import org.kohsuke.github.function.InputStreamFunction;
 import org.kohsuke.github.v2.internal.records.InstallationTokenRecord;
 
 import java.io.IOException;
@@ -214,6 +209,21 @@ public class V2AppsTest extends V2TestBase {
                 is("GitHub sent no address for this GHLicenseSummary"));
     }
 
+    /** GitHub counts new apps from manifests by themselves. */
+    @Test
+    public void manifestAsksForItsRateLimit() {
+        List<RateLimitTarget> checked = new ArrayList<>();
+        GitHubBuilder builder = new GitHubBuilder().withConnector(request -> new Response(request,
+                request.url().getPath().equals("/rate_limit") ? 404 : 200,
+                "{\"slug\":\"a\"}",
+                Map.of()));
+        for (RateLimitTarget target : RateLimitTarget.values()) {
+            builder.withRateLimitChecker((limit, count) -> checked.add(target) && false, target);
+        }
+        assertThat(builder.build().appManifest("code").createApp().getSlug(), is("a"));
+        assertThat(checked, contains(RateLimitTarget.INTEGRATION_MANIFEST));
+    }
+
     /** Markdown goes out as JSON, and HTML comes back as it is. */
     @Test
     public void markdown() {
@@ -303,27 +313,18 @@ public class V2AppsTest extends V2TestBase {
 
     /**
      * A checker that waits when no request is left must not stop the request that tells how many are left.
-     *
-     * @throws IOException
-     *             never
      */
     @Test
-    public void rateLimitIsNotChecked() throws IOException {
-        List<Record> checked = new ArrayList<>();
-        GitHub checking = GitHub.of(new GitHubBuilder().withConnector(request -> {
+    public void rateLimitIsNotChecked() {
+        List<RateLimitChecker.Record> checked = new ArrayList<>();
+        GitHub checking = new GitHubBuilder().withConnector(request -> {
             String limit = "{\"limit\":60,\"used\":1,\"remaining\":59,\"reset\":4000000000}";
             return new Response(request,
                     200,
                     "{\"resources\":{\"core\":" + limit + ",\"search\":" + limit + ",\"graphql\":" + limit
                             + ",\"integration_manifest\":" + limit + "}}",
                     Map.of());
-        }).withRateLimitChecker(new RateLimitChecker() {
-            @Override
-            protected boolean checkRateLimit(Record record, long count) {
-                checked.add(record);
-                return false;
-            }
-        }, RateLimitTarget.CORE).build());
+        }).withRateLimitChecker((limit, count) -> checked.add(limit) && false, RateLimitTarget.CORE).build();
         assertThat(checking.rateLimit().read().getCore().getRemaining(), is(59));
         assertThat(checked, empty());
         checking.meta().read();

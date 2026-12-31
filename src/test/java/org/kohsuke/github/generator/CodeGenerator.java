@@ -740,8 +740,8 @@ final class CodeGenerator {
     static final Path SOURCES = Path.of("src/main/java/org/kohsuke/github/v2");
 
     static final Path REFLECTION = Path
-            .of("src/main/resources/META-INF/native-image/org.kohsuke/github-api/reflect-config.json");
-    static final Path NO_REFLECTION = Path.of("src/test/resources/no-reflect-and-serialization-list");
+            .of("src/main/resources/META-INF/native-image/org.kohsuke/github-api-v2/reflect-config.json");
+    static final Path NO_REFLECTION = Path.of("src/test/resources/v2-no-reflection-list");
     static final Path OLD_API = Path.of("src/generator/old-api.csv");
     static final Path UNCOVERED = Path.of("src/generator/uncovered.txt");
     static final Path UNMAPPED = Path.of("src/generator/unmapped.txt");
@@ -761,8 +761,7 @@ final class CodeGenerator {
                     "com.fasterxml.jackson.annotation.JsonSubTypes",
                     "com.fasterxml.jackson.annotation.JsonTypeInfo",
                     "com.fasterxml.jackson.annotation.JsonUnwrapped",
-                    "org.kohsuke.github.function.InputStreamFunction",
-                    "org.kohsuke.github.internal.GitHubClient"),
+                    "org.kohsuke.github.v2.internal.GitHubClient"),
             List.of("java.io.InputStream",
                     "java.net.URI",
                     "java.time.Instant",

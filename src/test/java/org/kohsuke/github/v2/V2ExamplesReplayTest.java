@@ -10,8 +10,7 @@ import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.MissingNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.Test;
-import org.kohsuke.github.GitHubBuilder;
-import org.kohsuke.github.connector.GitHubConnectorRequest;
+import org.kohsuke.github.v2.connector.GitHubConnectorRequest;
 import org.yaml.snakeyaml.Yaml;
 
 import java.io.IOException;
@@ -344,12 +343,12 @@ public class V2ExamplesReplayTest {
         try {
             ALL = List.of(JSON.readValue(EXAMPLES.resolve("index.json").toFile(), Example[].class));
             REASONS = Reasons.read();
-            GITHUB = GitHub.of(new GitHubBuilder()
+            GITHUB = new GitHubBuilder()
                     .withConnector((GitHubConnectorRequest request) -> new V2TestBase.Response(request,
                             200,
                             ANSWER.get(),
                             new HashMap<>()))
-                    .build());
+                    .build();
         } catch (IOException e) {
             throw new ExceptionInInitializerError(e);
         }

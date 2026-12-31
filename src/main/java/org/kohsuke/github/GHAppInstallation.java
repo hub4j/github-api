@@ -267,4 +267,24 @@ public class GHAppInstallation extends GHObject {
                 .withUrlPath("/installation/repositories")
                 .toPaginatedEndpoint(GHAppInstallationRepositoryResult.class, GHRepository.class, null));
     }
+
+    /**
+     * List repositories of this app installation that the authenticated user can access.
+     * <p>
+     * This corresponds to {@code GET /user/installations/{installation_id}/repositories}, which requires a GitHub App
+     * user access token. Unlike {@link #listRepositories()}, it does not use the installation's own repository list.
+     * Installations that the authenticated user can call this method on are returned by
+     * {@link GHMyself#getAppInstallations()}.
+     *
+     * @return the paged iterable
+     * @see GHMyself#getAppInstallations() GHMyself#getAppInstallations()
+     * @see <a href=
+     *      "https://docs.github.com/en/rest/apps/installations?apiVersion=2022-11-28#list-repositories-accessible-to-the-user-access-token">List
+     *      repositories accessible to the user access token</a>
+     */
+    public PagedSearchIterable<GHRepository> listRepositoriesForUser() {
+        return new PagedSearchIterable<>(root().createRequest()
+                .withUrlPath(String.format("/user/installations/%d/repositories", getId()))
+                .toPaginatedEndpoint(GHAppInstallationRepositoryResult.class, GHRepository.class, null));
+    }
 }

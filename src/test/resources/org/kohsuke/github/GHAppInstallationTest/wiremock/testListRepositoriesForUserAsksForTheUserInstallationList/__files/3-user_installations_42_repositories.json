@@ -1,0 +1,16 @@
+{
+  "total_count": 2,
+  "repository_selection": "selected",
+  "repositories": [
+    {
+      "id": 1,
+      "name": "repo-one",
+      "full_name": "someone/repo-one"
+    },
+    {
+      "id": 2,
+      "name": "repo-two",
+      "full_name": "someone/repo-two"
+    }
+  ]
+}

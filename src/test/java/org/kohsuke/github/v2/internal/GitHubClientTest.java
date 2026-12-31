@@ -12,8 +12,11 @@ import org.kohsuke.github.v2.RateLimitChecker;
 import org.kohsuke.github.v2.RateLimitTarget;
 import org.kohsuke.github.v2.authorization.AuthorizationProvider;
 import org.kohsuke.github.v2.connector.GitHubConnector;
+import org.kohsuke.github.v2.connector.GitHubConnectorResponse;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InterruptedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -209,6 +212,24 @@ public class GitHubClientTest {
         System.clearProperty(RETRY_COUNT);
     }
 
+    /** Whatever goes wrong after the answer is there, the caller gets the answer. */
+    @Test
+    public void closingFails() {
+        GitHubConnector connector = request -> new GitHubConnectorResponse(request, 200, Map.of()) {
+            @Override
+            public void close() throws IOException {
+                throw new IOException("connection reset");
+            }
+
+            @Override
+            protected InputStream rawBodyStream() {
+                return new ByteArrayInputStream("{\"name\":\"x\"}".getBytes(StandardCharsets.UTF_8));
+            }
+        };
+        List<String> messages = logged(() -> assertThat(read(client(connector), "/x").get("name"), is("x")));
+        assertThat(messages, hasItem(containsString("Failed to close a response")));
+    }
+
     /** Every request carries the credentials and says which version of the API it knows. */
     @Test
     public void defaultHeaders() {
@@ -348,6 +369,9 @@ public class GitHubClientTest {
                 hasItem(containsString("GitHub API response body: Error reading response body")));
         assertThat(logged(() -> read(client(new Script(answer(202, ""))), "/x")),
                 hasItem(containsString("Received HTTP_ACCEPTED(202) from " + API + "/x")));
+        Script cached = new Script(answer(404, "", "ETag", "1"), OK);
+        assertThat(logged(() -> read(client(cached), "/x")),
+                hasItem(containsString("invalid cached 404 from " + API + "/x")));
         assertThat(logged(() -> read(client(new Script(OK)), "/x")),
                 hasItem(containsString("Missing or malformed X-RateLimit header: X-RateLimit-Limit")));
     }
@@ -472,6 +496,17 @@ public class GitHubClientTest {
         new Requester(client(server)).method("POST").body(new byte[1], "image/png").withUrlPath("/old").send();
         assertThat(server.requests.stream().map(request -> request.hasBody()).toList(), contains(true, false));
         assertThat(server.requests.stream().map(request -> request.body() != null).toList(), contains(true, false));
+    }
+
+    /** A server without HTTPS can redirect to itself, or to a safer address. */
+    @Test
+    public void redirectFromHttp() {
+        for (String target : List.of("http://ghe.example.com/b", "https://ghe.example.com/b")) {
+            Script server = new Script(answer(302, "", "Location", target), OK);
+            new Requester(client(server)).withUrlPath("http://ghe.example.com/a").send();
+            assertThat(server.sent(), contains("GET http://ghe.example.com/a", "GET " + target));
+            assertThat(server.sent("Authorization"), contains("token me", "token me"));
+        }
     }
 
     /** The server of a redirect gets the credentials only if it is the same one. */

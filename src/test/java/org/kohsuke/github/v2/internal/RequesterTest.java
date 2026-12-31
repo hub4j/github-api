@@ -101,5 +101,7 @@ public class RequesterTest {
         assertThat(url("https://files.example.com"), is("https://files.example.com")); // a full URL is final
         assertThat(assertThrows(GHException.class, () -> url("files")).getMessage(),
                 is("Raw URL must start with 'http'"));
+        assertThat(assertThrows(GHException.class, () -> url("http:")).getMessage(),
+                is("Unable to build GitHub API URL"));
     }
 }

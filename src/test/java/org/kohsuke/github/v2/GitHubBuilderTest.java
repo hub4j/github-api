@@ -25,6 +25,12 @@ public class GitHubBuilderTest {
     private static String sent(GitHubBuilder builder) {
         List<String> sent = new ArrayList<>();
         builder.withConnector(request -> {
+            if (request.url().getPath().equals("/rate_limit")) {
+                return new V2TestBase.Response(request,
+                        200,
+                        "{\"resources\":{\"core\":{\"limit\":60,\"used\":1,\"remaining\":59,\"reset\":4000000000}}}",
+                        Map.of());
+            }
             sent.add(request.url() + " " + request.header("Authorization"));
             return new V2TestBase.Response(request, 200, "{}", Map.of());
         }).build().meta().read();
@@ -113,5 +119,16 @@ public class GitHubBuilderTest {
         GHException e = assertThrows(GHException.class, () -> GitHubBuilder.fromPropertyFile(file.toString()));
         assertThat(e.getMessage(), is("Cannot read " + file));
         assertThat(sent(GitHubBuilder.fromProperties(new Properties())), is("https://api.github.com/meta null"));
+    }
+
+    /** A checker without a target is for the requests that have no limit of their own. */
+    @Test
+    public void rateLimitChecker() {
+        List<Integer> limits = new ArrayList<>();
+        assertThat(sent(new GitHubBuilder().withRateLimitChecker((limit, count) -> {
+            limits.add(limit.getLimit());
+            return false;
+        })), is("https://api.github.com/meta null"));
+        assertThat(limits, contains(60));
     }
 }

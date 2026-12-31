@@ -16,6 +16,7 @@ import org.kohsuke.github.function.InputStreamFunction;
 import org.kohsuke.github.v2.GHLabel;
 import org.kohsuke.github.v2.GHPageQuery;
 import org.kohsuke.github.v2.GHQuery;
+import org.kohsuke.github.v2.GHRepositoryReference;
 import org.kohsuke.github.v2.GHSnapshot;
 import org.kohsuke.github.v2.GitHub;
 import org.kohsuke.github.v2.PagedIterable;
@@ -42,6 +43,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
@@ -136,6 +138,7 @@ public class GeneratedCodeTest {
         arguments.put(long[].class, new long[]{ 7 });
         arguments.put(InputStream.class, new ByteArrayInputStream(text));
         arguments.put(InputStreamFunction.class, reader);
+        arguments.put(GHRepositoryReference.class, GitHub.offline().repository("o/r"));
         arguments.put(Instant.class, TIME);
         arguments.put(Object.class, "text");
         arguments.put(Map.class, Map.of("text", "text"));
@@ -343,13 +346,13 @@ public class GeneratedCodeTest {
         if (paged) {
             operations.put("query", spec.list().operation());
         }
+        spec.actions().forEach((key, action) -> operations.put(action.method(key), action.operation()));
         if (spec.create() != null) {
             operations.put(spec.create().verb(), spec.create().operation());
         }
         if (spec.remove() != null) {
             operations.put("remove", spec.remove().operation());
         }
-        spec.actions().forEach((key, action) -> operations.put(action.method(key), action.operation()));
         return operations;
     }
 
@@ -375,6 +378,27 @@ public class GeneratedCodeTest {
                 .forEach((key, action) -> operations.put(action.method(key),
                         action.operation() == null ? spec.update() : action.operation()));
         return operations;
+    }
+
+    /**
+     * Finds the action that a method belongs to, if the collection has another verb of that name. The types of the
+     * parameters tell them apart.
+     */
+    @CheckForNull
+    private static Mapping.Action overload(Mapping mapping, String type, Method verb) {
+        List<String> given = Arrays.stream(verb.getParameterTypes())
+                .filter(parameter -> parameter != Consumer.class)
+                .map(Class::getSimpleName)
+                .toList();
+        return actions(mapping, type).entrySet()
+                .stream()
+                .filter(action -> !action.getKey().equals(verb.getName())
+                        && action.getValue().method(action.getKey()).equals(verb.getName()))
+                .map(Map.Entry::getValue)
+                .filter(action -> given
+                        .equals(VerbGenerator.params(action.params()).stream().map(VerbGenerator.Param::type).toList()))
+                .findFirst()
+                .orElse(null);
     }
 
     private static List<Method> publicMethods(Class<?> type) {
@@ -779,12 +803,15 @@ public class GeneratedCodeTest {
         for (Map.Entry<String, Object> target : targets.entrySet()) {
             String tested = target.getKey().replaceFirst(ELSEWHERE + ".*", "");
             Set<String> called = new TreeSet<>();
+            Set<String> ids = new TreeSet<>();
             for (Method verb : publicMethods(target.getValue().getClass())) {
                 if (isNoun(mapping, verb)) {
                     continue;
                 }
-                String id = operations.get(tested).get(verb.getName());
+                Mapping.Action overload = overload(mapping, tested, verb);
+                String id = overload == null ? operations.get(tested).get(verb.getName()) : overload.operation();
                 assertThat(verb + " is in the mapping", id, notNullValue());
+                ids.add(id);
                 OpenApi.Operation operation = openApi.operation(id);
                 requests.clear();
                 bodies.clear();
@@ -811,7 +838,7 @@ public class GeneratedCodeTest {
                 }
 
                 assertThat(verb.toString(), requests, hasSize(1));
-                Mapping.Create create = collection != null && collection.create() != null
+                Mapping.Create create = overload == null && collection != null && collection.create() != null
                         && collection.create().verb().equals(verb.getName()) ? collection.create() : null;
                 String path = address(operation.path());
                 if (create != null && openApi.operation(collection.operation()).path().equals(operation.path())
@@ -867,6 +894,13 @@ public class GeneratedCodeTest {
                 called.add(verb.getName());
             }
             assertThat(target.getKey(), called, equalTo(operations.get(tested).keySet()));
+            Collection<Mapping.Action> actions = actions(mapping, tested).values();
+            assertThat(target.getKey() + " reaches the operation of each action",
+                    ids,
+                    hasItems(actions.stream()
+                            .map(Mapping.Action::operation)
+                            .filter(Objects::nonNull)
+                            .toArray(String[]::new)));
         }
         assertThat("every verb works below each parent",
                 elsewhere,

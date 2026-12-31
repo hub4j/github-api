@@ -4,7 +4,8 @@
 |---|---|
 | `repository.fork()`, `createFork()` | `repo.forks().create(options)` |
 | `repository.listForks(sort)` | `repo.forks().query(q -> q.sort(...))` |
-| `github.createRepository(name).fromTemplateRepository(...)` | `template.createFromTemplate(name, options)` |
+| `github.createRepository(name).fromTemplateRepository(...)` | `github.myself().repositories().create(name, template, options)` |
+| `org.createRepository(name).fromTemplateRepository(...)` | `github.organization("o").repositories().create(name, template, options)` |
 | `repository.listTopics()`, `setTopics(...)` | `repo.topics().items()`, `repo.topics().replace(...)` |
 | `repository.listLanguages()` | `repo.languages().items()`, each with `getName()` and `getSize()` |
 | `repository.listContributors()` | `repo.contributors().items()` |
@@ -28,6 +29,21 @@ repo.languages().items().forEach(language -> sizes.put(language.getName(), langu
 ```
 
 `getUrl()` is gone from all types, like the other getters for API addresses. Use the nouns instead. `getHtmlUrl()` is there.
+
+## Templates
+
+A template is the second argument of `create`. The collection says who owns the new repository:
+
+```java
+GHRepositoryReference template = github.repository("my-org/service-template");
+GHRepository service = github.organization("my-org").repositories()
+        .create("billing", template, t -> t.includeAllBranches(true).privateRepository(true));
+GHRepository copy = github.myself().repositories().create("try-it", template);
+```
+
+GitHub takes only four values here: the name, the description, whether the repository is private, and whether it gets all branches. So these
+options have a type of their own, and a license or a home page does not compile. Set the others with `update` afterwards. GitHub can add the
+files after it answers.
 
 ## Forks
 

@@ -351,8 +351,7 @@ final class VerbGenerator {
                 "return " + lister(list)
                         + call(pages.lister,
                                 response,
-                                fill(pageOptions(list), "query")
-                                        + (owner ? ".withOwner(endpoint.repositoryOwner())" : ""))
+                                fill(pageOptions(list), "query") + (owner ? ".withOwner(endpoint.owner())" : ""))
                         + ";",
                 (list.options() == null
                         ? "Gets all " + spec.noun() + ", with another page size."

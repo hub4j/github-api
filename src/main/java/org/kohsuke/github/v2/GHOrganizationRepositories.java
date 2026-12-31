@@ -47,6 +47,43 @@ public class GHOrganizationRepositories extends GHCountedCollection<GHRepository
     }
 
     /**
+     * Creates a repository with the files of a template. GitHub can add the files after it answers. Sends one request.
+     *
+     * @param name
+     *            the name, without the owner
+     * @param template
+     *            the template: see {@link GHRepositorySummary#isTemplate()}
+     * @return the new repository
+     * @see <a href="https://docs.github.com/rest/repos/repos#create-a-repository-using-a-template">GitHub's
+     *      documentation</a>
+     */
+    public GHRepository create(String name, GHRepositoryReference template) {
+        return create(name, template, options -> {
+        });
+    }
+
+    /**
+     * Creates a repository with the files of a template. GitHub can add the files after it answers. Sends one request.
+     *
+     * @param name
+     *            the name, without the owner
+     * @param template
+     *            the template: see {@link GHRepositorySummary#isTemplate()}
+     * @param options
+     *            the optional values, as a lambda or as {@link GHTemplateOptions}
+     * @return the new repository
+     * @see <a href="https://docs.github.com/rest/repos/repos#create-a-repository-using-a-template">GitHub's
+     *      documentation</a>
+     */
+    public GHRepository create(String name, GHRepositoryReference template, Consumer<GHTemplateOptions> options) {
+        return endpoint.fromTemplate(template)
+                .post(GHRepository.class,
+                        RequestValues.copyOf(GHOptions.fill(new GHTemplateOptions(), options))
+                                .put("name", name)
+                                .put("owner", endpoint.owner()));
+    }
+
+    /**
      * Gets all repositories. Sends no request: each page loads when you reach it.
      *
      * @return the repositories

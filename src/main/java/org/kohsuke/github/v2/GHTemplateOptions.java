@@ -35,17 +35,6 @@ public class GHTemplateOptions extends GHOptions<GHTemplateOptions> {
     }
 
     /**
-     * Sets who owns the new repository. Without it, the user of the credentials does.
-     *
-     * @param owner
-     *            the login of a user or an organization
-     * @return these options
-     */
-    public GHTemplateOptions owner(String owner) {
-        return put("owner", owner);
-    }
-
-    /**
      * Sets whether the repository is private.
      *
      * @param privateRepository

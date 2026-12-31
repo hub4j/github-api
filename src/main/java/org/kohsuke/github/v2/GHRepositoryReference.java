@@ -228,39 +228,6 @@ public class GHRepositoryReference extends GHReference {
     }
 
     /**
-     * Creates a repository with the files of this one, which has to be a template: see
-     * {@link GHRepositorySummary#isTemplate()}. GitHub can add the files after it answers. Sends one request.
-     *
-     * @param name
-     *            the name of the new repository, without the owner
-     * @return the new repository
-     * @see <a href="https://docs.github.com/rest/repos/repos#create-a-repository-using-a-template">GitHub's
-     *      documentation</a>
-     */
-    public GHRepository createFromTemplate(String name) {
-        return createFromTemplate(name, options -> {
-        });
-    }
-
-    /**
-     * Creates a repository with the files of this one, which has to be a template: see
-     * {@link GHRepositorySummary#isTemplate()}. GitHub can add the files after it answers. Sends one request.
-     *
-     * @param name
-     *            the name of the new repository, without the owner
-     * @param options
-     *            the optional values, as a lambda or as {@link GHTemplateOptions}
-     * @return the new repository
-     * @see <a href="https://docs.github.com/rest/repos/repos#create-a-repository-using-a-template">GitHub's
-     *      documentation</a>
-     */
-    public GHRepository createFromTemplate(String name, Consumer<GHTemplateOptions> options) {
-        return endpoint().child("generate")
-                .post(GHRepository.class,
-                        RequestValues.copyOf(GHOptions.fill(new GHTemplateOptions(), options)).put("name", name));
-    }
-
-    /**
      * Deletes the repository. Sends one request.
      *
      * @see <a href="https://docs.github.com/rest/repos/repos#delete-a-repository">GitHub's documentation</a>

@@ -546,6 +546,14 @@ final class GHEndpoint {
         }
     }
 
+    /**
+     * Gets the address where a template makes repositories, on the connection of this endpoint. The template can come
+     * from another one, whose credentials are not the ones that the caller creates with.
+     */
+    GHEndpoint fromTemplate(GHRepositoryReference template) {
+        return new GHEndpoint(root, template.endpoint().path).child("generate");
+    }
+
     /** Gets the object with the same number in another collection of the repository. */
     GHEndpoint inSameRepository(String collection) {
         return repository().child(collection, path.substring(path.lastIndexOf('/') + 1));
@@ -650,6 +658,11 @@ final class GHEndpoint {
         });
     }
 
+    /** Gets the owner from an endpoint whose path starts with {@code /repos/owner/name} or {@code /orgs/owner}. */
+    String owner() {
+        return path.split("/")[2];
+    }
+
     <T> T patch(Class<T> type, GHOptions<?> options) {
         return call(() -> request("PATCH", options).fetch(type));
     }
@@ -742,11 +755,6 @@ final class GHEndpoint {
     /** Gets the repository of an endpoint, whose path starts with {@code /repos/owner/name}. */
     GHEndpoint repository() {
         return new GHEndpoint(root, String.join("/", Arrays.asList(path.split("/")).subList(0, 4)));
-    }
-
-    /** Gets the owner from an endpoint in a repository, whose path starts with {@code /repos/owner/name}. */
-    String repositoryOwner() {
-        return path.split("/")[2];
     }
 
     /** Prepares a search. Its pages also say whether GitHub found everything. */

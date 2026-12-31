@@ -94,6 +94,8 @@ More forms, each with an example in the mapping:
 | Values that GitHub requires and accepts as null | `nulls` on the action | `replace` |
 | Values that GitHub requires and the caller can leave out | `defaults` on the action, as Java expressions | `add` of `GHPullRequestReviewers` |
 | Two forms of one verb, such as names alone or options | two actions, with `name` on the second | `add` of `GHPullRequestReviewers` |
+| A second form of `create` that is another operation | an action with `name: create`, whose `params` have other types | `create` from a template, of `GHMyRepositories` |
+| An object of the caller whose address gets the request | its type in `params`, named like a key in the path, and `endpoint` | the same |
 | A group that GitHub changes and does not list | a collection with `actions` alone | `GHIssueAssignees` |
 | A method that sends nothing and is written by hand | `expression` on the action, with `params` and `emptyWhen` if it needs them. With `, or null if` in `returns` the method gets `@CheckForNull` | `toOptions`, `parsePayload`, `pullRequest` |
 | A field that only some schemas of a type have | `onlyIn` with the names of those schemas | `last_response` of `GHHook` |

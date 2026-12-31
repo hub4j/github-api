@@ -2057,12 +2057,16 @@ collections:
     item: GHRepositorySummary
     list: { operation: repos/list-for-authenticated-user, total: true, options: GHMyRepositoryQuery }
     create: &repository { operation: repos/create-for-authenticated-user, noun: a repository, type: GHRepository, options: GHRepositoryCreateOptions, params: { name: "the name, without the owner" } }
+    actions:
+      createFromTemplate: &fromTemplate { name: create, doc: "Creates a repository with the files of a template. GitHub can add the files after it answers.", operation: repos/create-using-template, endpoint: "endpoint.fromTemplate(template)", type: GHRepository, options: GHTemplateOptions, params: { name: "the name, without the owner", "GHRepositoryReference repo as template": "the template: see {@link GHRepositorySummary#isTemplate()}" }, returns: "the new repository" }
   GHOrganizationRepositories:
     doc: "The repositories that one organization owns."
     noun: repositories
     item: GHRepositorySummary
     list: { operation: repos/list-for-org, total: true, options: GHOrganizationRepositoryQuery }
     create: { <<: *repository, operation: repos/create-in-org, options: GHOrganizationRepositoryCreateOptions }
+    actions:
+      createFromTemplate: { <<: *fromTemplate, sends: { owner: "endpoint.owner()" } }
   GHLabels:
     doc: "The labels of one repository."
     noun: labels

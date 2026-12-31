@@ -217,16 +217,24 @@ public class V2RepositoriesTest extends V2TestBase {
         assertThat(participation.getOwnerCommitCounts(), contains(1, 0));
     }
 
-    /** The repository that has the verb is the template, and the answer is the new one. */
+    /** The new repository belongs to the owner of the collection. For an organization, GitHub needs its login. */
     @Test
     public void templates() {
         answers.put("POST /repos/o/r/generate", "{'full_name':'team/new','private':true}");
-        GHRepository made = repository.createFromTemplate("new",
-                t -> t.owner("team").privateRepository(true).includeAllBranches(true).description("d"));
+        GHRepository made = gitHub.organization("team")
+                .repositories()
+                .create("new", repository, t -> t.privateRepository(true).includeAllBranches(true).description("d"));
         assertThat(made, isAddressEqualTo(gitHub.repository("team/new")));
+        gitHub.myself().repositories().create("new", repository, t -> t.includeAllBranches(true));
+        gitHub.organization("team").repositories().create("new", repository);
+        GHRepositoryReference offline = GitHub.offline().repository("o/r");
+        gitHub.myself().repositories().create("new", offline); // sends with the credentials of the collection
         assertThat(requests,
                 sent("POST /repos/o/r/generate {\"name\":\"new\",\"owner\":\"team\",\"private\":true,"
-                        + "\"include_all_branches\":true,\"description\":\"d\"}"));
+                        + "\"include_all_branches\":true,\"description\":\"d\"}",
+                        "POST /repos/o/r/generate {\"name\":\"new\",\"include_all_branches\":true}",
+                        "POST /repos/o/r/generate {\"name\":\"new\",\"owner\":\"team\"}",
+                        "POST /repos/o/r/generate {\"name\":\"new\"}"));
     }
 
     /** Replacing with nothing removes all. */

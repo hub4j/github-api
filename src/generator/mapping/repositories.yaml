@@ -232,7 +232,6 @@ options:
     values:
       description: { doc: "Sets the description.", value: "the description" }
       include_all_branches: { doc: "Sets whether the new repository gets every branch of the template. Without it, it gets only the default branch.", value: "true to get them all" }
-      owner: { doc: "Sets who owns the new repository. Without it, the user of the credentials does.", value: "the login of a user or an organization" }
       private: { name: privateRepository, doc: "Sets whether the repository is private.", value: "true for private" }
   GHTrafficOptions:
     doc: "How to split the traffic of the last 14 days."
@@ -262,8 +261,6 @@ references:
       topics: { to: GHRepositoryTopics, doc: "Gets the topics, to list or replace them." }
       traffic: { to: GHRepositoryTraffic, doc: "Gets the numbers of views and clones. Only users who can push can read them." }
       vulnerabilityAlerts: { to: GHVulnerabilityAlertsReference, doc: "Gets the setting for alerts about dependencies with a vulnerability." }
-    actions:
-      createFromTemplate: { doc: "Creates a repository with the files of this one, which has to be a template: see {@link GHRepositorySummary#isTemplate()}. GitHub can add the files after it answers.", operation: repos/create-using-template, type: GHRepository, options: GHTemplateOptions, params: { name: "the name of the new repository, without the owner" }, returns: "the new repository" }
   GHOrganizationReference:
     nouns:
       hook: { to: GHHookReference, doc: "Gets one webhook.", key: "long id", value: "the id", operation: orgs/get-webhook }
@@ -373,4 +370,5 @@ collections:
     also: [orgs/list-webhooks, orgs/create-webhook]
 
 omitted:
+  GHTemplateOptions.owner: "The collection knows it: the library sends the login of the organization, and the default is the user."
   GHHook.config.secret: "GitHub sends asterisks."

@@ -77,6 +77,6 @@ public class GHPullRequests extends GHCountedCollection<GHPullRequestSummary> {
      */
     public CountedQuery<GHPullRequestSummary> query(Consumer<GHPullRequestQuery> query) {
         return endpoint.listCounted(GHPullRequestSummary[].class,
-                GHOptions.fill(new GHPullRequestQuery(), query).withOwner(endpoint.repositoryOwner()));
+                GHOptions.fill(new GHPullRequestQuery(), query).withOwner(endpoint.owner()));
     }
 }

@@ -190,7 +190,7 @@ repo.pullRequests().query(closed.andThen(q -> q.base("main")));        // closed
 Each method has one signature, `query(Consumer<GHPullRequestQuery>)`. An options instance is itself a `Consumer` that copies its
 values. Two overloads would make `query(any())` ambiguous in Mockito, and a stub for one form would miss the other.
 `add` and `remove` of `pull.reviewers()` are the exception: they take logins, or options for teams too. A stub of the
-second form needs `any(Consumer.class)`.
+second form needs `any(Consumer.class)`. So does `create(name, options)` of the repositories, beside `create(name, template)`.
 
 - **Options hold only data.** They cannot send anything, so there is no `done()` to forget.
 - **Options do not know their repository.** One query works for many. `head("fix")` gets its owner when `query()` runs.
@@ -404,6 +404,23 @@ gives its address to the objects in the answer, and `autolink.delete()` works. A
 a `GHException`.
 
 Every reference in a repository has `repository()`, which cuts the address and sends nothing.
+
+## A repository from a template
+
+GitHub has two operations that create a repository. `POST /user/repos` and `POST /orgs/{org}/repos` take more than 20 values.
+`POST /repos/{owner}/{repo}/generate` takes a name, an owner, a description, and whether to be private or to copy all branches. GitHub documents no other
+setting there.
+
+```java
+github.organization("o").repositories().create("new", template, t -> t.includeAllBranches(true));
+```
+
+- **`create` is on the collection that gets the new repository**, like every other `create`. The library sends the login of the organization as `owner`.
+  For your own account it sends none, because that is GitHub's default. So the options have no `owner`, which could contradict the collection.
+- **The template is a parameter and not an option.** With `create("new", c -> c.fromTemplate(template).licenseTemplate("mit"))` the compiler accepts
+  a license that GitHub does not take there. The library could only throw when it runs. An option would also change the address of the request, and options hold only
+  data.
+- **The credentials are the ones of the collection**, also if the template comes from another `GitHub` or from a payload.
 
 ## Organizations
 

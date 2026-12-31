@@ -538,7 +538,9 @@ class GitHubClient {
 
     private GitHubConnectorRequest prepareRedirectRequest(GitHubConnectorResponse connectorResponse,
             GitHubRequest request) throws IOException {
-        URI requestUri = URI.create(request.url().toString());
+        // The request that got this response is the result of an earlier redirect when there is a chain of them
+        GitHubConnectorRequest sentRequest = connectorResponse.request();
+        URI requestUri = URI.create(sentRequest.url().toString());
         URI redirectedUri = getRedirectedUri(requestUri, connectorResponse);
         // If we switch ports on the same host, we consider that as a different host
         // This is slightly different from Redirect#NORMAL, but needed for local testing
@@ -555,7 +557,7 @@ class GitHubClient {
                     connectorResponse.request().url().toString());
         }
 
-        String redirectedMethod = getRedirectedMethod(connectorResponse.statusCode(), request.method());
+        String redirectedMethod = getRedirectedMethod(connectorResponse.statusCode(), sentRequest.method());
 
         // let's build the new redirected request
         GitHubRequest.Builder<?> requestBuilder = request.toBuilder()

@@ -354,6 +354,40 @@ public class GitHubConnectionTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Test that each redirect starts from the request that got it, not from the first one.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testRedirectChain() throws Exception {
+        List<String> sent = new ArrayList<>();
+        GitHub hub = new GitHubBuilder().withEndpoint("https://api.github.com")
+                .withConnector((GitHubConnectorRequest request) -> {
+                    sent.add(request.method() + " " + request.url());
+                    // 303 changes the method to GET, 307 keeps the method of the request that it answers
+                    int statusCode = sent.size() == 1 ? 303 : sent.size() == 2 ? 307 : 200;
+                    String location = sent.size() == 1 ? "https://example.com/files/first" : "second";
+                    return new GitHubConnectorResponse.ByteArrayResponse(request,
+                            statusCode,
+                            Collections.singletonMap("Location", Collections.singletonList(location))) {
+                        @Override
+                        protected InputStream rawBodyStream() {
+                            return new ByteArrayInputStream(new byte[0]);
+                        }
+                    };
+                })
+                .build();
+
+        hub.createRequest().method("POST").with("name", "value").withUrlPath("/start").send();
+
+        assertThat(sent,
+                contains("POST https://api.github.com/start",
+                        "GET https://example.com/files/first",
+                        "GET https://example.com/files/second"));
+    }
+
+    /**
      * Test redirect without location header.
      *
      * @throws Exception

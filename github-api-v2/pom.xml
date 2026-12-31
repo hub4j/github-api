@@ -373,7 +373,7 @@
         <configuration>
           <archive>
             <manifestEntries>
-              <Automatic-Module-Name>org.kohsuke.github.api.v2</Automatic-Module-Name>
+              <Automatic-Module-Name>org.kohsuke.github.v2</Automatic-Module-Name>
             </manifestEntries>
           </archive>
         </configuration>

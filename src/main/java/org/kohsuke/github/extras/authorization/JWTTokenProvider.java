@@ -152,10 +152,12 @@ public class JWTTokenProvider implements AuthorizationProvider {
         // Setting the issued at to a time in the past to allow for clock skew
         Instant issuedAt = getIssuedAt(now);
 
-        // Token will refresh 2 minutes before it expires
-        validUntil = expiration.minus(Duration.ofMinutes(2));
+        String token = JwtBuilderUtil.buildJwt(issuedAt, expiration, applicationId, privateKey);
 
-        return JwtBuilderUtil.buildJwt(issuedAt, expiration, applicationId, privateKey);
+        // Token will refresh 2 minutes before it expires. Set this last, so that a failure above does not count as a
+        // refresh
+        validUntil = expiration.minus(Duration.ofMinutes(2));
+        return token;
     }
 
     Instant getIssuedAt(Instant now) {

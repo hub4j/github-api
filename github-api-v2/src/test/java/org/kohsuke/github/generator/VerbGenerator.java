@@ -160,6 +160,10 @@ final class VerbGenerator {
         return path.substring(REPOSITORY.length()).replaceAll("\\{\\w+}", "{}");
     }
 
+    private static String withoutToList(Mapping.ListVerb list) {
+        return list.tooLong() ? ".withoutToList()" : "";
+    }
+
     /**
      * Adds a method with its Javadoc. The result can have a type parameter. It leaves out tags that are null. A method
      * whose text says that it can return null has the annotation too.
@@ -352,7 +356,7 @@ final class VerbGenerator {
                         + call(pages.lister,
                                 response,
                                 fill(pageOptions(list), "query") + (owner ? ".withOwner(endpoint.owner())" : ""))
-                        + ";",
+                        + withoutToList(list) + ";",
                 (list.options() == null
                         ? "Gets all " + spec.noun() + ", with another page size."
                         : "Gets the " + spec.noun() + " that match.") + PAGES
@@ -387,7 +391,8 @@ final class VerbGenerator {
             addItems(spec, response, returns);
             Pages pages = pages(list);
             return new Superclass(" extends " + pages.collection + "<" + item + ">",
-                    "super(" + lister(list) + call(pages.lister, response, "new RequestValues()") + ");\n");
+                    "super(" + lister(list) + call(pages.lister, response, "new RequestValues()") + withoutToList(list)
+                            + ");\n");
         }
         if (list.options() != null) {
             throw problem(list.operation() + " has no pages, so it cannot have " + list.options());

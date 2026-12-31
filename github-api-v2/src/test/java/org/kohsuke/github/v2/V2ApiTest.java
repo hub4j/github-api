@@ -958,9 +958,9 @@ public class V2ApiTest extends V2TestBase {
         answers.put("GET /repositories", "[{" + REPO + "}]");
         answers.put("next of GET /repositories", "/repositories?since=1");
         answers.put("GET /repositories?since=1", "[]");
-        assertThat(gitHub.publicRepositories().items().toList(), contains(isAddressEqualTo(repository)));
-        assertThat(gitHub.publicRepositories().pages().toList(), hasSize(2));
-        assertThat(gitHub.publicRepositories().query(q -> q.since(1)).pages().toList().get(0).getItems(), empty());
+        assertThat(gitHub.publicRepositories().items().stream().toList(), contains(isAddressEqualTo(repository)));
+        assertThat(gitHub.publicRepositories().pages().stream().toList(), hasSize(2));
+        assertThat(gitHub.publicRepositories().query(q -> q.since(1)).pages().iterator().next().getItems(), empty());
         assertThat(urls.subList(1, 6),
                 contains("GET /repositories",
                         "GET /repositories?since=1",
@@ -989,6 +989,7 @@ public class V2ApiTest extends V2TestBase {
                         "POST " + path + "/required_signatures {}",
                         "DELETE " + path + "/required_signatures"));
     }
+
     /**
      * An app reads the id of the installation first, then creates a client, then acts.
      *
@@ -1036,7 +1037,6 @@ public class V2ApiTest extends V2TestBase {
         assertThat(GHPayload.isSignatureValid(secret, null, body), is(false));
         assertThrows(IllegalArgumentException.class, () -> GHPayload.isSignatureValid("", signature, body));
     }
-
     /**
      * An installation has no repository of its own, but a list of them. The repositories have only their names.
      *
@@ -1129,6 +1129,24 @@ public class V2ApiTest extends V2TestBase {
         assertThat(GHEndpoint.ofRepositoryPath(gitHub, null), nullValue());
         assertThat(GHEndpoint.ofRepositoryPath(gitHub, API + "/users/o"), nullValue());
         assertThat(GHEndpoint.ofRepositoryPath(gitHub, API + "/repos/o/r"), nullValue());
+    }
+
+    /** Nobody wants every public repository in memory. No request goes out, and a stream with a limit still works. */
+    @Test
+    public void publicRepositoriesHaveNoToList() {
+        answers.put("GET /repositories", "[{" + REPO + "}]");
+        answers.put("next of GET /repositories", "/repositories?since=1");
+        GHPublicRepositories all = gitHub.publicRepositories();
+        PagedQuery<GHRepositorySummary> later = all.query(q -> q.since(1));
+        for (PagedIterable<?> list : List
+                .of(all.items(), all.pages(), all.pages().items(), later, later.pages(), later.pages().items())) {
+            assertThat(assertThrows(UnsupportedOperationException.class, list::toList).getMessage(),
+                    containsString("stream().limit(n)"));
+        }
+        assertThat(requests, empty());
+
+        assertThat(all.items().stream().limit(1).toList(), contains(isAddressEqualTo(repository)));
+        assertThat(requests, sent("GET /repositories"));
     }
 
     /** Pull request actions work on a summary, and labels go through the issue. */

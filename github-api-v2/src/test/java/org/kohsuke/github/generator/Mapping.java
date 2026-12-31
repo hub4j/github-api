@@ -530,7 +530,8 @@ record Mapping(
      * How to list. A search has required values, and GitHub gives its items a schema of their own although they are the
      * same objects. {@code total} says whether GitHub links to the last page, which its description does not tell.
      * {@code within} is for a list inside an object that has no {@code total_count}. If the object has no total at all,
-     * {@code total} is false. {@code accept} is a media type with which GitHub sends more.
+     * {@code total} is false. {@code accept} is a media type with which GitHub sends more. {@code tooLong} makes
+     * toList() throw, for a list without page numbers that nobody can load as a whole.
      */
     record ListVerb(
         String operation,
@@ -540,7 +541,8 @@ record Mapping(
         String schema,
         Boolean total,
         Within within,
-        String accept) {
+        String accept,
+        boolean tooLong) {
         ListVerb {
             params = orEmpty(params);
         }

@@ -345,7 +345,9 @@ public final class GitHub {
     }
 
     /**
-     * Gets all public repositories. For those of one account, use {@link GHMyselfReference#repositories()},
+     * Gets <b>all</b> public repositories on GitHub, not only yours. There are millions, and each page of 100 is a
+     * request. So {@link PagedIterable#toList()} throws here: use {@code stream().limit(n)}, or stop a loop when you
+     * have enough. For the repositories of one account, use {@link GHMyselfReference#repositories()},
      * {@link GHOrganizationReference#repositories()} or {@link GHUserReference#repositories()}. Sends no request.
      *
      * @return the repositories

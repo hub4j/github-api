@@ -286,6 +286,8 @@ such a list means nothing: `GET /users?page=3` answers with the first page. So t
 - **A caller goes on later with `since`**: `github.users().query(q -> q.since(lastId))`. It is an option like the others, because GitHub describes it as one.
 - **`github.publicRepositories()` has no page size.** GitHub always sends 100 and ignores `per_page` there, so the library does not send it and the
   query has no `pageSize`.
+- **Its `toList()` throws**, on the items, the query and the pages. GitHub has millions of public repositories, so nobody can load
+  them all. `stream().limit(n)` works. `tooLong: true` in the mapping does this.
 
 The lists without page numbers are `github.users()`, `github.organizations()`, `github.publicRepositories()` and `organization.externalGroups()`. GitHub's description calls
 the `page` of the last one a token.

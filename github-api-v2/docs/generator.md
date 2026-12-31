@@ -144,6 +144,7 @@ More forms, each with an example in the mapping:
 | A number or a time that GitHub describes as text, or a number that can exceed an `int` | `type: Long` or `type: Instant` | `GHNotification`, `GHArtifact` |
 | One collection or reference at several addresses | `operation` on each noun | `GHEvents` |
 | A list that needs a media type | `accept` in `list` | `GHStargazers` |
+| A list that nobody can load as a whole, so that `toList()` throws | `tooLong: true` in `list`, for a list without page numbers | `GHPublicRepositories` |
 | An action on a whole collection | `actions` on the collection | `markAsRead` |
 | An action at an address elsewhere | `endpoint` on the action | `reply` |
 | An action that asks for a status only | `type: boolean` on the action. If the operation has a key in its address, put it in `params` and in `endpoint` | `check` of `GHRepositoryStarredReference` and of `GHMyFollowing` |

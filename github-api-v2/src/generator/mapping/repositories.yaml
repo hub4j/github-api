@@ -313,10 +313,10 @@ references:
 
 collections:
   GHPublicRepositories:
-    doc: "All public repositories. GitHub Enterprise Server lists the ones that every user can see."
+    doc: "All public repositories on GitHub, not only yours. {@link PagedIterable#toList()} throws, because there are millions. GitHub Enterprise Server lists the ones that every user can see."
     noun: repositories
     item: GHRepositorySummary
-    list: { operation: repos/list-public, options: GHPublicRepositoryQuery, doc: "Gets the repositories, the oldest first. There are millions, so stop the loop when you have enough." }
+    list: { operation: repos/list-public, options: GHPublicRepositoryQuery, tooLong: true, doc: "Gets the repositories, the oldest first. There are millions, so stop the loop when you have enough." }
   GHTrafficPaths:
     doc: "The pages of one repository with the most views in the last 14 days."
     noun: pages

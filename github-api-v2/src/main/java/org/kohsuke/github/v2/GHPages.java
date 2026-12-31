@@ -16,7 +16,11 @@ public final class GHPages<T> extends PagedIterable<GHPage<T>> {
     private final Supplier<Iterator<GHPage<T>>> pages;
 
     GHPages(Supplier<Iterator<GHPage<T>>> pages) {
-        super(pages);
+        this(pages, false);
+    }
+
+    GHPages(Supplier<Iterator<GHPage<T>>> pages, boolean tooLong) {
+        super(pages, tooLong);
         this.pages = pages;
     }
 
@@ -27,6 +31,6 @@ public final class GHPages<T> extends PagedIterable<GHPage<T>> {
      */
     @Nonnull
     public PagedIterable<T> items() {
-        return new PagedIterable<>(() -> PageSource.items(pages.get()));
+        return new PagedIterable<>(() -> PageSource.items(pages.get()), tooLong);
     }
 }

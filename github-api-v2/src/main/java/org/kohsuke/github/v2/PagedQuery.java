@@ -31,13 +31,17 @@ public class PagedQuery<T> extends PagedIterable<T> {
 
     private final GHPages<T> pages;
 
+    private PagedQuery(Supplier<Iterator<GHPage<T>>> pages, boolean tooLong) {
+        super(() -> PageSource.items(pages.get()), tooLong);
+        this.pages = new GHPages<>(pages, tooLong);
+    }
+
     /**
      * @param pages
      *            prepares the requests for one loop over all pages, without sending any
      */
     PagedQuery(Supplier<Iterator<GHPage<T>>> pages) {
-        super(() -> PageSource.items(pages.get()));
-        this.pages = new GHPages<>(pages);
+        this(pages, false);
     }
 
     /**
@@ -49,5 +53,10 @@ public class PagedQuery<T> extends PagedIterable<T> {
     @Nonnull
     public GHPages<T> pages() {
         return pages;
+    }
+
+    /** Gets the same items, for a list that nobody can load as a whole. */
+    PagedQuery<T> withoutToList() {
+        return new PagedQuery<>(pages::iterator, true);
     }
 }

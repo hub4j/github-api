@@ -36,12 +36,20 @@ public class PagedIterable<T> implements Iterable<T> {
 
     private final Supplier<Iterator<T>> source;
 
+    /** Whether GitHub has so many items that {@link #toList()} refuses to load them. */
+    final boolean tooLong;
+
     /**
      * @param source
      *            prepares the requests for one loop, without sending any
      */
     PagedIterable(Supplier<Iterator<T>> source) {
+        this(source, false);
+    }
+
+    PagedIterable(Supplier<Iterator<T>> source, boolean tooLong) {
         this.source = source;
+        this.tooLong = tooLong;
     }
 
     @Nonnull
@@ -65,9 +73,15 @@ public class PagedIterable<T> implements Iterable<T> {
      * Loads every page.
      *
      * @return all items, in a list that cannot change
+     * @throws UnsupportedOperationException
+     *             if GitHub has too many items to load them all, as for {@link GitHub#publicRepositories()}
      */
     @Nonnull
     public final List<T> toList() {
+        if (tooLong) {
+            throw new UnsupportedOperationException(
+                    "GitHub has too many of these to load them all. Use stream().limit(n), or stop a loop when you have enough.");
+        }
         return stream().toList();
     }
 }

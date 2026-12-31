@@ -4,15 +4,15 @@ package org.kohsuke.github.v2;
 import java.util.function.Consumer;
 
 /**
- * All public repositories. GitHub Enterprise Server lists the ones that every user can see. Getting this object sends
- * no request.
+ * All public repositories on GitHub, not only yours. {@link PagedIterable#toList()} throws, because there are millions.
+ * GitHub Enterprise Server lists the ones that every user can see. Getting this object sends no request.
  */
 public class GHPublicRepositories extends GHCollection<GHRepositorySummary> {
 
     private final GHEndpoint endpoint;
 
     GHPublicRepositories(GHEndpoint endpoint) {
-        super(endpoint.listFixedSize(GHRepositorySummary[].class, new RequestValues()));
+        super(endpoint.listFixedSize(GHRepositorySummary[].class, new RequestValues()).withoutToList());
         this.endpoint = endpoint;
     }
 
@@ -38,7 +38,7 @@ public class GHPublicRepositories extends GHCollection<GHRepositorySummary> {
      * @see <a href="https://docs.github.com/rest/repos/repos#list-public-repositories">GitHub's documentation</a>
      */
     public PagedQuery<GHRepositorySummary> query(Consumer<GHPublicRepositoryQuery> query) {
-        return endpoint.listFixedSize(GHRepositorySummary[].class,
-                GHOptions.fill(new GHPublicRepositoryQuery(), query));
+        return endpoint.listFixedSize(GHRepositorySummary[].class, GHOptions.fill(new GHPublicRepositoryQuery(), query))
+                .withoutToList();
     }
 }

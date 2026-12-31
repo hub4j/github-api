@@ -24,6 +24,10 @@ updates:
   schedule:
     interval: "monthly"
     time: "02:00"
+  ignore:
+  # JUnit 6 needs Java 17, and main-1.x runs its tests on Java 8
+  - dependency-name: "org.junit*"
+    update-types: ["version-update:semver-major"]
 - package-ecosystem: "github-actions"
   directory: "/"
   rebase-strategy: "disabled"

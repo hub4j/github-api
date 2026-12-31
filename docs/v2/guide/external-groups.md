@@ -15,7 +15,7 @@ connection.link(group.getId());
 for (GHExternalGroupSummary linked : connection.items()) {
     System.out.println(linked.getName());
 }
-connection.disconnect();
+connection.unlink();
 ```
 
 - `displayName` finds every group whose name contains the text.
@@ -46,5 +46,5 @@ try {
 | `group.getMembers()` | `org.externalGroup(5).members().items()` |
 | `team.getExternalGroups()` | `team.externalGroups().items()` |
 | `team.connectToExternalGroup(5)` | `team.externalGroups().link(5)` |
-| `team.deleteExternalGroupConnection()` | `team.externalGroups().disconnect()` |
+| `team.deleteExternalGroupConnection()` | `team.externalGroups().unlink()` |
 | `GHNotExternallyManagedEnterpriseException`, `GHTeamCannotBeExternallyManagedException` | `HttpException` with status 400 |

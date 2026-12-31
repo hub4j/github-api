@@ -48,7 +48,7 @@ public class V2ExternalGroupsTest extends V2TestBase {
         assertThat(linked.getTeams().get(0).getName(), is("Core Team"));
         answers.put("GET " + TEAM, "{'groups':[" + DEVELOPERS + "}]}");
         assertThat(groups.items().iterator().next().getId(), is(linked.getId()));
-        groups.disconnect();
+        groups.unlink();
         assertThat(requests,
                 sent("GET " + TEAM, "PATCH " + TEAM + " {\"group_id\":5}", "GET " + TEAM, "DELETE " + TEAM));
     }

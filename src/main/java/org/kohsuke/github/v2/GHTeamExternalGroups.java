@@ -13,17 +13,6 @@ public class GHTeamExternalGroups {
     }
 
     /**
-     * Removes the connection. The team and the group stay. Sends one request.
-     *
-     * @see <a href=
-     *      "https://docs.github.com/enterprise-cloud@latest/rest/teams/external-groups#remove-the-connection-between-an-external-group-and-a-team">GitHub's
-     *      documentation</a>
-     */
-    public void disconnect() {
-        endpoint.delete();
-    }
-
-    /**
      * Gets the external group of the team. The list is empty if there is none, and never has more than one. GitHub
      * answers with status 400 for a team that has members of its own. Sends no request: the only request goes out when
      * you reach the first item.
@@ -50,5 +39,16 @@ public class GHTeamExternalGroups {
      */
     public GHExternalGroup link(long groupId) {
         return endpoint.patch(GHExternalGroup.class, new RequestValues().put("group_id", groupId));
+    }
+
+    /**
+     * Removes the link to the external group. The team and the group stay. Sends one request.
+     *
+     * @see <a href=
+     *      "https://docs.github.com/enterprise-cloud@latest/rest/teams/external-groups#remove-the-connection-between-an-external-group-and-a-team">GitHub's
+     *      documentation</a>
+     */
+    public void unlink() {
+        endpoint.delete();
     }
 }

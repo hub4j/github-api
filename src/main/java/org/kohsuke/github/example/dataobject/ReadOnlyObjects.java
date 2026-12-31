@@ -569,6 +569,8 @@ public final class ReadOnlyObjects {
          * @param verifiablePasswordAuthentication
          *            true or false
          */
+        @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW",
+                justification = "JSON creator argument validation; class cannot be made final without breaking API")
         @JsonCreator
         private GHMetaGettersFinalCreator(@Nonnull @JsonProperty(value = "hooks", required = true) List<String> hooks,
                 @Nonnull @JsonProperty(value = "git", required = true) List<String> git,
@@ -594,32 +596,26 @@ public final class ReadOnlyObjects {
             return verifiablePasswordAuthentication;
         }
 
-        @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable but spotbugs doesn't detect")
         public List<String> getHooks() {
             return hooks;
         }
 
-        @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable but spotbugs doesn't detect")
         public List<String> getGit() {
             return git;
         }
 
-        @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable but spotbugs doesn't detect")
         public List<String> getWeb() {
             return web;
         }
 
-        @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable but spotbugs doesn't detect")
         public List<String> getApi() {
             return api;
         }
 
-        @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable but spotbugs doesn't detect")
         public List<String> getPages() {
             return pages;
         }
 
-        @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable but spotbugs doesn't detect")
         public List<String> getImporter() {
             return importer;
         }

@@ -49,7 +49,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -68,7 +67,7 @@ import static java.util.Objects.requireNonNull;
  * @author Kohsuke Kawaguchi
  */
 @SuppressWarnings({ "UnusedDeclaration" })
-@SuppressFBWarnings(value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" },
+@SuppressFBWarnings(value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD" },
         justification = "JSON API")
 public class GHRepository extends GHObject {
 
@@ -119,6 +118,11 @@ public class GHRepository extends GHObject {
     private String default_branch, language;
 
     private GHRepository template_repository;
+
+    private transient boolean templateRepositoryPopulated;
+
+    // Returned with a repository's full details, but not in lists. Null until the details have been loaded.
+    private Integer network_count;
 
     private Map<String, GHCommit> commits = Collections.synchronizedMap(new WeakHashMap<>());
 
@@ -389,7 +393,6 @@ public class GHRepository extends GHObject {
      * @throws IOException
      *             the io exception
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected behavior")
     public GHUser getOwner() throws IOException {
         return isOffline() ? owner : root().getUser(getOwnerName()); // because 'owner' isn't fully populated
     }
@@ -814,7 +817,7 @@ public class GHRepository extends GHObject {
          */
         @Override
         public String toString() {
-            return name().toLowerCase(Locale.ROOT);
+            return EnumUtils.toLowerCaseName(this);
         }
     }
 
@@ -943,13 +946,42 @@ public class GHRepository extends GHObject {
     }
 
     /**
-     * Get Repository template was the repository created from.
+     * Gets the template repository this repository was created from.
+     * <p>
+     * Repository lists don't include the template. If there is no template and the full repository details have not
+     * been loaded yet, this fetches them, at most once.
      *
-     * @return the repository template
+     * @return the repository template, or {@code null} if there is none
+     * @throws GHException
+     *             if the repository details cannot be loaded
      */
     @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected")
     public GHRepository getTemplateRepository() {
-        return (GHRepository) template_repository;
+        if (template_repository == null && network_count == null && !templateRepositoryPopulated) {
+            try {
+                populate();
+                templateRepositoryPopulated = true;
+            } catch (IOException e) {
+                throw new GHException("Could not populate the template repository", e);
+            }
+        }
+        return template_repository;
+    }
+
+    // A nested template repository doesn't include its own template, so don't treat it as fully loaded.
+    @JsonProperty("template_repository")
+    private void setNestedTemplateRepository(GHRepository repository) {
+        if (repository != null) {
+            repository.detailsIncomplete();
+        }
+        template_repository = repository;
+    }
+
+    /**
+     * Marks this repository as possibly missing details, for responses that look complete but leave some out.
+     */
+    void detailsIncomplete() {
+        network_count = null;
     }
 
     /**
@@ -1531,6 +1563,8 @@ public class GHRepository extends GHObject {
      * @throws IOException
      *             In case of any networking error or error from the server.
      */
+    @SuppressFBWarnings(value = "AT_STALE_THREAD_WRITE_OF_PRIMITIVE",
+            justification = "GHRepository is a data object and is not designed for concurrent mutation")
     public void archive() throws IOException {
         set().archive();
         // Generally would not update this record,
@@ -1833,6 +1867,8 @@ public class GHRepository extends GHObject {
      * @param value
      *            true if you want commits returned in paginated form.
      */
+    @SuppressFBWarnings(value = "AT_STALE_THREAD_WRITE_OF_PRIMITIVE",
+            justification = "GHRepository is a data object and is not designed for concurrent mutation")
     public void setCompareUsePaginatedCommits(boolean value) {
         compareUsePaginatedCommits = value;
     }

@@ -67,6 +67,24 @@ public class GitHubStaticTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * GitHub returns URLs with square brackets in the path. Java accepts brackets only in the host and the query.
+     */
+    @Test
+    public void testRawUrlEncodesBracketsInPath() {
+        assertThat(rawUrl("https://api.github.com/contents/a%20[b]/c?ref=main"),
+                equalTo("https://api.github.com/contents/a%20%5Bb%5D/c?ref=main"));
+        assertThat(rawUrl("https://api.github.com/contents/[a][b]"),
+                equalTo("https://api.github.com/contents/%5Ba%5D%5Bb%5D"));
+
+        // no brackets in the path, so no change
+        assertThat(rawUrl("https://api.github.com/contents/a%20%5Bb%5D"),
+                equalTo("https://api.github.com/contents/a%20%5Bb%5D"));
+        assertThat(rawUrl("http://[::1]:8080/search?q[]=/a[b]"), equalTo("http://[::1]:8080/search?q[]=/a[b]"));
+        assertThat(rawUrl("http://[::1]:8080"), equalTo("http://[::1]:8080"));
+        assertThat(rawUrl("http://[::1]:8080?q=/[a]"), equalTo("http://[::1]:8080?q=/[a]"));
+    }
+
+    /**
      * Test raw url path invalid.
      *
      * @throws Exception
@@ -465,4 +483,7 @@ public class GitHubStaticTest extends AbstractGitHubWireMockTest {
         return df.format(dt);
     }
 
+    private static String rawUrl(String url) {
+        return GitHub.offline().createRequest().setRawUrlPath(url).build().url().toString();
+    }
 }

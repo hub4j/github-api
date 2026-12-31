@@ -5,6 +5,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.kohsuke.github.connector.GitHubConnectorRequest;
+import org.kohsuke.github.internal.EnumUtils;
 import org.kohsuke.github.internal.Previews;
 
 import java.io.ByteArrayInputStream;
@@ -133,7 +134,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
         // by convention Java constant names are upper cases, but github uses
         // lower-case constants. GitHub also uses '-', which in Java we always
         // replace with '_'
-        return en.toString().toLowerCase(Locale.ENGLISH).replace('_', '-');
+        return EnumUtils.toLowerCaseName(en).replace('_', '-');
     }
 
     /**
@@ -163,7 +164,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
      *
      * @return the list of arguments
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Already unmodifiable")
     @Nonnull
     public List<Entry> args() {
         return args;
@@ -175,7 +175,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
      * @return the {@link Map} of headers
      */
     @Override
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Unmodifiable Map of unmodifiable lists")
     @Nonnull
     public Map<String, List<String>> allHeaders() {
         return headers;
@@ -202,7 +201,6 @@ public class GitHubRequest implements GitHubConnectorRequest {
      *
      * @return the {@link Map} of headers
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Already unmodifiable")
     @Nonnull
     public Map<String, Object> injectedMappingValues() {
         return injectedMappingValues;
@@ -777,7 +775,7 @@ public class GitHubRequest implements GitHubConnectorRequest {
             if (!rawUrlPath.startsWith("http")) {
                 throw new GHException("Raw URL must start with 'http'");
             }
-            this.urlPath = rawUrlPath;
+            this.urlPath = encodeBracketsInPath(rawUrlPath);
             return (B) this;
         }
 
@@ -870,6 +868,27 @@ public class GitHubRequest implements GitHubConnectorRequest {
                 throw new GHException("Invalid path, '.' and '..' are not allowed: " + path);
             }
         }
+    }
+
+    /**
+     * Encode square brackets in the path of a full url.
+     * <p>
+     * GitHub encodes other special characters in the urls it returns, but not square brackets. {@link URI} rejects them
+     * in a path. It accepts them in the query and around an IPv6 host, so those stay as they are.
+     *
+     * @param url
+     *            the full url
+     * @return the url with encoded square brackets in the path
+     */
+    private static String encodeBracketsInPath(String url) {
+        int pathStart = url.indexOf('/', url.indexOf("://") + 3);
+        int queryStart = url.indexOf('?');
+        int pathEnd = queryStart < 0 ? url.length() : queryStart;
+        if (pathStart < 0 || pathStart > pathEnd) {
+            return url;
+        }
+        String path = url.substring(pathStart, pathEnd).replace("[", "%5B").replace("]", "%5D");
+        return url.substring(0, pathStart) + path + url.substring(pathEnd);
     }
 
     /**

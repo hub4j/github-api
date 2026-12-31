@@ -1,7 +1,5 @@
 package org.kohsuke.github;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-
 import java.util.Date;
 
 // TODO: Auto-generated Javadoc
@@ -25,9 +23,7 @@ public class GHMarketplaceUserPurchase extends GitHubInteractiveObject {
     private String freeTrialEndsOn;
     private Long unitCount;
     private String updatedAt;
-    @SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "Field comes from JSON deserialization")
     private GHMarketplaceAccount account;
-    @SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "Field comes from JSON deserialization")
     private GHMarketplacePlan plan;
 
     /**

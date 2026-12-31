@@ -39,7 +39,7 @@ public class GHAppInstallationRequest extends GHObject {
      *
      * @return the user who requested the installation.
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP", "UWF_UNWRITTEN_FIELD" }, justification = "Expected behavior")
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "Expected behavior")
     public GHUser getRequester() {
         return requester;
     }

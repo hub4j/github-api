@@ -4,13 +4,20 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.kohsuke.github.GHPullRequest.AutoMerge;
+import org.kohsuke.github.connector.GitHubConnectorRequest;
+import org.kohsuke.github.connector.GitHubConnectorResponse;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.contains;
@@ -25,6 +32,7 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.sameInstance;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -506,6 +514,7 @@ public class GHPullRequestTest extends AbstractGitHubWireMockTest {
         GHPullRequest p = repo.createPullRequest(name, "test/mergeable_branch", "main", "## test");
         int baseRequestCount = mockGitHub.getRequestCount();
         assertThat(p.getMergeableNoRefresh(), nullValue());
+        assertThat(p.getMergeCommitSha(), nullValue());
         assertThat("Used existing value", mockGitHub.getRequestCount() - baseRequestCount, equalTo(0));
 
         // mergeability computation takes time, this should still be null immediately after creation
@@ -677,6 +686,21 @@ public class GHPullRequestTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Lock and unlock a pull request.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void lockAndUnlock() throws Exception {
+        GHPullRequest p = getRepository().createPullRequest("lockAndUnlock", "test/stable", "main", "## test");
+        p.lock();
+        assertThat(getRepository().getPullRequest(p.getNumber()).isLocked(), is(true));
+        p.unlock();
+        assertThat(getRepository().getPullRequest(p.getNumber()).isLocked(), is(false));
+    }
+
+    /**
      * Update content squash merge.
      *
      * @throws Exception
@@ -728,6 +752,9 @@ public class GHPullRequestTest extends AbstractGitHubWireMockTest {
         assertThat(prs, notNullValue());
         assertThat(prs.size(), equalTo(1));
         assertThat(prs.get(0).getHead().getRef(), equalTo("test/stable"));
+        int requestCount = mockGitHub.getRequestCount();
+        assertThat(prs.get(0).getMergeCommitSha(), notNullValue());
+        assertThat(mockGitHub.getRequestCount(), equalTo(requestCount));
     }
 
     /**
@@ -965,6 +992,45 @@ public class GHPullRequestTest extends AbstractGitHubWireMockTest {
 
         assertThat(review, notNullValue());
         assertThat(reviewer, notNullValue());
+    }
+
+    /**
+     * Get the user of a review and of a review comment when GitHub has no user record for the login.
+     *
+     * @throws IOException
+     *             Signals that an I/O exception has occurred.
+     */
+    @Test
+    public void getReviewUserWithoutUserRecord() throws IOException {
+        String url = "https://api.github.com/repos/octo/repo/pulls/1";
+        String user = "\"user\":{\"login\":\"Copilot\",\"id\":175728472,\"type\":\"Bot\"}";
+        Map<String, String> bodies = new HashMap<>();
+        bodies.put("/repos/octo/repo",
+                "{\"name\":\"repo\",\"full_name\":\"octo/repo\",\"owner\":{\"login\":\"octo\"}}");
+        bodies.put("/repos/octo/repo/pulls/1", "{\"number\":1,\"url\":\"" + url + "\"}");
+        bodies.put("/repos/octo/repo/pulls/1/reviews", "[{\"id\":2," + user + "}]");
+        bodies.put("/repos/octo/repo/pulls/1/comments", "[{\"id\":3," + user + "}]");
+        GitHub offlineGitHub = new GitHubBuilder().withEndpoint("https://api.github.com")
+                .withConnector((GitHubConnectorRequest request) -> {
+                    String body = bodies.get(request.url().getPath());
+                    return new GitHubConnectorResponse.ByteArrayResponse(request,
+                            body == null ? 404 : 200,
+                            Collections.emptyMap()) {
+                        @Override
+                        protected InputStream rawBodyStream() {
+                            return new ByteArrayInputStream(String.valueOf(body).getBytes(StandardCharsets.UTF_8));
+                        }
+                    };
+                })
+                .build();
+        GHPullRequest pullRequest = offlineGitHub.getRepository("octo/repo").getPullRequest(1);
+
+        GHUser reviewer = pullRequest.listReviews().toList().get(0).getUser();
+        assertThat(reviewer.getLogin(), equalTo("Copilot"));
+        assertThat(reviewer.getId(), equalTo(175728472L));
+
+        GHUser commenter = pullRequest.listReviewComments().toList().get(0).getUser();
+        assertThat(commenter, sameInstance(reviewer));
     }
 
     /**

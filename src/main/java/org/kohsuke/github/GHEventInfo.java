@@ -12,7 +12,6 @@ import java.util.*;
  *
  * @author Kohsuke Kawaguchi
  */
-@SuppressFBWarnings(value = "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", justification = "JSON API")
 public class GHEventInfo extends GitHubInteractiveObject {
 
     /**
@@ -46,10 +45,6 @@ public class GHEventInfo extends GitHubInteractiveObject {
     /**
      * Inside the event JSON model, GitHub uses a slightly different format.
      */
-    @SuppressFBWarnings(
-            value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD",
-                    "UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR" },
-            justification = "JSON API")
     public static class GHEventRepository {
 
         /**
@@ -139,8 +134,6 @@ public class GHEventInfo extends GitHubInteractiveObject {
      * @throws IOException
      *             on error
      */
-    @SuppressFBWarnings(value = { "UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR" },
-            justification = "The field comes from JSON deserialization")
     public GHRepository getRepository() throws IOException {
         return root().getRepository(repo.name);
     }
@@ -152,8 +145,6 @@ public class GHEventInfo extends GitHubInteractiveObject {
      * @throws IOException
      *             on error
      */
-    @SuppressFBWarnings(value = { "UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR" },
-            justification = "The field comes from JSON deserialization")
     public GHUser getActor() throws IOException {
         return root().getUser(actor.getLogin());
     }
@@ -176,8 +167,6 @@ public class GHEventInfo extends GitHubInteractiveObject {
      * @throws IOException
      *             the io exception
      */
-    @SuppressFBWarnings(value = { "UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR" },
-            justification = "The field comes from JSON deserialization")
     public GHOrganization getOrganization() throws IOException {
         return (org == null || org.getLogin() == null) ? null : root().getOrganization(org.getLogin());
     }

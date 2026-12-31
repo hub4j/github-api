@@ -38,7 +38,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -128,10 +127,7 @@ public class GHIssue extends GHObject implements Reactable {
 
     private String getRepositoryUrlPath() {
         String url = getUrl().toString();
-        int index = url.indexOf("/issues");
-        if (index == -1) {
-            index = url.indexOf("/pulls");
-        }
+        int index = Math.max(url.lastIndexOf("/issues/"), url.lastIndexOf("/pulls/"));
         return url.substring(0, index);
     }
 
@@ -206,7 +202,7 @@ public class GHIssue extends GHObject implements Reactable {
      * @return the state
      */
     public GHIssueState getState() {
-        return Enum.valueOf(GHIssueState.class, state.toUpperCase(Locale.ENGLISH));
+        return EnumUtils.parseEnum(GHIssueState.class, state);
     }
 
     /**
@@ -257,7 +253,7 @@ public class GHIssue extends GHObject implements Reactable {
      *             the io exception
      */
     public void lock() throws IOException {
-        root().createRequest().method("PUT").withUrlPath(getApiRoute() + "/lock").send();
+        root().createRequest().method("PUT").withUrlPath(getIssuesApiRoute() + "/lock").send();
     }
 
     /**
@@ -267,7 +263,7 @@ public class GHIssue extends GHObject implements Reactable {
      *             the io exception
      */
     public void unlock() throws IOException {
-        root().createRequest().method("DELETE").withUrlPath(getApiRoute() + "/lock").send();
+        root().createRequest().method("DELETE").withUrlPath(getIssuesApiRoute() + "/lock").send();
     }
 
     /**
@@ -329,7 +325,7 @@ public class GHIssue extends GHObject implements Reactable {
     public void close(GHIssueStateReason reason) throws IOException {
         Map<String, Object> map = new HashMap<>();
         map.put("state", "closed");
-        map.put("state_reason", reason.name().toLowerCase(Locale.ENGLISH));
+        map.put("state_reason", EnumUtils.toLowerCaseName(reason));
         edit(map);
     }
 

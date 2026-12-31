@@ -1,11 +1,14 @@
 package org.kohsuke.github;
 
 import com.google.common.collect.Iterables;
+import org.apache.commons.io.IOUtils;
 import org.junit.Assert;
 import org.junit.Test;
 import org.kohsuke.github.example.dataobject.ReadOnlyObjects;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import static org.hamcrest.Matchers.*;
@@ -94,6 +97,22 @@ public class GitHubTest extends AbstractGitHubWireMockTest {
         assertThat(org2.getLogin(), equalTo("hub4j"));
         // cache cleared
         assertThat(org, not(sameInstance(org2)));
+    }
+
+    /**
+     * Verifies that the `type` field is correctly fetched when listing organizations.
+     * <p>
+     * Since the `type` field is not included by default in the list of organizations, this test ensures that calling
+     * {@code getType()} retrieves the expected value.
+     * </p>
+     *
+     * @throws IOException
+     *             if an I/O error occurs while fetching the organizations.
+     */
+    @Test
+    public void listOrganizationsFetchesType() throws IOException {
+        String type = gitHub.listOrganizations().withPageSize(1).iterator().next().getType();
+        assertThat(type, equalTo("Organization"));
     }
 
     /**
@@ -209,6 +228,29 @@ public class GitHubTest extends AbstractGitHubWireMockTest {
         IllegalArgumentException e = Assert.assertThrows(IllegalArgumentException.class,
                 () -> searchBuilder.q("", "not valid"));
         assertThat(e.getMessage(), equalTo("qualifier cannot be null or empty"));
+    }
+
+    /**
+     * Search content where the API item URL contains special characters in path segments.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void searchContentSpecialCharactersInUrl() throws Exception {
+        GHContent content = gitHub.searchContent()
+                .q("filename:Package.swift repo:chrisgrieser/.config")
+                .list()
+                .iterator()
+                .next();
+
+        assertThat(content.getPath(),
+                equalTo("Alfred.alfredpreferences/workflows/menubar-search [3rd-Party]/menu/Package.swift"));
+
+        try (InputStream inputStream = content.read()) {
+            assertThat(IOUtils.toString(inputStream, StandardCharsets.UTF_8),
+                    equalTo("// content with special path chars\n"));
+        }
     }
 
     /**

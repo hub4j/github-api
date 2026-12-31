@@ -146,7 +146,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the base
      */
     public GHCommitPointer getBase() {
-        return base;
+        return base == null ? null : base.wrapUp(this);
     }
 
     /**
@@ -155,7 +155,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the head
      */
     public GHCommitPointer getHead() {
-        return head;
+        return head == null ? null : head.wrapUp(this);
     }
 
     /**
@@ -367,8 +367,20 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      *             the io exception
      */
     public String getMergeCommitSha() throws IOException {
-        populate();
+        if (merge_commit_sha == null) {
+            populate();
+        }
         return merge_commit_sha;
+    }
+
+    /**
+     * Since a GHPullRequest is always a pull request, this method always returns true.
+     *
+     * @return true
+     */
+    @Override
+    public boolean isPullRequest() {
+        return true;
     }
 
     /**

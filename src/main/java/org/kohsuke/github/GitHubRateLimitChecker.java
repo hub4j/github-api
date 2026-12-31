@@ -30,7 +30,7 @@ import javax.annotation.Nonnull;
  *
  * @author Liam Newman
  */
-class GitHubRateLimitChecker {
+final class GitHubRateLimitChecker {
 
     @Nonnull
     private final RateLimitChecker core;

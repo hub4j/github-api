@@ -16,7 +16,6 @@ import java.util.List;
  * @see GHContentUpdateResponse#getCommit() GHContentUpdateResponse#getCommit()
  */
 
-@SuppressFBWarnings(value = { "NP_UNWRITTEN_FIELD", "UWF_UNWRITTEN_FIELD" }, justification = "JSON API")
 public class GitCommit {
     private GHRepository owner;
     private String sha, node_id, url, html_url;
@@ -156,8 +155,6 @@ public class GitCommit {
         return author;
     }
 
-    @SuppressFBWarnings(value = "UPM_UNCALLED_PRIVATE_METHOD",
-            justification = "bridge method of getAuthor & getCommitter")
     private Object gitUserToGHAuthor(GitUser author, Class targetType) {
         return new GHCommit.GHAuthor(author);
     }
@@ -240,7 +237,6 @@ public class GitCommit {
      *
      * @return the parents
      */
-    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "acceptable")
     List<GHCommit.Parent> getParents() {
         return parents;
     }

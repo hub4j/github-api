@@ -1,8 +1,7 @@
 package org.kohsuke.github;
 
 import org.apache.commons.lang3.StringUtils;
-
-import java.util.Locale;
+import org.kohsuke.github.internal.EnumUtils;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -13,6 +12,8 @@ import java.util.Locale;
  */
 public enum GHTargetType {
 
+    /** The enterprise. */
+    ENTERPRISE,
     /** The organization. */
     ORGANIZATION,
     /** The user. */
@@ -24,6 +25,6 @@ public enum GHTargetType {
      * @return the string
      */
     String symbol() {
-        return StringUtils.capitalize(name().toLowerCase(Locale.ENGLISH));
+        return StringUtils.capitalize(EnumUtils.toLowerCaseName(this));
     }
 }

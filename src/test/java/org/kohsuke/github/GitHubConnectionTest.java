@@ -6,15 +6,26 @@ import org.junit.Test;
 import org.kohsuke.github.authorization.AuthorizationProvider;
 import org.kohsuke.github.authorization.ImmutableAuthorizationProvider;
 import org.kohsuke.github.authorization.UserAuthorizationProvider;
+import org.kohsuke.github.connector.GitHubConnectorRequest;
+import org.kohsuke.github.connector.GitHubConnectorResponse;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 
 import static org.hamcrest.Matchers.*;
 
@@ -340,6 +351,82 @@ public class GitHubConnectionTest extends AbstractGitHubWireMockTest {
 
         assertThat(builder.endpoint, equalTo(mockGitHub.apiServer().baseUrl()));
         assertThat(builder.authorizationProvider, sameInstance(AuthorizationProvider.ANONYMOUS));
+    }
+
+    /**
+     * Test redirect without location header.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testRedirectWithoutLocationHeader() throws Exception {
+        GitHub hub = new GitHubBuilder().withEndpoint("https://api.github.com")
+                .withConnector(
+                        (GitHubConnectorRequest request) -> new GitHubConnectorResponse.ByteArrayResponse(request,
+                                302,
+                                new HashMap<>()) {
+                            @Override
+                            protected InputStream rawBodyStream() {
+                                return new ByteArrayInputStream(new byte[0]);
+                            }
+                        })
+                .build();
+        try {
+            hub.getRepository("octo/repo");
+            fail("Redirect without a Location header should fail");
+        } catch (HttpException e) {
+            assertThat(e.getResponseCode(), equalTo(302));
+            assertThat(e.getCause().getMessage(), equalTo("Invalid redirection"));
+        }
+    }
+
+    /**
+     * Test that the response log line holds the status code.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testResponseLogContainsStatusCode() throws Exception {
+        List<String> messages = new ArrayList<>();
+        Handler handler = new Handler() {
+            @Override
+            public void close() {
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void publish(LogRecord record) {
+                messages.add(record.getMessage());
+            }
+        };
+        handler.setLevel(Level.ALL);
+        GitHub hub = new GitHubBuilder().withEndpoint("https://api.github.com")
+                .withConnector(
+                        (GitHubConnectorRequest request) -> new GitHubConnectorResponse.ByteArrayResponse(request,
+                                200,
+                                new HashMap<>()) {
+                            @Override
+                            protected InputStream rawBodyStream() {
+                                return new ByteArrayInputStream("{}".getBytes(StandardCharsets.UTF_8));
+                            }
+                        })
+                .build();
+        Logger logger = Logger.getLogger(GitHubClient.class.getName());
+        Level originalLevel = logger.getLevel();
+        logger.setLevel(Level.FINER);
+        logger.addHandler(handler);
+        try {
+            hub.getRepository("octo/repo");
+        } finally {
+            logger.removeHandler(handler);
+            logger.setLevel(originalLevel);
+        }
+        assertThat(messages, hasItem(endsWith("GitHub API response: https://api.github.com/repos/octo/repo 200")));
     }
 
     /**

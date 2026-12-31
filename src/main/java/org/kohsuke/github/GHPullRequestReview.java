@@ -97,7 +97,7 @@ public class GHPullRequestReview extends GHObject {
      */
     public GHUser getUser() throws IOException {
         if (user != null) {
-            return owner.root().getUser(user.getLogin());
+            return owner.root().intern(user);
         }
         return null;
     }

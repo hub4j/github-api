@@ -11,6 +11,8 @@ import java.util.Objects;
  */
 public class GHCreateRepositoryBuilder extends GHRepositoryBuilder<GHCreateRepositoryBuilder> {
 
+    private boolean fromTemplate;
+
     /**
      * Instantiates a new GH create repository builder.
      *
@@ -126,6 +128,7 @@ public class GHCreateRepositoryBuilder extends GHRepositoryBuilder<GHCreateRepos
      */
     public GHCreateRepositoryBuilder fromTemplateRepository(String templateOwner, String templateRepo) {
         requester.withUrlPath("/repos/" + templateOwner + "/" + templateRepo + "/generate");
+        fromTemplate = true;
         return this;
     }
 
@@ -153,6 +156,11 @@ public class GHCreateRepositoryBuilder extends GHRepositoryBuilder<GHCreateRepos
      *             if repository cannot be created
      */
     public GHRepository create() throws IOException {
-        return done();
+        GHRepository repository = done();
+        if (fromTemplate) {
+            // the response to generating from a template can leave out template_repository
+            repository.detailsIncomplete();
+        }
+        return repository;
     }
 }

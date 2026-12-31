@@ -1667,6 +1667,33 @@ public class AppTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Test that a label with a question mark in its name can be read, updated and deleted.
+     *
+     * @throws IOException
+     *             Signals that an I/O exception has occurred.
+     */
+    @Test
+    public void testRepoLabelWithQuestionMark() throws IOException {
+        GHRepository r = gitHub.getRepository("hub4j-test-org/test-labels");
+
+        GHLabel label = r.createLabel("triage/backport?", "123456");
+        // GitHub does not encode the question mark in the url
+        assertThat(label.getUrl(), endsWith("/labels/triage/backport?"));
+        assertThat(r.getLabel("triage/backport?"), equalTo(label));
+
+        label = label.set().color("000000");
+        assertThat(label.getName(), equalTo("triage/backport?"));
+        assertThat(label.getColor(), equalTo("000000"));
+
+        label = label.update().name("triage/backport-3.6?").description("Backport to 3.6").done();
+        assertThat(label.getName(), equalTo("triage/backport-3.6?"));
+        assertThat(label.getDescription(), equalTo("Backport to 3.6"));
+
+        label.delete();
+        Assert.assertThrows(FileNotFoundException.class, () -> r.getLabel("triage/backport-3.6?"));
+    }
+
+    /**
      * Cleanup label.
      *
      * @param name

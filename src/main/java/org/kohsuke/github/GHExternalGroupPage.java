@@ -1,7 +1,5 @@
 package org.kohsuke.github;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-
 /**
  * A list of external groups.
  *
@@ -26,7 +24,6 @@ class GHExternalGroupPage {
      *
      * @return the groups
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected behavior")
     public GHExternalGroup[] getGroups() {
         return groups;
     }

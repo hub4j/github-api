@@ -213,4 +213,4 @@ jobs:
     - name: V2 tests on the Jackson floor
       env:
         MAVEN_OPTS: ${{ env.JAVA_11_PLUS_MAVEN_OPTS }}
-      run: mvn -B test -Djackson.version=2.19.1 -Dtest='V2*Test,GeneratedCodeTest' -Dsurefire.failIfNoSpecifiedTests=false
+      run: mvn -B test -Djackson.version=2.19.1 -Dtest='org.kohsuke.github.v2.**.*Test,GeneratedCodeTest' -Dsurefire.failIfNoSpecifiedTests=false

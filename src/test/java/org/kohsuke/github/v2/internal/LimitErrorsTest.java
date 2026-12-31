@@ -43,7 +43,12 @@ public class LimitErrorsTest {
         return new Script(answer(status, body, headers)).send(null);
     }
 
-    /** GitHub says it with a status, with a header or only in the text. */
+    /**
+     * GitHub says it with a status, with a header or only in the text.
+     *
+     * @throws IOException
+     *             if a body is not readable
+     */
     @Test
     public void abuseLimit() throws IOException {
         assertThat(LimitErrors.isAbuseLimit(response(429, "")), is(true));

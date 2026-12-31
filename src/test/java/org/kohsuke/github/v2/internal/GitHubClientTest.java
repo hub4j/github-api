@@ -567,7 +567,12 @@ public class GitHubClientTest {
         assertThat(e.getMessage(), is("Invalid redirection"));
     }
 
-    /** The client writes the arguments as JSON, and takes other content as it is. */
+    /**
+     * The client writes the arguments as JSON, and takes other content as it is.
+     *
+     * @throws IOException
+     *             if a body is not readable
+     */
     @Test
     public void requestBodies() throws IOException {
         Script server = new Script(OK);

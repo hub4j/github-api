@@ -52,7 +52,12 @@ public class RateLimitsTest {
         assertThat(Limit.of(60, 1, reset, "not a date").resetAt(), is(reset));
     }
 
-    /** Waits only if few requests are left, and only until GitHub allows new ones. */
+    /**
+     * Waits only if few requests are left, and only until GitHub allows new ones.
+     *
+     * @throws InterruptedException
+     *             if somebody stops the test
+     */
     @Test
     public void literalValue() throws InterruptedException {
         RateLimitChecker checker = new RateLimitChecker.LiteralValue(10);

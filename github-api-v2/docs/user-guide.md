@@ -101,6 +101,18 @@ List<String> titles = repo.pullRequests()
 
 `toList()` loads every page. Each loop, `stream()` and `toList()` sends the requests again, so keep the list if you need it twice.
 
+`findFirst()` sends one request, which loads up to 100 items. If you want only the first item, ask for one. If you filter the stream, keep
+the default, because a page size of 1 sends one request for each item:
+
+```java
+Optional<GHPullRequestSummary> newest = repo.pullRequests().query(q -> q.pageSize(1)).stream().findFirst();
+Optional<GHPullRequestSummary> urgent = repo.pullRequests()
+        .items()
+        .stream()
+        .filter(found -> found.getTitle().startsWith("Urgent"))
+        .findFirst();
+```
+
 ### Pages and totals
 
 ```java

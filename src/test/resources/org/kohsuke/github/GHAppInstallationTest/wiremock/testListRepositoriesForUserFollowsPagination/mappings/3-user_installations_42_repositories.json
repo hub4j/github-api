@@ -1,0 +1,24 @@
+{
+  "id": "7161c243-1507-4aad-85ae-cf6bb5fed957",
+  "name": "user_installations_42_repositories",
+  "request": {
+    "url": "/user/installations/42/repositories",
+    "method": "GET",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/vnd.github+json"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "bodyFileName": "3-user_installations_42_repositories.json",
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Link": "<https://api.github.com/user/installations/42/repositories?page=2>; rel=\"next\""
+    }
+  },
+  "uuid": "7161c243-1507-4aad-85ae-cf6bb5fed957",
+  "persistent": true,
+  "insertionIndex": 3
+}

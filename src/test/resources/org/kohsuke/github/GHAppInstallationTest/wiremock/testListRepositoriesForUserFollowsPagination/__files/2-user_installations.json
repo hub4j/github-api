@@ -1,0 +1,16 @@
+{
+  "total_count": 1,
+  "installations": [
+    {
+      "id": 42,
+      "app_id": 82994,
+      "account": {
+        "login": "hub4j-test-org",
+        "id": 7544739
+      },
+      "repository_selection": "selected",
+      "access_tokens_url": "https://api.github.com/app/installations/42/access_tokens",
+      "repositories_url": "https://api.github.com/installation/repositories"
+    }
+  ]
+}

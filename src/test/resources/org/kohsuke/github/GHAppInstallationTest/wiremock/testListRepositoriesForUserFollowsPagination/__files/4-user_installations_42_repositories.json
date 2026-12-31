@@ -1,0 +1,11 @@
+{
+  "total_count": 3,
+  "repository_selection": "selected",
+  "repositories": [
+    {
+      "id": 3,
+      "name": "repo-three",
+      "full_name": "someone/repo-three"
+    }
+  ]
+}

@@ -141,7 +141,7 @@ More forms, each with an example in the mapping:
 | Several methods for one value of the body, such as one for each kind of object in a list | `more` on the value. `sends` and `nulls` have what the library adds to the object | `renameFile`, `deleteFile`, `GHTreeCreateOptions` |
 | An object in an answer whose keys are data | `type` with the type of the values, and `schemas: [thing/field]` on that type. The getter returns a `Map` | `GHGistFile` |
 | A value in an answer that has many shapes | `type: JSON`: the getter returns the text | `getPayloadJson` |
-| A number or a time that GitHub describes as text, or a number that can exceed an `int` | `type: Long` or `type: Instant` | `GHNotification`, `GHArtifact` |
+| A number or a time that GitHub describes as text, or a number that can exceed an `int` | `type: Long` or `type: Instant`. Ids, sizes and download counts are `Long` without it | `GHNotification` |
 | One collection or reference at several addresses | `operation` on each noun | `GHEvents` |
 | A list that needs a media type | `accept` in `list` | `GHStargazers` |
 | A list that nobody can load as a whole, so that `toList()` throws | `tooLong: true` in `list`, for a list without page numbers | `GHUsers` |

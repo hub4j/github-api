@@ -78,7 +78,7 @@ public class GHUser extends GHUserSummary {
      * @return the size, or null if this is not the account of the credentials
      */
     @CheckForNull
-    public Integer getDiskUsage() {
+    public Long getDiskUsage() {
         return data.diskUsage();
     }
 

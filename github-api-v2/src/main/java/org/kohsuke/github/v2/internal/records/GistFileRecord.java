@@ -7,7 +7,7 @@ public record GistFileRecord(
     String type,
     String language,
     String rawUrl,
-    Integer size,
+    Long size,
     String content,
     String encoding,
     Boolean truncated) {

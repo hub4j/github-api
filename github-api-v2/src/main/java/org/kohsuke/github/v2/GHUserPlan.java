@@ -52,7 +52,7 @@ public class GHUserPlan {
      * @return the size, or null if GitHub did not send it
      */
     @CheckForNull
-    public Integer getSpace() {
+    public Long getSpace() {
         return data.space();
     }
 }

@@ -54,7 +54,7 @@ public class GHTreeEntry {
      * @return the size, or null if it is no blob
      */
     @CheckForNull
-    public Integer getSize() {
+    public Long getSize() {
         return data.size();
     }
 

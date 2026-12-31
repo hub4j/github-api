@@ -22,7 +22,7 @@ public record OrganizationRecord(
     String defaultRepositoryBranch,
     String defaultRepositoryPermission,
     Boolean deployKeysEnabledForRepositories,
-    Integer diskUsage,
+    Long diskUsage,
     Boolean displayCommenterFullNameSettingEnabled,
     Integer followers,
     Integer following,

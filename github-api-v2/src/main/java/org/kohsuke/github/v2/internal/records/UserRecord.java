@@ -19,7 +19,7 @@ public record UserRecord(
     Instant createdAt,
     String bio,
     Integer collaborators,
-    Integer diskUsage,
+    Long diskUsage,
     Boolean hireable,
     String notificationEmail,
     Integer ownedPrivateRepos,

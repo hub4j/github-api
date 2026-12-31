@@ -118,7 +118,7 @@ public class GHFileSummary extends GHFileReference implements GHSnapshot {
      * @return the size, or null if GitHub did not send it
      */
     @CheckForNull
-    public Integer getSize() {
+    public Long getSize() {
         return summary.size();
     }
 

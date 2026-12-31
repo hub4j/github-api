@@ -285,7 +285,7 @@ public class GHOrganization extends GHOrganizationSummary {
      * @return the size, or null if the credentials do not belong to an owner
      */
     @CheckForNull
-    public Integer getDiskUsage() {
+    public Long getDiskUsage() {
         return data.diskUsage();
     }
 

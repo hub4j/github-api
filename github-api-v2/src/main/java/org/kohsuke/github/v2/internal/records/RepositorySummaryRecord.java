@@ -43,7 +43,7 @@ public record RepositorySummaryRecord(
     RepositoryPermissionsRecord permissions,
     String pullRequestCreationPolicy,
     Instant pushedAt,
-    Integer size,
+    Long size,
     String sshUrl,
     Integer stargazersCount,
     List<String> topics,

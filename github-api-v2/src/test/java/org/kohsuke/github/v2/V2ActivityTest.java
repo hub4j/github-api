@@ -142,7 +142,7 @@ public class V2ActivityTest extends V2TestBase {
         answers.put("GET /gists/a1b2/forks", "[" + summary.replace("a1b2", "c3") + ",{'id':'d4'}]");
         GHGistSummary found = gitHub.user("octocat").gists().query(q -> q.since(TIME)).iterator().next();
         assertThat("in the order of GitHub", found.getFiles().keySet(), contains("b.txt", "a.txt"));
-        assertThat(found.getFiles().get("a.txt").getSize(), is(2));
+        assertThat(found.getFiles().get("a.txt").getSize(), is(2L));
         assertThat(found.getFiles().get("a.txt").getContent(), nullValue());
 
         GHGist full = found.read();

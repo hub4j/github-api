@@ -69,7 +69,7 @@ public class GHReleaseAsset extends GHReleaseAssetReference implements GHSnapsho
      * @return the count, or null if GitHub did not send it
      */
     @CheckForNull
-    public Integer getDownloadCount() {
+    public Long getDownloadCount() {
         return data.downloadCount();
     }
 
@@ -119,7 +119,7 @@ public class GHReleaseAsset extends GHReleaseAssetReference implements GHSnapsho
      * @return the size, or null if GitHub did not send it
      */
     @CheckForNull
-    public Integer getSize() {
+    public Long getSize() {
         return data.size();
     }
 

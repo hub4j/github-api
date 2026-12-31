@@ -245,7 +245,7 @@ public class CodeGeneratorTest {
                 + "    fields: { FIELD: { doc: \"Gets it.\", returns: \"it\", onlyIn: [thing] } }\n";
         assertThat("the type comes from the schema that has it",
                 generate(yaml.replace("FIELD", "size")).get("ThingRecord"),
-                containsString("record ThingRecord(Integer size)"));
+                containsString("record ThingRecord(Long size)"));
         assertThat("a type of the mapping",
                 generate(yaml.replace("FIELD", "owner")).get("GHThing"),
                 containsString("value -> new GHPerson2(value)"));
@@ -266,7 +266,7 @@ public class CodeGeneratorTest {
     @Test
     public void fieldWithoutDocHasNoGetter() throws IOException {
         String code = thing("      size: {}\n");
-        assertThat(code, containsString("Integer size"));
+        assertThat(code, containsString("Long size"));
         assertThat(code, not(containsString("getSize")));
     }
 
@@ -553,7 +553,7 @@ public class CodeGeneratorTest {
         assertThat(code, containsString("return put(\"ids\", LongStream.of(ids).boxed().toList());"));
         assertThat(code, containsString("public GHThingOptions note(String note)"));
         assertThat(code, containsString("return clear(\"note\");"));
-        assertThat(code, containsString("public GHThingOptions size(int size)"));
+        assertThat(code, containsString("public GHThingOptions size(long size)"));
         assertThat(code, containsString("tags(String... tags)"));
         assertThat(code, containsString("return put(\"tags\", List.of(tags));"));
     }
@@ -717,7 +717,7 @@ public class CodeGeneratorTest {
         String code = thing("      id: " + DOC + "      size: " + DOC + "      total: " + DOC + "      private: " + DOC
                 + "      made_at: " + DOC + "      html_url: " + DOC + "      topics: " + DOC + "      owner: " + DOC);
         assertThat(code,
-                containsString("record ThingRecord(Long id, Integer size, Long total, "
+                containsString("record ThingRecord(Long id, Long size, Long total, "
                         + "@JsonProperty(\"private\") Boolean isPrivate, Instant madeAt, String htmlUrl, "
                         + "List<String> topics, PersonRecord owner)"));
         assertThat(code, containsString("public Boolean isPrivate()"));

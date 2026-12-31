@@ -33,7 +33,7 @@ types:
       node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
       url: {}
       name: { doc: "Gets the name. Artifacts of different runs can have the same name.", returns: "the name" }
-      size_in_bytes: { doc: "Gets the size in bytes.", returns: "the size", type: Long }
+      size_in_bytes: { doc: "Gets the size in bytes.", returns: "the size" }
       digest: { doc: "Gets the hash of the zip file, for example {@code sha256:} and 64 digits.", returns: "the hash", nullWhen: "version 3 or older of upload-artifact made the artifact" }
       expired: { doc: "Tells whether GitHub deleted the content because of its age.", returns: "true if the content is gone" }
       created_at: { doc: "Gets when the run saved the artifact.", returns: "the time" }

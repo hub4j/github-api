@@ -231,7 +231,7 @@ public class GHRepositorySummary extends GHRepositoryReference implements GHSnap
      * @return the size, or null if GitHub did not send it
      */
     @CheckForNull
-    public Integer getSize() {
+    public Long getSize() {
         return summary.size();
     }
 

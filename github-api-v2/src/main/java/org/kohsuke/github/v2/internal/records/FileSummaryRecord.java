@@ -4,7 +4,7 @@ package org.kohsuke.github.v2.internal.records;
 /** The fields that GitHub's {@code content-directory} and {@code content-file} schemas share. */
 public record FileSummaryRecord(
     String type,
-    Integer size,
+    Long size,
     String name,
     String path,
     String sha,

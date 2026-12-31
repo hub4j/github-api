@@ -1423,7 +1423,7 @@ public class VerbGeneratorTest {
         assertThat("only what the mapping reaches into", extract.at(place).toString(), is("{\"type\":\"object\"}"));
         assertThat(extract.at("/schemas/webhook-ping/all").toString(), is("{\"type\":\"object\"}"));
 
-        assertThat(generator.generate().get("GHPart"), containsString("public Integer getSize()"));
+        assertThat(generator.generate().get("GHPart"), containsString("public Long getSize()"));
         String ping = generator.generate().get("GHPingPayload");
         assertThat(ping, containsString("return \"ping\";"));
         assertThat(ping, not(containsString("Action")));

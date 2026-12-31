@@ -74,7 +74,7 @@ public class GHGistFile {
      * @return the size, or null if GitHub did not send it
      */
     @CheckForNull
-    public Integer getSize() {
+    public Long getSize() {
         return data.size();
     }
 

@@ -69,7 +69,7 @@ public class V2GitTest extends V2TestBase {
         GHBlob blob = created.read();
         assertThat(blob, isAddressEqualTo(created));
         assertThat(blob.getContent(), is(new byte[]{ 0, -1 }));
-        assertThat(blob.getSize(), is(2));
+        assertThat(blob.getSize(), is(2L));
         assertThat(created.readRaw(V2GitTest::text), containsString("base64"));
         assertThat(accepts.get(accepts.size() - 1), is("application/vnd.github.raw+json"));
         assertThat(requests,
@@ -497,7 +497,7 @@ public class V2GitTest extends V2TestBase {
         GHTreeEntry entry = tree.getEntries().get(0);
         assertThat(entry.getMode(), is("100644"));
         assertThat(entry.getType(), is(GHGitObjectType.BLOB));
-        assertThat(entry.getSize(), is(4));
+        assertThat(entry.getSize(), is(4L));
         assertThat(tree.getEntries().get(1).getSize(), nullValue());
         assertThat(tree.readRecursive().isTruncated(), is(true));
         assertThat("both have the same address", tree.isAddressEqual(tree.readRecursive()), is(true));

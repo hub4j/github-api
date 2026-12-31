@@ -7,5 +7,5 @@ public record OrganizationPlanRecord(
     String name,
     Integer privateRepos,
     Integer seats,
-    Integer space) {
+    Long space) {
 }

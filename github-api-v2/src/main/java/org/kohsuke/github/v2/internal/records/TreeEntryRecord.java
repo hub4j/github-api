@@ -7,5 +7,5 @@ public record TreeEntryRecord(
     String mode,
     String type,
     String sha,
-    Integer size) {
+    Long size) {
 }

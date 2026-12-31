@@ -6,5 +6,5 @@ public record UserPlanRecord(
     Integer collaborators,
     String name,
     Integer privateRepos,
-    Integer space) {
+    Long space) {
 }

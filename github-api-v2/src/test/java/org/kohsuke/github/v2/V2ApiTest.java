@@ -626,6 +626,18 @@ public class V2ApiTest extends V2TestBase {
         assertThat(e.getMessage(), containsString("com.fasterxml.jackson.databind.ObjectReader"));
     }
 
+    /** GitHub does not say how large its integers get, and a size or a number of downloads can exceed an int. */
+    @Test
+    public void largeSizes() {
+        answers.put("GET /repos/o/r/releases/assets/7",
+                "{'id':7,'name':'app.jar','url':'" + API
+                        + "/repos/o/r/releases/assets/7','size':3000000000,'download_count':4000000000}");
+        GHReleaseAsset asset = repository.release(5).asset(7).read();
+
+        assertThat(asset.getSize(), is(3_000_000_000L));
+        assertThat(asset.getDownloadCount(), is(4_000_000_000L));
+    }
+
     /** A setter and its clear method decide the same value, so the last call counts. */
     @Test
     public void lastOfSetAndClear() {

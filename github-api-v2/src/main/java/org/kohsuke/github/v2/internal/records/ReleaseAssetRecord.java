@@ -13,9 +13,9 @@ public record ReleaseAssetRecord(
     String label,
     String state,
     String contentType,
-    Integer size,
+    Long size,
     String digest,
-    Integer downloadCount,
+    Long downloadCount,
     Instant createdAt,
     Instant updatedAt,
     UserSummaryRecord uploader) {

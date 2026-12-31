@@ -9,5 +9,5 @@ public record BlobRecord(
     String content,
     String encoding,
     String nodeId,
-    Integer size) {
+    Long size) {
 }

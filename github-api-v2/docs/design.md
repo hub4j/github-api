@@ -438,6 +438,8 @@ A user and an organization with the same login have different addresses, so they
 
 - Records and getters use `Integer`, `Long` and `Boolean`. `if (pull.isMerged())` throws if the value is missing. A primitive
   would answer `false`.
+- Ids, sizes, disk usage and download counts are `Long`, because they can exceed an `Integer` and GitHub gives no range. The generator knows them by
+  name. Line numbers and the other counts are `Integer`.
 - A missing list is null. An empty list is empty.
 - Records store enums as `String`. The getter returns null for a missing value and `UNKNOWN` for one that this version does not
   know. Options refuse to send `UNKNOWN`.

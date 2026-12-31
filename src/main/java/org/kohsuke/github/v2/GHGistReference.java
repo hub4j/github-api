@@ -58,30 +58,12 @@ public class GHGistReference extends GHReference {
     }
 
     /**
-     * Stars the gist. Sends one request.
-     *
-     * @see <a href="https://docs.github.com/rest/gists/gists#star-a-gist">GitHub's documentation</a>
-     */
-    public void star() {
-        endpoint().child("star").put(new RequestValues());
-    }
-
-    /**
-     * Gets your star on the gist. Sends no request.
+     * Gets your star on the gist, to add it, remove it or ask for it. Sends no request.
      *
      * @return the reference
      */
     public GHGistStarredReference starred() {
         return new GHGistStarredReference(root(), endpoint().child("star"));
-    }
-
-    /**
-     * Takes your star away. Sends one request.
-     *
-     * @see <a href="https://docs.github.com/rest/gists/gists#unstar-a-gist">GitHub's documentation</a>
-     */
-    public void unstar() {
-        endpoint().child("star").delete();
     }
 
     /**

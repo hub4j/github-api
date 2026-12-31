@@ -762,17 +762,6 @@ public class GHRepositoryReference extends GHReference {
     }
 
     /**
-     * Stars the repository. Sends one request.
-     *
-     * @see <a href=
-     *      "https://docs.github.com/rest/activity/starring#star-a-repository-for-the-authenticated-user">GitHub's
-     *      documentation</a>
-     */
-    public void star() {
-        endpoint().starred().put(new RequestValues());
-    }
-
-    /**
      * Gets who starred the repository. Sends no request.
      *
      * @return the stargazers
@@ -782,7 +771,7 @@ public class GHRepositoryReference extends GHReference {
     }
 
     /**
-     * Gets your star on the repository. Sends no request.
+     * Gets your star on the repository, to add it, remove it or ask for it. Sends no request.
      *
      * @return the reference
      */
@@ -927,17 +916,6 @@ public class GHRepositoryReference extends GHReference {
      */
     public GHTrees trees() {
         return new GHTrees(endpoint().child("git", "trees"));
-    }
-
-    /**
-     * Takes your star away. Sends one request.
-     *
-     * @see <a href=
-     *      "https://docs.github.com/rest/activity/starring#unstar-a-repository-for-the-authenticated-user">GitHub's
-     *      documentation</a>
-     */
-    public void unstar() {
-        endpoint().starred().delete();
     }
 
     /**

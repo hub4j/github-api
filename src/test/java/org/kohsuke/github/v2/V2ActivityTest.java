@@ -163,9 +163,9 @@ public class V2ActivityTest extends V2TestBase {
         answers.put("GET /gists/a1b2/star", "");
         answers.put("DELETE /gists/a1b2/star", "");
         answers.put("POST /gists/a1b2/forks", "{'id':'ff'}");
-        gist.star();
+        gist.starred().add();
         assertThat(gist.starred().check(), is(true));
-        gist.unstar();
+        gist.starred().remove();
         assertThat(gist.forks().create(), isAddressEqualTo(gitHub.gist("ff")));
         assertThat(requests,
                 contains("GET /gists/a1b2/star",
@@ -321,9 +321,9 @@ public class V2ActivityTest extends V2TestBase {
         GHRepositorySubscription watching = repository.subscription().replace(o -> o.subscribed(true));
         assertThat(watching, isAddressEqualTo(repository.subscription()));
         watching.delete();
-        repository.star();
+        repository.starred().add();
         assertThat(repository.starred().check(), is(false));
-        repository.unstar();
+        repository.starred().remove();
         assertThat(
                 gitHub.user("octocat")
                         .starredRepositories()

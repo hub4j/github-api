@@ -12,6 +12,15 @@ public class GHGistStarredReference extends GHReference {
     }
 
     /**
+     * Stars the gist. Sends one request.
+     *
+     * @see <a href="https://docs.github.com/rest/gists/gists#star-a-gist">GitHub's documentation</a>
+     */
+    public void add() {
+        endpoint().put(new RequestValues());
+    }
+
+    /**
      * Asks whether you starred the gist. Sends one request.
      *
      * @return true if you did, false if you did not or the credentials do not allow access
@@ -19,5 +28,14 @@ public class GHGistStarredReference extends GHReference {
      */
     public boolean check() {
         return endpoint().exists();
+    }
+
+    /**
+     * Takes your star away. Sends one request.
+     *
+     * @see <a href="https://docs.github.com/rest/gists/gists#unstar-a-gist">GitHub's documentation</a>
+     */
+    public void remove() {
+        endpoint().delete();
     }
 }

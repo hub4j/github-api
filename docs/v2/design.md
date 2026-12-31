@@ -573,7 +573,8 @@ a `GHPending<T>`, and the caller decides whether, how long and how often to ask 
 - At least a second passes between two requests, or longer if GitHub asks for that. The first request and failed ones count. `poll()` never
   waits, so it returns empty if it is too early.
 
-A question about the user of the credentials that GitHub answers with a status alone is a noun with `check()`: `repo.starred().check()` and `gist.starred().check()`.
+A question about the user of the credentials that GitHub answers with a status alone is a noun with `check()`: `repo.starred().check()` and `gist.starred().check()`. The same noun has the changes, `repo.starred().add()` and `repo.starred().remove()`, as
+`myself().following()` does. Verbs `star` and `unstar` beside the noun would be a second place for one thing.
 A getter such as `isStarred()` would look as if it sent nothing.
 
 ## Names

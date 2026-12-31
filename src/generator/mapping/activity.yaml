@@ -272,12 +272,16 @@ references:
     noun: starred
     path: "/user/starred/{owner}/{repo}"
     actions:
+      add: { doc: "Stars the repository.", operation: activity/star-repo-for-authenticated-user }
+      remove: { doc: "Takes your star away.", operation: activity/unstar-repo-for-authenticated-user }
       check: { doc: "Asks whether you starred the repository.", operation: activity/check-repo-is-starred-by-authenticated-user, type: boolean, returns: "true if you did, false if you did not or the credentials do not allow access" }
   GHGistStarredReference:
     doc: "The address of your star on a gist. It exists only if you starred the gist."
     noun: starred
     path: "/gists/{gist_id}/star"
     actions:
+      add: { doc: "Stars the gist.", operation: gists/star }
+      remove: { doc: "Takes your star away.", operation: gists/unstar }
       check: { doc: "Asks whether you starred the gist.", operation: gists/check-is-starred, type: boolean, returns: "true if you did, false if you did not or the credentials do not allow access" }
   GHGistReference:
     doc: "The address of a gist."
@@ -289,10 +293,7 @@ references:
     delete: gists/delete
     nouns:
       forks: { to: GHGistForks, doc: "Gets the forks." }
-      starred: { to: GHGistStarredReference, doc: "Gets your star on the gist.", endpoint: "endpoint().child(\"star\")" }
-    actions:
-      star: { doc: "Stars the gist.", operation: gists/star }
-      unstar: { doc: "Takes your star away.", operation: gists/unstar }
+      starred: { to: GHGistStarredReference, doc: "Gets your star on the gist, to add it, remove it or ask for it.", endpoint: "endpoint().child(\"star\")" }
   GHMyselfReference:
     nouns:
       gists: { to: GHMyGists, doc: "Gets the gists of this user, including secret ones.", endpoint: "new GHEndpoint(root(), \"/gists\")" }
@@ -303,13 +304,10 @@ references:
     nouns:
       events: { to: GHEvents, doc: "Gets what happened in the repository.", operation: activity/list-repo-events }
       notifications: { to: GHNotifications, doc: "Gets your notifications from this repository.", operation: activity/list-repo-notifications-for-authenticated-user }
-      starred: { to: GHRepositoryStarredReference, doc: "Gets your star on the repository.", endpoint: "endpoint().starred()" }
+      starred: { to: GHRepositoryStarredReference, doc: "Gets your star on the repository, to add it, remove it or ask for it.", endpoint: "endpoint().starred()" }
       stargazers: { to: GHStargazers, doc: "Gets who starred the repository." }
       subscribers: { to: GHSubscribers, doc: "Gets who watches the repository." }
       subscription: { to: GHRepositorySubscriptionReference, doc: "Gets your own subscription, to watch the repository or to block its notifications." }
-    actions:
-      star: { doc: "Stars the repository.", operation: activity/star-repo-for-authenticated-user, endpoint: "endpoint().starred()" }
-      unstar: { doc: "Takes your star away.", operation: activity/unstar-repo-for-authenticated-user, endpoint: "endpoint().starred()" }
   GHUserReference:
     nouns:
       events: { to: GHEvents, doc: "Gets what the user did. If the user is yours, private events are there too.", operation: activity/list-events-for-authenticated-user }

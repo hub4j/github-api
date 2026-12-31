@@ -12,6 +12,17 @@ public class GHRepositoryStarredReference extends GHReference {
     }
 
     /**
+     * Stars the repository. Sends one request.
+     *
+     * @see <a href=
+     *      "https://docs.github.com/rest/activity/starring#star-a-repository-for-the-authenticated-user">GitHub's
+     *      documentation</a>
+     */
+    public void add() {
+        endpoint().put(new RequestValues());
+    }
+
+    /**
      * Asks whether you starred the repository. Sends one request.
      *
      * @return true if you did, false if you did not or the credentials do not allow access
@@ -21,5 +32,16 @@ public class GHRepositoryStarredReference extends GHReference {
      */
     public boolean check() {
         return endpoint().exists();
+    }
+
+    /**
+     * Takes your star away. Sends one request.
+     *
+     * @see <a href=
+     *      "https://docs.github.com/rest/activity/starring#unstar-a-repository-for-the-authenticated-user">GitHub's
+     *      documentation</a>
+     */
+    public void remove() {
+        endpoint().delete();
     }
 }

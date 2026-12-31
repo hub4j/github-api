@@ -139,7 +139,7 @@ More forms, each with an example in the mapping:
 | One collection or reference at several addresses | `operation` on each noun | `GHEvents` |
 | A list that needs a media type | `accept` in `list` | `GHStargazers` |
 | An action on a whole collection | `actions` on the collection | `markAsRead` |
-| An action at an address elsewhere | `endpoint` on the action | `star`, `reply` |
+| An action at an address elsewhere | `endpoint` on the action | `reply` |
 | An action that asks for a status only | `type: boolean` on the action. If the operation has a key in its address, put it in `params` and in `endpoint` | `check` of `GHRepositoryStarredReference` and of `GHMyFollowing` |
 | A value of `create` that the library adds, or that GitHub needs in another form | `sends` in `create` | `GHHooks`, `GHMyGists`, `GHBlobs` |
 

@@ -74,6 +74,9 @@ while (true) {
 | `user.listStarredRepositories()` | `user.starredRepositories().items()` |
 | `user.listSubscriptions()` | `user.watchedRepositories().items()` |
 
+Only administrators and collaborators of a repository can read `stargazers()` and `subscribers()`. For others, GitHub answers with 404, and the
+library throws a `GHNotFoundException`. The numbers are there for everyone: `repo.read().getStargazersCount()` and `getSubscribersCount()`.
+
 ## Gists
 
 ```java

@@ -305,8 +305,8 @@ references:
       events: { to: GHEvents, doc: "Gets what happened in the repository.", operation: activity/list-repo-events }
       notifications: { to: GHNotifications, doc: "Gets your notifications from this repository.", operation: activity/list-repo-notifications-for-authenticated-user }
       starred: { to: GHRepositoryStarredReference, doc: "Gets your star on the repository, to add it, remove it or ask for it.", endpoint: "endpoint().starred()" }
-      stargazers: { to: GHStargazers, doc: "Gets who starred the repository." }
-      subscribers: { to: GHSubscribers, doc: "Gets who watches the repository." }
+      stargazers: { to: GHStargazers, doc: "Gets who starred the repository. Only administrators and collaborators of the repository can read this list. For others, GitHub answers that it does not find it. {@link GHRepository#getStargazersCount()} is there for everyone." }
+      subscribers: { to: GHSubscribers, doc: "Gets who watches the repository. Only administrators and collaborators of the repository can read this list. For others, GitHub answers that it does not find it. {@link GHRepository#getSubscribersCount()} is there for everyone." }
       subscription: { to: GHRepositorySubscriptionReference, doc: "Gets your own subscription, to watch the repository or to block its notifications." }
   GHUserReference:
     nouns:
@@ -334,12 +334,12 @@ collections:
     doc: "The users who starred one repository."
     noun: stargazers
     item: GHStargazer
-    list: { operation: activity/list-stargazers-for-repo, total: true, accept: application/vnd.github.star+json, doc: "Gets the users, each with the time of the star. The oldest star is first." }
+    list: { operation: activity/list-stargazers-for-repo, total: true, accept: application/vnd.github.star+json, doc: "Gets the users, each with the time of the star. The oldest star is first. Only administrators and collaborators of the repository can read this list. For others, GitHub answers that it does not find it. {@link GHRepository#getStargazersCount()} is there for everyone." }
   GHSubscribers:
     doc: "The users who watch one repository."
     noun: subscribers
     item: GHUserSummary
-    list: { operation: activity/list-watchers-for-repo, total: true }
+    list: { operation: activity/list-watchers-for-repo, total: true, doc: "Gets the users. Only administrators and collaborators of the repository can read this list. For others, GitHub answers that it does not find it. {@link GHRepository#getSubscribersCount()} is there for everyone." }
   GHStarredRepositories:
     doc: "The repositories that one user starred."
     noun: repositories

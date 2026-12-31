@@ -19,8 +19,10 @@ public class GHStargazers extends GHCountedCollection<GHStargazer> {
     }
 
     /**
-     * Gets the users, each with the time of the star. The oldest star is first. Sends no request: each page loads when
-     * you reach it.
+     * Gets the users, each with the time of the star. The oldest star is first. Only administrators and collaborators
+     * of the repository can read this list. For others, GitHub answers that it does not find it.
+     * {@link GHRepository#getStargazersCount()} is there for everyone. Sends no request: each page loads when you reach
+     * it.
      *
      * @return the stargazers
      * @see <a href="https://docs.github.com/rest/activity/starring#list-stargazers">GitHub's documentation</a>

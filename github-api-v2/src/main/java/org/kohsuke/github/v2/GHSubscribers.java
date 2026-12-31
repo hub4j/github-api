@@ -18,7 +18,9 @@ public class GHSubscribers extends GHCountedCollection<GHUserSummary> {
     }
 
     /**
-     * Gets all subscribers. Sends no request: each page loads when you reach it.
+     * Gets the users. Only administrators and collaborators of the repository can read this list. For others, GitHub
+     * answers that it does not find it. {@link GHRepository#getSubscribersCount()} is there for everyone. Sends no
+     * request: each page loads when you reach it.
      *
      * @return the subscribers
      * @see <a href="https://docs.github.com/rest/activity/watching#list-watchers">GitHub's documentation</a>

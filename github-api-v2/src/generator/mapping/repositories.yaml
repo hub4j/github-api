@@ -250,7 +250,7 @@ references:
     nouns:
       autolink: { to: GHAutolinkReference, doc: "Gets one autolink.", key: "long id", value: "the id" }
       autolinks: { to: GHAutolinks, doc: "Gets the autolinks. Only administrators can use them." }
-      contributors: { to: GHContributors, doc: "Gets the people who have commits in the repository." }
+      contributors: { to: GHContributors, doc: "Gets the people who have commits in the repository. If the history is too large, GitHub refuses the list with status 403." }
       deployKey: { to: GHDeployKeyReference, doc: "Gets one deploy key.", key: "long id", value: "the id" }
       deployKeys: { to: GHDeployKeys, doc: "Gets the SSH keys that give access to this repository alone." }
       forks: { to: GHForks, doc: "Gets the forks." }
@@ -348,7 +348,7 @@ collections:
     doc: "The people who have commits in one repository. GitHub updates the list every few hours."
     noun: contributors
     item: GHContributor
-    list: { operation: repos/list-contributors, total: true, options: GHContributorQuery, doc: "Gets the contributors with a user, with the most commits first. For the anonymous ones too, use {@code query(q -> q.anonymous(true))}." }
+    list: { operation: repos/list-contributors, total: true, options: GHContributorQuery, doc: "Gets the contributors with a user, with the most commits first. For the anonymous ones too, use {@code query(q -> q.anonymous(true))}. If the history is too large, GitHub refuses the list with status 403." }
   GHDeployKeys:
     doc: "The deploy keys of one repository."
     noun: deploy keys

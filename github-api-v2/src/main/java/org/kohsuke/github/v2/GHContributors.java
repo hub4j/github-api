@@ -20,7 +20,8 @@ public class GHContributors extends GHCountedCollection<GHContributor> {
 
     /**
      * Gets the contributors with a user, with the most commits first. For the anonymous ones too, use
-     * {@code query(q -> q.anonymous(true))}. Sends no request: each page loads when you reach it.
+     * {@code query(q -> q.anonymous(true))}. If the history is too large, GitHub refuses the list with status 403.
+     * Sends no request: each page loads when you reach it.
      *
      * @return the contributors
      * @see <a href="https://docs.github.com/rest/repos/repos#list-repository-contributors">GitHub's documentation</a>

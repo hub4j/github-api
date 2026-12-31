@@ -241,7 +241,8 @@ public class GHRepositoryReference extends GHReference {
     }
 
     /**
-     * Gets the people who have commits in the repository. Sends no request.
+     * Gets the people who have commits in the repository. If the history is too large, GitHub refuses the list with
+     * status 403. Sends no request.
      *
      * @return the contributors
      */
@@ -792,7 +793,9 @@ public class GHRepositoryReference extends GHReference {
     }
 
     /**
-     * Gets who starred the repository. Sends no request.
+     * Gets who starred the repository. Only administrators and collaborators of the repository can read this list. For
+     * others, GitHub answers that it does not find it. {@link GHRepository#getStargazersCount()} is there for everyone.
+     * Sends no request.
      *
      * @return the stargazers
      */
@@ -822,7 +825,9 @@ public class GHRepositoryReference extends GHReference {
     }
 
     /**
-     * Gets who watches the repository. Sends no request.
+     * Gets who watches the repository. Only administrators and collaborators of the repository can read this list. For
+     * others, GitHub answers that it does not find it. {@link GHRepository#getSubscribersCount()} is there for
+     * everyone. Sends no request.
      *
      * @return the subscribers
      */

@@ -17,6 +17,8 @@ public abstract class GHCountedCollection<T> extends GHNumberedCollection<T> imp
 
     /**
      * Reads how many {@link #items()} there are. Sends one request for the smallest page, whatever the number of items.
+     * <p>
+     * GitHub limits some lists, and then counts only up to a limit. The description of such a list names the limit.
      *
      * @return the number of items when GitHub answered
      */

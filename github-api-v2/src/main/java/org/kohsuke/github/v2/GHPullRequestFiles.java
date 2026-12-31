@@ -16,7 +16,8 @@ public class GHPullRequestFiles extends GHCountedCollection<GHCommitFile> {
     }
 
     /**
-     * Gets the changed files. GitHub returns at most 3000. Sends no request: each page loads when you reach it.
+     * Gets the changed files. GitHub returns and counts at most 3,000. {@link GHPullRequest#getChangedFilesCount()} has
+     * no such limit. Sends no request: each page loads when you reach it.
      *
      * @return the files
      * @see <a href="https://docs.github.com/rest/pulls/pulls#list-pull-requests-files">GitHub's documentation</a>

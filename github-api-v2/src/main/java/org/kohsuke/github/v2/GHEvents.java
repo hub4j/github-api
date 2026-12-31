@@ -16,8 +16,8 @@ public class GHEvents extends GHCountedCollection<GHEventInfo> {
     }
 
     /**
-     * Gets the events, with the latest first. GitHub keeps at most 300, and an event can be up to six hours late. Sends
-     * no request: each page loads when you reach it.
+     * Gets the events, with the latest first. GitHub returns and counts at most 300, and an event can be up to six
+     * hours late. Sends no request: each page loads when you reach it.
      *
      * @return the events
      * @see <a href="https://docs.github.com/rest/activity/events#list-public-events">GitHub's documentation</a>

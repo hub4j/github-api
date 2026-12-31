@@ -308,6 +308,19 @@ call to the next, so the type says it. Collections and queries with a total impl
 `readTotalCount()`: calling it does not compile. A search can count issues. If GitHub leaves out the total where we expect one, the method
 throws a `GHException`.
 
+GitHub limits some lists, and most totals stop at the limit (checked 2026-12-31):
+
+| List | GitHub returns | GitHub counts | Without the limit |
+|---|---|---|---|
+| Commits of a pull request | 250 | 250 | `GHPullRequest.getCommitsCount()` |
+| Files of a pull request | 3,000 | 3,000 | `GHPullRequest.getChangedFilesCount()` |
+| Events | 300 | 300 | |
+| Issue events of a repository | 30,000 | 30,000 | |
+| Workflow runs with a filter | 1,000 | 2,500 | |
+| Workflow runs without a filter | not checked | 40,000 | |
+
+These lists keep `readTotalCount()`, because the total is right below the limit. The Javadoc names each limit.
+
 GitHub's description does not say which lists have the link. The mapping does, after a check against GitHub. A list that nobody could check
 counts as one without a total, because adding the method later breaks nobody. The invitations of a repository are such a list.
 

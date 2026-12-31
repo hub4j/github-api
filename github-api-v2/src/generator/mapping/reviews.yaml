@@ -412,7 +412,7 @@ references:
       reactions: { to: GHReactions, doc: "Gets the reactions, to list or change them.", operation: reactions/list-for-pull-request-review-comment }
   GHPullRequestReference:
     nouns:
-      files: { to: GHPullRequestFiles, doc: "Gets the changed files. GitHub returns at most 3000." }
+      files: { to: GHPullRequestFiles, doc: "Gets the changed files. GitHub returns and counts at most 3,000. {@link GHPullRequest#getChangedFilesCount()} has no such limit." }
       review: { to: GHPullRequestReviewReference, doc: "Gets one review.", key: "long id", value: "the id" }
       reviewComment: { to: GHPullRequestReviewCommentReference, doc: "Gets one comment on a line of code.", key: "long id", value: "the id", endpoint: "endpoint().repository().child(\"pulls\", \"comments\", id)" }
       reviewComments: { to: GHPullRequestReviewComments, doc: "Gets the comments on lines of code." }
@@ -496,12 +496,12 @@ collections:
     doc: "The events of all issues and pull requests of one repository."
     noun: events
     item: GHIssueEvent
-    list: { operation: issues/list-events-for-repo, total: true, doc: "Gets all events, the latest first." }
+    list: { operation: issues/list-events-for-repo, total: true, doc: "Gets the events, the latest first. GitHub returns and counts at most 30,000." }
   GHPullRequestFiles:
     doc: "The files that one pull request changes."
     noun: files
     item: GHCommitFile
-    list: { operation: pulls/list-files, total: true, doc: "Gets the changed files. GitHub returns at most 3000." }
+    list: { operation: pulls/list-files, total: true, doc: "Gets the changed files. GitHub returns and counts at most 3,000. {@link GHPullRequest#getChangedFilesCount()} has no such limit." }
   GHPullRequestReviews:
     doc: "The reviews of one pull request."
     noun: reviews

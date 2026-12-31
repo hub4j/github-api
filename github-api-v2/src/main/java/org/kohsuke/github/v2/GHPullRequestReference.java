@@ -46,7 +46,8 @@ public class GHPullRequestReference extends GHReference {
     }
 
     /**
-     * Gets the commits. GitHub returns at most 250. Sends no request.
+     * Gets the commits. GitHub returns and counts at most 250. {@link GHPullRequest#getCommitsCount()} has no such
+     * limit. Sends no request.
      *
      * @return the commits
      */
@@ -55,7 +56,8 @@ public class GHPullRequestReference extends GHReference {
     }
 
     /**
-     * Gets the changed files. GitHub returns at most 3000. Sends no request.
+     * Gets the changed files. GitHub returns and counts at most 3,000. {@link GHPullRequest#getChangedFilesCount()} has
+     * no such limit. Sends no request.
      *
      * @return the files
      */

@@ -321,7 +321,7 @@ collections:
     doc: "Events: everywhere, in one repository or organization, or of one user."
     noun: events
     item: GHEventInfo
-    list: { operation: activity/list-public-events, total: true, doc: "Gets the events, with the latest first. GitHub keeps at most 300, and an event can be up to six hours late." }
+    list: { operation: activity/list-public-events, total: true, doc: "Gets the events, with the latest first. GitHub returns and counts at most 300, and an event can be up to six hours late." }
   GHNotifications:
     doc: "The notifications of the user that the credentials belong to, from everywhere or from one repository."
     noun: notifications

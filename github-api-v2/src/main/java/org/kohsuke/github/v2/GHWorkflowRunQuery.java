@@ -2,7 +2,7 @@
 package org.kohsuke.github.v2;
 
 /**
- * Filters for workflow runs. With a filter, GitHub returns at most 1,000 runs.
+ * Filters for workflow runs. With a filter, GitHub returns at most 1,000 runs and counts at most 2,500.
  */
 public class GHWorkflowRunQuery extends GHQuery<GHWorkflowRunQuery> {
 

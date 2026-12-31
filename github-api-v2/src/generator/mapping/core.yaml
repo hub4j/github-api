@@ -1640,7 +1640,7 @@ options:
     values:
       enable_debug_logging: { doc: "Sets whether the logs have more detail.", value: "true for more detail", name: "debugLogging" }
   GHWorkflowRunQuery:
-    doc: "Filters for workflow runs. With a filter, GitHub returns at most 1,000 runs."
+    doc: "Filters for workflow runs. With a filter, GitHub returns at most 1,000 runs and counts at most 2,500."
     operations: [actions/list-workflow-runs-for-repo, actions/list-workflow-runs]
     enums:
       Status:
@@ -1885,7 +1885,7 @@ references:
     nouns:
       comment: { to: GHIssueCommentReference, doc: "Gets one comment.", key: "long id", value: "the id", endpoint: "issue().endpoint().sibling(\"comments\", id)" }
       comments: { to: GHIssueComments, doc: "Gets the comments. This leaves out comments on lines of code.", endpoint: "issue().endpoint().child(\"comments\")" }
-      commits: { to: GHPullRequestCommits, doc: "Gets the commits. GitHub returns at most 250." }
+      commits: { to: GHPullRequestCommits, doc: "Gets the commits. GitHub returns and counts at most 250. {@link GHPullRequest#getCommitsCount()} has no such limit." }
       issue: { to: GHIssueReference, doc: "Gets the issue with the same number. GitHub keeps labels, assignees and comments there.", endpoint: "endpoint().inSameRepository(\"issues\")" }
       labels: { to: GHIssueLabels, doc: "Gets the labels, to list or change them.", endpoint: "issue().endpoint().child(\"labels\")" }
       timeline: { to: GHTimeline, doc: "Gets what happened, in order.", endpoint: "issue().endpoint().child(\"timeline\")" }
@@ -2102,7 +2102,7 @@ collections:
     doc: "The commits of one pull request."
     noun: commits
     item: GHCommitSummary
-    list: { operation: pulls/list-commits, total: true }
+    list: { operation: pulls/list-commits, total: true, doc: "Gets the commits. GitHub returns and counts at most 250. {@link GHPullRequest#getCommitsCount()} has no such limit." }
   GHCommits:
     doc: "The commits of one repository."
     noun: commits

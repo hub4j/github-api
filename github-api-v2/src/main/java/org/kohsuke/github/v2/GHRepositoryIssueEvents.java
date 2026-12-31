@@ -16,7 +16,8 @@ public class GHRepositoryIssueEvents extends GHCountedCollection<GHIssueEvent> {
     }
 
     /**
-     * Gets all events, the latest first. Sends no request: each page loads when you reach it.
+     * Gets the events, the latest first. GitHub returns and counts at most 30,000. Sends no request: each page loads
+     * when you reach it.
      *
      * @return the events
      * @see <a href="https://docs.github.com/rest/issues/events#list-issue-events-for-a-repository">GitHub's

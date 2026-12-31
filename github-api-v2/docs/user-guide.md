@@ -128,6 +128,8 @@ long branches = repo.branches().readTotalCount();                             //
   have enough.
 - `repo.issues()` has no `readTotalCount()`, because GitHub never tells how many there are. Use
   `github.search().issues().query("repo:o/r is:issue is:open").readTotalCount()`. Every list with a total is a `GHCounted`.
+- GitHub limits some lists, and the total stops at the limit. A pull request with 342 commits has 250 in `pull.commits()`, and the total
+  is 250 too. `pull.read().getCommitsCount()` returns 342. The Javadoc of such a list names the limit.
 
 ### Reuse a query
 

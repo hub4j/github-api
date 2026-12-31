@@ -16,7 +16,8 @@ public class GHPullRequestCommits extends GHCountedCollection<GHCommitSummary> {
     }
 
     /**
-     * Gets all commits. Sends no request: each page loads when you reach it.
+     * Gets the commits. GitHub returns and counts at most 250. {@link GHPullRequest#getCommitsCount()} has no such
+     * limit. Sends no request: each page loads when you reach it.
      *
      * @return the commits
      * @see <a href="https://docs.github.com/rest/pulls/pulls#list-commits-on-a-pull-request">GitHub's documentation</a>

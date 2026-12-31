@@ -463,15 +463,15 @@ collections:
     item: GHTeamSummary
     list: { operation: repos/list-teams, total: true, doc: "Gets the teams that the credentials can see. {@link GHTeamSummary#getPermission()} is what each can do in this repository." }
   GHOrganizations:
-    doc: "All organizations."
+    doc: "All organizations on GitHub, not only yours. {@link PagedIterable#toList()} throws, because there are millions."
     noun: organizations
     item: GHOrganizationSummary
-    list: { operation: orgs/list, options: GHOrganizationQuery, doc: "Gets the organizations, the oldest first. There are millions, so stop the loop when you have enough." }
+    list: { operation: orgs/list, options: GHOrganizationQuery, tooLong: true, doc: "Gets the organizations, the oldest first. There are millions, so stop the loop when you have enough." }
   GHUsers:
-    doc: "All users."
+    doc: "All users and organizations on GitHub. {@link PagedIterable#toList()} throws, because there are millions."
     noun: users
     item: GHUserSummary
-    list: { operation: users/list, options: GHUserQuery, doc: "Gets the users, the oldest first, with organizations. There are millions, so stop the loop when you have enough." }
+    list: { operation: users/list, options: GHUserQuery, tooLong: true, doc: "Gets the users, the oldest first, with organizations. There are millions, so stop the loop when you have enough." }
   GHUserOrganizations:
     doc: "The organizations of one user that everyone can see."
     noun: organizations

@@ -124,6 +124,8 @@ long branches = repo.branches().readTotalCount();                             //
 - Four lists have no page numbers, because GitHub names each next page itself: `github.users()`, `github.organizations()`,
   `github.publicRepositories()` and `org.externalGroups()`. They have `items()` and `pages()`, and `pages(3)` or `readPage(2)` does not compile. The
   first three can start after an id: `github.users().query(q -> q.since(lastId))`.
+- Those three list all of GitHub, so `toList()` throws. Use `github.users().items().stream().limit(100).toList()`, or stop a loop when you
+  have enough.
 - `repo.issues()` has no `readTotalCount()`, because GitHub never tells how many there are. Use
   `github.search().issues().query("repo:o/r is:issue is:open").readTotalCount()`. Every list with a total is a `GHCounted`.
 

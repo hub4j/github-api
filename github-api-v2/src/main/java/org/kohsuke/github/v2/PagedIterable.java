@@ -74,7 +74,7 @@ public class PagedIterable<T> implements Iterable<T> {
      *
      * @return all items, in a list that cannot change
      * @throws UnsupportedOperationException
-     *             if GitHub has too many items to load them all, as for {@link GitHub#publicRepositories()}
+     *             if GitHub has too many items to load them all, as for {@link GitHub#users()}
      */
     @Nonnull
     public final List<T> toList() {

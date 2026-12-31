@@ -4,14 +4,15 @@ package org.kohsuke.github.v2;
 import java.util.function.Consumer;
 
 /**
- * All users. Getting this object sends no request.
+ * All users and organizations on GitHub. {@link PagedIterable#toList()} throws, because there are millions. Getting
+ * this object sends no request.
  */
 public class GHUsers extends GHCollection<GHUserSummary> {
 
     private final GHEndpoint endpoint;
 
     GHUsers(GHEndpoint endpoint) {
-        super(endpoint.list(GHUserSummary[].class, new RequestValues()));
+        super(endpoint.list(GHUserSummary[].class, new RequestValues()).withoutToList());
         this.endpoint = endpoint;
     }
 
@@ -37,6 +38,6 @@ public class GHUsers extends GHCollection<GHUserSummary> {
      * @see <a href="https://docs.github.com/rest/users/users#list-users">GitHub's documentation</a>
      */
     public PagedQuery<GHUserSummary> query(Consumer<GHUserQuery> query) {
-        return endpoint.list(GHUserSummary[].class, GHOptions.fill(new GHUserQuery(), query));
+        return endpoint.list(GHUserSummary[].class, GHOptions.fill(new GHUserQuery(), query)).withoutToList();
     }
 }

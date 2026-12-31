@@ -79,6 +79,13 @@ public class V2ApiTest extends V2TestBase {
             + "],'teams':[{'slug':'core'}],'apps':[]}},'restrictions':{'users':[],'teams':[{'slug':'core'}],"
             + "'apps':[{'slug':'ci'}]},'enforce_admins':{'enabled':true},'allow_deletions':{'enabled':false},"
             + "'required_signatures':{'enabled':true}}";
+    private static void assertNoToList(PagedIterable<?>... lists) {
+        for (PagedIterable<?> list : lists) {
+            assertThat(assertThrows(UnsupportedOperationException.class, list::toList).getMessage(),
+                    containsString("stream().limit(n)"));
+        }
+    }
+
     private static String payload(String name) throws IOException {
         return Files.readString(V1_RECORDED.resolve("GHEventPayloadTest").resolve(name + ".json"));
     }
@@ -642,6 +649,26 @@ public class V2ApiTest extends V2TestBase {
         assertThat(requests, contains("GET /repos/o/r/pulls?base=main"));
     }
 
+    /** Nobody wants all of GitHub in memory. No request goes out, and a stream with a limit still works. */
+    @Test
+    public void listsOfAllOfGitHubHaveNoToList() {
+        answers.put("GET /repositories", "[{" + REPO + "}]");
+        answers.put("next of GET /repositories", "/repositories?since=1");
+        for (GHCollection<?> all : List.of(gitHub.publicRepositories(), gitHub.users(), gitHub.organizations())) {
+            assertNoToList(all.items(), all.pages(), all.pages().items());
+        }
+        for (PagedQuery<?> later : List.of(gitHub.publicRepositories().query(q -> q.since(1)),
+                gitHub.users().query(q -> q.since(1)),
+                gitHub.organizations().query(q -> q.since(1)))) {
+            assertNoToList(later, later.pages(), later.pages().items());
+        }
+        assertThat(requests, empty());
+
+        assertThat(gitHub.publicRepositories().items().stream().limit(1).toList(),
+                contains(isAddressEqualTo(repository)));
+        assertThat(requests, sent("GET /repositories"));
+    }
+
     /** The lambda, the options instance and the plain form reach the same endpoint. */
     @Test
     public void listsWithLambdaOrInstance() {
@@ -807,8 +834,8 @@ public class V2ApiTest extends V2TestBase {
         GHUsers users = gitHub.users();
         GHPages<GHUserSummary> pages = users.pages();
         assertThat(requests, empty());
-        assertThat(pages.toList(), hasSize(2));
-        assertThat(users.items().toList(), contains(isAddressEqualTo(gitHub.user("octocat"))));
+        assertThat(pages.stream().toList(), hasSize(2));
+        assertThat(users.items().stream().toList(), contains(isAddressEqualTo(gitHub.user("octocat"))));
         assertThat(urls.subList(1, 3), contains("GET /users?per_page=100", "GET /users?per_page=100&since=46"));
 
         requests.clear();
@@ -816,8 +843,8 @@ public class V2ApiTest extends V2TestBase {
         answers.put("GET /users?since=" + large + "&per_page=1", octocat);
         answers.put("GET /organizations?since=9", "[{'id':10,'login':'o','url':'" + API + "/orgs/o'}]");
         PagedQuery<GHUserSummary> late = gitHub.users().query(q -> q.since(large).pageSize(1));
-        assertThat(late.pages().toList(), hasSize(1));
-        assertThat(gitHub.organizations().query(q -> q.since(9)).toList(),
+        assertThat(late.pages().stream().toList(), hasSize(1));
+        assertThat(gitHub.organizations().query(q -> q.since(9)).stream().toList(),
                 contains(isAddressEqualTo(gitHub.organization("o"))));
         assertThat(requests, contains("GET /users?since=" + large + "&per_page=1", "GET /organizations?since=9"));
 
@@ -969,7 +996,6 @@ public class V2ApiTest extends V2TestBase {
                         "GET /repositories?since=1"));
         assertThat(new GHPublicRepositoryQuery(), not(instanceOf(GHQuery.class)));
     }
-
     /** The parts have an update of their own, which keeps what the caller leaves out. */
     @Test
     public void partsOfProtection() {
@@ -989,7 +1015,6 @@ public class V2ApiTest extends V2TestBase {
                         "POST " + path + "/required_signatures {}",
                         "DELETE " + path + "/required_signatures"));
     }
-
     /**
      * An app reads the id of the installation first, then creates a client, then acts.
      *
@@ -1025,6 +1050,7 @@ public class V2ApiTest extends V2TestBase {
         online.getComment().delete();
         assertThat(requests, sent("PATCH" + address + " {\"body\":\"b\"}", "DELETE" + address));
     }
+
     /** The example is from GitHub's documentation. */
     @Test
     public void payloadSignature() {
@@ -1037,6 +1063,7 @@ public class V2ApiTest extends V2TestBase {
         assertThat(GHPayload.isSignatureValid(secret, null, body), is(false));
         assertThrows(IllegalArgumentException.class, () -> GHPayload.isSignatureValid("", signature, body));
     }
+
     /**
      * An installation has no repository of its own, but a list of them. The repositories have only their names.
      *
@@ -1129,24 +1156,6 @@ public class V2ApiTest extends V2TestBase {
         assertThat(GHEndpoint.ofRepositoryPath(gitHub, null), nullValue());
         assertThat(GHEndpoint.ofRepositoryPath(gitHub, API + "/users/o"), nullValue());
         assertThat(GHEndpoint.ofRepositoryPath(gitHub, API + "/repos/o/r"), nullValue());
-    }
-
-    /** Nobody wants every public repository in memory. No request goes out, and a stream with a limit still works. */
-    @Test
-    public void publicRepositoriesHaveNoToList() {
-        answers.put("GET /repositories", "[{" + REPO + "}]");
-        answers.put("next of GET /repositories", "/repositories?since=1");
-        GHPublicRepositories all = gitHub.publicRepositories();
-        PagedQuery<GHRepositorySummary> later = all.query(q -> q.since(1));
-        for (PagedIterable<?> list : List
-                .of(all.items(), all.pages(), all.pages().items(), later, later.pages(), later.pages().items())) {
-            assertThat(assertThrows(UnsupportedOperationException.class, list::toList).getMessage(),
-                    containsString("stream().limit(n)"));
-        }
-        assertThat(requests, empty());
-
-        assertThat(all.items().stream().limit(1).toList(), contains(isAddressEqualTo(repository)));
-        assertThat(requests, sent("GET /repositories"));
     }
 
     /** Pull request actions work on a summary, and labels go through the issue. */

@@ -304,8 +304,9 @@ public final class GitHub {
     }
 
     /**
-     * Gets all organizations. For the ones of the authenticated user, use {@link GHMyselfReference#organizations()}.
-     * Sends no request.
+     * Gets <b>all</b> organizations on GitHub, not only yours. There are millions, and each page is a request. So
+     * {@link PagedIterable#toList()} throws here: use {@code stream().limit(n)}, or stop a loop when you have enough.
+     * For the ones of the authenticated user, use {@link GHMyselfReference#organizations()}. Sends no request.
      *
      * @return the organizations
      */
@@ -414,7 +415,9 @@ public final class GitHub {
     }
 
     /**
-     * Gets all users, with organizations. Sends no request.
+     * Gets <b>all</b> users on GitHub, with organizations. There are millions, and each page is a request. So
+     * {@link PagedIterable#toList()} throws here: use {@code stream().limit(n)}, or stop a loop when you have enough.
+     * Sends no request.
      *
      * @return the users
      */

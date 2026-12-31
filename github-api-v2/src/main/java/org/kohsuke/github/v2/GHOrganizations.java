@@ -4,14 +4,15 @@ package org.kohsuke.github.v2;
 import java.util.function.Consumer;
 
 /**
- * All organizations. Getting this object sends no request.
+ * All organizations on GitHub, not only yours. {@link PagedIterable#toList()} throws, because there are millions.
+ * Getting this object sends no request.
  */
 public class GHOrganizations extends GHCollection<GHOrganizationSummary> {
 
     private final GHEndpoint endpoint;
 
     GHOrganizations(GHEndpoint endpoint) {
-        super(endpoint.list(GHOrganizationSummary[].class, new RequestValues()));
+        super(endpoint.list(GHOrganizationSummary[].class, new RequestValues()).withoutToList());
         this.endpoint = endpoint;
     }
 
@@ -37,6 +38,7 @@ public class GHOrganizations extends GHCollection<GHOrganizationSummary> {
      * @see <a href="https://docs.github.com/rest/orgs/orgs#list-organizations">GitHub's documentation</a>
      */
     public PagedQuery<GHOrganizationSummary> query(Consumer<GHOrganizationQuery> query) {
-        return endpoint.list(GHOrganizationSummary[].class, GHOptions.fill(new GHOrganizationQuery(), query));
+        return endpoint.list(GHOrganizationSummary[].class, GHOptions.fill(new GHOrganizationQuery(), query))
+                .withoutToList();
     }
 }

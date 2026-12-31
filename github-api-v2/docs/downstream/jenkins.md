@@ -441,6 +441,6 @@ stubs with a query, the POC sends the same `/pulls?state=open` (checked).
 
 ## Which samples were compiled
 
-- The four ```` ```java ```` blocks (samples 1, 2, 5 and 6) compile with `check_samples.py` against the POC.
+- The four ```` ```java ```` blocks (samples 1, 2, 5 and 6) compiled against the POC at the time. The build does not compile them.
 - The test in sample 7 was compiled and run separately, with the POC's temporary `V2` names.
 - All ```` ```text ```` blocks marked "not in POC" are proposals. "Before" blocks are trimmed quotes and were not compiled.

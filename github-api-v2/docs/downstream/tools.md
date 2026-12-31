@@ -41,7 +41,7 @@ Unusual use:
 
 ## Before and after
 
-**Compiled:** all four ```` ```java ```` blocks, with `check_samples.py` against the POC. The block in sample 2 is part of a Kotlin
+**Compiled:** all four ```` ```java ```` blocks, against the POC at the time. The build does not compile them. The block in sample 2 is part of a Kotlin
 file that I compiled with Kotlin 2.2.21 and ran, with a constant in place of `gitAuthor.name`. Blocks tagged `text` are current code, or not in the POC, and are not compiled.
 **Requests:** counted on a local HTTP server that stood in for GitHub, running both APIs from the POC sources.
 

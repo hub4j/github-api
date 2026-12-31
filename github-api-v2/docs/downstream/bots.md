@@ -65,7 +65,7 @@ one more shape for pull requests and one for repositories.
 
 ## Before and after
 
-Blocks marked `java` use only POC types. They compiled with `check_samples.py`. The Mockito helper in sample 6 was
+Blocks marked `java` use only POC types. They compiled at the time, and the build does not compile them. The Mockito helper in sample 6 was
 compiled and run separately. Other blocks are not compiled.
 
 ### 1. Webhook handler, full object

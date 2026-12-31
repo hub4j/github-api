@@ -17,4 +17,6 @@ mvn test -Djackson.version=2.19.1                       # the lowest Jackson tha
 mvn verify -Dcoexistence.v1.jar=/path/to/github-api.jar # CoexistenceIT with another 1.x jar than 1.331
 ```
 
+`V2GuideSamplesTest` compiles each `java` sample of the user guide and of `docs/guide`. It does not run them.
+
 `CoexistenceIT` checks that one application can load both jars, in both orders of the class path, and that 2.x works without 1.x.

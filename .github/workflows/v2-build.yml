@@ -1,0 +1,162 @@
+name: CI v2
+
+# Builds github-api-v2/, which the build of the root does not include.
+
+on:
+  push:
+    branches:
+      - main
+  merge_group:
+  # Runs for each pull request, also for one that changes only 1.x: codecov compares the coverage of both builds together.
+  pull_request:
+    branches:
+      - '*'
+      - '!/refs/heads/patch*'
+
+# this is required by spotless for JDK 16+
+env:
+  JAVA_11_PLUS_MAVEN_OPTS: "--add-opens jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED"
+  # Try Google's mirror of Maven Central first, to avoid HTTP 429s from Maven Central
+  MAVEN_ARGS: "-gs .github/maven-settings.xml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: v2 test (${{ matrix.os }}, Java ${{ matrix.java }})
+    runs-on: ${{ matrix.os }}-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu, windows ]
+        java: [ 17, 21 ]
+    steps:
+    - uses: actions/checkout@v7
+    - name: Cache Maven repository
+      uses: actions/cache@v6
+      with:
+        path: ~/.m2/repository
+        key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+        restore-keys: |
+          maven-${{ runner.os }}-${{ github.job }}-
+          maven-${{ runner.os }}-
+    - name: Set up JDK
+      uses: actions/setup-java@v6
+      with:
+        java-version: ${{ matrix.java }}
+        distribution: 'temurin'
+    - name: Maven Verify without Code Coverage
+      if: matrix.os == 'windows'
+      env:
+        MAVEN_OPTS: ${{ env.JAVA_11_PLUS_MAVEN_OPTS }}
+      run: mvn -B clean verify -f github-api-v2/pom.xml
+    - name: Maven Verify with Code Coverage
+      if: matrix.os != 'windows'
+      env:
+        MAVEN_OPTS: ${{ env.JAVA_11_PLUS_MAVEN_OPTS }}
+      run: mvn -B clean verify -D enable-ci -f github-api-v2/pom.xml
+    - name: Save coverage data
+      if: matrix.os == 'ubuntu' && matrix.java == '17'
+      uses: actions/upload-artifact@v7
+      with:
+        name: v2-coverage
+        path: github-api-v2/target/site/jacoco/jacoco.xml
+        if-no-files-found: error
+        retention-days: 3
+  site:
+    name: v2 site (Java 17)
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Cache Maven repository
+      uses: actions/cache@v6
+      with:
+        path: ~/.m2/repository
+        key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+        restore-keys: |
+          maven-${{ runner.os }}-${{ github.job }}-
+          maven-${{ runner.os }}-
+    - name: Set up JDK
+      uses: actions/setup-java@v6
+      with:
+        java-version: 17
+        distribution: 'temurin'
+    - name: Maven Site
+      env:
+        MAVEN_OPTS: ${{ env.JAVA_11_PLUS_MAVEN_OPTS }}
+      run: mvn -B clean verify site -DskipTests -f github-api-v2/pom.xml
+  jackson-floor:
+    name: v2 test on Jackson 2.19.1 (Java 17)
+    # The lowest Jackson that the 2.x API is tested against. 2.17 and 2.18 fail on @JsonUnwrapped records.
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Cache Maven repository
+      uses: actions/cache@v6
+      with:
+        path: ~/.m2/repository
+        key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+        restore-keys: |
+          maven-${{ runner.os }}-${{ github.job }}-
+          maven-${{ runner.os }}-
+    - name: Set up JDK
+      uses: actions/setup-java@v6
+      with:
+        java-version: 17
+        distribution: 'temurin'
+    - name: Maven Verify on the Jackson floor
+      env:
+        MAVEN_OPTS: ${{ env.JAVA_11_PLUS_MAVEN_OPTS }}
+      run: mvn -B clean verify -Djackson.version=2.19.1 -f github-api-v2/pom.xml
+  coexistence:
+    name: v2 beside main-1.x (Java 17)
+    # The other jobs load the released 1.x jar. This one finds out before a release of 1.x that the two do not fit.
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/checkout@v7
+      with:
+        ref: main-1.x
+        path: main-1.x
+    - name: Cache Maven repository
+      uses: actions/cache@v6
+      with:
+        path: ~/.m2/repository
+        key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+        restore-keys: |
+          maven-${{ runner.os }}-${{ github.job }}-
+          maven-${{ runner.os }}-
+    - name: Set up JDK
+      uses: actions/setup-java@v6
+      with:
+        java-version: 17
+        distribution: 'temurin'
+    - name: Build the jar of 1.x
+      env:
+        MAVEN_OPTS: ${{ env.JAVA_11_PLUS_MAVEN_OPTS }}
+      run: mvn -B clean package -DskipTests -f main-1.x/pom.xml
+    - name: Load both jars
+      run: |
+        jar=$(ls "$PWD"/main-1.x/target/github-api-1.*.jar)
+        mvn -B clean test-compile jar:jar surefire:test@coexistence-test -Dcoexistence.v1.jar="$jar" -f github-api-v2/pom.xml
+  codecov-upload:
+    name: v2 codecov-upload (Upload to codecov.io)
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/download-artifact@v8
+      with:
+        name: v2-coverage
+        path: github-api-v2/target/site/jacoco
+    - name: Codecov Report
+      uses: codecov/codecov-action@v7.1.1
+      with:
+        # Codecov token from https://app.codecov.io/gh/hub4j/github-api/settings
+        token: ${{ secrets.CODECOV_TOKEN }}
+        files: github-api-v2/target/site/jacoco/jacoco.xml
+        disable_search: true
+        flags: v2
+        fail_ci_if_error: true
+        verbose: true

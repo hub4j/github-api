@@ -10,6 +10,9 @@ org.kohsuke.github.v2.authorization.AppInstallationAuthorizationProvider
 org.kohsuke.github.v2.authorization.AuthorizationProvider
 org.kohsuke.github.v2.authorization.ImmutableAuthorizationProvider
 org.kohsuke.github.v2.authorization.JWTTokenProvider
+org.kohsuke.github.v2.compat.V1Adapters
+org.kohsuke.github.v2.compat.V1Adapters$Request
+org.kohsuke.github.v2.compat.V1Adapters$Response
 org.kohsuke.github.v2.connector.GitHubConnector
 org.kohsuke.github.v2.connector.GitHubConnectorRequest
 org.kohsuke.github.v2.connector.GitHubConnectorResponse

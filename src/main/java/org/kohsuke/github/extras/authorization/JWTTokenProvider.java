@@ -16,6 +16,8 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.annotation.Nonnull;
 
@@ -26,6 +28,8 @@ import javax.annotation.Nonnull;
  */
 @SuppressFBWarnings(value = { "CT_CONSTRUCTOR_THROW" }, justification = "TODO")
 public class JWTTokenProvider implements AuthorizationProvider {
+
+    private static final Logger LOGGER = Logger.getLogger(JWTTokenProvider.class.getName());
 
     /**
      * Convert a PKCS#8 formatted private key in string format into a java PrivateKey
@@ -67,6 +71,9 @@ public class JWTTokenProvider implements AuthorizationProvider {
     private String authorization;
 
     private final PrivateKey privateKey;
+
+    @Nonnull
+    private Instant expiresAt = Instant.MIN;
 
     @Nonnull
     private Instant validUntil = Instant.MIN;
@@ -135,15 +142,22 @@ public class JWTTokenProvider implements AuthorizationProvider {
     public String getEncodedAuthorization() throws IOException {
         synchronized (this) {
             if (isNotValid()) {
-                String token = refreshJWT();
-                authorization = String.format("Bearer %s", token);;
+                try {
+                    authorization = String.format("Bearer %s", refreshJWT());
+                } catch (RuntimeException e) {
+                    // The previous token works until it expires. The next call tries to replace it again.
+                    if (!now().isBefore(expiresAt)) {
+                        throw e;
+                    }
+                    LOGGER.log(Level.WARNING, "Could not sign a new JWT. Using the previous one until it expires.", e);
+                }
             }
             return authorization;
         }
     }
 
     private String refreshJWT() {
-        Instant now = Instant.now();
+        Instant now = now();
 
         // Max token expiration is 10 minutes for GitHub
         // We use a smaller window since we likely will not need more than a few seconds
@@ -152,10 +166,13 @@ public class JWTTokenProvider implements AuthorizationProvider {
         // Setting the issued at to a time in the past to allow for clock skew
         Instant issuedAt = getIssuedAt(now);
 
+        String token = JwtBuilderUtil.buildJwt(issuedAt, expiration, applicationId, privateKey);
+
+        // Set these last, so that a failure above does not count as a refresh
+        expiresAt = expiration;
         // Token will refresh 2 minutes before it expires
         validUntil = expiration.minus(Duration.ofMinutes(2));
-
-        return JwtBuilderUtil.buildJwt(issuedAt, expiration, applicationId, privateKey);
+        return token;
     }
 
     Instant getIssuedAt(Instant now) {
@@ -175,6 +192,15 @@ public class JWTTokenProvider implements AuthorizationProvider {
      * @return false if the token has been refreshed within the required window, otherwise true
      */
     boolean isNotValid() {
-        return Instant.now().isAfter(validUntil);
+        return now().isAfter(validUntil);
+    }
+
+    /**
+     * The current time. Made internal for testing.
+     *
+     * @return the current time
+     */
+    Instant now() {
+        return Instant.now();
     }
 }

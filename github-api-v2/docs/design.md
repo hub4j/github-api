@@ -3,7 +3,7 @@
 Status: fourth version, 2026-12-26, with a proof of concept. The code is on branch `v2-api-poc`. The [user guide](user-guide.md)
 shows the API from the caller's side. [Webhooks](webhooks.md) have their own design.
 The [critique](critique.md) and the [downstream reviews](downstream) cover the first version, commit 1907f59e1: the last section
-says what changed since. This design settles #589 and replaces the "API review" step of the 2.0 plan.
+says what changed since. This design settles #589.
 
 ## Problems in the current API
 
@@ -736,14 +736,18 @@ These came up and are not solved:
 - **An installation of an enterprise app** has an enterprise as its account. The library shows only its id and its web address.
 - **The list of a directory calls a submodule a file.** `read()` gives the correct type.
 
-## Scope of 2.0
+## Scope of the first release
 
-2.0 waits until every entity uses this style. A mix would break rule 3, because an old getter can still send a request. Release
-candidates before that can have both.
+The first release of `github-api-v2` covers what 1.x covers, and the POC has that. The rest of GitHub's API comes in later releases.
+
+The artifact has no class of the old API, so it cannot mix the two styles: every getter in it follows rule 3. Releases of `github-api` do not
+include `github-api-v2`. The two have separate builds, and the release workflows build and publish only `github-api`.
+
+Nobody has decided the version of the first release. The one in `github-api-v2/pom.xml` is a placeholder.
 
 ## Generation
 
-Every entity by hand is too much code, so a generator is part of 2.0.
+Every entity by hand is too much code, so a generator writes most of them.
 [Its guide](generator.md) says how to use it.
 
 It writes every class except the shared base classes, `GitHub`, and the few that `GeneratedCodeTest.everyOtherPublicClassIsIntended` lists. It
@@ -775,7 +779,7 @@ Removing a field from the description must not remove a getter within 2.x. The b
 
 ## Open questions
 
-1. **Should ids be `String`?** They are `Long` now. No caller calculates with them. This must be final before 2.0.
+1. **Should ids be `String`?** They are `Long` now. No caller calculates with them. This must be final before the first release.
 
 ## What changed after the critique
 
@@ -791,4 +795,4 @@ Removing a field from the description must not remove a getter within 2.x. The b
 | 9. `readFull()` and `reload()` | Both are `read()` |
 | 10. `github.repositories()` | Replaced by `github.repository(name)` and `github.myself().repositories()`, and `github.organization(name).repositories()` |
 | 11. Tests | One signature, `matches`, `PagedIterable.of`, public constructors |
-| 12. Cost per entity | One method in place of two overloads. Generation is part of 2.0 |
+| 12. Cost per entity | One method in place of two overloads. A generator writes most classes |

@@ -376,7 +376,6 @@ org.kohsuke.github.v2.GHUserSearchQuery$Sort
 org.kohsuke.github.v2.GHUserType
 org.kohsuke.github.v2.GHUsers
 org.kohsuke.github.v2.GHVisibility
-org.kohsuke.github.v2.GHWatchedRepositories
 org.kohsuke.github.v2.GHWorkflowConclusion
 org.kohsuke.github.v2.GHWorkflowDispatchOptions
 org.kohsuke.github.v2.GHWorkflowJobLogs

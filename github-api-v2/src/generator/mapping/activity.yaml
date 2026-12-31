@@ -314,7 +314,6 @@ references:
       gists: { to: GHUserGists, doc: "Gets the public gists of the user." }
       publicEvents: { to: GHEvents, doc: "Gets what the user did in public, also if the user is yours.", operation: activity/list-public-events-for-user }
       starredRepositories: { to: GHStarredRepositories, doc: "Gets the repositories that the user starred." }
-      watchedRepositories: { to: GHWatchedRepositories, doc: "Gets the repositories that the user watches." }
 
 collections:
   GHEvents:
@@ -345,11 +344,6 @@ collections:
     noun: repositories
     item: GHRepositorySummary
     list: { operation: activity/list-repos-starred-by-user, total: true, options: GHStarredRepositoryQuery, doc: "Gets the repositories. The list is empty if the user has a private profile." }
-  GHWatchedRepositories:
-    doc: "The repositories that one user watches."
-    noun: repositories
-    item: GHRepositorySummary
-    list: { operation: activity/list-repos-watched-by-user, total: false }
   GHUserGists:
     doc: "The public gists of one user."
     noun: gists
@@ -391,3 +385,6 @@ omitted:
 
 droppedFromExamples:
   GHEventInfo.actor.display_login: "The login, without the end [bot] that an app has."
+
+settled:
+  activity/list-repos-watched-by-user: "GitHub retires it, and answered with status 204 for every user on 2026-12-31."

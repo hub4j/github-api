@@ -17344,16 +17344,6 @@
       },
       "paging" : "page"
     },
-    "activity/list-repos-watched-by-user" : {
-      "method" : "get",
-      "path" : "/users/{username}/subscriptions",
-      "documentation" : "https://docs.github.com/rest/activity/watching#list-repositories-watched-by-a-user",
-      "list" : true,
-      "schemas" : [ "minimal-repository" ],
-      "required" : [ ],
-      "values" : { },
-      "paging" : "page"
-    },
     "activity/list-stargazers-for-repo" : {
       "method" : "get",
       "path" : "/repos/{owner}/{repo}/stargazers",

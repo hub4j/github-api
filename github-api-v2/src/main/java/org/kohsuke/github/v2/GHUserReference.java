@@ -150,14 +150,4 @@ public class GHUserReference extends GHReference {
     public GHStarredRepositories starredRepositories() {
         return new GHStarredRepositories(endpoint().child("starred"));
     }
-
-    /**
-     * Gets the repositories that the user watches. Sends no request.
-     *
-     * @return the repositories
-     */
-    @CheckReturnValue
-    public GHWatchedRepositories watchedRepositories() {
-        return new GHWatchedRepositories(endpoint().child("subscriptions"));
-    }
 }

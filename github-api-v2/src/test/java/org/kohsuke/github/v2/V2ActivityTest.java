@@ -317,7 +317,6 @@ public class V2ActivityTest extends V2TestBase {
         answers.put("PUT /user/starred/o/r", "");
         answers.put("DELETE /user/starred/o/r", "");
         answers.put("GET /users/octocat/starred?sort=updated", "[{" + REPO + "}]");
-        answers.put("GET /users/octocat/subscriptions", ""); // GitHub answers 204 if there are none
         GHRepositorySubscription watching = repository.subscription().replace(o -> o.subscribed(true));
         assertThat(watching, isAddressEqualTo(repository.subscription()));
         watching.delete();
@@ -330,15 +329,13 @@ public class V2ActivityTest extends V2TestBase {
                         .query(q -> q.sort(GHStarredRepositoryQuery.Sort.UPDATED))
                         .toList(),
                 contains(isAddressEqualTo(repository)));
-        assertThat(gitHub.user("octocat").watchedRepositories().items().toList(), empty());
         assertThat(requests,
                 contains("PUT /repos/o/r/subscription {\"subscribed\":true}",
                         "DELETE /repos/o/r/subscription",
                         "PUT /user/starred/o/r {}",
                         "GET /user/starred/o/r",
                         "DELETE /user/starred/o/r",
-                        "GET /users/octocat/starred?sort=updated",
-                        "GET /users/octocat/subscriptions"));
+                        "GET /users/octocat/starred?sort=updated"));
     }
 
     private GHNotification readThread(String type, String url) {

@@ -72,7 +72,7 @@ while (true) {
 | `repo.listStargazers()` | the same list: take `getUser()` |
 | `repo.listSubscribers()` | `repo.subscribers().items()` |
 | `user.listStarredRepositories()` | `user.starredRepositories().items()` |
-| `user.listSubscriptions()` | `user.watchedRepositories().items()` |
+| `user.listSubscriptions()` | none: GitHub retires the list, and sends an empty answer for every user |
 
 Only administrators and collaborators of a repository can read `stargazers()` and `subscribers()`. For others, GitHub answers with 404, and the
 library throws a `GHNotFoundException`. The numbers are there for everyone: `repo.read().getStargazersCount()` and `getSubscribersCount()`.

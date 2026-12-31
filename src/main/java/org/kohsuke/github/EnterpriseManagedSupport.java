@@ -1,7 +1,6 @@
 package org.kohsuke.github;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import org.kohsuke.github.internal.GitHubClient;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;

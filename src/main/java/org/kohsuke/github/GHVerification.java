@@ -1,7 +1,5 @@
 package org.kohsuke.github;
 
-import org.kohsuke.github.internal.GitHubClient;
-
 import java.time.Instant;
 
 // TODO: Auto-generated Javadoc

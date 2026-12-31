@@ -1,8 +1,5 @@
 package org.kohsuke.github;
 
-import org.kohsuke.github.internal.GitHubPage;
-import org.kohsuke.github.internal.PaginatedEndpointItems;
-
 import java.util.Iterator;
 import java.util.List;
 

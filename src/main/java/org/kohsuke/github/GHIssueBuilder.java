@@ -1,7 +1,5 @@
 package org.kohsuke.github;
 
-import org.kohsuke.github.internal.Requester;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;

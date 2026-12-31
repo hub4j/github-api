@@ -2,7 +2,6 @@ package org.kohsuke.github;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.kohsuke.github.internal.EnumUtils;
-import org.kohsuke.github.internal.GitHubClient;
 
 import java.io.IOException;
 import java.net.URL;

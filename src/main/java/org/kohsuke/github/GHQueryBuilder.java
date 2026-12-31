@@ -1,7 +1,5 @@
 package org.kohsuke.github;
 
-import org.kohsuke.github.internal.Requester;
-
 // TODO: Auto-generated Javadoc
 /**
  * Used to specify filters, sort order, etc for listing items in a collection.

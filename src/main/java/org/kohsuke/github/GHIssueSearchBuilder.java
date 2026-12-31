@@ -1,7 +1,6 @@
 package org.kohsuke.github;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import org.kohsuke.github.internal.SearchResult;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -30,7 +29,7 @@ public class GHIssueSearchBuilder extends GHSearchBuilder<GHIssue> {
         private GHIssue[] items;
 
         @Override
-        public GHIssue[] getItems(GitHub root) {
+        GHIssue[] getItems(GitHub root) {
             return items;
         }
     }

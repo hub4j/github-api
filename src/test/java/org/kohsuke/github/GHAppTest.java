@@ -1,7 +1,6 @@
 package org.kohsuke.github;
 
 import org.junit.Test;
-import org.kohsuke.github.internal.GitHubClient;
 
 import java.io.IOException;
 import java.text.ParseException;

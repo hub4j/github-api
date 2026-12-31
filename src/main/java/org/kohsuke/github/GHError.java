@@ -1,7 +1,6 @@
 package org.kohsuke.github;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import org.kohsuke.github.internal.GitHubClient;
 
 import java.io.Serializable;
 import java.net.URL;

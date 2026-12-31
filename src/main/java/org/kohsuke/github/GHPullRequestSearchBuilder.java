@@ -1,7 +1,5 @@
 package org.kohsuke.github;
 
-import org.kohsuke.github.internal.SearchResult;
-
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
@@ -34,7 +32,7 @@ public class GHPullRequestSearchBuilder extends GHSearchBuilder<GHPullRequest> {
         private GHPullRequest[] items;
 
         @Override
-        public GHPullRequest[] getItems(GitHub root) {
+        GHPullRequest[] getItems(GitHub root) {
             return items;
         }
     }

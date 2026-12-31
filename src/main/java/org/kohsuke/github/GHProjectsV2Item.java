@@ -2,7 +2,6 @@ package org.kohsuke.github;
 
 import com.infradna.tool.bridge_method_injector.WithBridgeMethods;
 import org.kohsuke.github.internal.EnumUtils;
-import org.kohsuke.github.internal.GitHubClient;
 
 import java.net.URL;
 import java.time.Instant;

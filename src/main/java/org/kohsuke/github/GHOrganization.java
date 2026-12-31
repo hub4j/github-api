@@ -1,7 +1,6 @@
 package org.kohsuke.github;
 
 import org.kohsuke.github.internal.EnumUtils;
-import org.kohsuke.github.internal.Requester;
 
 import java.io.IOException;
 import java.net.URL;

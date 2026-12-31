@@ -1,8 +1,6 @@
-package org.kohsuke.github.internal;
+package org.kohsuke.github;
 
 import org.jetbrains.annotations.NotNull;
-import org.kohsuke.github.GHException;
-import org.kohsuke.github.GitHubRequest;
 
 import java.io.IOException;
 import java.net.URL;
@@ -26,23 +24,9 @@ import javax.annotation.Nonnull;
  * @param <Page>
  *            type of each page (not the items in the page).
  */
-public class PaginatedEndpointPages<Page extends GitHubPage<Item>, Item> implements Iterator<Page> {
+class PaginatedEndpointPages<Page extends GitHubPage<Item>, Item> implements Iterator<Page> {
 
-    /**
-     * Creates an iterator over one page that is already loaded.
-     *
-     * @param <P>
-     *            the type of each page
-     * @param <I>
-     *            the type of each item
-     * @param pageType
-     *            the type of each page
-     * @param page
-     *            the page
-     * @return the iterator
-     */
-    public static <P extends GitHubPage<I>, I> PaginatedEndpointPages<P, I> fromSinglePage(Class<P> pageType,
-            final P page) {
+    static <P extends GitHubPage<I>, I> PaginatedEndpointPages<P, I> fromSinglePage(Class<P> pageType, final P page) {
         return new PaginatedEndpointPages<>(pageType, page);
     }
 
@@ -65,9 +49,6 @@ public class PaginatedEndpointPages<Page extends GitHubPage<Item>, Item> impleme
     private Page next;
     private Consumer<? super Page> pageListener;
 
-    /**
-     * The client that sends requests.
-     */
     protected final GitHubClient client;
 
     /**
@@ -76,39 +57,17 @@ public class PaginatedEndpointPages<Page extends GitHubPage<Item>, Item> impleme
      */
     protected GitHubRequest nextRequest;
 
-    /**
-     * The type of each page.
-     */
     protected final Class<Page> pageType;
 
-    /**
-     * Creates an iterator over one page that is already loaded.
-     *
-     * @param pageType
-     *            the type of each page
-     * @param page
-     *            the page
+    /*
+     * Constructor for PaginatedEndpointPages for single page
      */
-    public PaginatedEndpointPages(Class<Page> pageType, Page page) {
+    PaginatedEndpointPages(Class<Page> pageType, Page page) {
         this(null, pageType, null, 0, null);
         this.next = page;
     }
 
-    /**
-     * Creates an iterator that fetches pages.
-     *
-     * @param client
-     *            the client that sends requests
-     * @param pageType
-     *            the type of each page
-     * @param request
-     *            the request for the first page
-     * @param pageSize
-     *            the number of items per page, or 0 for the default
-     * @param itemInitializer
-     *            called with each item before it is returned, or null
-     */
-    public PaginatedEndpointPages(GitHubClient client,
+    PaginatedEndpointPages(GitHubClient client,
             Class<Page> pageType,
             GitHubRequest request,
             int pageSize,
@@ -118,7 +77,7 @@ public class PaginatedEndpointPages<Page extends GitHubPage<Item>, Item> impleme
         this.client = client;
 
         if (pageSize > 0) {
-            GitHubRequestBuilder<?> builder = client.access().toBuilder(request).with("per_page", pageSize);
+            GitHubRequest.Builder<?> builder = request.toBuilder().with("per_page", pageSize);
             request = builder.build();
         }
 
@@ -157,9 +116,8 @@ public class PaginatedEndpointPages<Page extends GitHubPage<Item>, Item> impleme
     }
 
     /**
-     * Gets the next page without moving past it. Fetches it if needed.
      *
-     * @return the next page, or null if there are no more pages
+     * @return
      */
     public Page peek() {
         if (next == null) {
@@ -173,18 +131,6 @@ public class PaginatedEndpointPages<Page extends GitHubPage<Item>, Item> impleme
             }
         }
         return next;
-    }
-
-    /**
-     * Sets a listener to call with each page fetched.
-     *
-     * @param listener
-     *            the listener, or null for none
-     * @return this
-     */
-    public PaginatedEndpointPages<Page, Item> withPageListener(@CheckForNull Consumer<? super Page> listener) {
-        this.pageListener = listener;
-        return this;
     }
 
     /**
@@ -245,7 +191,7 @@ public class PaginatedEndpointPages<Page extends GitHubPage<Item>, Item> impleme
                     // found the next page. This should look something like
                     // <https://api.github.com/repos?page=3&per_page=100>; rel="next"
                     int idx = token.indexOf('>');
-                    result = client.access().toBuilder(nextRequest).setRawUrlPath(token.substring(1, idx)).build();
+                    result = nextRequest.toBuilder().setRawUrlPath(token.substring(1, idx)).build();
                     break;
                 }
             }
@@ -257,15 +203,20 @@ public class PaginatedEndpointPages<Page extends GitHubPage<Item>, Item> impleme
         }
     }
 
-    /**
-     * Sends {@link #nextRequest}.
-     *
-     * @return the response
-     * @throws IOException
-     *             if the request fails
-     */
     @NotNull protected GitHubResponse<Page> sendNextRequest() throws IOException {
         return client.sendRequest(nextRequest,
                 (connectorResponse) -> GitHubResponse.parseBody(connectorResponse, pageType));
+    }
+
+    /**
+     * Sets a listener to call with each page fetched.
+     *
+     * @param listener
+     *            the listener, or null for none
+     * @return this
+     */
+    PaginatedEndpointPages<Page, Item> withPageListener(@CheckForNull Consumer<? super Page> listener) {
+        this.pageListener = listener;
+        return this;
     }
 }

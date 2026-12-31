@@ -24,8 +24,6 @@
 
 package org.kohsuke.github;
 
-import org.kohsuke.github.internal.GitHubClient;
-
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;

@@ -1,8 +1,6 @@
 package org.kohsuke.github;
 
 import org.kohsuke.github.GHCommit.File;
-import org.kohsuke.github.internal.GHCommitFilesPage;
-import org.kohsuke.github.internal.PaginatedEndpoint;
 
 import java.util.List;
 

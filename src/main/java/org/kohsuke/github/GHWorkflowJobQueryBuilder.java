@@ -1,7 +1,5 @@
 package org.kohsuke.github;
 
-import org.kohsuke.github.internal.GHWorkflowJobsPage;
-
 // TODO: Auto-generated Javadoc
 /**
  * Lists up jobs of a workflow run with some filtering.

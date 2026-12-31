@@ -1,9 +1,5 @@
 package org.kohsuke.github;
 
-import org.kohsuke.github.internal.GitHubClient;
-import org.kohsuke.github.internal.GitHubResponse;
-import org.kohsuke.github.internal.Requester;
-
 import java.io.IOException;
 import java.time.Instant;
 import java.util.Date;

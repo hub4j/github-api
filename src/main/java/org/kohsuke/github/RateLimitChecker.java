@@ -1,7 +1,5 @@
 package org.kohsuke.github;
 
-import org.kohsuke.github.internal.GitHubRateLimitChecker;
-
 import java.util.Date;
 import java.util.logging.Level;
 import java.util.logging.Logger;

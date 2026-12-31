@@ -1,8 +1,6 @@
 package org.kohsuke.github;
 
 import org.apache.commons.lang3.StringUtils;
-import org.kohsuke.github.internal.PaginatedEndpoint;
-import org.kohsuke.github.internal.SearchResult;
 
 import java.util.ArrayList;
 import java.util.List;

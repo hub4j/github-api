@@ -2,9 +2,6 @@ package org.kohsuke.github;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import org.kohsuke.github.internal.GitHubClient;
-import org.kohsuke.github.internal.GitHubPage;
-import org.kohsuke.github.internal.PaginatedEndpoint;
 
 import java.io.IOException;
 import java.net.URL;
@@ -262,16 +259,6 @@ public class GHCompare implements GitHubPage<GHCompare.Commit> {
         return GitHubClient.parseURL(htmlUrl);
     }
 
-    /**
-     * Gets the commits on this page of the comparison. The paging code of this library uses this method. Applications
-     * should call {@link #listCommits()} or {@link #getCommits()}.
-     * <p>
-     * GitHub returns the whole comparison on every page, with a different part of the commits. That makes each page a
-     * {@link GHCompare}. If {@link GHRepository#setCompareUsePaginatedCommits(boolean)} is true, the instance that
-     * {@link GHRepository#getCompare(String, String)} returns holds at most one commit.
-     *
-     * @return the commits on this page
-     */
     @Override
     @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected behavior")
     public GHCompare.Commit[] getItems() {

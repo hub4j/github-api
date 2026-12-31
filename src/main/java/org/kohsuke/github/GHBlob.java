@@ -1,7 +1,5 @@
 package org.kohsuke.github;
 
-import org.kohsuke.github.internal.GitHubClient;
-
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.net.URL;

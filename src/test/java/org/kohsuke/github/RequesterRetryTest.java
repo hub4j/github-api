@@ -187,8 +187,7 @@ public class RequesterRetryTest extends AbstractGitHubWireMockTest {
 
     private static StreamHandler customLogHandler;
 
-    private static Logger log = Logger.getLogger("org.kohsuke.github.GitHubClient"); // matches the logger in the
-                                                                                     // affected
+    private static Logger log = Logger.getLogger(GitHubClient.class.getName()); // matches the logger in the affected
 
     // class
     private static OutputStream logCapturingStream;
@@ -210,7 +209,7 @@ public class RequesterRetryTest extends AbstractGitHubWireMockTest {
     public void attachLogCapturer() {
         logCapturingStream = new ByteArrayOutputStream();
         customLogHandler = new StreamHandler(logCapturingStream, new SimpleFormatter());
-        Logger.getLogger("org.kohsuke.github.GitHubClient").addHandler(customLogHandler);
+        Logger.getLogger(GitHubClient.class.getName()).addHandler(customLogHandler);
         Logger.getLogger(OkHttpClient.class.getName()).addHandler(customLogHandler);
     }
 
@@ -302,7 +301,7 @@ public class RequesterRetryTest extends AbstractGitHubWireMockTest {
      * Reset test captured log.
      */
     public void resetTestCapturedLog() {
-        Logger.getLogger("org.kohsuke.github.GitHubClient").removeHandler(customLogHandler);
+        Logger.getLogger(GitHubClient.class.getName()).removeHandler(customLogHandler);
         Logger.getLogger(OkHttpClient.class.getName()).removeHandler(customLogHandler);
         customLogHandler.close();
         attachLogCapturer();

@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The search for commits. Getting this object sends no request.
  */
@@ -23,6 +25,7 @@ public class GHCommitSearch {
      * @return the results
      * @see <a href="https://docs.github.com/rest/search/search#search-commits">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public GHSearchResults<GHCommitSearchResult> query(String q) {
         return query(q, options -> {
         });
@@ -39,6 +42,7 @@ public class GHCommitSearch {
      * @return the results
      * @see <a href="https://docs.github.com/rest/search/search#search-commits">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public GHSearchResults<GHCommitSearchResult> query(String q, Consumer<GHCommitSearchQuery> query) {
         return endpoint.search(GHCommitSearchPage.class,
                 GHCommitSearchResult.class,

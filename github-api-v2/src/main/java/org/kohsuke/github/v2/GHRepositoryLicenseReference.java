@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.Optional;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of whatever file has the license of a repository. It can only read: to change the file, call a verb on
  * the {@link GHLicenseFile} that it returns. A reference holds only an address. Getting one sends no request, so it
@@ -62,6 +64,7 @@ public class GHRepositoryLicenseReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }

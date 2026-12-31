@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.Optional;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of an external group in an organization. A reference holds only an address. Getting one sends no request,
  * so it does not show that the object exists.
@@ -18,6 +20,7 @@ public class GHExternalGroupReference extends GHReference {
      *
      * @return the members
      */
+    @CheckReturnValue
     public GHExternalGroupMembers members() {
         return new GHExternalGroupMembers(endpoint());
     }

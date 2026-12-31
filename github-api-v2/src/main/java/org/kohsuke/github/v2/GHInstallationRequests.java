@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The requests to install one app that wait for an answer. Getting this object sends no request.
  */
@@ -23,6 +25,7 @@ public class GHInstallationRequests extends GHNumberedCollection<GHInstallationR
      *      "https://docs.github.com/rest/apps/apps#list-installation-requests-for-the-authenticated-app">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHInstallationRequest> items() {
         return super.items();
@@ -39,6 +42,7 @@ public class GHInstallationRequests extends GHNumberedCollection<GHInstallationR
      *      "https://docs.github.com/rest/apps/apps#list-installation-requests-for-the-authenticated-app">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public NumberedQuery<GHInstallationRequest> query(Consumer<GHPageQuery> query) {
         return endpoint.listNumbered(GHInstallationRequest[].class, GHOptions.fill(new GHPageQuery(), query));
     }

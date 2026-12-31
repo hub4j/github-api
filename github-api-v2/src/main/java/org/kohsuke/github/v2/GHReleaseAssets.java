@@ -4,6 +4,8 @@ package org.kohsuke.github.v2;
 import java.io.InputStream;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The files of one release. Getting this object sends no request.
  */
@@ -63,6 +65,7 @@ public class GHReleaseAssets extends GHCountedCollection<GHReleaseAsset> {
      * @return the files
      * @see <a href="https://docs.github.com/rest/releases/assets#list-release-assets">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHReleaseAsset> items() {
         return super.items();
@@ -77,6 +80,7 @@ public class GHReleaseAssets extends GHCountedCollection<GHReleaseAsset> {
      * @return the files
      * @see <a href="https://docs.github.com/rest/releases/assets#list-release-assets">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHReleaseAsset> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHReleaseAsset[].class, GHOptions.fill(new GHPageQuery(), query));
     }

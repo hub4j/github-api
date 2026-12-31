@@ -8,6 +8,7 @@ import org.kohsuke.github.v2.internal.records.WorkflowDispatchPayloadRecord;
 import java.util.Map;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Someone started a workflow with {@link GHWorkflowReference#dispatch}, or on the web page.
@@ -29,6 +30,7 @@ public class GHWorkflowDispatchPayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHWorkflowDispatchPayload bind(GitHub github) {
         return bind(github, GHWorkflowDispatchPayload.class);

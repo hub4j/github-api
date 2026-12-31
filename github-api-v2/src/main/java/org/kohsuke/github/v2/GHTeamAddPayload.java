@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import org.kohsuke.github.v2.internal.records.TeamAddPayloadRecord;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * A team can access another repository. {@link #getRepository()} has it. GitHub prefers the event {@code team}: see
@@ -28,6 +29,7 @@ public class GHTeamAddPayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHTeamAddPayload bind(GitHub github) {
         return bind(github, GHTeamAddPayload.class);

@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The invitations of one repository that wait for an answer. Getting this object sends no request.
  */
@@ -22,6 +24,7 @@ public class GHRepositoryInvitations extends GHNumberedCollection<GHRepositoryIn
      * @see <a href="https://docs.github.com/rest/collaborators/invitations#list-repository-invitations">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHRepositoryInvitation> items() {
         return super.items();
@@ -37,6 +40,7 @@ public class GHRepositoryInvitations extends GHNumberedCollection<GHRepositoryIn
      * @see <a href="https://docs.github.com/rest/collaborators/invitations#list-repository-invitations">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public NumberedQuery<GHRepositoryInvitation> query(Consumer<GHPageQuery> query) {
         return endpoint.listNumbered(GHRepositoryInvitation[].class, GHOptions.fill(new GHPageQuery(), query));
     }

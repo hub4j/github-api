@@ -5,6 +5,8 @@ import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import org.kohsuke.github.v2.internal.records.PublicPayloadRecord;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * Someone made the repository public.
  */
@@ -25,6 +27,7 @@ public class GHPublicPayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHPublicPayload bind(GitHub github) {
         return bind(github, GHPublicPayload.class);

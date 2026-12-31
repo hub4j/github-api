@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The search for repositories. Getting this object sends no request.
  */
@@ -22,6 +24,7 @@ public class GHRepositorySearch {
      * @return the results
      * @see <a href="https://docs.github.com/rest/search/search#search-repositories">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public GHSearchResults<GHRepositorySummary> query(String q) {
         return query(q, options -> {
         });
@@ -37,6 +40,7 @@ public class GHRepositorySearch {
      * @return the results
      * @see <a href="https://docs.github.com/rest/search/search#search-repositories">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public GHSearchResults<GHRepositorySummary> query(String q, Consumer<GHRepositorySearchQuery> query) {
         return endpoint.search(GHRepositorySearchPage.class,
                 GHRepositorySummary.class,

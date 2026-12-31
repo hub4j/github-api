@@ -4,6 +4,8 @@ package org.kohsuke.github.v2;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of a comment on the diff of a pull request. A reference holds only an address. Getting one sends no
  * request, so it does not show that the object exists.
@@ -29,6 +31,7 @@ public class GHPullRequestReviewCommentReference extends GHReference {
      *
      * @return the reactions
      */
+    @CheckReturnValue
     public GHReactions reactions() {
         return new GHReactions(endpoint().child("reactions"));
     }
@@ -65,6 +68,7 @@ public class GHPullRequestReviewCommentReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }

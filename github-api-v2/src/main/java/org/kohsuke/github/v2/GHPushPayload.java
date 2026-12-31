@@ -9,6 +9,7 @@ import java.net.URI;
 import java.util.List;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Someone pushed commits or a tag, or created or deleted a branch or a tag. GitHub sends no event if one push creates
@@ -31,6 +32,7 @@ public class GHPushPayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHPushPayload bind(GitHub github) {
         return bind(github, GHPushPayload.class);

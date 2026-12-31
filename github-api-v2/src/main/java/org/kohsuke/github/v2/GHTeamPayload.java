@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import org.kohsuke.github.v2.internal.records.TeamPayloadRecord;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Something happened to a team. If someone joins or leaves, GitHub sends {@link GHMembershipPayload}.
@@ -43,6 +44,7 @@ public class GHTeamPayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHTeamPayload bind(GitHub github) {
         return bind(github, GHTeamPayload.class);

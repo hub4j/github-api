@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.Optional;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of a published release without its id: the release of a tag, or whatever release is the latest. It can
  * only read: to change the release, call a verb on the {@link GHRelease} that it returns. A reference holds only an
@@ -46,6 +48,7 @@ public class GHPublishedReleaseReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }

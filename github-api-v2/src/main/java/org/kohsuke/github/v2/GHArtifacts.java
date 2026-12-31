@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The artifacts of one workflow run, or of all runs in a repository. Getting this object sends no request.
  */
@@ -22,6 +24,7 @@ public class GHArtifacts extends GHCountedCollection<GHArtifact> {
      * @see <a href="https://docs.github.com/rest/actions/artifacts#list-artifacts-for-a-repository">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHArtifact> items() {
         return super.items();
@@ -37,6 +40,7 @@ public class GHArtifacts extends GHCountedCollection<GHArtifact> {
      * @see <a href="https://docs.github.com/rest/actions/artifacts#list-artifacts-for-a-repository">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHArtifact> query(Consumer<GHArtifactQuery> query) {
         return endpoint
                 .listCounted(GHArtifactPage.class, GHArtifact.class, GHOptions.fill(new GHArtifactQuery(), query));

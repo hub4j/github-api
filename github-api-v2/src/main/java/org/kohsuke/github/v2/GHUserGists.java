@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The public gists of one user. Getting this object sends no request.
  */
@@ -21,6 +23,7 @@ public class GHUserGists extends GHCountedCollection<GHGistSummary> {
      * @return the gists
      * @see <a href="https://docs.github.com/rest/gists/gists#list-gists-for-a-user">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHGistSummary> items() {
         return super.items();
@@ -35,6 +38,7 @@ public class GHUserGists extends GHCountedCollection<GHGistSummary> {
      * @return the gists
      * @see <a href="https://docs.github.com/rest/gists/gists#list-gists-for-a-user">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHGistSummary> query(Consumer<GHGistQuery> query) {
         return endpoint.listCounted(GHGistSummary[].class, GHOptions.fill(new GHGistQuery(), query));
     }

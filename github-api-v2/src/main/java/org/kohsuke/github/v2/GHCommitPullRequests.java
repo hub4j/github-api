@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The pull requests that belong to one commit. Getting this object sends no request.
  */
@@ -23,6 +25,7 @@ public class GHCommitPullRequests extends GHCountedCollection<GHPullRequestSumma
      * @see <a href="https://docs.github.com/rest/commits/commits#list-pull-requests-associated-with-a-commit">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHPullRequestSummary> items() {
         return super.items();
@@ -38,6 +41,7 @@ public class GHCommitPullRequests extends GHCountedCollection<GHPullRequestSumma
      * @see <a href="https://docs.github.com/rest/commits/commits#list-pull-requests-associated-with-a-commit">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHPullRequestSummary> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHPullRequestSummary[].class, GHOptions.fill(new GHPageQuery(), query));
     }

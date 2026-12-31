@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import org.kohsuke.github.v2.internal.records.PingPayloadRecord;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * GitHub checks a new webhook. {@link #getRepository()} or {@link #getOrganization()} says where it is.
@@ -27,6 +28,7 @@ public class GHPingPayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHPingPayload bind(GitHub github) {
         return bind(github, GHPingPayload.class);

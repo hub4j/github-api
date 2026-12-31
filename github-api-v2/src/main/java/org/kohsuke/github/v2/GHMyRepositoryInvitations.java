@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The invitations to repositories that the authenticated user got. Getting this object sends no request.
  */
@@ -23,6 +25,7 @@ public class GHMyRepositoryInvitations extends GHCountedCollection<GHRepositoryI
      *      "https://docs.github.com/rest/collaborators/invitations#list-repository-invitations-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHRepositoryInvitation> items() {
         return super.items();
@@ -39,6 +42,7 @@ public class GHMyRepositoryInvitations extends GHCountedCollection<GHRepositoryI
      *      "https://docs.github.com/rest/collaborators/invitations#list-repository-invitations-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHRepositoryInvitation> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHRepositoryInvitation[].class, GHOptions.fill(new GHPageQuery(), query));
     }

@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The check runs of one commit. Getting this object sends no request.
  */
@@ -23,6 +25,7 @@ public class GHCommitCheckRuns extends GHCountedCollection<GHCheckRun> {
      * @see <a href="https://docs.github.com/rest/checks/runs#list-check-runs-for-a-git-reference">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHCheckRun> items() {
         return super.items();
@@ -38,6 +41,7 @@ public class GHCommitCheckRuns extends GHCountedCollection<GHCheckRun> {
      * @see <a href="https://docs.github.com/rest/checks/runs#list-check-runs-for-a-git-reference">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHCheckRun> query(Consumer<GHCheckRunQuery> query) {
         return endpoint
                 .listCounted(GHCheckRunPage.class, GHCheckRun.class, GHOptions.fill(new GHCheckRunQuery(), query));

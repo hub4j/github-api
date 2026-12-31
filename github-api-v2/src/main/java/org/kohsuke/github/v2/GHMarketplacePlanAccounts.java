@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The users and organizations that have one plan, including free ones. Getting this object sends no request.
  */
@@ -21,6 +23,7 @@ public class GHMarketplacePlanAccounts extends GHNumberedCollection<GHMarketplac
      * @return the accounts
      * @see <a href="https://docs.github.com/rest/apps/marketplace#list-accounts-for-a-plan">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHMarketplaceAccount> items() {
         return super.items();
@@ -35,6 +38,7 @@ public class GHMarketplacePlanAccounts extends GHNumberedCollection<GHMarketplac
      * @return the accounts
      * @see <a href="https://docs.github.com/rest/apps/marketplace#list-accounts-for-a-plan">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public NumberedQuery<GHMarketplaceAccount> query(Consumer<GHMarketplaceAccountQuery> query) {
         return endpoint.listNumbered(GHMarketplaceAccount[].class,
                 GHOptions.fill(new GHMarketplaceAccountQuery(), query));

@@ -8,6 +8,7 @@ import org.kohsuke.github.v2.internal.records.InstallationRepositoriesPayloadRec
 import java.util.List;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * The repositories that an app can access changed.
@@ -39,6 +40,7 @@ public class GHInstallationRepositoriesPayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHInstallationRepositoriesPayload bind(GitHub github) {
         return bind(github, GHInstallationRepositoriesPayload.class);

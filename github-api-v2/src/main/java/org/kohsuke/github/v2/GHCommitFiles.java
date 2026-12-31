@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The files that one commit changed. Getting this object sends no request.
  */
@@ -21,6 +23,7 @@ public class GHCommitFiles extends GHNumberedCollection<GHCommitFile> {
      * @return the files
      * @see <a href="https://docs.github.com/rest/commits/commits#get-a-commit">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHCommitFile> items() {
         return super.items();
@@ -35,6 +38,7 @@ public class GHCommitFiles extends GHNumberedCollection<GHCommitFile> {
      * @return the files
      * @see <a href="https://docs.github.com/rest/commits/commits#get-a-commit">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public NumberedQuery<GHCommitFile> query(Consumer<GHPageQuery> query) {
         return endpoint
                 .listNumbered(GHCommitFilesPage.class, GHCommitFile.class, GHOptions.fill(new GHPageQuery(), query));

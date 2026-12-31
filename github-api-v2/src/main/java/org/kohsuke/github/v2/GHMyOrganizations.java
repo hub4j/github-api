@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The organizations of the authenticated user. Getting this object sends no request.
  */
@@ -22,6 +24,7 @@ public class GHMyOrganizations extends GHCountedCollection<GHOrganizationSummary
      * @see <a href="https://docs.github.com/rest/orgs/orgs#list-organizations-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHOrganizationSummary> items() {
         return super.items();
@@ -37,6 +40,7 @@ public class GHMyOrganizations extends GHCountedCollection<GHOrganizationSummary
      * @see <a href="https://docs.github.com/rest/orgs/orgs#list-organizations-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHOrganizationSummary> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHOrganizationSummary[].class, GHOptions.fill(new GHPageQuery(), query));
     }

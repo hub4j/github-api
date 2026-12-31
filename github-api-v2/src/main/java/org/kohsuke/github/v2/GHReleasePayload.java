@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import org.kohsuke.github.v2.internal.records.ReleasePayloadRecord;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Something happened to a release.
@@ -47,6 +48,7 @@ public class GHReleasePayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHReleasePayload bind(GitHub github) {
         return bind(github, GHReleasePayload.class);

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import org.kohsuke.github.v2.internal.records.DeletePayloadRecord;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Someone deleted a branch or a tag. GitHub sends no event if one push deletes more than three tags.
@@ -27,6 +28,7 @@ public class GHDeletePayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHDeletePayload bind(GitHub github) {
         return bind(github, GHDeletePayload.class);

@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The search for issues and pull requests. Getting this object sends no request.
  */
@@ -23,6 +25,7 @@ public class GHIssueSearch {
      * @see <a href="https://docs.github.com/rest/search/search#search-issues-and-pull-requests">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public GHSearchResults<GHIssue> query(String q) {
         return query(q, options -> {
         });
@@ -39,6 +42,7 @@ public class GHIssueSearch {
      * @see <a href="https://docs.github.com/rest/search/search#search-issues-and-pull-requests">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public GHSearchResults<GHIssue> query(String q, Consumer<GHIssueSearchQuery> query) {
         return endpoint.search(GHIssueSearchPage.class,
                 GHIssue.class,

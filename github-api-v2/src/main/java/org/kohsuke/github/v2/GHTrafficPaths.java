@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import org.kohsuke.github.v2.internal.records.TrafficPathRecord;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The pages of one repository with the most views in the last 14 days. Getting this object sends no request.
  */
@@ -21,6 +23,7 @@ public class GHTrafficPaths {
      * @return the pages
      * @see <a href="https://docs.github.com/rest/metrics/traffic#get-top-referral-paths">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public PagedIterable<GHTrafficPath> items() {
         return endpoint.listValues(TrafficPathRecord[].class, GHTrafficPath::new);
     }

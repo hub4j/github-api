@@ -6,6 +6,8 @@ import org.kohsuke.github.v2.internal.records.MergeResultRecord;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of a pull request. A reference holds only an address. Getting one sends no request, so it does not show
  * that the object exists.
@@ -32,6 +34,7 @@ public class GHPullRequestReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHIssueCommentReference comment(long id) {
         return new GHIssueCommentReference(root(), issue().endpoint().sibling("comments", id));
     }
@@ -41,6 +44,7 @@ public class GHPullRequestReference extends GHReference {
      *
      * @return the comments
      */
+    @CheckReturnValue
     public GHIssueComments comments() {
         return new GHIssueComments(issue().endpoint().child("comments"));
     }
@@ -51,6 +55,7 @@ public class GHPullRequestReference extends GHReference {
      *
      * @return the commits
      */
+    @CheckReturnValue
     public GHPullRequestCommits commits() {
         return new GHPullRequestCommits(endpoint().child("commits"));
     }
@@ -61,6 +66,7 @@ public class GHPullRequestReference extends GHReference {
      *
      * @return the files
      */
+    @CheckReturnValue
     public GHPullRequestFiles files() {
         return new GHPullRequestFiles(endpoint().child("files"));
     }
@@ -70,6 +76,7 @@ public class GHPullRequestReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHIssueReference issue() {
         return new GHIssueReference(root(), endpoint().inSameRepository("issues"));
     }
@@ -79,6 +86,7 @@ public class GHPullRequestReference extends GHReference {
      *
      * @return the labels
      */
+    @CheckReturnValue
     public GHIssueLabels labels() {
         return new GHIssueLabels(issue().endpoint().child("labels"));
     }
@@ -137,6 +145,7 @@ public class GHPullRequestReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }
@@ -148,6 +157,7 @@ public class GHPullRequestReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHPullRequestReviewReference review(long id) {
         return new GHPullRequestReviewReference(root(), endpoint().child("reviews", id));
     }
@@ -159,6 +169,7 @@ public class GHPullRequestReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHPullRequestReviewCommentReference reviewComment(long id) {
         return new GHPullRequestReviewCommentReference(root(), endpoint().repository().child("pulls", "comments", id));
     }
@@ -168,6 +179,7 @@ public class GHPullRequestReference extends GHReference {
      *
      * @return the comments
      */
+    @CheckReturnValue
     public GHPullRequestReviewComments reviewComments() {
         return new GHPullRequestReviewComments(endpoint().child("comments"));
     }
@@ -177,6 +189,7 @@ public class GHPullRequestReference extends GHReference {
      *
      * @return the reviewers
      */
+    @CheckReturnValue
     public GHPullRequestReviewers reviewers() {
         return new GHPullRequestReviewers(endpoint().child("requested_reviewers"));
     }
@@ -186,6 +199,7 @@ public class GHPullRequestReference extends GHReference {
      *
      * @return the reviews
      */
+    @CheckReturnValue
     public GHPullRequestReviews reviews() {
         return new GHPullRequestReviews(endpoint().child("reviews"));
     }
@@ -195,6 +209,7 @@ public class GHPullRequestReference extends GHReference {
      *
      * @return the items
      */
+    @CheckReturnValue
     public GHTimeline timeline() {
         return new GHTimeline(issue().endpoint().child("timeline"));
     }

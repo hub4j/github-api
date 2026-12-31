@@ -2,6 +2,7 @@ package org.kohsuke.github.v2;
 
 import java.util.Collection;
 
+import javax.annotation.CheckReturnValue;
 import javax.annotation.Nonnull;
 
 /**
@@ -42,6 +43,7 @@ public class NumberedQuery<T> extends PagedQuery<T> {
      *            the number of the first page to load, starting at 1. A page after the last one is empty.
      * @return the pages
      */
+    @CheckReturnValue
     @Nonnull
     public GHPages<T> pages(int from) {
         return new GHPages<>(source.pages(from));
@@ -56,6 +58,7 @@ public class NumberedQuery<T> extends PagedQuery<T> {
      *            the number of the last page to load. There can be fewer pages.
      * @return the pages
      */
+    @CheckReturnValue
     @Nonnull
     public GHPages<T> pages(int from, int to) {
         return new GHPages<>(source.pages(from, to));

@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The webhooks of one repository or of one organization. Getting this object sends no request.
  */
@@ -51,6 +53,7 @@ public class GHHooks extends GHNumberedCollection<GHHook> {
      * @return the webhooks
      * @see <a href="https://docs.github.com/rest/repos/webhooks#list-repository-webhooks">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHHook> items() {
         return super.items();
@@ -65,6 +68,7 @@ public class GHHooks extends GHNumberedCollection<GHHook> {
      * @return the webhooks
      * @see <a href="https://docs.github.com/rest/repos/webhooks#list-repository-webhooks">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public NumberedQuery<GHHook> query(Consumer<GHPageQuery> query) {
         return endpoint.listNumbered(GHHook[].class, GHOptions.fill(new GHPageQuery(), query));
     }

@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The forks of one repository. Getting this object sends no request.
  */
@@ -47,6 +49,7 @@ public class GHForks extends GHCountedCollection<GHRepositorySummary> {
      * @return the forks
      * @see <a href="https://docs.github.com/rest/repos/forks#list-forks">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHRepositorySummary> items() {
         return super.items();
@@ -61,6 +64,7 @@ public class GHForks extends GHCountedCollection<GHRepositorySummary> {
      * @return the forks
      * @see <a href="https://docs.github.com/rest/repos/forks#list-forks">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHRepositorySummary> query(Consumer<GHForkQuery> query) {
         return endpoint.listCounted(GHRepositorySummary[].class, GHOptions.fill(new GHForkQuery(), query));
     }

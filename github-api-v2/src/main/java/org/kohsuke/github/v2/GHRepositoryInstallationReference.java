@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.Optional;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of the installation that can access a repository, of the app that the credentials belong to. It can only
  * read, with the JWT of the app: to do more, call a verb on the {@link GHInstallation} that it returns. A reference
@@ -48,6 +50,7 @@ public class GHRepositoryInstallationReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }

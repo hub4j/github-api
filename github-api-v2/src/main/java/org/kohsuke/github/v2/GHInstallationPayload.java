@@ -8,6 +8,7 @@ import org.kohsuke.github.v2.internal.records.InstallationPayloadRecord;
 import java.util.List;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Someone installed an app, or changed or removed an installation.
@@ -45,6 +46,7 @@ public class GHInstallationPayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHInstallationPayload bind(GitHub github) {
         return bind(github, GHInstallationPayload.class);

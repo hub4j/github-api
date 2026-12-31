@@ -4,6 +4,8 @@ package org.kohsuke.github.v2;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of a team. It has the slug and not the id, so it does not lead to the team after someone renames it. A
  * reference holds only an address. Getting one sends no request, so it does not show that the object exists.
@@ -19,6 +21,7 @@ public class GHTeamReference extends GHReference {
      *
      * @return the teams
      */
+    @CheckReturnValue
     public GHChildTeams childTeams() {
         return new GHChildTeams(endpoint().child("teams"));
     }
@@ -38,6 +41,7 @@ public class GHTeamReference extends GHReference {
      *
      * @return the external groups
      */
+    @CheckReturnValue
     public GHTeamExternalGroups externalGroups() {
         return new GHTeamExternalGroups(endpoint().child("external-groups"));
     }
@@ -47,6 +51,7 @@ public class GHTeamReference extends GHReference {
      *
      * @return the members
      */
+    @CheckReturnValue
     public GHTeamMembers members() {
         return new GHTeamMembers(endpoint().child("members"));
     }
@@ -58,6 +63,7 @@ public class GHTeamReference extends GHReference {
      *            the login
      * @return the reference
      */
+    @CheckReturnValue
     public GHTeamMembershipReference membership(String login) {
         return new GHTeamMembershipReference(root(), endpoint().child("memberships", login));
     }
@@ -92,6 +98,7 @@ public class GHTeamReference extends GHReference {
      *
      * @return the repositories
      */
+    @CheckReturnValue
     public GHTeamRepositories repositories() {
         return new GHTeamRepositories(endpoint().child("repos"));
     }

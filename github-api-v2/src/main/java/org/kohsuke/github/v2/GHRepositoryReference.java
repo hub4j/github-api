@@ -6,6 +6,8 @@ import org.kohsuke.github.v2.internal.records.BranchSyncRecord;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of a repository. A reference holds only an address. Getting one sends no request, so it does not show
  * that the object exists.
@@ -23,6 +25,7 @@ public class GHRepositoryReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHArtifactReference artifact(long id) {
         return new GHArtifactReference(root(), endpoint().child("actions", "artifacts", id));
     }
@@ -32,6 +35,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the artifacts
      */
+    @CheckReturnValue
     public GHArtifacts artifacts() {
         return new GHArtifacts(endpoint().child("actions", "artifacts"));
     }
@@ -43,6 +47,7 @@ public class GHRepositoryReference extends GHReference {
      *            the login
      * @return the reference
      */
+    @CheckReturnValue
     public GHAssigneeReference assignee(String login) {
         return new GHAssigneeReference(root(), endpoint().child("assignees", login));
     }
@@ -52,6 +57,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the users
      */
+    @CheckReturnValue
     public GHAssignees assignees() {
         return new GHAssignees(endpoint().child("assignees"));
     }
@@ -63,6 +69,7 @@ public class GHRepositoryReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHAutolinkReference autolink(long id) {
         return new GHAutolinkReference(root(), endpoint().child("autolinks", id));
     }
@@ -72,6 +79,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the autolinks
      */
+    @CheckReturnValue
     public GHAutolinks autolinks() {
         return new GHAutolinks(endpoint().child("autolinks"));
     }
@@ -83,6 +91,7 @@ public class GHRepositoryReference extends GHReference {
      *            the SHA of the blob, for example from a {@link GHTreeEntry}
      * @return the reference
      */
+    @CheckReturnValue
     public GHBlobReference blob(String sha) {
         return new GHBlobReference(root(), endpoint().child("git", "blobs", sha));
     }
@@ -92,6 +101,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the blobs
      */
+    @CheckReturnValue
     public GHBlobs blobs() {
         return new GHBlobs(endpoint().child("git", "blobs"));
     }
@@ -103,6 +113,7 @@ public class GHRepositoryReference extends GHReference {
      *            the name
      * @return the reference
      */
+    @CheckReturnValue
     public GHBranchReference branch(String name) {
         return new GHBranchReference(root(), endpoint().child("branches", name));
     }
@@ -112,6 +123,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the branches
      */
+    @CheckReturnValue
     public GHBranches branches() {
         return new GHBranches(endpoint().child("branches"));
     }
@@ -123,6 +135,7 @@ public class GHRepositoryReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHCheckRunReference checkRun(long id) {
         return new GHCheckRunReference(root(), endpoint().child("check-runs", id));
     }
@@ -132,6 +145,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the check runs
      */
+    @CheckReturnValue
     public GHCheckRuns checkRuns() {
         return new GHCheckRuns(endpoint().child("check-runs"));
     }
@@ -141,6 +155,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the errors
      */
+    @CheckReturnValue
     public GHCodeownersErrors codeownersErrors() {
         return new GHCodeownersErrors(endpoint().child("codeowners", "errors"));
     }
@@ -152,6 +167,7 @@ public class GHRepositoryReference extends GHReference {
      *            the login
      * @return the reference
      */
+    @CheckReturnValue
     public GHCollaboratorReference collaborator(String login) {
         return new GHCollaboratorReference(root(), endpoint().child("collaborators", login));
     }
@@ -161,6 +177,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the collaborators
      */
+    @CheckReturnValue
     public GHCollaborators collaborators() {
         return new GHCollaborators(endpoint().child("collaborators"));
     }
@@ -172,6 +189,7 @@ public class GHRepositoryReference extends GHReference {
      *            a SHA, a branch or a tag
      * @return the reference
      */
+    @CheckReturnValue
     public GHCommitReference commit(String ref) {
         return new GHCommitReference(root(), endpoint().child("commits", ref));
     }
@@ -183,6 +201,7 @@ public class GHRepositoryReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHCommitCommentReference commitComment(long id) {
         return new GHCommitCommentReference(root(), endpoint().child("comments", id));
     }
@@ -192,6 +211,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the comments
      */
+    @CheckReturnValue
     public GHRepositoryCommitComments commitComments() {
         return new GHRepositoryCommitComments(endpoint().child("comments"));
     }
@@ -201,6 +221,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the commits
      */
+    @CheckReturnValue
     public GHCommits commits() {
         return new GHCommits(endpoint().child("commits"));
     }
@@ -214,6 +235,7 @@ public class GHRepositoryReference extends GHReference {
      *            what to compare with it: a branch, a tag or a SHA
      * @return the reference
      */
+    @CheckReturnValue
     public GHComparisonReference comparison(String base, String head) {
         return new GHComparisonReference(root(), endpoint().child("compare", base + "..." + head));
     }
@@ -223,6 +245,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the contributors
      */
+    @CheckReturnValue
     public GHContributors contributors() {
         return new GHContributors(endpoint().child("contributors"));
     }
@@ -243,6 +266,7 @@ public class GHRepositoryReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHDeployKeyReference deployKey(long id) {
         return new GHDeployKeyReference(root(), endpoint().child("keys", id));
     }
@@ -252,6 +276,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the deploy keys
      */
+    @CheckReturnValue
     public GHDeployKeys deployKeys() {
         return new GHDeployKeys(endpoint().child("keys"));
     }
@@ -263,6 +288,7 @@ public class GHRepositoryReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHDeploymentReference deployment(long id) {
         return new GHDeploymentReference(root(), endpoint().child("deployments", id));
     }
@@ -272,6 +298,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the deployments
      */
+    @CheckReturnValue
     public GHDeployments deployments() {
         return new GHDeployments(endpoint().child("deployments"));
     }
@@ -283,6 +310,7 @@ public class GHRepositoryReference extends GHReference {
      *            the path from the root of the repository
      * @return the files
      */
+    @CheckReturnValue
     public GHDirectory directory(String path) {
         return new GHDirectory(root(), endpoint().child("contents", path));
     }
@@ -323,6 +351,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the events
      */
+    @CheckReturnValue
     public GHEvents events() {
         return new GHEvents(endpoint().child("events"));
     }
@@ -335,6 +364,7 @@ public class GHRepositoryReference extends GHReference {
      *            the path from the root of the repository
      * @return the reference
      */
+    @CheckReturnValue
     public GHFileReference file(String path) {
         return new GHFileReference(root(), endpoint().child("contents", path));
     }
@@ -344,6 +374,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the files
      */
+    @CheckReturnValue
     public GHDirectory files() {
         return new GHDirectory(root(), endpoint().child("contents"));
     }
@@ -353,6 +384,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the forks
      */
+    @CheckReturnValue
     public GHForks forks() {
         return new GHForks(endpoint().child("forks"));
     }
@@ -364,6 +396,7 @@ public class GHRepositoryReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHHookReference hook(long id) {
         return new GHHookReference(root(), endpoint().child("hooks", id));
     }
@@ -373,6 +406,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the webhooks
      */
+    @CheckReturnValue
     public GHHooks hooks() {
         return new GHHooks(endpoint().child("hooks"));
     }
@@ -383,6 +417,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryInstallationReference installation() {
         return new GHRepositoryInstallationReference(root(), endpoint().child("installation"));
     }
@@ -394,6 +429,7 @@ public class GHRepositoryReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryInvitationReference invitation(long id) {
         return new GHRepositoryInvitationReference(root(), endpoint().child("invitations", id));
     }
@@ -403,6 +439,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the invitations
      */
+    @CheckReturnValue
     public GHRepositoryInvitations invitations() {
         return new GHRepositoryInvitations(endpoint().child("invitations"));
     }
@@ -414,6 +451,7 @@ public class GHRepositoryReference extends GHReference {
      *            the number
      * @return the reference
      */
+    @CheckReturnValue
     public GHIssueReference issue(int number) {
         return new GHIssueReference(root(), endpoint().child("issues", number));
     }
@@ -425,6 +463,7 @@ public class GHRepositoryReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHIssueEventReference issueEvent(long id) {
         return new GHIssueEventReference(root(), endpoint().child("issues", "events", id));
     }
@@ -434,6 +473,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the events
      */
+    @CheckReturnValue
     public GHRepositoryIssueEvents issueEvents() {
         return new GHRepositoryIssueEvents(endpoint().child("issues", "events"));
     }
@@ -443,6 +483,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the issues
      */
+    @CheckReturnValue
     public GHIssues issues() {
         return new GHIssues(endpoint().child("issues"));
     }
@@ -454,6 +495,7 @@ public class GHRepositoryReference extends GHReference {
      *            the name
      * @return the reference
      */
+    @CheckReturnValue
     public GHLabelReference label(String name) {
         return new GHLabelReference(root(), endpoint().child("labels", name));
     }
@@ -463,6 +505,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the labels
      */
+    @CheckReturnValue
     public GHLabels labels() {
         return new GHLabels(endpoint().child("labels"));
     }
@@ -472,6 +515,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the languages
      */
+    @CheckReturnValue
     public GHLanguages languages() {
         return new GHLanguages(endpoint().child("languages"));
     }
@@ -481,6 +525,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHPublishedReleaseReference latestRelease() {
         return new GHPublishedReleaseReference(root(), endpoint().child("releases", "latest"));
     }
@@ -490,6 +535,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryLicenseReference license() {
         return new GHRepositoryLicenseReference(root(), endpoint().child("license"));
     }
@@ -502,6 +548,7 @@ public class GHRepositoryReference extends GHReference {
      *            tags that start with v1
      * @return the references
      */
+    @CheckReturnValue
     public GHRefs matchingRefs(String prefix) {
         return new GHRefs(endpoint().child("git", "matching-refs", prefix));
     }
@@ -550,6 +597,7 @@ public class GHRepositoryReference extends GHReference {
      *            the number
      * @return the reference
      */
+    @CheckReturnValue
     public GHMilestoneReference milestone(int number) {
         return new GHMilestoneReference(root(), endpoint().child("milestones", number));
     }
@@ -559,6 +607,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the milestones
      */
+    @CheckReturnValue
     public GHMilestones milestones() {
         return new GHMilestones(endpoint().child("milestones"));
     }
@@ -568,6 +617,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the notifications
      */
+    @CheckReturnValue
     public GHNotifications notifications() {
         return new GHNotifications(endpoint().child("notifications"));
     }
@@ -577,6 +627,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryPublicKeyReference publicKey() {
         return new GHRepositoryPublicKeyReference(root(), endpoint().child("actions", "secrets", "public-key"));
     }
@@ -588,6 +639,7 @@ public class GHRepositoryReference extends GHReference {
      *            the number
      * @return the reference
      */
+    @CheckReturnValue
     public GHPullRequestReference pullRequest(int number) {
         return new GHPullRequestReference(root(), endpoint().child("pulls", number));
     }
@@ -599,6 +651,7 @@ public class GHRepositoryReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHPullRequestReviewCommentReference pullRequestReviewComment(long id) {
         return new GHPullRequestReviewCommentReference(root(), endpoint().child("pulls", "comments", id));
     }
@@ -608,6 +661,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the pull requests
      */
+    @CheckReturnValue
     public GHPullRequests pullRequests() {
         return new GHPullRequests(endpoint().child("pulls"));
     }
@@ -629,6 +683,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHReadmeReference readme() {
         return new GHReadmeReference(root(), endpoint().child("readme"));
     }
@@ -653,6 +708,7 @@ public class GHRepositoryReference extends GHReference {
      *            the name without {@code refs/}, for example {@code heads/main}
      * @return the reference
      */
+    @CheckReturnValue
     public GHRefReference ref(String name) {
         return new GHRefReference(root(), endpoint().child("git", "refs", name));
     }
@@ -662,6 +718,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the references
      */
+    @CheckReturnValue
     public GHRefs refs() {
         return new GHRefs(endpoint().child("git", "matching-refs").withEmptyKey());
     }
@@ -673,6 +730,7 @@ public class GHRepositoryReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHReleaseReference release(long id) {
         return new GHReleaseReference(root(), endpoint().child("releases", id));
     }
@@ -684,6 +742,7 @@ public class GHRepositoryReference extends GHReference {
      *            the name of the tag
      * @return the reference
      */
+    @CheckReturnValue
     public GHPublishedReleaseReference releaseByTag(String tag) {
         return new GHPublishedReleaseReference(root(), endpoint().child("releases", "tags", tag));
     }
@@ -693,6 +752,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the releases
      */
+    @CheckReturnValue
     public GHReleases releases() {
         return new GHReleases(endpoint().child("releases"));
     }
@@ -704,6 +764,7 @@ public class GHRepositoryReference extends GHReference {
      *            the id, which is the last part of {@link GHSbomReport#getUrl()}
      * @return the reference
      */
+    @CheckReturnValue
     public GHSbomReportReference sbomReport(String id) {
         return new GHSbomReportReference(root(), endpoint().child("dependency-graph", "sbom", "fetch-report", id));
     }
@@ -713,6 +774,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the reports
      */
+    @CheckReturnValue
     public GHSbomReports sbomReports() {
         return new GHSbomReports(endpoint().child("dependency-graph", "sbom", "generate-report"));
     }
@@ -724,6 +786,7 @@ public class GHRepositoryReference extends GHReference {
      *            the name
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositorySecretReference secret(String name) {
         return new GHRepositorySecretReference(root(), endpoint().child("actions", "secrets", name));
     }
@@ -733,6 +796,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the stargazers
      */
+    @CheckReturnValue
     public GHStargazers stargazers() {
         return new GHStargazers(endpoint().child("stargazers"));
     }
@@ -742,6 +806,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryStarredReference starred() {
         return new GHRepositoryStarredReference(root(), endpoint().starred());
     }
@@ -751,6 +816,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryStatistics statistics() {
         return new GHRepositoryStatistics(root(), endpoint().child("stats"));
     }
@@ -760,6 +826,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the subscribers
      */
+    @CheckReturnValue
     public GHSubscribers subscribers() {
         return new GHSubscribers(endpoint().child("subscribers"));
     }
@@ -769,6 +836,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositorySubscriptionReference subscription() {
         return new GHRepositorySubscriptionReference(root(), endpoint().child("subscription"));
     }
@@ -796,6 +864,7 @@ public class GHRepositoryReference extends GHReference {
      *            the SHA of the tag object, which {@link GHRef#getObjectSha()} has for an annotated tag
      * @return the reference
      */
+    @CheckReturnValue
     public GHTagObjectReference tagObject(String sha) {
         return new GHTagObjectReference(root(), endpoint().child("git", "tags", sha));
     }
@@ -805,6 +874,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the tag objects
      */
+    @CheckReturnValue
     public GHTagObjects tagObjects() {
         return new GHTagObjects(endpoint().child("git", "tags"));
     }
@@ -814,6 +884,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the tags
      */
+    @CheckReturnValue
     public GHTags tags() {
         return new GHTags(endpoint().child("tags"));
     }
@@ -823,6 +894,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHTarball tarball() {
         return new GHTarball(root(), endpoint().child("tarball"));
     }
@@ -834,6 +906,7 @@ public class GHRepositoryReference extends GHReference {
      *            a branch, a tag or a SHA
      * @return the reference
      */
+    @CheckReturnValue
     public GHTarball tarball(String ref) {
         return new GHTarball(root(), endpoint().child("tarball", ref));
     }
@@ -843,6 +916,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the teams
      */
+    @CheckReturnValue
     public GHRepositoryTeams teams() {
         return new GHRepositoryTeams(endpoint().child("teams"));
     }
@@ -852,6 +926,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the topics
      */
+    @CheckReturnValue
     public GHRepositoryTopics topics() {
         return new GHRepositoryTopics(endpoint().child("topics"));
     }
@@ -861,6 +936,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryTraffic traffic() {
         return new GHRepositoryTraffic(root(), endpoint().child("traffic"));
     }
@@ -872,6 +948,7 @@ public class GHRepositoryReference extends GHReference {
      *            the SHA of the tree. A branch, a tag or a commit gives its root directory
      * @return the reference
      */
+    @CheckReturnValue
     public GHTreeReference tree(String sha) {
         return new GHTreeReference(root(), endpoint().child("git", "trees", sha));
     }
@@ -881,6 +958,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the trees
      */
+    @CheckReturnValue
     public GHTrees trees() {
         return new GHTrees(endpoint().child("git", "trees"));
     }
@@ -904,6 +982,7 @@ public class GHRepositoryReference extends GHReference {
      *            the name
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryVariableReference variable(String name) {
         return new GHRepositoryVariableReference(root(), endpoint().child("actions", "variables", name));
     }
@@ -913,6 +992,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the variables
      */
+    @CheckReturnValue
     public GHRepositoryVariables variables() {
         return new GHRepositoryVariables(endpoint().child("actions", "variables"));
     }
@@ -922,6 +1002,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHVulnerabilityAlertsReference vulnerabilityAlerts() {
         return new GHVulnerabilityAlertsReference(root(), endpoint().child("vulnerability-alerts"));
     }
@@ -934,6 +1015,7 @@ public class GHRepositoryReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHWorkflowReference workflow(long id) {
         return new GHWorkflowReference(root(), endpoint().child("actions", "workflows", id));
     }
@@ -945,6 +1027,7 @@ public class GHRepositoryReference extends GHReference {
      *            the name of the file without the directory, for example {@code ci.yml}
      * @return the reference
      */
+    @CheckReturnValue
     public GHWorkflowReference workflow(String fileName) {
         return new GHWorkflowReference(root(), endpoint().child("actions", "workflows", fileName));
     }
@@ -956,6 +1039,7 @@ public class GHRepositoryReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHWorkflowJobReference workflowJob(long id) {
         return new GHWorkflowJobReference(root(), endpoint().child("actions", "jobs", id));
     }
@@ -967,6 +1051,7 @@ public class GHRepositoryReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHWorkflowRunReference workflowRun(long id) {
         return new GHWorkflowRunReference(root(), endpoint().child("actions", "runs", id));
     }
@@ -976,6 +1061,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the workflow runs
      */
+    @CheckReturnValue
     public GHWorkflowRuns workflowRuns() {
         return new GHWorkflowRuns(endpoint().child("actions", "runs"));
     }
@@ -985,6 +1071,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the workflows
      */
+    @CheckReturnValue
     public GHWorkflows workflows() {
         return new GHWorkflows(endpoint().child("actions", "workflows"));
     }
@@ -994,6 +1081,7 @@ public class GHRepositoryReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHZipball zipball() {
         return new GHZipball(root(), endpoint().child("zipball"));
     }
@@ -1005,6 +1093,7 @@ public class GHRepositoryReference extends GHReference {
      *            a branch, a tag or a SHA
      * @return the reference
      */
+    @CheckReturnValue
     public GHZipball zipball(String ref) {
         return new GHZipball(root(), endpoint().child("zipball", ref));
     }

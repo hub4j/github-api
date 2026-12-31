@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The statuses of one deployment. Getting this object sends no request.
  */
@@ -53,6 +55,7 @@ public class GHDeploymentStatuses extends GHCountedCollection<GHDeploymentStatus
      * @see <a href="https://docs.github.com/rest/deployments/statuses#list-deployment-statuses">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHDeploymentStatus> items() {
         return super.items();
@@ -68,6 +71,7 @@ public class GHDeploymentStatuses extends GHCountedCollection<GHDeploymentStatus
      * @see <a href="https://docs.github.com/rest/deployments/statuses#list-deployment-statuses">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHDeploymentStatus> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHDeploymentStatus[].class, GHOptions.fill(new GHPageQuery(), query));
     }

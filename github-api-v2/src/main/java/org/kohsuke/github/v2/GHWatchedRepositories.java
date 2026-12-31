@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The repositories that one user watches. Getting this object sends no request.
  */
@@ -22,6 +24,7 @@ public class GHWatchedRepositories extends GHNumberedCollection<GHRepositorySumm
      * @see <a href="https://docs.github.com/rest/activity/watching#list-repositories-watched-by-a-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHRepositorySummary> items() {
         return super.items();
@@ -37,6 +40,7 @@ public class GHWatchedRepositories extends GHNumberedCollection<GHRepositorySumm
      * @see <a href="https://docs.github.com/rest/activity/watching#list-repositories-watched-by-a-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public NumberedQuery<GHRepositorySummary> query(Consumer<GHPageQuery> query) {
         return endpoint.listNumbered(GHRepositorySummary[].class, GHOptions.fill(new GHPageQuery(), query));
     }

@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The teams that are part of one team. Getting this object sends no request.
  */
@@ -21,6 +23,7 @@ public class GHChildTeams extends GHNumberedCollection<GHTeamSummary> {
      * @return the teams
      * @see <a href="https://docs.github.com/rest/teams/teams#list-child-teams">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHTeamSummary> items() {
         return super.items();
@@ -35,6 +38,7 @@ public class GHChildTeams extends GHNumberedCollection<GHTeamSummary> {
      * @return the teams
      * @see <a href="https://docs.github.com/rest/teams/teams#list-child-teams">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public NumberedQuery<GHTeamSummary> query(Consumer<GHPageQuery> query) {
         return endpoint.listNumbered(GHTeamSummary[].class, GHOptions.fill(new GHPageQuery(), query));
     }

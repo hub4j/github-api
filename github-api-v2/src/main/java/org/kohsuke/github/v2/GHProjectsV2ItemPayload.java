@@ -8,6 +8,7 @@ import org.kohsuke.github.v2.internal.records.ProjectsV2ItemPayloadRecord;
 import java.time.Instant;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Something happened to an item of a project of an organization.
@@ -49,6 +50,7 @@ public class GHProjectsV2ItemPayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHProjectsV2ItemPayload bind(GitHub github) {
         return bind(github, GHProjectsV2ItemPayload.class);

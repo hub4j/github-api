@@ -3,6 +3,7 @@ package org.kohsuke.github.v2;
 import java.util.Iterator;
 import java.util.function.Supplier;
 
+import javax.annotation.CheckReturnValue;
 import javax.annotation.Nonnull;
 
 /**
@@ -25,6 +26,7 @@ public final class GHSearchPages<T> extends PagedIterable<GHSearchPage<T>> {
      *
      * @return the results
      */
+    @CheckReturnValue
     @Nonnull
     public PagedIterable<T> items() {
         return new PagedIterable<>(() -> PageSource.items(pages.get()));

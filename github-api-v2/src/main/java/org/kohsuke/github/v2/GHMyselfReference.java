@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.Optional;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of the user that the credentials belong to. A reference holds only an address. Getting one sends no
  * request, so it does not show that the object exists.
@@ -18,6 +20,7 @@ public class GHMyselfReference extends GHReference {
      *
      * @return the addresses
      */
+    @CheckReturnValue
     public GHEmails emails() {
         return new GHEmails(endpoint().child("emails"));
     }
@@ -27,6 +30,7 @@ public class GHMyselfReference extends GHReference {
      *
      * @return the users
      */
+    @CheckReturnValue
     public GHMyFollowing following() {
         return new GHMyFollowing(endpoint().child("following"));
     }
@@ -36,6 +40,7 @@ public class GHMyselfReference extends GHReference {
      *
      * @return the gists
      */
+    @CheckReturnValue
     public GHMyGists gists() {
         return new GHMyGists(new GHEndpoint(root(), "/gists"));
     }
@@ -45,6 +50,7 @@ public class GHMyselfReference extends GHReference {
      *
      * @return the installations
      */
+    @CheckReturnValue
     public GHMyInstallations installations() {
         return new GHMyInstallations(endpoint().child("installations"));
     }
@@ -56,6 +62,7 @@ public class GHMyselfReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHKeyReference key(long id) {
         return new GHKeyReference(root(), endpoint().child("keys", id));
     }
@@ -65,6 +72,7 @@ public class GHMyselfReference extends GHReference {
      *
      * @return the keys
      */
+    @CheckReturnValue
     public GHMyKeys keys() {
         return new GHMyKeys(endpoint().child("keys"));
     }
@@ -74,6 +82,7 @@ public class GHMyselfReference extends GHReference {
      *
      * @return the purchases
      */
+    @CheckReturnValue
     public GHMyMarketplacePurchases marketplacePurchases() {
         return new GHMyMarketplacePurchases(endpoint().child("marketplace_purchases"));
     }
@@ -85,6 +94,7 @@ public class GHMyselfReference extends GHReference {
      *            the login of the organization
      * @return the reference
      */
+    @CheckReturnValue
     public GHMyMembershipReference membership(String organization) {
         return new GHMyMembershipReference(root(), endpoint().child("memberships", "orgs", organization));
     }
@@ -94,6 +104,7 @@ public class GHMyselfReference extends GHReference {
      *
      * @return the memberships
      */
+    @CheckReturnValue
     public GHMyMemberships memberships() {
         return new GHMyMemberships(endpoint().child("memberships", "orgs"));
     }
@@ -103,6 +114,7 @@ public class GHMyselfReference extends GHReference {
      *
      * @return the organizations
      */
+    @CheckReturnValue
     public GHMyOrganizations organizations() {
         return new GHMyOrganizations(endpoint().child("orgs"));
     }
@@ -137,6 +149,7 @@ public class GHMyselfReference extends GHReference {
      *
      * @return the repositories
      */
+    @CheckReturnValue
     public GHMyRepositories repositories() {
         return new GHMyRepositories(endpoint().child("repos"));
     }
@@ -148,6 +161,7 @@ public class GHMyselfReference extends GHReference {
      *            the id: see {@link GHRepositoryInvitation#getId()}
      * @return the reference
      */
+    @CheckReturnValue
     public GHMyRepositoryInvitationReference repositoryInvitation(long id) {
         return new GHMyRepositoryInvitationReference(root(), endpoint().child("repository_invitations", id));
     }
@@ -157,6 +171,7 @@ public class GHMyselfReference extends GHReference {
      *
      * @return the invitations
      */
+    @CheckReturnValue
     public GHMyRepositoryInvitations repositoryInvitations() {
         return new GHMyRepositoryInvitations(endpoint().child("repository_invitations"));
     }
@@ -166,6 +181,7 @@ public class GHMyselfReference extends GHReference {
      *
      * @return the teams
      */
+    @CheckReturnValue
     public GHMyTeams teams() {
         return new GHMyTeams(endpoint().child("teams"));
     }

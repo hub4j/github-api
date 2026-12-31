@@ -9,6 +9,7 @@ import java.net.URI;
 import java.time.Instant;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * The part of a comment that GitHub includes in the comments of one review. It lacks the line. Call {@link #read()} for
@@ -201,6 +202,7 @@ public class GHPullRequestReviewCommentSummary extends GHPullRequestReviewCommen
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHPullRequestReference pullRequest() {
         return new GHPullRequestReference(root(), GHEndpoint.ofRepositoryPath(root(), summary.pullRequestUrl()));
     }

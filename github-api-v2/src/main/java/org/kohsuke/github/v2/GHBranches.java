@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The branches of one repository. Getting this object sends no request.
  */
@@ -21,6 +23,7 @@ public class GHBranches extends GHCountedCollection<GHBranch> {
      * @return the branches
      * @see <a href="https://docs.github.com/rest/branches/branches#list-branches">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHBranch> items() {
         return super.items();
@@ -35,6 +38,7 @@ public class GHBranches extends GHCountedCollection<GHBranch> {
      * @return the branches
      * @see <a href="https://docs.github.com/rest/branches/branches#list-branches">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHBranch> query(Consumer<GHBranchQuery> query) {
         return endpoint.listCounted(GHBranch[].class, GHOptions.fill(new GHBranchQuery(), query));
     }

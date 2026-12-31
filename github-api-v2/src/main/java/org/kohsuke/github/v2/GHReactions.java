@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The reactions to one issue, pull request or comment. Getting this object sends no request.
  */
@@ -39,6 +41,7 @@ public class GHReactions extends GHCountedCollection<GHReaction> {
      * @see <a href="https://docs.github.com/rest/reactions/reactions#list-reactions-for-an-issue">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHReaction> items() {
         return super.items();
@@ -54,6 +57,7 @@ public class GHReactions extends GHCountedCollection<GHReaction> {
      * @see <a href="https://docs.github.com/rest/reactions/reactions#list-reactions-for-an-issue">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHReaction> query(Consumer<GHReactionQuery> query) {
         return endpoint.listCounted(GHReaction[].class, GHOptions.fill(new GHReactionQuery(), query));
     }

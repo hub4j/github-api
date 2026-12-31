@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import org.kohsuke.github.v2.internal.records.TrafficReferrerRecord;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The sites that sent the most people to one repository in the last 14 days. Getting this object sends no request.
  */
@@ -21,6 +23,7 @@ public class GHTrafficReferrers {
      * @return the sites
      * @see <a href="https://docs.github.com/rest/metrics/traffic#get-top-referral-sources">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public PagedIterable<GHTrafficReferrer> items() {
         return endpoint.listValues(TrafficReferrerRecord[].class, GHTrafficReferrer::new);
     }

@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The deploy keys of one repository. Getting this object sends no request.
  */
@@ -51,6 +53,7 @@ public class GHDeployKeys extends GHNumberedCollection<GHDeployKey> {
      * @return the deploy keys
      * @see <a href="https://docs.github.com/rest/deploy-keys/deploy-keys#list-deploy-keys">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHDeployKey> items() {
         return super.items();
@@ -65,6 +68,7 @@ public class GHDeployKeys extends GHNumberedCollection<GHDeployKey> {
      * @return the deploy keys
      * @see <a href="https://docs.github.com/rest/deploy-keys/deploy-keys#list-deploy-keys">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public NumberedQuery<GHDeployKey> query(Consumer<GHPageQuery> query) {
         return endpoint.listNumbered(GHDeployKey[].class, GHOptions.fill(new GHPageQuery(), query));
     }

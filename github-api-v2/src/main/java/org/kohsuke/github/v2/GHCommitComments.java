@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The comments on one commit. Getting this object sends no request.
  */
@@ -49,6 +51,7 @@ public class GHCommitComments extends GHCountedCollection<GHCommitComment> {
      * @return the comments
      * @see <a href="https://docs.github.com/rest/commits/comments#list-commit-comments">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHCommitComment> items() {
         return super.items();
@@ -63,6 +66,7 @@ public class GHCommitComments extends GHCountedCollection<GHCommitComment> {
      * @return the comments
      * @see <a href="https://docs.github.com/rest/commits/comments#list-commit-comments">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHCommitComment> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHCommitComment[].class, GHOptions.fill(new GHPageQuery(), query));
     }

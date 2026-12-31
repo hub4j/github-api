@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The commits of one comparison. Getting this object sends no request.
  */
@@ -21,6 +23,7 @@ public class GHComparisonCommits extends GHCountedCollection<GHCommitSummary> {
      * @return the commits
      * @see <a href="https://docs.github.com/rest/commits/commits#compare-two-commits">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHCommitSummary> items() {
         return super.items();
@@ -35,6 +38,7 @@ public class GHComparisonCommits extends GHCountedCollection<GHCommitSummary> {
      * @return the commits
      * @see <a href="https://docs.github.com/rest/commits/commits#compare-two-commits">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHCommitSummary> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHComparisonCommitsPage.class,
                 GHCommitSummary.class,

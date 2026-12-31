@@ -8,6 +8,7 @@ import org.kohsuke.github.v2.internal.records.RepositoryPayloadRecord;
 import java.util.List;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Something happened to a repository. {@link #getRepository()} has it as it is after the change.
@@ -53,6 +54,7 @@ public class GHRepositoryPayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHRepositoryPayload bind(GitHub github) {
         return bind(github, GHRepositoryPayload.class);

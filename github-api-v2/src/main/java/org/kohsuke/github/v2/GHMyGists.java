@@ -4,6 +4,8 @@ package org.kohsuke.github.v2;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The gists of the user that the credentials belong to. Getting this object sends no request.
  */
@@ -53,6 +55,7 @@ public class GHMyGists extends GHCountedCollection<GHGistSummary> {
      * @see <a href="https://docs.github.com/rest/gists/gists#list-gists-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHGistSummary> items() {
         return super.items();
@@ -68,6 +71,7 @@ public class GHMyGists extends GHCountedCollection<GHGistSummary> {
      * @see <a href="https://docs.github.com/rest/gists/gists#list-gists-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHGistSummary> query(Consumer<GHGistQuery> query) {
         return endpoint.listCounted(GHGistSummary[].class, GHOptions.fill(new GHGistQuery(), query));
     }

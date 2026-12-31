@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The releases of one repository. Getting this object sends no request.
  */
@@ -50,6 +52,7 @@ public class GHReleases extends GHCountedCollection<GHRelease> {
      * @return the releases
      * @see <a href="https://docs.github.com/rest/releases/releases#list-releases">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHRelease> items() {
         return super.items();
@@ -64,6 +67,7 @@ public class GHReleases extends GHCountedCollection<GHRelease> {
      * @return the releases
      * @see <a href="https://docs.github.com/rest/releases/releases#list-releases">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHRelease> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHRelease[].class, GHOptions.fill(new GHPageQuery(), query));
     }

@@ -2,6 +2,8 @@ package org.kohsuke.github.v2;
 
 import java.time.Duration;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * A fork that GitHub creates in the background. Its address is known at once, and {@link #await()} returns the
  * repository when it has its commits.
@@ -31,6 +33,7 @@ public class GHPendingFork extends GHPending<GHRepository> {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(fork.root(), fork.endpoint());
     }

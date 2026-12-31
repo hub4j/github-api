@@ -134,8 +134,8 @@ final class CodeGenerator {
                     javadoc("Binds this payload to a client. Sends no request.",
                             "@param github\n           the client",
                             "@return a payload with the same content, whose objects can send requests")
-                            + "@Override\npublic " + name + " bind(GitHub github) {\nreturn bind(github, " + name
-                            + ".class);\n}\n");
+                            + "@CheckReturnValue\n@Override\npublic " + name
+                            + " bind(GitHub github) {\nreturn bind(github, " + name + ".class);\n}\n");
             if (type.event() == null) {
                 statics = "/** Finds the type for an event. An event that nobody mapped is a plain payload. */\nstatic Class<? extends "
                         + name + "> typeOf(String eventName) {\nreturn switch (eventName) {\n"
@@ -789,7 +789,7 @@ final class CodeGenerator {
                     "java.util.Optional",
                     "java.util.function.Consumer",
                     "java.util.stream.LongStream"),
-            List.of("javax.annotation.CheckForNull"));
+            List.of("javax.annotation.CheckForNull", "javax.annotation.CheckReturnValue"));
 
     /** The type of a field that the caller reads by itself. */
     private static final String JSON = "JSON";

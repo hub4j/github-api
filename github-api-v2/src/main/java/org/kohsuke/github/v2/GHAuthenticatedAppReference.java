@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.Optional;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of the app that the credentials belong to. Its verbs need a JWT, which the app signs with its private
  * key. A token of an installation does not work. A reference holds only an address. Getting one sends no request, so it
@@ -22,6 +24,7 @@ public class GHAuthenticatedAppReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHInstallationReference installation(long id) {
         return new GHInstallationReference(root(), endpoint().child("installations", id));
     }
@@ -31,6 +34,7 @@ public class GHAuthenticatedAppReference extends GHReference {
      *
      * @return the requests
      */
+    @CheckReturnValue
     public GHInstallationRequests installationRequests() {
         return new GHInstallationRequests(endpoint().child("installation-requests"));
     }
@@ -40,6 +44,7 @@ public class GHAuthenticatedAppReference extends GHReference {
      *
      * @return the installations
      */
+    @CheckReturnValue
     public GHInstallations installations() {
         return new GHInstallations(endpoint().child("installations"));
     }

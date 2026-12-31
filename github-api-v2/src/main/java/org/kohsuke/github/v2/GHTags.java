@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The tags of one repository. To create one, use {@link GHRefs#create(String, String)}. Getting this object sends no
  * request.
@@ -22,6 +24,7 @@ public class GHTags extends GHCountedCollection<GHTag> {
      * @return the tags
      * @see <a href="https://docs.github.com/rest/repos/repos#list-repository-tags">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHTag> items() {
         return super.items();
@@ -36,6 +39,7 @@ public class GHTags extends GHCountedCollection<GHTag> {
      * @return the tags
      * @see <a href="https://docs.github.com/rest/repos/repos#list-repository-tags">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHTag> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHTag[].class, GHOptions.fill(new GHPageQuery(), query));
     }

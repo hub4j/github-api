@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.util.Optional;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * A notification, which GitHub also calls a thread. It has one for each issue, pull request or other subject, and
@@ -30,6 +31,7 @@ public class GHNotification extends GHNotificationReference implements GHSnapsho
      *
      * @return the reference, or empty if it is about something else
      */
+    @CheckReturnValue
     public Optional<GHCommitReference> commit() {
         return GHEndpoint.ofSubject(root(), "Commit".equals(getSubjectType()), getSubjectUrl())
                 .map(address -> new GHCommitReference(root(), address));
@@ -134,6 +136,7 @@ public class GHNotification extends GHNotificationReference implements GHSnapsho
      * @return the reference, or empty if it is about something else. A pull request is not an issue here: see
      *         {@link #pullRequest()}
      */
+    @CheckReturnValue
     public Optional<GHIssueReference> issue() {
         return GHEndpoint.ofSubject(root(), "Issue".equals(getSubjectType()), getSubjectUrl())
                 .map(address -> new GHIssueReference(root(), address));
@@ -154,6 +157,7 @@ public class GHNotification extends GHNotificationReference implements GHSnapsho
      *
      * @return the reference, or empty if it is about something else
      */
+    @CheckReturnValue
     public Optional<GHPullRequestReference> pullRequest() {
         return GHEndpoint.ofSubject(root(), "PullRequest".equals(getSubjectType()), getSubjectUrl())
                 .map(address -> new GHPullRequestReference(root(), address));

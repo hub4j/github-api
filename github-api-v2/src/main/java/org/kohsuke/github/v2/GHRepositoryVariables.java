@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The variables of one repository for GitHub Actions. GitHub sends at most 30 on each page. Getting this object sends
  * no request.
@@ -37,6 +39,7 @@ public class GHRepositoryVariables extends GHCountedCollection<GHRepositoryVaria
      * @see <a href="https://docs.github.com/rest/actions/variables#list-repository-variables">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHRepositoryVariable> items() {
         return super.items();
@@ -52,6 +55,7 @@ public class GHRepositoryVariables extends GHCountedCollection<GHRepositoryVaria
      * @see <a href="https://docs.github.com/rest/actions/variables#list-repository-variables">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHRepositoryVariable> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHRepositoryVariablePage.class,
                 GHRepositoryVariable.class,

@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * Notifications that are new or changed since the last time, and the way to the next ones.
  *
@@ -78,6 +80,7 @@ public final class GHNotificationUpdates {
      *
      * @return the next notifications, which are ready when there is at least one
      */
+    @CheckReturnValue
     public GHPending<GHNotificationUpdates> next() {
         Duration pause = Duration.ofNanos(Math.max(0, pauseEnd - System.nanoTime()));
         return new GHPending<>(new GHPending.Answer<>(null, pause), following::ask, GHPending.NO_LIMIT);

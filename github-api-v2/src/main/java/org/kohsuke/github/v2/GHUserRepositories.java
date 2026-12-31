@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The public repositories of one user or organization. Getting this object sends no request.
  */
@@ -22,6 +24,7 @@ public class GHUserRepositories extends GHCountedCollection<GHRepositorySummary>
      * @return the repositories
      * @see <a href="https://docs.github.com/rest/repos/repos#list-repositories-for-a-user">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHRepositorySummary> items() {
         return super.items();
@@ -36,6 +39,7 @@ public class GHUserRepositories extends GHCountedCollection<GHRepositorySummary>
      * @return the repositories
      * @see <a href="https://docs.github.com/rest/repos/repos#list-repositories-for-a-user">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHRepositorySummary> query(Consumer<GHRepositoryQuery> query) {
         return endpoint.listCounted(GHRepositorySummary[].class, GHOptions.fill(new GHRepositoryQuery(), query));
     }

@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The people who have commits in one repository. GitHub updates the list every few hours. Getting this object sends no
  * request.
@@ -23,6 +25,7 @@ public class GHContributors extends GHCountedCollection<GHContributor> {
      * @return the contributors
      * @see <a href="https://docs.github.com/rest/repos/repos#list-repository-contributors">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHContributor> items() {
         return super.items();
@@ -37,6 +40,7 @@ public class GHContributors extends GHCountedCollection<GHContributor> {
      * @return the contributors
      * @see <a href="https://docs.github.com/rest/repos/repos#list-repository-contributors">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHContributor> query(Consumer<GHContributorQuery> query) {
         return endpoint.listCounted(GHContributor[].class, GHOptions.fill(new GHContributorQuery(), query));
     }

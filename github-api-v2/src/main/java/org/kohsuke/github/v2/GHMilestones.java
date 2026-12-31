@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The milestones of one repository. Getting this object sends no request.
  */
@@ -50,6 +52,7 @@ public class GHMilestones extends GHCountedCollection<GHMilestone> {
      * @return the milestones
      * @see <a href="https://docs.github.com/rest/issues/milestones#list-milestones">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHMilestone> items() {
         return super.items();
@@ -64,6 +67,7 @@ public class GHMilestones extends GHCountedCollection<GHMilestone> {
      * @return the milestones
      * @see <a href="https://docs.github.com/rest/issues/milestones#list-milestones">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHMilestone> query(Consumer<GHMilestoneQuery> query) {
         return endpoint.listCounted(GHMilestone[].class, GHOptions.fill(new GHMilestoneQuery(), query));
     }

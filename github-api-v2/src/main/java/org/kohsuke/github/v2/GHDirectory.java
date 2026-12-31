@@ -5,6 +5,8 @@ import org.kohsuke.github.v2.internal.records.FileChangeRecord;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The files of one directory, on one branch or on the default branch. GitHub lists at most 1,000. Getting this object
  * sends no request.
@@ -27,6 +29,7 @@ public class GHDirectory {
      *            a branch, a tag or the SHA of a commit
      * @return the files
      */
+    @CheckReturnValue
     public GHDirectory at(String ref) {
         return new GHDirectory(root, endpoint.at(ref));
     }
@@ -80,6 +83,7 @@ public class GHDirectory {
      * @return the files
      * @see <a href="https://docs.github.com/rest/repos/contents#get-repository-content">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public PagedIterable<GHFileSummary> items() {
         return endpoint.listAll(GHFileSummary[].class);
     }

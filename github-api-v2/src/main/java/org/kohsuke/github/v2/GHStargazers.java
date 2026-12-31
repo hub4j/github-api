@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The users who starred one repository. Getting this object sends no request.
  */
@@ -23,6 +25,7 @@ public class GHStargazers extends GHCountedCollection<GHStargazer> {
      * @return the stargazers
      * @see <a href="https://docs.github.com/rest/activity/starring#list-stargazers">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHStargazer> items() {
         return super.items();
@@ -37,6 +40,7 @@ public class GHStargazers extends GHCountedCollection<GHStargazer> {
      * @return the stargazers
      * @see <a href="https://docs.github.com/rest/activity/starring#list-stargazers">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHStargazer> query(Consumer<GHPageQuery> query) {
         return endpoint.accepting("application/vnd.github.star+json")
                 .listCounted(GHStargazer[].class, GHOptions.fill(new GHPageQuery(), query));

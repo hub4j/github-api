@@ -1,5 +1,6 @@
 package org.kohsuke.github.v2;
 
+import javax.annotation.CheckReturnValue;
 import javax.annotation.Nonnull;
 
 /**
@@ -28,6 +29,7 @@ public abstract class GHCollection<T> {
      *
      * @return the items
      */
+    @CheckReturnValue
     @Nonnull
     public PagedIterable<T> items() {
         return all;
@@ -39,6 +41,7 @@ public abstract class GHCollection<T> {
      *
      * @return the pages
      */
+    @CheckReturnValue
     @Nonnull
     public GHPages<T> pages() {
         return all.pages();

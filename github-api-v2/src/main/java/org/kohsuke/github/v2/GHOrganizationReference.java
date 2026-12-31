@@ -4,6 +4,8 @@ package org.kohsuke.github.v2;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of an organization. A reference holds only an address. Getting one sends no request, so it does not show
  * that the object exists.
@@ -19,6 +21,7 @@ public class GHOrganizationReference extends GHReference {
      *
      * @return the events
      */
+    @CheckReturnValue
     public GHEvents events() {
         return new GHEvents(endpoint().child("events"));
     }
@@ -30,6 +33,7 @@ public class GHOrganizationReference extends GHReference {
      *            the id that GitHub gave the group: see {@link GHExternalGroupSummary#getId()}
      * @return the reference
      */
+    @CheckReturnValue
     public GHExternalGroupReference externalGroup(long id) {
         return new GHExternalGroupReference(root(), endpoint().child("external-group", id));
     }
@@ -40,6 +44,7 @@ public class GHOrganizationReference extends GHReference {
      *
      * @return the external groups
      */
+    @CheckReturnValue
     public GHExternalGroups externalGroups() {
         return new GHExternalGroups(endpoint().child("external-groups"));
     }
@@ -51,6 +56,7 @@ public class GHOrganizationReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHHookReference hook(long id) {
         return new GHHookReference(root(), endpoint().child("hooks", id));
     }
@@ -60,6 +66,7 @@ public class GHOrganizationReference extends GHReference {
      *
      * @return the webhooks
      */
+    @CheckReturnValue
     public GHHooks hooks() {
         return new GHHooks(endpoint().child("hooks"));
     }
@@ -69,6 +76,7 @@ public class GHOrganizationReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHAccountInstallationReference installation() {
         return new GHAccountInstallationReference(root(), endpoint().child("installation"));
     }
@@ -78,6 +86,7 @@ public class GHOrganizationReference extends GHReference {
      *
      * @return the types
      */
+    @CheckReturnValue
     public GHIssueTypes issueTypes() {
         return new GHIssueTypes(endpoint().child("issue-types"));
     }
@@ -89,6 +98,7 @@ public class GHOrganizationReference extends GHReference {
      *            the login
      * @return the reference
      */
+    @CheckReturnValue
     public GHMemberReference member(String login) {
         return new GHMemberReference(root(), endpoint().child("members", login));
     }
@@ -98,6 +108,7 @@ public class GHOrganizationReference extends GHReference {
      *
      * @return the members
      */
+    @CheckReturnValue
     public GHMembers members() {
         return new GHMembers(endpoint().child("members"));
     }
@@ -109,6 +120,7 @@ public class GHOrganizationReference extends GHReference {
      *            the login
      * @return the reference
      */
+    @CheckReturnValue
     public GHMembershipReference membership(String login) {
         return new GHMembershipReference(root(), endpoint().child("memberships", login));
     }
@@ -118,6 +130,7 @@ public class GHOrganizationReference extends GHReference {
      *
      * @return the collaborators
      */
+    @CheckReturnValue
     public GHOutsideCollaborators outsideCollaborators() {
         return new GHOutsideCollaborators(endpoint().child("outside_collaborators"));
     }
@@ -129,6 +142,7 @@ public class GHOrganizationReference extends GHReference {
      *            the login
      * @return the reference
      */
+    @CheckReturnValue
     public GHPublicMemberReference publicMember(String login) {
         return new GHPublicMemberReference(root(), endpoint().child("public_members", login));
     }
@@ -138,6 +152,7 @@ public class GHOrganizationReference extends GHReference {
      *
      * @return the members
      */
+    @CheckReturnValue
     public GHPublicMembers publicMembers() {
         return new GHPublicMembers(endpoint().child("public_members"));
     }
@@ -173,6 +188,7 @@ public class GHOrganizationReference extends GHReference {
      *
      * @return the repositories
      */
+    @CheckReturnValue
     public GHOrganizationRepositories repositories() {
         return new GHOrganizationRepositories(endpoint().child("repos"));
     }
@@ -184,6 +200,7 @@ public class GHOrganizationReference extends GHReference {
      *            the name in addresses: see {@link GHTeamSummary#getSlug()}
      * @return the reference
      */
+    @CheckReturnValue
     public GHTeamReference team(String slug) {
         return new GHTeamReference(root(), endpoint().child("teams", slug));
     }
@@ -193,6 +210,7 @@ public class GHOrganizationReference extends GHReference {
      *
      * @return the teams
      */
+    @CheckReturnValue
     public GHTeams teams() {
         return new GHTeams(endpoint().child("teams"));
     }

@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.Optional;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of one attempt of a workflow run. A reference holds only an address. Getting one sends no request, so it
  * does not show that the object exists.
@@ -18,6 +20,7 @@ public class GHWorkflowRunAttemptReference extends GHReference {
      *
      * @return the jobs
      */
+    @CheckReturnValue
     public GHWorkflowRunAttemptJobs jobs() {
         return new GHWorkflowRunAttemptJobs(endpoint().child("jobs"));
     }
@@ -54,6 +57,7 @@ public class GHWorkflowRunAttemptReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }

@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The teams of one organization. Getting this object sends no request.
  */
@@ -49,6 +51,7 @@ public class GHTeams extends GHCountedCollection<GHTeamSummary> {
      * @return the teams
      * @see <a href="https://docs.github.com/rest/teams/teams#list-teams">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHTeamSummary> items() {
         return super.items();
@@ -63,6 +66,7 @@ public class GHTeams extends GHCountedCollection<GHTeamSummary> {
      * @return the teams
      * @see <a href="https://docs.github.com/rest/teams/teams#list-teams">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHTeamSummary> query(Consumer<GHTeamQuery> query) {
         return endpoint.listCounted(GHTeamSummary[].class, GHOptions.fill(new GHTeamQuery(), query));
     }

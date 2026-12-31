@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The workflows of one repository. Getting this object sends no request.
  */
@@ -22,6 +24,7 @@ public class GHWorkflows extends GHCountedCollection<GHWorkflow> {
      * @see <a href="https://docs.github.com/rest/actions/workflows#list-repository-workflows">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHWorkflow> items() {
         return super.items();
@@ -37,6 +40,7 @@ public class GHWorkflows extends GHCountedCollection<GHWorkflow> {
      * @see <a href="https://docs.github.com/rest/actions/workflows#list-repository-workflows">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHWorkflow> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHWorkflowPage.class, GHWorkflow.class, GHOptions.fill(new GHPageQuery(), query));
     }

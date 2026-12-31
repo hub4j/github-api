@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The pull requests of one repository. Getting this object sends no request.
  */
@@ -61,6 +63,7 @@ public class GHPullRequests extends GHCountedCollection<GHPullRequestSummary> {
      * @return the pull requests
      * @see <a href="https://docs.github.com/rest/pulls/pulls#list-pull-requests">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHPullRequestSummary> items() {
         return super.items();
@@ -75,6 +78,7 @@ public class GHPullRequests extends GHCountedCollection<GHPullRequestSummary> {
      * @return the pull requests
      * @see <a href="https://docs.github.com/rest/pulls/pulls#list-pull-requests">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHPullRequestSummary> query(Consumer<GHPullRequestQuery> query) {
         return endpoint.listCounted(GHPullRequestSummary[].class,
                 GHOptions.fill(new GHPullRequestQuery(), query).withOwner(endpoint.owner()));

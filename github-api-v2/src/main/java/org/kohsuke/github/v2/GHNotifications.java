@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The notifications of the user that the credentials belong to, from everywhere or from one repository. Getting this
  * object sends no request.
@@ -25,6 +27,7 @@ public class GHNotifications extends GHCountedCollection<GHNotification> {
      *      "https://docs.github.com/rest/activity/notifications#list-notifications-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHNotification> items() {
         return super.items();
@@ -82,6 +85,7 @@ public class GHNotifications extends GHCountedCollection<GHNotification> {
      *      "https://docs.github.com/rest/activity/notifications#list-notifications-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHNotification> query(Consumer<GHNotificationQuery> query) {
         return endpoint.listCounted(GHNotification[].class, GHOptions.fill(new GHNotificationQuery(), query));
     }

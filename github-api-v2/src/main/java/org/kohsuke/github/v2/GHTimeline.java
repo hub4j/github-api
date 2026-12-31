@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * What happened on one issue or pull request. Getting this object sends no request.
  */
@@ -23,6 +25,7 @@ public class GHTimeline extends GHCountedCollection<GHTimelineItem> {
      * @see <a href="https://docs.github.com/rest/issues/timeline#list-timeline-events-for-an-issue">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHTimelineItem> items() {
         return super.items();
@@ -38,6 +41,7 @@ public class GHTimeline extends GHCountedCollection<GHTimelineItem> {
      * @see <a href="https://docs.github.com/rest/issues/timeline#list-timeline-events-for-an-issue">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHTimelineItem> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHTimelineItem[].class, GHOptions.fill(new GHPageQuery(), query));
     }

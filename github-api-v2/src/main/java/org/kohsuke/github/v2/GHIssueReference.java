@@ -4,6 +4,8 @@ package org.kohsuke.github.v2;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of an issue. A reference holds only an address. Getting one sends no request, so it does not show that
  * the object exists.
@@ -19,6 +21,7 @@ public class GHIssueReference extends GHReference {
      *
      * @return the users
      */
+    @CheckReturnValue
     public GHIssueAssignees assignees() {
         return new GHIssueAssignees(endpoint().child("assignees"));
     }
@@ -39,6 +42,7 @@ public class GHIssueReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHIssueCommentReference comment(long id) {
         return new GHIssueCommentReference(root(), endpoint().sibling("comments", id));
     }
@@ -48,6 +52,7 @@ public class GHIssueReference extends GHReference {
      *
      * @return the comments
      */
+    @CheckReturnValue
     public GHIssueComments comments() {
         return new GHIssueComments(endpoint().child("comments"));
     }
@@ -57,6 +62,7 @@ public class GHIssueReference extends GHReference {
      *
      * @return the events
      */
+    @CheckReturnValue
     public GHIssueEvents events() {
         return new GHIssueEvents(endpoint().child("events"));
     }
@@ -66,6 +72,7 @@ public class GHIssueReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHIssueReference issue() {
         return new GHIssueReference(root(), endpoint());
     }
@@ -75,6 +82,7 @@ public class GHIssueReference extends GHReference {
      *
      * @return the labels
      */
+    @CheckReturnValue
     public GHIssueLabels labels() {
         return new GHIssueLabels(endpoint().child("labels"));
     }
@@ -105,6 +113,7 @@ public class GHIssueReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHPullRequestReference pullRequest() {
         return new GHPullRequestReference(root(), endpoint().inSameRepository("pulls"));
     }
@@ -114,6 +123,7 @@ public class GHIssueReference extends GHReference {
      *
      * @return the reactions
      */
+    @CheckReturnValue
     public GHReactions reactions() {
         return new GHReactions(endpoint().child("reactions"));
     }
@@ -148,6 +158,7 @@ public class GHIssueReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }
@@ -157,6 +168,7 @@ public class GHIssueReference extends GHReference {
      *
      * @return the items
      */
+    @CheckReturnValue
     public GHTimeline timeline() {
         return new GHTimeline(endpoint().child("timeline"));
     }

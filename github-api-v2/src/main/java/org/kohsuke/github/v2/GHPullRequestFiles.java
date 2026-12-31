@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The files that one pull request changes. Getting this object sends no request.
  */
@@ -22,6 +24,7 @@ public class GHPullRequestFiles extends GHCountedCollection<GHCommitFile> {
      * @return the files
      * @see <a href="https://docs.github.com/rest/pulls/pulls#list-pull-requests-files">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHCommitFile> items() {
         return super.items();
@@ -36,6 +39,7 @@ public class GHPullRequestFiles extends GHCountedCollection<GHCommitFile> {
      * @return the files
      * @see <a href="https://docs.github.com/rest/pulls/pulls#list-pull-requests-files">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHCommitFile> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHCommitFile[].class, GHOptions.fill(new GHPageQuery(), query));
     }

@@ -7,6 +7,7 @@ import java.util.HexFormat;
 import java.util.Objects;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 import javax.annotation.Nonnull;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -80,6 +81,7 @@ public abstract class GHWebhookDelivery extends GHReference {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     public abstract GHWebhookDelivery bind(GitHub github);
 
     /**

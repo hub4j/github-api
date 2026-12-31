@@ -64,7 +64,7 @@ stale.delete();
 - **Plural nouns**, such as `labels()`, have `items`, `pages`, `query` and `create`.
 - **Singular nouns with a key**, such as `label("stale")`, have `read`, `readOptional`, `update` and `delete`.
 - **Nouns and getters never send a request.** A getter starts with `get`, `is`, `has` or `can`. Verbs do. `items`, `pages` and
-  `query` send theirs when you loop.
+  `query` send theirs when you loop. SpotBugs and Error Prone report code that ignores the result of a noun, `items`, `pages` or `query`.
 - **`checkRuns()` is a noun.** It looks like the verb `check`, which asks GitHub a question, but it sends nothing.
 - **A few actions have their own verb:** `merge`, `close` and `cancel`, and `add` and `remove` for the labels on an issue.
 

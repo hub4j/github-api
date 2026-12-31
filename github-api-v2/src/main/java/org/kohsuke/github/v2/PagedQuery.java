@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.function.Supplier;
 
+import javax.annotation.CheckReturnValue;
 import javax.annotation.Nonnull;
 
 /**
@@ -50,6 +51,7 @@ public class PagedQuery<T> extends PagedIterable<T> {
      *
      * @return the pages
      */
+    @CheckReturnValue
     @Nonnull
     public GHPages<T> pages() {
         return pages;

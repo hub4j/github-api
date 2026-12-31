@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The members of one external group. Getting this object sends no request.
  */
@@ -24,6 +26,7 @@ public class GHExternalGroupMembers extends GHNumberedCollection<GHExternalGroup
      *      "https://docs.github.com/enterprise-cloud@latest/rest/teams/external-groups#get-an-external-group">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHExternalGroupMember> items() {
         return super.items();
@@ -40,6 +43,7 @@ public class GHExternalGroupMembers extends GHNumberedCollection<GHExternalGroup
      *      "https://docs.github.com/enterprise-cloud@latest/rest/teams/external-groups#get-an-external-group">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public NumberedQuery<GHExternalGroupMember> query(Consumer<GHPageQuery> query) {
         return endpoint.listNumbered(GHExternalGroupMembersPage.class,
                 GHExternalGroupMember.class,

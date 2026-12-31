@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import org.kohsuke.github.v2.internal.records.WorkflowRunPayloadRecord;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Something happened to a workflow run.
@@ -39,6 +40,7 @@ public class GHWorkflowRunPayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHWorkflowRunPayload bind(GitHub github) {
         return bind(github, GHWorkflowRunPayload.class);

@@ -4,6 +4,8 @@ package org.kohsuke.github.v2;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The users who have access to one repository. {@code add} and {@code remove} change who has. Getting this object sends
  * no request.
@@ -57,6 +59,7 @@ public class GHCollaborators extends GHCountedCollection<GHCollaborator> {
      * @see <a href="https://docs.github.com/rest/collaborators/collaborators#list-repository-collaborators">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHCollaborator> items() {
         return super.items();
@@ -72,6 +75,7 @@ public class GHCollaborators extends GHCountedCollection<GHCollaborator> {
      * @see <a href="https://docs.github.com/rest/collaborators/collaborators#list-repository-collaborators">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHCollaborator> query(Consumer<GHCollaboratorQuery> query) {
         return endpoint.listCounted(GHCollaborator[].class, GHOptions.fill(new GHCollaboratorQuery(), query));
     }

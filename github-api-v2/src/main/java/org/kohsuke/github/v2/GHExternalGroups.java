@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The external groups that an organization can connect to its teams. GitHub does not count these pages: it links from
  * each to the next. Getting this object sends no request.
@@ -24,6 +26,7 @@ public class GHExternalGroups extends GHCollection<GHExternalGroupSummary> {
      *      "https://docs.github.com/enterprise-cloud@latest/rest/teams/external-groups#list-external-groups-available-to-an-organization">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHExternalGroupSummary> items() {
         return super.items();
@@ -40,6 +43,7 @@ public class GHExternalGroups extends GHCollection<GHExternalGroupSummary> {
      *      "https://docs.github.com/enterprise-cloud@latest/rest/teams/external-groups#list-external-groups-available-to-an-organization">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public PagedQuery<GHExternalGroupSummary> query(Consumer<GHExternalGroupQuery> query) {
         return endpoint.list(GHExternalGroupsPage.class,
                 GHExternalGroupSummary.class,

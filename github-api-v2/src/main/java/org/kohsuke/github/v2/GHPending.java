@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Something that GitHub makes in the background, such as statistics, a report or a fork. The caller decides whether to
@@ -154,6 +155,7 @@ public class GHPending<T> {
      *
      * @return the result, or empty if GitHub was not ready
      */
+    @CheckReturnValue
     public Optional<T> getResult() {
         return Optional.ofNullable(result);
     }

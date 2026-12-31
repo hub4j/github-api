@@ -5,6 +5,8 @@ import org.kohsuke.github.v2.internal.records.TopicsRecord;
 
 import java.util.List;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The topics of one repository. An object that has the repository has them too: see
  * {@link GHRepositorySummary#getTopics()}. Getting this object sends no request.
@@ -23,6 +25,7 @@ public class GHRepositoryTopics {
      * @return the names
      * @see <a href="https://docs.github.com/rest/repos/repos#get-all-repository-topics">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public PagedIterable<String> items() {
         return endpoint.listInside(TopicsRecord.class, TopicsRecord::names);
     }

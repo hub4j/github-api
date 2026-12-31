@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The members of one team. {@code add} and {@code remove} change who belongs to it. Getting this object sends no
  * request.
@@ -56,6 +58,7 @@ public class GHTeamMembers extends GHCountedCollection<GHTeamMember> {
      * @return the members
      * @see <a href="https://docs.github.com/rest/teams/members#list-team-members">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHTeamMember> items() {
         return super.items();
@@ -70,6 +73,7 @@ public class GHTeamMembers extends GHCountedCollection<GHTeamMember> {
      * @return the members
      * @see <a href="https://docs.github.com/rest/teams/members#list-team-members">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHTeamMember> query(Consumer<GHTeamMemberQuery> query) {
         return endpoint.listCounted(GHTeamMember[].class, GHOptions.fill(new GHTeamMemberQuery(), query));
     }

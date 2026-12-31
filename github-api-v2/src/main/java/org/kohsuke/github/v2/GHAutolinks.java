@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The autolinks of one repository. Getting this object sends no request.
  */
@@ -59,6 +61,7 @@ public class GHAutolinks {
      * @see <a href="https://docs.github.com/rest/repos/autolinks#get-all-autolinks-of-a-repository">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public PagedIterable<GHAutolink> items() {
         return endpoint.listAll(GHAutolink[].class);
     }

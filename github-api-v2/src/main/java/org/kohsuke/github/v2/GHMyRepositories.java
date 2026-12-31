@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The repositories that the authenticated user can access. Getting this object sends no request.
  */
@@ -87,6 +89,7 @@ public class GHMyRepositories extends GHCountedCollection<GHRepositorySummary> {
      * @see <a href="https://docs.github.com/rest/repos/repos#list-repositories-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHRepositorySummary> items() {
         return super.items();
@@ -102,6 +105,7 @@ public class GHMyRepositories extends GHCountedCollection<GHRepositorySummary> {
      * @see <a href="https://docs.github.com/rest/repos/repos#list-repositories-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHRepositorySummary> query(Consumer<GHMyRepositoryQuery> query) {
         return endpoint.listCounted(GHRepositorySummary[].class, GHOptions.fill(new GHMyRepositoryQuery(), query));
     }

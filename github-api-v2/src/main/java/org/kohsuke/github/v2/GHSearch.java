@@ -1,5 +1,7 @@
 package org.kohsuke.github.v2;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The searches of GitHub. Getting this object sends no request.
  */
@@ -16,6 +18,7 @@ public final class GHSearch {
      *
      * @return the search
      */
+    @CheckReturnValue
     public GHCodeSearch code() {
         return new GHCodeSearch(new GHEndpoint(root, "/search/code"));
     }
@@ -25,6 +28,7 @@ public final class GHSearch {
      *
      * @return the search
      */
+    @CheckReturnValue
     public GHCommitSearch commits() {
         return new GHCommitSearch(new GHEndpoint(root, "/search/commits"));
     }
@@ -34,6 +38,7 @@ public final class GHSearch {
      *
      * @return the search
      */
+    @CheckReturnValue
     public GHIssueSearch issues() {
         return new GHIssueSearch(new GHEndpoint(root, "/search/issues"));
     }
@@ -43,6 +48,7 @@ public final class GHSearch {
      *
      * @return the search
      */
+    @CheckReturnValue
     public GHRepositorySearch repositories() {
         return new GHRepositorySearch(new GHEndpoint(root, "/search/repositories"));
     }
@@ -52,6 +58,7 @@ public final class GHSearch {
      *
      * @return the search
      */
+    @CheckReturnValue
     public GHUserSearch users() {
         return new GHUserSearch(new GHEndpoint(root, "/search/users"));
     }

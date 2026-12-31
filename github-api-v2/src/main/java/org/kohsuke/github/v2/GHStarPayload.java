@@ -8,6 +8,7 @@ import org.kohsuke.github.v2.internal.records.StarPayloadRecord;
 import java.time.Instant;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Someone starred the repository, or took the star back. {@link #getSender()} is the user.
@@ -39,6 +40,7 @@ public class GHStarPayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHStarPayload bind(GitHub github) {
         return bind(github, GHStarPayload.class);

@@ -2,6 +2,7 @@ package org.kohsuke.github.v2;
 
 import java.util.Collection;
 
+import javax.annotation.CheckReturnValue;
 import javax.annotation.Nonnull;
 
 /**
@@ -41,6 +42,7 @@ public final class GHSearchResults<T> extends PagedIterable<T> implements GHCoun
      *
      * @return the pages
      */
+    @CheckReturnValue
     @Nonnull
     public GHSearchPages<T> pages() {
         return new GHSearchPages<>(source.pages(1));
@@ -55,6 +57,7 @@ public final class GHSearchResults<T> extends PagedIterable<T> implements GHCoun
      *            {@link GHException}.
      * @return the pages
      */
+    @CheckReturnValue
     @Nonnull
     public GHSearchPages<T> pages(int from) {
         return new GHSearchPages<>(source.pages(from));
@@ -71,6 +74,7 @@ public final class GHSearchResults<T> extends PagedIterable<T> implements GHCoun
      *            the number of the last page to load. There can be fewer pages.
      * @return the pages
      */
+    @CheckReturnValue
     @Nonnull
     public GHSearchPages<T> pages(int from, int to) {
         return new GHSearchPages<>(source.pages(from, to));

@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * Events: everywhere, in one repository or organization, or of one user. Getting this object sends no request.
  */
@@ -22,6 +24,7 @@ public class GHEvents extends GHCountedCollection<GHEventInfo> {
      * @return the events
      * @see <a href="https://docs.github.com/rest/activity/events#list-public-events">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHEventInfo> items() {
         return super.items();
@@ -36,6 +39,7 @@ public class GHEvents extends GHCountedCollection<GHEventInfo> {
      * @return the events
      * @see <a href="https://docs.github.com/rest/activity/events#list-public-events">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHEventInfo> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHEventInfo[].class, GHOptions.fill(new GHPageQuery(), query));
     }

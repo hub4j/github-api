@@ -4,6 +4,8 @@ package org.kohsuke.github.v2;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of the required checks on a protected branch. A reference holds only an address. Getting one sends no
  * request, so it does not show that the object exists.
@@ -56,6 +58,7 @@ public class GHStatusCheckProtectionReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }

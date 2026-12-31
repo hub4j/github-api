@@ -373,7 +373,8 @@ public class VerbGeneratorTest {
         assertThat(action(
                 "weigh: { doc: \"x\", operation: boxes/weigh, expression: \"y()\", type: String, returns: \"x\" }",
                 "GHBoxReference"),
-                containsString("GitHub's documentation</a> */ public String weigh() { return y(); }"));
+                containsString(
+                        "GitHub's documentation</a> */ @CheckReturnValue public String weigh() { return y(); }"));
         assertThat(action(
                 "all: { doc: \"x\", operation: boxes/weigh, expression: \"y()\", type: PagedIterable<String>, returns: \"x\" }",
                 "GHBoxReference"), containsString("the only request goes out when you reach the first item."));
@@ -468,7 +469,7 @@ public class VerbGeneratorTest {
                 "GHBoxReference");
         assertThat("the annotation says what the text says",
                 code,
-                containsString("*/ @CheckForNull public String tint() { return tint(); }"));
+                containsString("*/ @CheckForNull @CheckReturnValue public String tint() { return tint(); }"));
     }
 
     /** GitHub does not split some lists into pages, and has no list at all for a time. */
@@ -731,6 +732,12 @@ public class VerbGeneratorTest {
         String code = generate(READ, "name: \"the name\"", "GHBoxes");
         assertThat(code, containsString("public PagedIterable<GHBox> items()"));
         assertThat(code, containsString("public GHBox create(String name)"));
+        assertThat("who ignores the result of create has a box",
+                code,
+                not(containsString("@CheckReturnValue\npublic GHBox")));
+        assertThat("who ignores the items sent nothing",
+                code,
+                containsString("@CheckReturnValue\n@Override\npublic PagedIterable<GHBox> items()"));
         assertThat(code, containsString("@see <a href=\"https://docs.example.com/list\">"));
     }
 

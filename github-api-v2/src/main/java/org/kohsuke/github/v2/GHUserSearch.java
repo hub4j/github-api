@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The search for users and organizations. Getting this object sends no request.
  */
@@ -23,6 +25,7 @@ public class GHUserSearch {
      * @return the results
      * @see <a href="https://docs.github.com/rest/search/search#search-users">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public GHSearchResults<GHUserSummary> query(String q) {
         return query(q, options -> {
         });
@@ -39,6 +42,7 @@ public class GHUserSearch {
      * @return the results
      * @see <a href="https://docs.github.com/rest/search/search#search-users">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public GHSearchResults<GHUserSummary> query(String q, Consumer<GHUserSearchQuery> query) {
         return endpoint.search(GHUserSearchPage.class,
                 GHUserSummary.class,

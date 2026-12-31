@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The jobs of one attempt of a workflow run. Getting this object sends no request.
  */
@@ -22,6 +24,7 @@ public class GHWorkflowRunAttemptJobs extends GHCountedCollection<GHWorkflowJob>
      * @see <a href="https://docs.github.com/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHWorkflowJob> items() {
         return super.items();
@@ -37,6 +40,7 @@ public class GHWorkflowRunAttemptJobs extends GHCountedCollection<GHWorkflowJob>
      * @see <a href="https://docs.github.com/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHWorkflowJob> query(Consumer<GHPageQuery> query) {
         return endpoint
                 .listCounted(GHWorkflowJobPage.class, GHWorkflowJob.class, GHOptions.fill(new GHPageQuery(), query));

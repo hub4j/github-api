@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import org.kohsuke.github.v2.internal.records.DeploymentPayloadRecord;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Someone asked for a deployment.
@@ -35,6 +36,7 @@ public class GHDeploymentPayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHDeploymentPayload bind(GitHub github) {
         return bind(github, GHDeploymentPayload.class);

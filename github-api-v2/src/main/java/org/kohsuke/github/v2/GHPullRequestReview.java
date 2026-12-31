@@ -9,6 +9,7 @@ import java.net.URI;
 import java.time.Instant;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * A review of a pull request.
@@ -142,6 +143,7 @@ public class GHPullRequestReview extends GHPullRequestReviewReference implements
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHPullRequestReference pullRequest() {
         return new GHPullRequestReference(root(), GHEndpoint.ofRepositoryPath(root(), data.pullRequestUrl()));
     }

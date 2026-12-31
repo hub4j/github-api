@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The runs of one workflow, or of all workflows of a repository. Getting this object sends no request.
  */
@@ -22,6 +24,7 @@ public class GHWorkflowRuns extends GHCountedCollection<GHWorkflowRun> {
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#list-workflow-runs-for-a-repository">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHWorkflowRun> items() {
         return super.items();
@@ -37,6 +40,7 @@ public class GHWorkflowRuns extends GHCountedCollection<GHWorkflowRun> {
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#list-workflow-runs-for-a-repository">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHWorkflowRun> query(Consumer<GHWorkflowRunQuery> query) {
         return endpoint.listCounted(GHWorkflowRunPage.class,
                 GHWorkflowRun.class,

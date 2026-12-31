@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The installations of one app. Getting this object sends no request.
  */
@@ -22,6 +24,7 @@ public class GHInstallations extends GHNumberedCollection<GHInstallation> {
      * @see <a href="https://docs.github.com/rest/apps/apps#list-installations-for-the-authenticated-app">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHInstallation> items() {
         return super.items();
@@ -37,6 +40,7 @@ public class GHInstallations extends GHNumberedCollection<GHInstallation> {
      * @see <a href="https://docs.github.com/rest/apps/apps#list-installations-for-the-authenticated-app">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public NumberedQuery<GHInstallation> query(Consumer<GHInstallationQuery> query) {
         return endpoint.listNumbered(GHInstallation[].class, GHOptions.fill(new GHInstallationQuery(), query));
     }

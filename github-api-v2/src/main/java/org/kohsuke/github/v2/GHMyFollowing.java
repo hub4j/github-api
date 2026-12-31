@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The users whom the authenticated user follows. Getting this object sends no request.
  */
@@ -48,6 +50,7 @@ public class GHMyFollowing extends GHCountedCollection<GHUserSummary> {
      *      "https://docs.github.com/rest/users/followers#list-the-people-the-authenticated-user-follows">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHUserSummary> items() {
         return super.items();
@@ -64,6 +67,7 @@ public class GHMyFollowing extends GHCountedCollection<GHUserSummary> {
      *      "https://docs.github.com/rest/users/followers#list-the-people-the-authenticated-user-follows">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHUserSummary> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHUserSummary[].class, GHOptions.fill(new GHPageQuery(), query));
     }

@@ -4,6 +4,8 @@ package org.kohsuke.github.v2;
 import java.util.List;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The labels on one issue or pull request. {@code add} and {@code remove} change which labels it has. To create a
  * label, use {@link GHRepositoryReference#labels()}. Getting this object sends no request.
@@ -35,6 +37,7 @@ public class GHIssueLabels extends GHCountedCollection<GHLabel> {
      * @return the labels
      * @see <a href="https://docs.github.com/rest/issues/labels#list-labels-for-an-issue">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHLabel> items() {
         return super.items();
@@ -49,6 +52,7 @@ public class GHIssueLabels extends GHCountedCollection<GHLabel> {
      * @return the labels
      * @see <a href="https://docs.github.com/rest/issues/labels#list-labels-for-an-issue">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHLabel> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHLabel[].class, GHOptions.fill(new GHPageQuery(), query));
     }

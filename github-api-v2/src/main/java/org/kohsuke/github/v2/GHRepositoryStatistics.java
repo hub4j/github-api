@@ -9,6 +9,8 @@ import org.kohsuke.github.v2.internal.records.PunchCardItemRecord;
 
 import java.util.List;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The statistics of a repository. GitHub computes them when someone asks and keeps them until the next push to the
  * default branch. While it computes them, each method returns an empty {@code Optional} at once and does not wait: ask
@@ -92,6 +94,7 @@ public class GHRepositoryStatistics extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }

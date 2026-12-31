@@ -4,6 +4,8 @@ package org.kohsuke.github.v2;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of a release. A reference holds only an address. Getting one sends no request, so it does not show that
  * the object exists.
@@ -21,6 +23,7 @@ public class GHReleaseReference extends GHReference {
      *            the id
      * @return the reference
      */
+    @CheckReturnValue
     public GHReleaseAssetReference asset(long id) {
         return new GHReleaseAssetReference(root(), endpoint().sibling("assets", id));
     }
@@ -30,6 +33,7 @@ public class GHReleaseReference extends GHReference {
      *
      * @return the files
      */
+    @CheckReturnValue
     public GHReleaseAssets assets() {
         return new GHReleaseAssets(endpoint().child("assets"));
     }
@@ -73,6 +77,7 @@ public class GHReleaseReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }

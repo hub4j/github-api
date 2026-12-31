@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.Optional;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of a commit. It can name a branch or a tag, and then means the latest commit there. A reference holds
  * only an address. Getting one sends no request, so it does not show that the object exists.
@@ -18,6 +20,7 @@ public class GHCommitReference extends GHReference {
      *
      * @return the branches
      */
+    @CheckReturnValue
     public GHBranchesWhereHead branchesWhereHead() {
         return new GHBranchesWhereHead(endpoint().child("branches-where-head"));
     }
@@ -27,6 +30,7 @@ public class GHCommitReference extends GHReference {
      *
      * @return the check runs
      */
+    @CheckReturnValue
     public GHCommitCheckRuns checkRuns() {
         return new GHCommitCheckRuns(endpoint().child("check-runs"));
     }
@@ -36,6 +40,7 @@ public class GHCommitReference extends GHReference {
      *
      * @return the comments
      */
+    @CheckReturnValue
     public GHCommitComments comments() {
         return new GHCommitComments(endpoint().child("comments"));
     }
@@ -46,6 +51,7 @@ public class GHCommitReference extends GHReference {
      *
      * @return the files
      */
+    @CheckReturnValue
     public GHCommitFiles files() {
         return new GHCommitFiles(endpoint());
     }
@@ -55,6 +61,7 @@ public class GHCommitReference extends GHReference {
      *
      * @return the pull requests
      */
+    @CheckReturnValue
     public GHCommitPullRequests pullRequests() {
         return new GHCommitPullRequests(endpoint().child("pulls"));
     }
@@ -89,6 +96,7 @@ public class GHCommitReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }
@@ -98,6 +106,7 @@ public class GHCommitReference extends GHReference {
      *
      * @return the statuses
      */
+    @CheckReturnValue
     public GHCommitStatuses statuses() {
         return new GHCommitStatuses(endpoint().child("statuses"));
     }

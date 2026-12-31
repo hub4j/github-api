@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The public SSH keys of one user. Getting this object sends no request.
  */
@@ -21,6 +23,7 @@ public class GHUserKeys extends GHCountedCollection<GHUserKey> {
      * @return the keys
      * @see <a href="https://docs.github.com/rest/users/keys#list-public-keys-for-a-user">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHUserKey> items() {
         return super.items();
@@ -35,6 +38,7 @@ public class GHUserKeys extends GHCountedCollection<GHUserKey> {
      * @return the keys
      * @see <a href="https://docs.github.com/rest/users/keys#list-public-keys-for-a-user">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHUserKey> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHUserKey[].class, GHOptions.fill(new GHPageQuery(), query));
     }

@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The issues of one repository. GitHub includes pull requests in lists: see {@link GHIssue#isPullRequest()}. If a
  * repository has many thousands of them, GitHub refuses the high page numbers. {@link #items()} and {@link #pages()}
@@ -52,6 +54,7 @@ public class GHIssues extends GHNumberedCollection<GHIssue> {
      * @return the issues
      * @see <a href="https://docs.github.com/rest/issues/issues#list-repository-issues">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHIssue> items() {
         return super.items();
@@ -66,6 +69,7 @@ public class GHIssues extends GHNumberedCollection<GHIssue> {
      * @return the issues
      * @see <a href="https://docs.github.com/rest/issues/issues#list-repository-issues">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public NumberedQuery<GHIssue> query(Consumer<GHIssueQuery> query) {
         return endpoint.listNumbered(GHIssue[].class, GHOptions.fill(new GHIssueQuery(), query));
     }

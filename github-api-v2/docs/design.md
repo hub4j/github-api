@@ -29,6 +29,8 @@ Counts are from `main` at c021b563c.
    `repo.latestRelease()` has none, because there is only one.
 3. **Nouns, getters and `query` never send a request.** Getters start with `get`, `is`, `has` or `can`. Other verbs always send one.
    Reading `items`, `pages` or the result of `query` sends a request for each page as you reach it.
+   A method whose Javadoc says "Sends no request" has `@CheckReturnValue`, so that SpotBugs and Error Prone report a caller who ignores the
+   result. Most getters do not have it, because nobody expects one to do something. `V2CheckReturnValueTest` guards this.
 4. **Objects never change.** `update`, `close` and `read` return a new object.
 5. **A type has only fields that GitHub sends for it.** Partial objects have their own type.
 6. **Null means that GitHub did not send the field.** An empty list means that GitHub sent an empty list.

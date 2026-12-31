@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import org.kohsuke.github.v2.internal.records.CheckSuitePayloadRecord;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Something happened to the check runs of an app for a commit.
@@ -39,6 +40,7 @@ public class GHCheckSuitePayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHCheckSuitePayload bind(GitHub github) {
         return bind(github, GHCheckSuitePayload.class);

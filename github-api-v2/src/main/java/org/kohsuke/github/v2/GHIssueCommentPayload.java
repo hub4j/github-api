@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import org.kohsuke.github.v2.internal.records.IssueCommentPayloadRecord;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Something happened to a comment on an issue or on a pull request.
@@ -43,6 +44,7 @@ public class GHIssueCommentPayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHIssueCommentPayload bind(GitHub github) {
         return bind(github, GHIssueCommentPayload.class);

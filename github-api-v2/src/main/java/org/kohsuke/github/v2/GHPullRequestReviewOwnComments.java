@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The comments on lines of code that belong to one review. Getting this object sends no request.
  */
@@ -22,6 +24,7 @@ public class GHPullRequestReviewOwnComments extends GHCountedCollection<GHPullRe
      * @see <a href="https://docs.github.com/rest/pulls/reviews#list-comments-for-a-pull-request-review">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHPullRequestReviewCommentSummary> items() {
         return super.items();
@@ -37,6 +40,7 @@ public class GHPullRequestReviewOwnComments extends GHCountedCollection<GHPullRe
      * @see <a href="https://docs.github.com/rest/pulls/reviews#list-comments-for-a-pull-request-review">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHPullRequestReviewCommentSummary> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHPullRequestReviewCommentSummary[].class,
                 GHOptions.fill(new GHPageQuery(), query));

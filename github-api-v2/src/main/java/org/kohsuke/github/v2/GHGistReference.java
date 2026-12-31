@@ -4,6 +4,8 @@ package org.kohsuke.github.v2;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of a gist. A reference holds only an address. Getting one sends no request, so it does not show that the
  * object exists.
@@ -28,6 +30,7 @@ public class GHGistReference extends GHReference {
      *
      * @return the forks
      */
+    @CheckReturnValue
     public GHGistForks forks() {
         return new GHGistForks(endpoint().child("forks"));
     }
@@ -62,6 +65,7 @@ public class GHGistReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHGistStarredReference starred() {
         return new GHGistStarredReference(root(), endpoint().child("star"));
     }

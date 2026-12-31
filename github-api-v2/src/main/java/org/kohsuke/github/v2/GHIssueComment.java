@@ -9,6 +9,7 @@ import java.net.URI;
 import java.time.Instant;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * A comment on an issue or a pull request.
@@ -149,6 +150,7 @@ public class GHIssueComment extends GHIssueCommentReference implements GHSnapsho
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHIssueReference issue() {
         return new GHIssueReference(root(), GHEndpoint.ofRepositoryPath(root(), data.issueUrl()));
     }

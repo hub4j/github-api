@@ -6,6 +6,8 @@ import org.kohsuke.github.v2.internal.records.ViewTrafficRecord;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The traffic of a repository in the last 14 days. A reference holds only an address. Getting one sends no request, so
  * it does not show that the object exists.
@@ -69,6 +71,7 @@ public class GHRepositoryTraffic extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }
@@ -78,6 +81,7 @@ public class GHRepositoryTraffic extends GHReference {
      *
      * @return the pages
      */
+    @CheckReturnValue
     public GHTrafficPaths topPaths() {
         return new GHTrafficPaths(endpoint().child("popular", "paths"));
     }
@@ -87,6 +91,7 @@ public class GHRepositoryTraffic extends GHReference {
      *
      * @return the sites
      */
+    @CheckReturnValue
     public GHTrafficReferrers topReferrers() {
         return new GHTrafficReferrers(endpoint().child("popular", "referrers"));
     }

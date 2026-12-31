@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The public SSH keys of the authenticated user. Getting this object sends no request.
  */
@@ -54,6 +56,7 @@ public class GHMyKeys extends GHNumberedCollection<GHKey> {
      * @see <a href="https://docs.github.com/rest/users/keys#list-public-ssh-keys-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHKey> items() {
         return super.items();
@@ -69,6 +72,7 @@ public class GHMyKeys extends GHNumberedCollection<GHKey> {
      * @see <a href="https://docs.github.com/rest/users/keys#list-public-ssh-keys-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public NumberedQuery<GHKey> query(Consumer<GHPageQuery> query) {
         return endpoint.listNumbered(GHKey[].class, GHOptions.fill(new GHPageQuery(), query));
     }

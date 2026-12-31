@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The reviews of one pull request. Getting this object sends no request.
  */
@@ -49,6 +51,7 @@ public class GHPullRequestReviews extends GHCountedCollection<GHPullRequestRevie
      * @see <a href="https://docs.github.com/rest/pulls/reviews#list-reviews-for-a-pull-request">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHPullRequestReview> items() {
         return super.items();
@@ -64,6 +67,7 @@ public class GHPullRequestReviews extends GHCountedCollection<GHPullRequestRevie
      * @see <a href="https://docs.github.com/rest/pulls/reviews#list-reviews-for-a-pull-request">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHPullRequestReview> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHPullRequestReview[].class, GHOptions.fill(new GHPageQuery(), query));
     }

@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 import javax.annotation.Nonnull;
 
 /**
@@ -102,6 +103,7 @@ public final class GitHub {
      *
      * @return the reference
      */
+    @CheckReturnValue
     @Nonnull
     public GHAuthenticatedAppReference app() {
         return new GHAuthenticatedAppReference(this, new GHEndpoint(this, "/app"));
@@ -114,6 +116,7 @@ public final class GitHub {
      *            the name of the app in addresses, for example {@code dependabot}
      * @return the reference
      */
+    @CheckReturnValue
     @Nonnull
     public GHAppReference app(@Nonnull String slug) {
         return new GHAppReference(this, new GHEndpoint(this, "/apps").child(slug));
@@ -126,6 +129,7 @@ public final class GitHub {
      *            the code that GitHub gave to the user who accepted the manifest
      * @return the reference
      */
+    @CheckReturnValue
     @Nonnull
     public GHAppManifest appManifest(@Nonnull String code) {
         return new GHAppManifest(this, new GHEndpoint(this, "/app-manifests").child(code));
@@ -149,6 +153,7 @@ public final class GitHub {
      *
      * @return the events
      */
+    @CheckReturnValue
     @Nonnull
     public GHEvents events() {
         return new GHEvents(new GHEndpoint(this, "/events"));
@@ -182,6 +187,7 @@ public final class GitHub {
      *            the id, which is the last part of the address of its web page
      * @return the reference
      */
+    @CheckReturnValue
     @Nonnull
     public GHGistReference gist(@Nonnull String id) {
         return new GHGistReference(this, new GHEndpoint(this, "/gists").child(id));
@@ -192,6 +198,7 @@ public final class GitHub {
      *
      * @return the reference
      */
+    @CheckReturnValue
     @Nonnull
     public GHAuthenticatedInstallation installation() {
         return new GHAuthenticatedInstallation(this, new GHEndpoint(this, "/installation"));
@@ -213,6 +220,7 @@ public final class GitHub {
      *            the key, for example {@code apache-2.0}
      * @return the reference
      */
+    @CheckReturnValue
     @Nonnull
     public GHLicenseReference license(@Nonnull String key) {
         return new GHLicenseReference(this, new GHEndpoint(this, "/licenses").child(key));
@@ -223,6 +231,7 @@ public final class GitHub {
      *
      * @return the collection
      */
+    @CheckReturnValue
     @Nonnull
     public GHLicenses licenses() {
         return new GHLicenses(new GHEndpoint(this, "/licenses"));
@@ -233,6 +242,7 @@ public final class GitHub {
      *
      * @return the reference
      */
+    @CheckReturnValue
     @Nonnull
     public GHMarkdown markdown() {
         return new GHMarkdown(this, new GHEndpoint(this, "/markdown"));
@@ -243,6 +253,7 @@ public final class GitHub {
      *
      * @return the reference
      */
+    @CheckReturnValue
     @Nonnull
     public GHMarketplace marketplace() {
         return new GHMarketplace(this, new GHEndpoint(this, "/marketplace_listing"));
@@ -253,6 +264,7 @@ public final class GitHub {
      *
      * @return the reference
      */
+    @CheckReturnValue
     @Nonnull
     public GHMetaReference meta() {
         return new GHMetaReference(this, new GHEndpoint(this, "/meta"));
@@ -263,6 +275,7 @@ public final class GitHub {
      *
      * @return the reference
      */
+    @CheckReturnValue
     @Nonnull
     public GHMyselfReference myself() {
         return new GHMyselfReference(this, new GHEndpoint(this, "/user"));
@@ -275,6 +288,7 @@ public final class GitHub {
      *            its id
      * @return the reference
      */
+    @CheckReturnValue
     @Nonnull
     public GHNotificationReference notification(long id) {
         return new GHNotificationReference(this, new GHEndpoint(this, "/notifications/threads").child(id));
@@ -286,6 +300,7 @@ public final class GitHub {
      *
      * @return the notifications
      */
+    @CheckReturnValue
     @Nonnull
     public GHNotifications notifications() {
         return new GHNotifications(new GHEndpoint(this, "/notifications"));
@@ -298,6 +313,7 @@ public final class GitHub {
      *            the login
      * @return the reference
      */
+    @CheckReturnValue
     @Nonnull
     public GHOrganizationReference organization(@Nonnull String login) {
         return new GHOrganizationReference(this, GHEndpoint.ofOrganization(this, login));
@@ -310,6 +326,7 @@ public final class GitHub {
      *
      * @return the organizations
      */
+    @CheckReturnValue
     @Nonnull
     public GHOrganizations organizations() {
         return new GHOrganizations(new GHEndpoint(this, "/organizations"));
@@ -329,6 +346,7 @@ public final class GitHub {
      * @throws GHException
      *             if the JSON does not fit the type
      */
+    @CheckReturnValue
     @Nonnull
     public <T> T parse(@Nonnull String json, @Nonnull Class<T> type) {
         try {
@@ -353,6 +371,7 @@ public final class GitHub {
      *
      * @return the repositories
      */
+    @CheckReturnValue
     @Nonnull
     public GHPublicRepositories publicRepositories() {
         return new GHPublicRepositories(new GHEndpoint(this, "/repositories"));
@@ -363,6 +382,7 @@ public final class GitHub {
      *
      * @return the reference
      */
+    @CheckReturnValue
     @Nonnull
     public GHRateLimitReference rateLimit() {
         return new GHRateLimitReference(this, new GHEndpoint(this, "/rate_limit"));
@@ -376,6 +396,7 @@ public final class GitHub {
      *            the id: see {@link GHRepositorySummary#getId()}
      * @return the reference, which can only read
      */
+    @CheckReturnValue
     public GHRepositoryByIdReference repository(long id) {
         return new GHRepositoryByIdReference(this, new GHEndpoint(this, "/repositories").child(id));
     }
@@ -387,6 +408,7 @@ public final class GitHub {
      *            the owner and the name, for example {@code hub4j/github-api}
      * @return the reference
      */
+    @CheckReturnValue
     @Nonnull
     public GHRepositoryReference repository(@Nonnull String fullName) {
         return new GHRepositoryReference(this, GHEndpoint.ofRepository(this, fullName));
@@ -397,6 +419,7 @@ public final class GitHub {
      *
      * @return the searches
      */
+    @CheckReturnValue
     @Nonnull
     public GHSearch search() {
         return new GHSearch(this);
@@ -409,6 +432,7 @@ public final class GitHub {
      *            the login of a user, an organization or a bot
      * @return the reference
      */
+    @CheckReturnValue
     @Nonnull
     public GHUserReference user(@Nonnull String login) {
         return new GHUserReference(this, GHEndpoint.ofUser(this, login));
@@ -421,6 +445,7 @@ public final class GitHub {
      *
      * @return the users
      */
+    @CheckReturnValue
     @Nonnull
     public GHUsers users() {
         return new GHUsers(new GHEndpoint(this, "/users"));
@@ -428,24 +453,26 @@ public final class GitHub {
 
     /**
      * Sets how many items each request for a list loads, unless the query says otherwise. Without this, it is 100, the
-     * most that GitHub allows.
+     * most that GitHub allows. Sends no request.
      *
      * @param size
      *            from 1 to 100
      * @return a copy of this instance with the page size, on the same connection
      * @see #withoutDefaultPageSize()
      */
+    @CheckReturnValue
     @Nonnull
     public GitHub withDefaultPageSize(int size) {
         return new GitHub(client, GHQuery.checkPageSize(size));
     }
 
     /**
-     * Leaves the page size to GitHub, which loads 30 items for most lists. A query can still set one.
+     * Leaves the page size to GitHub, which loads 30 items for most lists. A query can still set one. Sends no request.
      *
      * @return a copy of this instance without a page size, on the same connection
      * @see #withDefaultPageSize(int)
      */
+    @CheckReturnValue
     @Nonnull
     public GitHub withoutDefaultPageSize() {
         return new GitHub(client, null);

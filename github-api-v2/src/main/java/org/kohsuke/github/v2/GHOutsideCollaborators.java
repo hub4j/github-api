@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The users who have access to a repository of one organization and are no members. Getting this object sends no
  * request.
@@ -24,6 +26,7 @@ public class GHOutsideCollaborators extends GHCountedCollection<GHUserSummary> {
      *      "https://docs.github.com/rest/orgs/outside-collaborators#list-outside-collaborators-for-an-organization">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHUserSummary> items() {
         return super.items();
@@ -40,6 +43,7 @@ public class GHOutsideCollaborators extends GHCountedCollection<GHUserSummary> {
      *      "https://docs.github.com/rest/orgs/outside-collaborators#list-outside-collaborators-for-an-organization">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHUserSummary> query(Consumer<GHOutsideCollaboratorQuery> query) {
         return endpoint.listCounted(GHUserSummary[].class, GHOptions.fill(new GHOutsideCollaboratorQuery(), query));
     }

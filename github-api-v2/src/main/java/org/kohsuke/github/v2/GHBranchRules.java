@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The rules that are active for one branch. Getting this object sends no request.
  */
@@ -22,6 +24,7 @@ public class GHBranchRules extends GHCountedCollection<GHRepositoryRule> {
      * @return the rules
      * @see <a href="https://docs.github.com/rest/repos/rules#get-rules-for-a-branch">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHRepositoryRule> items() {
         return super.items();
@@ -36,6 +39,7 @@ public class GHBranchRules extends GHCountedCollection<GHRepositoryRule> {
      * @return the rules
      * @see <a href="https://docs.github.com/rest/repos/rules#get-rules-for-a-branch">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHRepositoryRule> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHRepositoryRule[].class, GHOptions.fill(new GHPageQuery(), query));
     }

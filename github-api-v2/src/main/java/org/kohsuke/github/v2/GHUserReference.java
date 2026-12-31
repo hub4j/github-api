@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.Optional;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of a user, an organization or a bot. A reference holds only an address. Getting one sends no request, so
  * it does not show that the object exists.
@@ -18,6 +20,7 @@ public class GHUserReference extends GHReference {
      *
      * @return the events
      */
+    @CheckReturnValue
     public GHEvents events() {
         return new GHEvents(endpoint().child("events"));
     }
@@ -27,6 +30,7 @@ public class GHUserReference extends GHReference {
      *
      * @return the followers
      */
+    @CheckReturnValue
     public GHFollowers followers() {
         return new GHFollowers(endpoint().child("followers"));
     }
@@ -36,6 +40,7 @@ public class GHUserReference extends GHReference {
      *
      * @return the users
      */
+    @CheckReturnValue
     public GHFollowing following() {
         return new GHFollowing(endpoint().child("following"));
     }
@@ -45,6 +50,7 @@ public class GHUserReference extends GHReference {
      *
      * @return the gists
      */
+    @CheckReturnValue
     public GHUserGists gists() {
         return new GHUserGists(endpoint().child("gists"));
     }
@@ -54,6 +60,7 @@ public class GHUserReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHAccountInstallationReference installation() {
         return new GHAccountInstallationReference(root(), endpoint().child("installation"));
     }
@@ -63,6 +70,7 @@ public class GHUserReference extends GHReference {
      *
      * @return the keys
      */
+    @CheckReturnValue
     public GHUserKeys keys() {
         return new GHUserKeys(endpoint().child("keys"));
     }
@@ -73,6 +81,7 @@ public class GHUserReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHOrganizationReference organization() {
         return new GHOrganizationReference(root(), endpoint().asOrganization());
     }
@@ -82,6 +91,7 @@ public class GHUserReference extends GHReference {
      *
      * @return the organizations
      */
+    @CheckReturnValue
     public GHUserOrganizations organizations() {
         return new GHUserOrganizations(endpoint().child("orgs"));
     }
@@ -91,6 +101,7 @@ public class GHUserReference extends GHReference {
      *
      * @return the events
      */
+    @CheckReturnValue
     public GHEvents publicEvents() {
         return new GHEvents(endpoint().child("events", "public"));
     }
@@ -125,6 +136,7 @@ public class GHUserReference extends GHReference {
      *
      * @return the repositories
      */
+    @CheckReturnValue
     public GHUserRepositories repositories() {
         return new GHUserRepositories(endpoint().child("repos"));
     }
@@ -134,6 +146,7 @@ public class GHUserReference extends GHReference {
      *
      * @return the repositories
      */
+    @CheckReturnValue
     public GHStarredRepositories starredRepositories() {
         return new GHStarredRepositories(endpoint().child("starred"));
     }
@@ -143,6 +156,7 @@ public class GHUserReference extends GHReference {
      *
      * @return the repositories
      */
+    @CheckReturnValue
     public GHWatchedRepositories watchedRepositories() {
         return new GHWatchedRepositories(endpoint().child("subscriptions"));
     }

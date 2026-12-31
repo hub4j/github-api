@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import org.kohsuke.github.v2.internal.records.CreatePayloadRecord;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Someone created a branch or a tag. GitHub sends no event if one push creates more than three tags.
@@ -27,6 +28,7 @@ public class GHCreatePayload extends GHPayload {
      *            the client
      * @return a payload with the same content, whose objects can send requests
      */
+    @CheckReturnValue
     @Override
     public GHCreatePayload bind(GitHub github) {
         return bind(github, GHCreatePayload.class);

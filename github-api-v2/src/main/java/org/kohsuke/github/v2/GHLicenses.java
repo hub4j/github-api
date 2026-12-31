@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The licenses that GitHub knows. Getting this object sends no request.
  */
@@ -23,6 +25,7 @@ public class GHLicenses extends GHCountedCollection<GHLicenseSummary> {
      * @see <a href="https://docs.github.com/rest/licenses/licenses#get-all-commonly-used-licenses">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHLicenseSummary> items() {
         return super.items();
@@ -38,6 +41,7 @@ public class GHLicenses extends GHCountedCollection<GHLicenseSummary> {
      * @see <a href="https://docs.github.com/rest/licenses/licenses#get-all-commonly-used-licenses">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHLicenseSummary> query(Consumer<GHLicenseQuery> query) {
         return endpoint.listCounted(GHLicenseSummary[].class, GHOptions.fill(new GHLicenseQuery(), query));
     }

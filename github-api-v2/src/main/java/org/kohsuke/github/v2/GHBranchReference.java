@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.Optional;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of a branch. A reference holds only an address. Getting one sends no request, so it does not show that
  * the object exists.
@@ -19,6 +21,7 @@ public class GHBranchReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHBranchProtectionReference protection() {
         return new GHBranchProtectionReference(root(), endpoint().child("protection"));
     }
@@ -65,6 +68,7 @@ public class GHBranchReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }
@@ -75,6 +79,7 @@ public class GHBranchReference extends GHReference {
      *
      * @return the rules
      */
+    @CheckReturnValue
     public GHBranchRules rules() {
         return new GHBranchRules(endpoint().moved("branches/{}", "rules/branches/{}"));
     }

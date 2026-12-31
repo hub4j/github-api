@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The email addresses of the authenticated user. Getting this object sends no request.
  */
@@ -22,6 +24,7 @@ public class GHEmails extends GHCountedCollection<GHEmail> {
      * @see <a href="https://docs.github.com/rest/users/emails#list-email-addresses-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHEmail> items() {
         return super.items();
@@ -37,6 +40,7 @@ public class GHEmails extends GHCountedCollection<GHEmail> {
      * @see <a href="https://docs.github.com/rest/users/emails#list-email-addresses-for-the-authenticated-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHEmail> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHEmail[].class, GHOptions.fill(new GHPageQuery(), query));
     }

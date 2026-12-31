@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.List;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * What issues and pull requests have in common. GitHub treats every pull request as an issue too. For changes that
@@ -19,6 +20,7 @@ public interface GHIssueOrPullRequest extends GHSnapshot {
      *
      * @return the comments
      */
+    @CheckReturnValue
     GHIssueComments comments();
 
     /**
@@ -180,6 +182,7 @@ public interface GHIssueOrPullRequest extends GHSnapshot {
      *
      * @return the reference
      */
+    @CheckReturnValue
     GHIssueReference issue();
 
     /**
@@ -187,6 +190,7 @@ public interface GHIssueOrPullRequest extends GHSnapshot {
      *
      * @return the labels
      */
+    @CheckReturnValue
     GHIssueLabels labels();
 
     /**
@@ -194,5 +198,6 @@ public interface GHIssueOrPullRequest extends GHSnapshot {
      *
      * @return the items
      */
+    @CheckReturnValue
     GHTimeline timeline();
 }

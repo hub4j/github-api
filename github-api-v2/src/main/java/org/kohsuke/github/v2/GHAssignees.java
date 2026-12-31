@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The users whom you can assign to the issues of one repository. For the users of one issue, see
  * {@link GHIssueReference#assignees()}. Getting this object sends no request.
@@ -22,6 +24,7 @@ public class GHAssignees extends GHCountedCollection<GHUserSummary> {
      * @return the users
      * @see <a href="https://docs.github.com/rest/issues/assignees#list-assignees">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHUserSummary> items() {
         return super.items();
@@ -36,6 +39,7 @@ public class GHAssignees extends GHCountedCollection<GHUserSummary> {
      * @return the users
      * @see <a href="https://docs.github.com/rest/issues/assignees#list-assignees">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHUserSummary> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHUserSummary[].class, GHOptions.fill(new GHPageQuery(), query));
     }

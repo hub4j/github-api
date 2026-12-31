@@ -1,5 +1,6 @@
 package org.kohsuke.github.v2;
 
+import javax.annotation.CheckReturnValue;
 import javax.annotation.Nonnull;
 
 /**
@@ -25,6 +26,7 @@ public abstract class GHNumberedCollection<T> extends GHCollection<T> {
      *            the number of the first page to load, starting at 1. A page after the last one is empty.
      * @return the pages
      */
+    @CheckReturnValue
     @Nonnull
     public GHPages<T> pages(int from) {
         return all.pages(from);
@@ -39,6 +41,7 @@ public abstract class GHNumberedCollection<T> extends GHCollection<T> {
      *            the number of the last page to load. There can be fewer pages.
      * @return the pages
      */
+    @CheckReturnValue
     @Nonnull
     public GHPages<T> pages(int from, int to) {
         return all.pages(from, to);

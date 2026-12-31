@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The events of one issue or pull request. Getting this object sends no request.
  */
@@ -21,6 +23,7 @@ public class GHIssueEvents extends GHCountedCollection<GHIssueEvent> {
      * @return the events
      * @see <a href="https://docs.github.com/rest/issues/events#list-issue-events">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHIssueEvent> items() {
         return super.items();
@@ -35,6 +38,7 @@ public class GHIssueEvents extends GHCountedCollection<GHIssueEvent> {
      * @return the events
      * @see <a href="https://docs.github.com/rest/issues/events#list-issue-events">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHIssueEvent> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHIssueEvent[].class, GHOptions.fill(new GHPageQuery(), query));
     }

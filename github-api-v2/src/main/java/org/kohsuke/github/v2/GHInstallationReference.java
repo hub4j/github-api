@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.Optional;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of an installation of an app. Its verbs need the JWT of the app. A reference holds only an address.
  * Getting one sends no request, so it does not show that the object exists.
@@ -55,6 +57,7 @@ public class GHInstallationReference extends GHReference {
      *
      * @return the tokens
      */
+    @CheckReturnValue
     public GHInstallationTokens tokens() {
         return new GHInstallationTokens(root(), endpoint().child("access_tokens"));
     }

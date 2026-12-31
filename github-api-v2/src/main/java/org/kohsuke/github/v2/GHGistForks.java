@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The forks of one gist. Getting this object sends no request.
  */
@@ -31,6 +33,7 @@ public class GHGistForks extends GHCountedCollection<GHGistSummary> {
      * @return the forks
      * @see <a href="https://docs.github.com/rest/gists/gists#list-gist-forks">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHGistSummary> items() {
         return super.items();
@@ -45,6 +48,7 @@ public class GHGistForks extends GHCountedCollection<GHGistSummary> {
      * @return the forks
      * @see <a href="https://docs.github.com/rest/gists/gists#list-gist-forks">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHGistSummary> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHGistSummary[].class, GHOptions.fill(new GHPageQuery(), query));
     }

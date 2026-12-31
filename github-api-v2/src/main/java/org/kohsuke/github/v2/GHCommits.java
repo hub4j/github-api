@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The commits of one repository. Getting this object sends no request.
  */
@@ -60,6 +62,7 @@ public class GHCommits extends GHCountedCollection<GHCommitSummary> {
      * @return the commits
      * @see <a href="https://docs.github.com/rest/commits/commits#list-commits">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHCommitSummary> items() {
         return super.items();
@@ -74,6 +77,7 @@ public class GHCommits extends GHCountedCollection<GHCommitSummary> {
      * @return the commits
      * @see <a href="https://docs.github.com/rest/commits/commits#list-commits">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHCommitSummary> query(Consumer<GHCommitQuery> query) {
         return endpoint.listCounted(GHCommitSummary[].class, GHOptions.fill(new GHCommitQuery(), query));
     }

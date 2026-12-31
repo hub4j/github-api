@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import org.kohsuke.github.v2.internal.records.BranchProtectionRecord;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * The protection of a branch.
@@ -147,6 +148,7 @@ public class GHBranchProtection extends GHBranchProtectionReference implements G
      *
      * @return new options
      */
+    @CheckReturnValue
     public GHBranchProtectionOptions toOptions() {
         return GHBranchProtectionCopy.of(data);
     }

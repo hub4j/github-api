@@ -6,6 +6,8 @@ import org.kohsuke.github.v2.internal.records.WorkflowDispatchRecord;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of a workflow. A reference holds only an address. Getting one sends no request, so it does not show that
  * the object exists.
@@ -98,6 +100,7 @@ public class GHWorkflowReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }
@@ -107,6 +110,7 @@ public class GHWorkflowReference extends GHReference {
      *
      * @return the workflow runs
      */
+    @CheckReturnValue
     public GHWorkflowRuns runs() {
         return new GHWorkflowRuns(endpoint().child("runs"));
     }

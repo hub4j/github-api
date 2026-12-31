@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The search for code. Getting this object sends no request.
  */
@@ -23,6 +25,7 @@ public class GHCodeSearch {
      * @return the results
      * @see <a href="https://docs.github.com/rest/search/search#search-code">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public GHSearchResults<GHCodeSearchResult> query(String q) {
         return query(q, options -> {
         });
@@ -39,6 +42,7 @@ public class GHCodeSearch {
      * @return the results
      * @see <a href="https://docs.github.com/rest/search/search#search-code">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public GHSearchResults<GHCodeSearchResult> query(String q, Consumer<GHPageQuery> query) {
         return endpoint.search(GHCodeSearchPage.class,
                 GHCodeSearchResult.class,

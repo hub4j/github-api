@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.Optional;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of a README. GitHub looks for it in several directories. The file that you read has its own address, so
  * it does not equal this reference. A reference holds only an address. Getting one sends no request, so it does not
@@ -21,6 +23,7 @@ public class GHReadmeReference extends GHReference {
      *            a branch, a tag or the SHA of a commit
      * @return the reference
      */
+    @CheckReturnValue
     public GHReadmeReference at(String ref) {
         return new GHReadmeReference(root(), endpoint().at(ref));
     }
@@ -69,6 +72,7 @@ public class GHReadmeReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }

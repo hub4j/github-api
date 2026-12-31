@@ -104,7 +104,10 @@ final class VerbGenerator {
         }
     }
 
-    private static final String PAGES = " Sends no request: each page loads when you reach it.";
+    /** Who ignores the result of such a method waits for a request that never goes out. */
+    private static final String NO_REQUEST = " Sends no request";
+
+    private static final String PAGES = NO_REQUEST + ": each page loads when you reach it.";
 
     /** What a change returns. It takes a text for the object. */
     private static final String AFTER = "@return %s after the change. This instance stays as it is.";
@@ -126,7 +129,7 @@ final class VerbGenerator {
     private static final String NO_WAIT = " Sends one request and does not wait.";
 
     /** What a verb does that lists things without pages. */
-    private static final String ONE_LIST = " Sends no request: the only request goes out when you reach the first item.";
+    private static final String ONE_LIST = NO_REQUEST + ": the only request goes out when you reach the first item.";
 
     /** Writes a call. It leaves out empty arguments. */
     private static String call(String method, String... arguments) {
@@ -166,7 +169,7 @@ final class VerbGenerator {
 
     /**
      * Adds a method with its Javadoc. The result can have a type parameter. It leaves out tags that are null. A method
-     * whose text says that it can return null has the annotation too.
+     * whose text says that it can return null or that it sends nothing has the annotation too.
      */
     static void addMethod(Map<String, String> methods,
             String result,
@@ -185,8 +188,9 @@ final class VerbGenerator {
         String signature = name + "(" + params.stream().map(Param::declaration).collect(Collectors.joining(", ")) + ")";
         boolean nullable = Stream.of(all).anyMatch(tag -> tag.startsWith("@return ") && tag.contains(", or null if "));
         methods.put(signature,
-                CodeGenerator.javadoc(doc.replace("\n", "\n * "), all) + (nullable ? "@CheckForNull\n" : "") + "public "
-                        + result + " " + signature + " {\n" + body + "\n}\n");
+                CodeGenerator.javadoc(doc.replace("\n", "\n * "), all) + (nullable ? "@CheckForNull\n" : "")
+                        + (doc.contains(NO_REQUEST) ? "@CheckReturnValue\n" : "") + "public " + result + " " + signature
+                        + " {\n" + body + "\n}\n");
     }
 
     /** The parameter for options, which the caller fills. */
@@ -324,9 +328,8 @@ final class VerbGenerator {
                 action,
                 params(spec.params()),
                 "return " + spec.expression() + ";",
-                spec.doc() + (spec.pending()
-                        ? NO_WAIT
-                        : type.startsWith("PagedIterable<") ? ONE_LIST : " Sends no request."),
+                spec.doc()
+                        + (spec.pending() ? NO_WAIT : type.startsWith("PagedIterable<") ? ONE_LIST : NO_REQUEST + "."),
                 returns(spec.returns(), spec.emptyWhen()),
                 spec.operation() == null ? null : see(spec.operation()));
     }
@@ -343,7 +346,8 @@ final class VerbGenerator {
                 && mapping.options().get(list.options()).values().values().stream().anyMatch(Mapping.Value::owner);
         methods.put("items()",
                 CodeGenerator.javadoc(itemsDoc(spec) + PAGES, returns, see(list.operation()))
-                        + "@Override\npublic PagedIterable<" + item + "> items() {\nreturn super.items();\n}\n");
+                        + "@CheckReturnValue\n@Override\npublic PagedIterable<" + item
+                        + "> items() {\nreturn super.items();\n}\n");
         Param query = consumer(pageOptions(list),
                 "query",
                 list.options() == null
@@ -444,7 +448,7 @@ final class VerbGenerator {
                 spec.name() == null ? noun : spec.name(),
                 params,
                 "return new " + type + "(" + (reference || needsRoot(spec.to()) ? root() : "") + endpoint + ");",
-                spec.doc() + " Sends no request.",
+                spec.doc() + NO_REQUEST + ".",
                 "@return the " + (reference
                         ? "reference"
                         : Objects.requireNonNull(mapping.collections().get(spec.to()).noun(),

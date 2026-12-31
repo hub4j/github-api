@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The repositories that the token of an installation can access. Getting this object sends no request.
  */
@@ -23,6 +25,7 @@ public class GHInstallationRepositories extends GHCountedCollection<GHRepository
      *      "https://docs.github.com/rest/apps/installations#list-repositories-accessible-to-the-app-installation">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHRepositorySummary> items() {
         return super.items();
@@ -39,6 +42,7 @@ public class GHInstallationRepositories extends GHCountedCollection<GHRepository
      *      "https://docs.github.com/rest/apps/installations#list-repositories-accessible-to-the-app-installation">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHRepositorySummary> query(Consumer<GHPageQuery> query) {
         return endpoint.listCounted(GHRepositorySummaryPage.class,
                 GHRepositorySummary.class,

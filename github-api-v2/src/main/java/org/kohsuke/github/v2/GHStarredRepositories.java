@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The repositories that one user starred. Getting this object sends no request.
  */
@@ -23,6 +25,7 @@ public class GHStarredRepositories extends GHCountedCollection<GHRepositorySumma
      * @see <a href="https://docs.github.com/rest/activity/starring#list-repositories-starred-by-a-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHRepositorySummary> items() {
         return super.items();
@@ -38,6 +41,7 @@ public class GHStarredRepositories extends GHCountedCollection<GHRepositorySumma
      * @see <a href="https://docs.github.com/rest/activity/starring#list-repositories-starred-by-a-user">GitHub's
      *      documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHRepositorySummary> query(Consumer<GHStarredRepositoryQuery> query) {
         return endpoint.listCounted(GHRepositorySummary[].class, GHOptions.fill(new GHStarredRepositoryQuery(), query));
     }

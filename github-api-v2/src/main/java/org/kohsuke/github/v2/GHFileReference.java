@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.Optional;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The address of a file, on one branch or on the default branch. If the path is a directory, reading it throws a
  * {@link GHException}. Then use {@link GHRepositoryReference#directory(String)}. A file that GitHub sent names its
@@ -22,6 +24,7 @@ public class GHFileReference extends GHReference {
      *            a branch, a tag or the SHA of a commit
      * @return the reference
      */
+    @CheckReturnValue
     public GHFileReference at(String ref) {
         return new GHFileReference(root(), endpoint().at(ref));
     }
@@ -32,6 +35,7 @@ public class GHFileReference extends GHReference {
      *
      * @return the files
      */
+    @CheckReturnValue
     public GHDirectory directory() {
         return new GHDirectory(root(), endpoint());
     }
@@ -81,6 +85,7 @@ public class GHFileReference extends GHReference {
      *
      * @return the reference
      */
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return new GHRepositoryReference(root(), endpoint().repository());
     }

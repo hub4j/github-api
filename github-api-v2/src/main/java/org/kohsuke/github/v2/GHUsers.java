@@ -3,6 +3,8 @@ package org.kohsuke.github.v2;
 
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * All users and organizations on GitHub. {@link PagedIterable#toList()} throws, because there are millions. Getting
  * this object sends no request.
@@ -23,6 +25,7 @@ public class GHUsers extends GHCollection<GHUserSummary> {
      * @return the users
      * @see <a href="https://docs.github.com/rest/users/users#list-users">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHUserSummary> items() {
         return super.items();
@@ -37,6 +40,7 @@ public class GHUsers extends GHCollection<GHUserSummary> {
      * @return the users
      * @see <a href="https://docs.github.com/rest/users/users#list-users">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public PagedQuery<GHUserSummary> query(Consumer<GHUserQuery> query) {
         return endpoint.list(GHUserSummary[].class, GHOptions.fill(new GHUserQuery(), query)).withoutToList();
     }

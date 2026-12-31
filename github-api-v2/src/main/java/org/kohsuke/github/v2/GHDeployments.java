@@ -4,6 +4,8 @@ package org.kohsuke.github.v2;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import javax.annotation.CheckReturnValue;
+
 /**
  * The deployments of one repository. Getting this object sends no request.
  */
@@ -56,6 +58,7 @@ public class GHDeployments extends GHCountedCollection<GHDeployment> {
      * @return the deployments
      * @see <a href="https://docs.github.com/rest/deployments/deployments#list-deployments">GitHub's documentation</a>
      */
+    @CheckReturnValue
     @Override
     public PagedIterable<GHDeployment> items() {
         return super.items();
@@ -70,6 +73,7 @@ public class GHDeployments extends GHCountedCollection<GHDeployment> {
      * @return the deployments
      * @see <a href="https://docs.github.com/rest/deployments/deployments#list-deployments">GitHub's documentation</a>
      */
+    @CheckReturnValue
     public CountedQuery<GHDeployment> query(Consumer<GHDeploymentQuery> query) {
         return endpoint.listCounted(GHDeployment[].class, GHOptions.fill(new GHDeploymentQuery(), query));
     }

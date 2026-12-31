@@ -7,6 +7,7 @@ import org.kohsuke.github.v2.internal.records.CommitSummaryRecord;
 import org.kohsuke.github.v2.internal.records.RepositoryBranchRecord;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * A branch. A single read returns more about its protection: read that instead.
@@ -39,6 +40,7 @@ public class GHBranch extends GHBranchReference implements GHSnapshot {
      * @return the SHA, or null if GitHub did not send it
      */
     @CheckForNull
+    @CheckReturnValue
     public String getCommitSha() {
         return get(data.commit(), CommitSummaryRecord::sha);
     }

@@ -8,6 +8,7 @@ import org.kohsuke.github.v2.internal.records.EventInfoRecord;
 import java.time.Instant;
 
 import javax.annotation.CheckForNull;
+import javax.annotation.CheckReturnValue;
 
 /**
  * Something that happened, from one of the lists of events. The payload depends on the type: see
@@ -127,6 +128,7 @@ public class GHEventInfo extends GHReference implements GHSnapshot {
      * @return the details, or null if GitHub did not send them
      */
     @CheckForNull
+    @CheckReturnValue
     public <T> T parsePayload(Class<T> type) {
         return get(getPayloadJson(), json -> root().parse(json, type));
     }
@@ -137,6 +139,7 @@ public class GHEventInfo extends GHReference implements GHSnapshot {
      * @return the reference, or null if GitHub did not send the name
      */
     @CheckForNull
+    @CheckReturnValue
     public GHRepositoryReference repository() {
         return get(getRepositoryFullName(), name -> root().repository(name));
     }

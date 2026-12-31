@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
 
+import javax.annotation.CheckReturnValue;
 import javax.annotation.Nonnull;
 
 /**
@@ -125,6 +126,7 @@ public final class GitHubBuilder {
      *
      * @return the way into the API, with a page size of 100
      */
+    @CheckReturnValue
     @Nonnull
     public GitHub build() {
         return new GitHub(

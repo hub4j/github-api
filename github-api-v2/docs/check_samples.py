@@ -14,7 +14,7 @@ failed = 0
 for name in sys.argv[2:]:
     text = pathlib.Path(name).read_text()
     for number, block in enumerate(re.findall(r"```java\n(.*?)```", text, re.S), 1):
-        source = "import java.util.*; import java.time.*; import java.net.*; import java.io.*; import java.nio.file.*; import java.nio.charset.*; import org.kohsuke.github.v2.*; import org.kohsuke.github.v2.authorization.*;\nclass Sample { %s\nstatic void run() throws Exception {\n%s\n} }" % (
+        source = "import java.util.*; import java.time.*; import java.net.*; import java.io.*; import java.nio.file.*; import java.nio.charset.*; import com.fasterxml.jackson.databind.*; import org.kohsuke.github.v2.*; import org.kohsuke.github.v2.authorization.*;\nclass Sample { %s\nstatic void run() throws Exception {\n%s\n} }" % (
             FIELDS, block)
         with tempfile.TemporaryDirectory() as folder:
             path = pathlib.Path(folder, "Sample.java")

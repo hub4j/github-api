@@ -474,22 +474,29 @@ payload.bind(github).getRepository().issue(42).comments().create("Thanks");
 - The [guide to webhooks](guide/payloads.md) has old values, short objects and the changes since 1.x.
 - `github.parse(json, type)` reads a payload with a client that you have already. It also reads your own types.
 
+## Store objects as JSON
+
+Use the mapper of the library, in both directions. It writes the names that GitHub uses, such as `node_id`. An `ObjectMapper` of your own writes
+`nodeId`, which the library does not read back.
+
+```java
+String json = GitHub.getMappingObjectWriter(ObjectWriter.class).writeValueAsString(issue);
+GHIssue stored = GitHub.getMappingObjectReader(ObjectReader.class).forType(GHIssue.class).readValue(json); // has no connection
+GHIssue connected = github.parse(json, GHIssue.class);
+```
+
 ## Equality
 
 `equals` is strict: two objects are equal when they have the same address and the same data. A summary is never equal to its full object,
-and a reference is never equal to the object read from it. `correspondsTo` compares only the fields that both objects have, so a reference,
-a summary and a full object of one issue correspond. To compare addresses, use `isAddressEqual`:
+and a reference is never equal to the object read from it. To compare only the
+addresses, use `isAddressEqual`:
 
 ```java
 GHPullRequest before = repo.pullRequest(5).read();
 GHPullRequest after = before.read();
 boolean unchanged = before.equals(after);                          // true: the same address and the same data
 boolean sameAddress = repo.pullRequest(5).isAddressEqual(before);  // true: the same pull request
-boolean soft = repo.pullRequest(5).correspondsTo(before);             // true: every field both have is equal
 ```
-
-Use `equals` for sets and maps. `correspondsTo` is for comparing in code: it is not transitive, and it does not change `hashCode`, so do not
-put objects in a set or a map by `correspondsTo`.
 
 After a rename, the old object and the new one are not equal, because their values differ.
 

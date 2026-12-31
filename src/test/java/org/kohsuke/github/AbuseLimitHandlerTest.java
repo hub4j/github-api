@@ -296,38 +296,6 @@ public class AbuseLimitHandlerTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Test handler wait stuck.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void testHandler_WaitStuck() throws Exception {
-        // Customized response that templates the date to keep things working
-        snapshotNotAllowed();
-
-        gitHub = getGitHubBuilder().withEndpoint(mockGitHub.apiServer().baseUrl())
-                .withAbuseLimitHandler(new GitHubAbuseLimitHandler() {
-                    @Override
-                    public void onError(@NotNull GitHubConnectorResponse connectorResponse) throws IOException {
-                    }
-                })
-                .build();
-
-        gitHub.getMyself();
-        assertThat(mockGitHub.getRequestCount(), equalTo(1));
-
-        try {
-            getTempRepository();
-            fail();
-        } catch (Exception e) {
-            assertThat(e, instanceOf(GHIOException.class));
-        }
-
-        assertThat(mockGitHub.getRequestCount(), equalTo(4));
-    }
-
-    /**
      * Tests the behavior of the GitHub API client when the abuse limit handler is set to WAIT then the handler waits
      * appropriately when secondary rate limits are encountered.
      *
@@ -615,6 +583,38 @@ public class AbuseLimitHandlerTest extends AbstractGitHubWireMockTest {
 
         getTempRepository();
         assertThat(mockGitHub.getRequestCount(), equalTo(3));
+    }
+
+    /**
+     * Test handler wait stuck.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testHandler_WaitStuck() throws Exception {
+        // Customized response that templates the date to keep things working
+        snapshotNotAllowed();
+
+        gitHub = getGitHubBuilder().withEndpoint(mockGitHub.apiServer().baseUrl())
+                .withAbuseLimitHandler(new GitHubAbuseLimitHandler() {
+                    @Override
+                    public void onError(@NotNull GitHubConnectorResponse connectorResponse) throws IOException {
+                    }
+                })
+                .build();
+
+        gitHub.getMyself();
+        assertThat(mockGitHub.getRequestCount(), equalTo(1));
+
+        try {
+            getTempRepository();
+            fail();
+        } catch (Exception e) {
+            assertThat(e, instanceOf(GHIOException.class));
+        }
+
+        assertThat(mockGitHub.getRequestCount(), equalTo(4));
     }
 
     /**

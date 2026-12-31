@@ -24,16 +24,12 @@ public class GHRepositorySearchBuilder extends GHSearchBuilder<GHRepository> {
         UPDATED
     }
 
-    @SuppressFBWarnings(
-            value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD" },
-            justification = "JSON API")
+    @SuppressFBWarnings(value = "UWF_UNWRITTEN_FIELD", justification = "JSON API")
     private static class RepositorySearchResult extends SearchResult<GHRepository> {
         private GHRepository[] items;
 
         @Override
         GHRepository[] getItems(GitHub root) {
-            for (GHRepository item : items) {
-            }
             return items;
         }
     }
@@ -45,7 +41,7 @@ public class GHRepositorySearchBuilder extends GHSearchBuilder<GHRepository> {
      *            the root
      */
     GHRepositorySearchBuilder(GitHub root) {
-        super(root, RepositorySearchResult.class);
+        super(root, RepositorySearchResult.class, GHRepository.class);
     }
 
     /**

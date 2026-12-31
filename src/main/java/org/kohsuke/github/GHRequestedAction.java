@@ -6,8 +6,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 /**
  * The Class GHRequestedAction.
  */
-@SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD", "URF_UNREAD_FIELD" },
-        justification = "JSON API")
+@SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD", "URF_UNREAD_FIELD" }, justification = "JSON API")
 public class GHRequestedAction extends GHObject {
 
     private String description;

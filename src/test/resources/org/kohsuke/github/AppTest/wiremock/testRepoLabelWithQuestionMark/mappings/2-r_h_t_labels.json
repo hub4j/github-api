@@ -1,0 +1,31 @@
+{
+  "id": "35cdbed7-4905-40c2-b469-433f2835156f",
+  "name": "repos_hub4j-test-org_test-labels_labels",
+  "request": {
+    "url": "/repos/hub4j-test-org/test-labels/labels",
+    "method": "POST",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/vnd.github+json"
+      }
+    },
+    "bodyPatterns": [
+      {
+        "equalToJson": "{\"color\":\"123456\",\"name\":\"triage/backport?\",\"description\":\"\"}",
+        "ignoreArrayOrder": true,
+        "ignoreExtraElements": false
+      }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "body": "{\"id\":1937402919,\"node_id\":\"MDU6TGFiZWwxOTM3NDAyOTE5\",\"url\":\"https://api.github.com/repos/hub4j-test-org/test-labels/labels/triage/backport?\",\"name\":\"triage/backport?\",\"color\":\"123456\",\"default\":false,\"description\":\"\"}",
+    "headers": {
+      "Server": "GitHub.com",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  "uuid": "35cdbed7-4905-40c2-b469-433f2835156f",
+  "persistent": true,
+  "insertionIndex": 2
+}

@@ -161,6 +161,30 @@ public class GHPullRequest extends GHIssue implements Refreshable {
     }
 
     /**
+     * Converts a pull request from ready for review to draft.
+     *
+     * @throws IOException
+     *             the io exception
+     * @throws IllegalStateException
+     *             if the pull request is already a draft
+     */
+    public void convertToDraft() throws IOException {
+        if (draft) {
+            throw new IllegalStateException("Pull request is already a draft");
+        }
+
+        StringBuilder inputBuilder = new StringBuilder();
+        addParameter(inputBuilder, "pullRequestId", this.getNodeId());
+
+        String graphqlBody = "mutation ConvertToDraft { convertPullRequestToDraft(input: {" + inputBuilder
+                + "}) { pullRequest { id } } }";
+
+        root().createGraphQLRequest(graphqlBody).sendGraphQL();
+
+        refresh();
+    }
+
+    /**
      * Create review gh pull request review builder.
      *
      * @return the gh pull request review builder
@@ -272,7 +296,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the base
      */
     public GHCommitPointer getBase() {
-        return base;
+        return base == null ? null : base.wrapUp(this);
     }
 
     /**
@@ -340,7 +364,7 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      * @return the head
      */
     public GHCommitPointer getHead() {
-        return head;
+        return head == null ? null : head.wrapUp(this);
     }
 
     /**
@@ -350,18 +374,6 @@ public class GHPullRequest extends GHIssue implements Refreshable {
      */
     public URL getIssueUrl() {
         return GitHubClient.parseURL(issueUrl);
-    }
-
-    /**
-     * See <a href="https://developer.github.com/changes/2013-04-25-deprecating-merge-commit-sha">GitHub blog post</a>
-     *
-     * @return the merge commit sha
-     * @throws IOException
-     *             the io exception
-     */
-    public String getMergeCommitSha() throws IOException {
-        populate();
-        return mergeCommitSha;
     }
 
     /**
@@ -388,6 +400,22 @@ public class GHPullRequest extends GHIssue implements Refreshable {
     public String getMergeableState() throws IOException {
         populate();
         return mergeableState;
+    }
+
+    /**
+     * Gets the merge commit SHA. For an open pull request, this may be the SHA of GitHub's test merge commit. Uses the
+     * SHA from the current payload when available. Call {@link #refresh()} to retrieve the latest value.
+     *
+     * @return the merge commit SHA, or {@code null} if unavailable
+     * @throws IOException
+     *             if refreshing missing pull request details fails
+     * @see <a href="https://docs.github.com/en/rest/pulls/pulls#get-a-pull-request">Get a pull request</a>
+     */
+    public String getMergeCommitSha() throws IOException {
+        if (mergeCommitSha == null) {
+            populate();
+        }
+        return mergeCommitSha;
     }
 
     /**

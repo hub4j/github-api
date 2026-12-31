@@ -18,8 +18,6 @@ import java.util.List;
  *
  * @see <a href="https://developer.github.com/v3/checks/suites/">documentation</a>
  */
-@SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD", "URF_UNREAD_FIELD" },
-        justification = "JSON API")
 public class GHCheckSuite extends GHObject {
 
     /**

@@ -64,7 +64,7 @@ public class EnumTest extends AbstractGitHubWireMockTest {
 
         assertThat(GHMembership.Role.values().length, equalTo(2));
 
-        assertThat(GHMilestoneState.values().length, equalTo(2));
+        assertThat(GHMilestoneState.values().length, equalTo(3));
 
         assertThat(GHMyself.RepositoryListFilter.values().length, equalTo(5));
 
@@ -101,6 +101,10 @@ public class EnumTest extends AbstractGitHubWireMockTest {
 
         assertThat(GHRepository.CollaboratorAffiliation.values().length, equalTo(3));
         assertThat(GHRepository.ForkSort.values().length, equalTo(3));
+        assertThat(GHRepository.MergeCommitMessage.values().length, equalTo(4));
+        assertThat(GHRepository.MergeCommitTitle.values().length, equalTo(3));
+        assertThat(GHRepository.SquashMergeCommitMessage.values().length, equalTo(4));
+        assertThat(GHRepository.SquashMergeCommitTitle.values().length, equalTo(3));
         assertThat(GHRepository.Visibility.values().length, equalTo(4));
 
         assertThat(GHRepositoryDiscussion.State.values().length, equalTo(3));
@@ -111,7 +115,8 @@ public class EnumTest extends AbstractGitHubWireMockTest {
 
         assertThat(GHTargetType.values().length, equalTo(3));
 
-        assertThat(GHTeam.Role.values().length, equalTo(2));
+        assertThat(GHTeam.NotificationSetting.values().length, equalTo(3));
+        assertThat(GHTeam.Role.values().length, equalTo(3));
         assertThat(GHTeam.Privacy.values().length, equalTo(3));
 
         assertThat(GHUserSearchBuilder.Sort.values().length, equalTo(3));

@@ -13,7 +13,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -21,8 +20,6 @@ import java.util.Locale;
  *
  * @see <a href="https://developer.github.com/v3/checks/runs/">documentation</a>
  */
-@SuppressFBWarnings(value = { "UWF_UNWRITTEN_FIELD", "NP_UNWRITTEN_FIELD", "URF_UNREAD_FIELD" },
-        justification = "JSON API")
 public class GHCheckRun extends GHObject {
 
     /**
@@ -83,7 +80,7 @@ public class GHCheckRun extends GHObject {
          */
         @Override
         public String toString() {
-            return name().toLowerCase(Locale.ROOT);
+            return EnumUtils.toLowerCaseName(this);
         }
     }
 
@@ -183,7 +180,7 @@ public class GHCheckRun extends GHObject {
          */
         @Override
         public String toString() {
-            return name().toLowerCase(Locale.ROOT);
+            return EnumUtils.toLowerCaseName(this);
         }
     }
     private GHApp app;
@@ -314,7 +311,6 @@ public class GHCheckRun extends GHObject {
      *
      * @return Output of a check run
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected")
     public Output getOutput() {
         return output;
     }

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.google.common.collect.Sets;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.io.IOUtils;
+import org.assertj.core.util.Objects;
 import org.junit.Assert;
 import org.junit.Test;
 import org.kohsuke.github.GHCheckRun.Conclusion;
@@ -20,6 +21,10 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.hamcrest.Matchers.*;
 import static org.hamcrest.core.IsInstanceOf.instanceOf;
 import static org.junit.Assert.assertThrows;
@@ -34,40 +39,16 @@ import static org.kohsuke.github.GHVerification.Reason.UNKNOWN_SIGNATURE_TYPE;
  */
 public class GHRepositoryTest extends AbstractGitHubWireMockTest {
 
+    private static GHRepository createOfflineRepository() throws IOException {
+        return GitHub.getMappingObjectReader()
+                .forType(GHRepository.class)
+                .readValue("{\"name\":\"repo\",\"owner\":{\"login\":\"octo\"}}");
+    }
+
     /**
      * Create default GHRepositoryTest instance
      */
     public GHRepositoryTest() {
-    }
-
-    /**
-     * Latest repository exist.
-     */
-    @Test
-    public void LatestRepositoryExist() {
-        try {
-            // add the repository that have latest release
-            GHRelease release = gitHub.getRepository("kamontat/CheckIDNumber").getLatestRelease();
-            assertThat(release.getTagName(), equalTo("v3.0"));
-        } catch (IOException e) {
-            e.printStackTrace();
-            fail();
-        }
-    }
-
-    /**
-     * Latest repository not exist.
-     */
-    @Test
-    public void LatestRepositoryNotExist() {
-        try {
-            // add the repository that `NOT` have latest release
-            GHRelease release = gitHub.getRepository("kamontat/Java8Example").getLatestRelease();
-            assertThat(release, nullValue());
-        } catch (IOException e) {
-            e.printStackTrace();
-            fail();
-        }
     }
 
     /**
@@ -269,6 +250,19 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Gets the branch URL encoded.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void getBranch_URLEncoded() throws Exception {
+        GHRepository repo = getRepository();
+        GHBranch branch = repo.getBranch("test/#UrlEncode");
+        assertThat(branch.getName(), is("test/#UrlEncode"));
+    }
+
+    /**
      * Gets the branch non existent but 200 status.
      *
      * @throws Exception
@@ -296,19 +290,6 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Gets the branch URL encoded.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void getBranch_URLEncoded() throws Exception {
-        GHRepository repo = getRepository();
-        GHBranch branch = repo.getBranch("test/#UrlEncode");
-        assertThat(branch.getName(), is("test/#UrlEncode"));
-    }
-
-    /**
      * Gets the check runs.
      *
      * @throws Exception
@@ -321,8 +302,14 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
         PagedIterable<GHCheckRun> checkRuns = gitHub.getOrganization("hub4j")
                 .getRepository("github-api")
                 .getCheckRuns("78b9ff49d47daaa158eb373c4e2e040f739df8b9");
+
+        var endpointItems = checkRuns.withPageSize(2).items();
+        var currentPage = endpointItems.getCurrentPage();
+        var firstPage = Objects.castIfBelongsToType(currentPage, GHCheckRunsPage.class);
+        assertThat(firstPage.getTotalCount(), equalTo(8));
+
         // Check if the paging works correctly
-        assertThat(checkRuns.withPageSize(2).iterator().nextPage(), hasSize(2));
+        assertThat(checkRuns.withPageSize(2).items().nextPage(), hasSize(2));
 
         // Check if the checkruns are all succeeded and if we got all of them
         int checkRunsCount = 0;
@@ -709,6 +696,12 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     public void getReleaseExists() throws IOException {
         GHRelease release = gitHub.getOrganization("github").getRepository("hub").getRelease(6839710);
         assertThat(release.getTagName(), equalTo("v2.3.0-pre10"));
+        assertThat(release.getAuthor().getLogin(), equalTo("mislav"));
+        assertThat(release.getMentionsCount(), equalTo(0));
+
+        GHAsset asset = release.getAssets().get(0);
+        assertThat(asset.getUploader().getLogin(), equalTo("mislav"));
+        assertThat(asset.getDigest(), nullValue());
     }
 
     /**
@@ -811,6 +804,36 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
         GHRepository r = getRepository();
 
         assertThat(r.isDisabled(), is(true));
+    }
+
+    /**
+     * Latest repository exist.
+     */
+    @Test
+    public void LatestRepositoryExist() {
+        try {
+            // add the repository that have latest release
+            GHRelease release = gitHub.getRepository("kamontat/CheckIDNumber").getLatestRelease();
+            assertThat(release.getTagName(), equalTo("v3.0"));
+        } catch (IOException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+
+    /**
+     * Latest repository not exist.
+     */
+    @Test
+    public void LatestRepositoryNotExist() {
+        try {
+            // add the repository that `NOT` have latest release
+            GHRelease release = gitHub.getRepository("kamontat/Java8Example").getLatestRelease();
+            assertThat(release, nullValue());
+        } catch (IOException e) {
+            e.printStackTrace();
+            fail();
+        }
     }
 
     /**
@@ -1400,6 +1423,157 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Verify that a repository generated from a template loads the template, which that response leaves out.
+     *
+     * @throws Exception
+     *             if the test request fails unexpectedly
+     */
+    @Test
+    public void templateRepositoryLoadsForGeneratedRepository() throws Exception {
+        mockGitHub.apiServer()
+                .stubFor(post(urlPathEqualTo("/repos/example/template/generate")).willReturn(aResponse().withStatus(201)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"full_name\":\"example/child\",\"network_count\":0}")));
+        stubRepositoryDetail(200,
+                "{\"full_name\":\"example/child\",\"template_repository\":{\"full_name\":\"example/template\"}}");
+        GHRepository repo = gitHub.createRepository("child").fromTemplateRepository("example", "template").create();
+        int requests = mockGitHub.getRequestCount();
+        assertThat(repo.getTemplateRepository().getFullName(), equalTo("example/template"));
+        assertThat(mockGitHub.getRequestCount(), equalTo(requests + 1));
+    }
+
+    /**
+     * Verify that a nested template repository still loads its own template.
+     *
+     * @throws Exception
+     *             if the test request fails unexpectedly
+     */
+    @Test
+    public void templateRepositoryLoadsForNestedTemplate() throws Exception {
+        stubRepositoryDetail(200,
+                "{\"full_name\":\"example/child\",\"network_count\":0,"
+                        + "\"template_repository\":{\"full_name\":\"example/template\",\"network_count\":0}}");
+        mockGitHub.apiServer()
+                .stubFor(get(urlPathEqualTo("/repos/example/template"))
+                        .willReturn(aResponse().withHeader("Content-Type", "application/json")
+                                .withBody("{\"full_name\":\"example/template\",\"network_count\":0}")));
+        GHRepository template = gitHub.getRepository("example/child").getTemplateRepository();
+        int requests = mockGitHub.getRequestCount();
+        assertThat(template.getTemplateRepository(), nullValue());
+        assertThat(mockGitHub.getRequestCount(), equalTo(requests + 1));
+    }
+
+    /**
+     * Verify that a listed repository loads its template.
+     *
+     * @throws Exception
+     *             if the test request fails unexpectedly
+     */
+    @Test
+    public void templateRepositoryLoadsFromListedRepository() throws Exception {
+        GHRepository repo = listedRepository();
+        stubRepositoryDetail(200,
+                "{\"full_name\":\"example/child\",\"template_repository\":{\"full_name\":\"example/template\"}}");
+        int requests = mockGitHub.getRequestCount();
+        assertThat(repo.getTemplateRepository().getFullName(), equalTo("example/template"));
+        assertThat(mockGitHub.getRequestCount(), equalTo(requests + 1));
+        assertThat(repo.getTemplateRepository().getFullName(), equalTo("example/template"));
+        assertThat(mockGitHub.getRequestCount(), equalTo(requests + 1));
+    }
+
+    /**
+     * Verify that a repository loaded with its full details is not fetched again when it has no template.
+     *
+     * @throws Exception
+     *             if the test request fails unexpectedly
+     */
+    @Test
+    public void templateRepositoryNotFetchedAgainForLoadedRepository() throws Exception {
+        stubRepositoryDetail(200, "{\"full_name\":\"example/child\",\"network_count\":0}");
+        GHRepository repo = gitHub.getRepository("example/child");
+        int requests = mockGitHub.getRequestCount();
+        assertThat(repo.getTemplateRepository(), nullValue());
+        assertThat(mockGitHub.getRequestCount(), equalTo(requests));
+    }
+
+    /**
+     * Verify that an absent or null template is loaded only once.
+     *
+     * @throws Exception
+     *             if the test request fails unexpectedly
+     */
+    @Test
+    public void templateRepositoryNullIsLoadedOnce() throws Exception {
+        for (String detail : new String[]{ "{\"full_name\":\"example/child\"}",
+                "{\"full_name\":\"example/child\",\"template_repository\":null}" }) {
+            GHRepository repo = listedRepository();
+            stubRepositoryDetail(200, detail);
+            int requests = mockGitHub.getRequestCount();
+            assertThat(repo.getTemplateRepository(), nullValue());
+            assertThat(repo.getTemplateRepository(), nullValue());
+            assertThat(mockGitHub.getRequestCount(), equalTo(requests + 1));
+        }
+    }
+
+    /**
+     * Verify that a failed template lookup can be retried.
+     *
+     * @throws Exception
+     *             if the test request fails unexpectedly
+     */
+    @Test
+    public void templateRepositoryRetriesAfterFailure() throws Exception {
+        GHRepository repo = listedRepository();
+        stubRepositoryDetail(404, "{\"message\":\"Not Found\"}");
+        int requests = mockGitHub.getRequestCount();
+        GHException failure = assertThrows(GHException.class, repo::getTemplateRepository);
+        assertThat(failure.getCause(), instanceOf(IOException.class));
+        stubRepositoryDetail(200,
+                "{\"full_name\":\"example/child\",\"template_repository\":{\"full_name\":\"example/template\"}}");
+        assertThat(repo.getTemplateRepository().getFullName(), equalTo("example/template"));
+        assertThat(mockGitHub.getRequestCount(), equalTo(requests + 2));
+    }
+
+    /**
+     * Tests reading default commit titles and messages that are missing or not known to this library.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testCommitTitlesAndMessagesMissingOrUnknown() throws Exception {
+        GHRepository missing = GitHub.getMappingObjectReader().forType(GHRepository.class).readValue("{}");
+        checkCommitTitlesAndMessages(missing, null, null, null, null);
+
+        GHRepository unknown = GitHub.getMappingObjectReader()
+                .forType(GHRepository.class)
+                .readValue("{\"squash_merge_commit_title\":\"NEW\",\"squash_merge_commit_message\":\"NEW\","
+                        + "\"merge_commit_title\":\"NEW\",\"merge_commit_message\":\"NEW\"}");
+        checkCommitTitlesAndMessages(unknown,
+                GHRepository.SquashMergeCommitTitle.UNKNOWN,
+                GHRepository.SquashMergeCommitMessage.UNKNOWN,
+                GHRepository.MergeCommitTitle.UNKNOWN,
+                GHRepository.MergeCommitMessage.UNKNOWN);
+    }
+
+    /**
+     * Updating string content on a branch delegates to the byte[] variant.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testContentUpdateStringWithBranch() throws Exception {
+        GHRepository repo = createOfflineRepository();
+        GHContent raw = GitHub.getMappingObjectReader()
+                .forType(GHContent.class)
+                .readValue("{\"path\":\"f.txt\",\"sha\":\"abc\"}");
+        GHContent content = raw.wrap(repo);
+        assertThrows(IOException.class, () -> content.update("new text", "message", "branch"));
+        assertThat(Arrays.asList(content.getPath()), contains("f.txt"));
+    }
+
+    /**
      * Test create repo action variable.
      *
      * @throws IOException
@@ -1412,6 +1586,50 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
         GHRepositoryVariable variable = repository.getVariable("mynewvariable");
         assertThat(variable.getName(), is("MYNEWVARIABLE"));
         assertThat(variable.getValue(), is("mynewvalue"));
+    }
+
+    /**
+     * Tests that the default commit titles and messages are sent when creating a repository.
+     *
+     * The WireMock files for this test were written by hand, not recorded. The stub only matches a request body with
+     * the exact expected values.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testCreateRepositoryCommitTitlesAndMessages() throws Exception {
+        String repoName = "test-repo-commit-titles-and-messages";
+        cleanupRepository(GITHUB_API_TEST_ORG + '/' + repoName);
+
+        GHRepository repository = gitHub.getOrganization(GITHUB_API_TEST_ORG)
+                .createRepository(repoName)
+                .squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle.PR_TITLE)
+                .squashMergeCommitMessage(GHRepository.SquashMergeCommitMessage.PR_BODY)
+                .mergeCommitTitle(GHRepository.MergeCommitTitle.PR_TITLE)
+                .mergeCommitMessage(GHRepository.MergeCommitMessage.BLANK)
+                .create();
+
+        assertThat(repository.getName(), equalTo(repoName));
+        checkCommitTitlesAndMessages(repository,
+                GHRepository.SquashMergeCommitTitle.PR_TITLE,
+                GHRepository.SquashMergeCommitMessage.PR_BODY,
+                GHRepository.MergeCommitTitle.PR_TITLE,
+                GHRepository.MergeCommitMessage.BLANK);
+    }
+
+    /**
+     * Adding binary content to a tree builder wraps the blob creation failure in a GHException.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testCreateTreeAddBinaryFailureIsWrapped() throws Exception {
+        GHTreeBuilder builder = createOfflineRepository().createTree();
+        GHException e = assertThrows(GHException.class, () -> builder.add("a/b.bin", new byte[]{ 1, 2, 3 }, false));
+        assertThat(e.getMessage(), equalTo("Cannot create binary content of 'a/b.bin'"));
+        assertThat(e.getCause(), instanceOf(IOException.class));
     }
 
     /**
@@ -1459,6 +1677,12 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
             try {
                 assertThat(repository.getVisibility(), is(visibility));
                 assertThat(myself.getRepository(repoName).getVisibility(), is(visibility));
+                // This test uses recorded data, so it also checks the values GitHub returns for a new repository
+                checkCommitTitlesAndMessages(repository,
+                        GHRepository.SquashMergeCommitTitle.COMMIT_OR_PR_TITLE,
+                        GHRepository.SquashMergeCommitMessage.COMMIT_MESSAGES,
+                        GHRepository.MergeCommitTitle.MERGE_MESSAGE,
+                        GHRepository.MergeCommitMessage.PR_TITLE);
             } finally {
                 repository.delete();
             }
@@ -1549,32 +1773,6 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Test getTopReferralPaths.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void testGetTopReferralPaths() throws Exception {
-        GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
-        List<GHRepositoryTrafficTopReferralPath> referralPaths = repository.getTopReferralPaths();
-        assertThat(referralPaths.size(), greaterThan(0));
-    }
-
-    /**
-     * Test getTopReferralSources.
-     *
-     * @throws Exception
-     *             the exception
-     */
-    @Test
-    public void testGetTopReferralSources() throws Exception {
-        GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
-        List<GHRepositoryTrafficTopReferralSources> referralSources = repository.getTopReferralSources();
-        assertThat(referralSources.size(), greaterThan(0));
-    }
-
-    /**
      * Test getters.
      *
      * @throws IOException
@@ -1613,15 +1811,43 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
-     * Test getVulnerabilityAlerts.
+     * Test getTopReferralPaths.
      *
      * @throws Exception
      *             the exception
      */
     @Test
-    public void testIsVulnerabilityAlertsEnabled() throws Exception {
+    public void testGetTopReferralPaths() throws Exception {
         GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
-        assertThat(repository.isVulnerabilityAlertsEnabled(), is(true));
+        List<GHRepositoryTrafficTopReferralPath> referralPaths = repository.getTopReferralPaths();
+        assertThat(referralPaths.size(), greaterThan(0));
+    }
+
+    /**
+     * Test getTopReferralSources.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testGetTopReferralSources() throws Exception {
+        GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
+        List<GHRepositoryTrafficTopReferralSources> referralSources = repository.getTopReferralSources();
+        assertThat(referralSources.size(), greaterThan(0));
+    }
+
+    /**
+     * Repository hash code is derived from owner and name.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testHashCodeIsDerivedFromOwnerAndName() throws Exception {
+        GHRepository a = createOfflineRepository();
+        GHRepository b = createOfflineRepository();
+        assertThat(a.hashCode(), equalTo("Repository:octo:repo".hashCode()));
+        assertThat(a.hashCode(), equalTo(b.hashCode()));
     }
 
     /**
@@ -1642,6 +1868,18 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
                 assertThat(content2, equalTo(content1));
             }
         }
+    }
+
+    /**
+     * Test getVulnerabilityAlerts.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testIsVulnerabilityAlertsEnabled() throws Exception {
+        GHRepository repository = gitHub.getRepository("ihrigb/node-doorbird");
+        assertThat(repository.isVulnerabilityAlertsEnabled(), is(true));
     }
 
     /**
@@ -1906,6 +2144,73 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Tests that every default commit title and message value is sent exactly as GitHub expects it.
+     *
+     * The WireMock files for this test were written by hand, not recorded. Each stub only matches a request body with
+     * the exact expected values.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void testUpdateRepositoryCommitTitlesAndMessages() throws Exception {
+        GHRepository repo = getTempRepository();
+        checkCommitTitlesAndMessages(repo,
+                GHRepository.SquashMergeCommitTitle.COMMIT_OR_PR_TITLE,
+                GHRepository.SquashMergeCommitMessage.COMMIT_MESSAGES,
+                GHRepository.MergeCommitTitle.MERGE_MESSAGE,
+                GHRepository.MergeCommitMessage.PR_TITLE);
+
+        GHRepository updated = repo.update()
+                .squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle.PR_TITLE)
+                .squashMergeCommitMessage(GHRepository.SquashMergeCommitMessage.PR_BODY)
+                .mergeCommitTitle(GHRepository.MergeCommitTitle.PR_TITLE)
+                .mergeCommitMessage(GHRepository.MergeCommitMessage.PR_BODY)
+                .done();
+        assertThat(updated.getFullName(), equalTo(repo.getFullName()));
+        checkCommitTitlesAndMessages(updated,
+                GHRepository.SquashMergeCommitTitle.PR_TITLE,
+                GHRepository.SquashMergeCommitMessage.PR_BODY,
+                GHRepository.MergeCommitTitle.PR_TITLE,
+                GHRepository.MergeCommitMessage.PR_BODY);
+
+        updated = repo.update()
+                .squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle.PR_TITLE)
+                .squashMergeCommitMessage(GHRepository.SquashMergeCommitMessage.BLANK)
+                .mergeCommitTitle(GHRepository.MergeCommitTitle.PR_TITLE)
+                .mergeCommitMessage(GHRepository.MergeCommitMessage.BLANK)
+                .done();
+        assertThat(updated.getFullName(), equalTo(repo.getFullName()));
+        checkCommitTitlesAndMessages(updated,
+                GHRepository.SquashMergeCommitTitle.PR_TITLE,
+                GHRepository.SquashMergeCommitMessage.BLANK,
+                GHRepository.MergeCommitTitle.PR_TITLE,
+                GHRepository.MergeCommitMessage.BLANK);
+
+        updated = repo.update()
+                .squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle.COMMIT_OR_PR_TITLE)
+                .squashMergeCommitMessage(GHRepository.SquashMergeCommitMessage.COMMIT_MESSAGES)
+                .mergeCommitTitle(GHRepository.MergeCommitTitle.MERGE_MESSAGE)
+                .mergeCommitMessage(GHRepository.MergeCommitMessage.PR_TITLE)
+                .done();
+        assertThat(updated.getFullName(), equalTo(repo.getFullName()));
+        checkCommitTitlesAndMessages(updated,
+                GHRepository.SquashMergeCommitTitle.COMMIT_OR_PR_TITLE,
+                GHRepository.SquashMergeCommitMessage.COMMIT_MESSAGES,
+                GHRepository.MergeCommitTitle.MERGE_MESSAGE,
+                GHRepository.MergeCommitMessage.PR_TITLE);
+
+        // set() sends a single property right away
+        updated = repo.set().squashMergeCommitTitle(GHRepository.SquashMergeCommitTitle.PR_TITLE);
+        assertThat(updated.getFullName(), equalTo(repo.getFullName()));
+        checkCommitTitlesAndMessages(updated,
+                GHRepository.SquashMergeCommitTitle.PR_TITLE,
+                GHRepository.SquashMergeCommitMessage.COMMIT_MESSAGES,
+                GHRepository.MergeCommitTitle.MERGE_MESSAGE,
+                GHRepository.MergeCommitMessage.PR_TITLE);
+    }
+
+    /**
      * Test zipball.
      *
      * @throws IOException
@@ -1931,8 +2236,31 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
         assertThat(repo.isCollaborator(collaborator), is(true));
     }
 
+    private void checkCommitTitlesAndMessages(GHRepository repository,
+            GHRepository.SquashMergeCommitTitle squashTitle,
+            GHRepository.SquashMergeCommitMessage squashMessage,
+            GHRepository.MergeCommitTitle mergeTitle,
+            GHRepository.MergeCommitMessage mergeMessage) {
+        assertThat(repository.getSquashMergeCommitTitle(), equalTo(squashTitle));
+        assertThat(repository.getSquashMergeCommitMessage(), equalTo(squashMessage));
+        assertThat(repository.getMergeCommitTitle(), equalTo(mergeTitle));
+        assertThat(repository.getMergeCommitMessage(), equalTo(mergeMessage));
+    }
+
     private GHRepository getRepository(GitHub gitHub) throws IOException {
         return gitHub.getOrganization("hub4j-test-org").getRepository("github-api");
+    }
+
+    private GHRepository listedRepository() throws IOException {
+        mockGitHub.apiServer()
+                .stubFor(get(urlPathEqualTo("/orgs/example"))
+                        .willReturn(aResponse().withHeader("Content-Type", "application/json")
+                                .withBody("{\"login\":\"example\",\"id\":1}")));
+        mockGitHub.apiServer()
+                .stubFor(get(urlPathEqualTo("/orgs/example/repos"))
+                        .willReturn(aResponse().withHeader("Content-Type", "application/json")
+                                .withBody("[{\"id\":2,\"name\":\"child\",\"full_name\":\"example/child\"}]")));
+        return gitHub.getOrganization("example").listRepositories().toList().get(0);
     }
 
     @SuppressFBWarnings(value = "DMI_COLLECTION_OF_URLS",
@@ -1989,6 +2317,12 @@ public class GHRepositoryTest extends AbstractGitHubWireMockTest {
                 }
             }
         };
+    }
+
+    private void stubRepositoryDetail(int status, String body) {
+        mockGitHub.apiServer()
+                .stubFor(get(urlPathEqualTo("/repos/example/child")).willReturn(
+                        aResponse().withStatus(status).withHeader("Content-Type", "application/json").withBody(body)));
     }
 
     private void verifyEmptyResult(PagedSearchIterable<GHPullRequest> searchResult) {

@@ -1,7 +1,5 @@
 package org.kohsuke.github;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-
 import java.io.IOException;
 
 // TODO: Auto-generated Javadoc
@@ -26,7 +24,6 @@ public class GHTeamBuilder extends GitHubInteractiveObject {
      * @param name
      *            the name
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected")
     public GHTeamBuilder(GitHub root, String orgName, String name) {
         super(root);
         this.orgName = orgName;

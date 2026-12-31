@@ -226,6 +226,48 @@ public class GHPullRequestTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Test converting a pull request that is ready for review to draft.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void convertToDraft() throws Exception {
+        // Create a non-draft PR first
+        GHPullRequest p = getRepository()
+                .createPullRequest("convertToDraft", "test/stable", "main", "## test", false, false);
+        assertThat(p.isDraft(), is(false));
+
+        // Convert it to draft
+        p.convertToDraft();
+
+        // Verify it's now a draft
+        assertThat(p.isDraft(), is(true));
+    }
+
+    /**
+     * Converting a draft pull request to draft throws an exception.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void convertToDraftFromDraft() throws Exception {
+        // Create a draft PR
+        GHPullRequest p = getRepository()
+                .createPullRequest("convertToDraftFromDraft", "test/stable", "main", "## test", false, true);
+        assertThat(p.isDraft(), is(true));
+
+        // Attempting to convert a draft PR should throw
+        try {
+            p.convertToDraft();
+            fail("Expected IllegalStateException");
+        } catch (IllegalStateException e) {
+            assertThat(e.getMessage(), equalTo("Pull request is already a draft"));
+        }
+    }
+
+    /**
      * Creates the draft pull request.
      *
      * @throws Exception
@@ -417,6 +459,21 @@ public class GHPullRequestTest extends AbstractGitHubWireMockTest {
     }
 
     /**
+     * Lock and unlock a pull request.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void lockAndUnlock() throws Exception {
+        GHPullRequest p = getRepository().createPullRequest("lockAndUnlock", "test/stable", "main", "## test");
+        p.lock();
+        assertThat(getRepository().getPullRequest(p.getNumber()).isLocked(), is(true));
+        p.unlock();
+        assertThat(getRepository().getPullRequest(p.getNumber()).isLocked(), is(false));
+    }
+
+    /**
      * Test marking a draft pull request as ready for review.
      *
      * @throws Exception
@@ -471,6 +528,7 @@ public class GHPullRequestTest extends AbstractGitHubWireMockTest {
         GHPullRequest p = repo.createPullRequest(name, "test/mergeable_branch", "main", "## test");
         int baseRequestCount = mockGitHub.getRequestCount();
         assertThat(p.getMergeableNoRefresh(), nullValue());
+        assertThat(p.getMergeCommitSha(), nullValue());
         assertThat("Used existing value", mockGitHub.getRequestCount() - baseRequestCount, equalTo(0));
 
         // mergeability computation takes time, this should still be null immediately after creation
@@ -796,6 +854,9 @@ public class GHPullRequestTest extends AbstractGitHubWireMockTest {
         assertThat(prs, notNullValue());
         assertThat(prs.size(), equalTo(1));
         assertThat(prs.get(0).getHead().getRef(), equalTo("test/stable"));
+        int requestCount = mockGitHub.getRequestCount();
+        assertThat(prs.get(0).getMergeCommitSha(), notNullValue());
+        assertThat(mockGitHub.getRequestCount(), equalTo(requestCount));
     }
 
     /**

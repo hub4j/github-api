@@ -6,6 +6,7 @@ import org.junit.Test;
 import org.kohsuke.github.example.dataobject.ReadOnlyObjects;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import static org.hamcrest.Matchers.*;
@@ -294,15 +295,41 @@ public class GitHubTest extends AbstractGitHubWireMockTest {
 
         PagedSearchIterable<GHContent> r4 = searchBuilder.list();
 
-        GHContent c4 = r4.iterator().next();
+        GHContent c4 = r4.withPageSize(25).iterator().next();
         assertThat(c4.getPath(), not(equalTo(c2.getPath())));
         assertThat(c4.getPath(), not(equalTo(c3.getPath())));
         assertThat(r4.getTotalCount(), equalTo(r2.getTotalCount()));
+        assertThat(r4.isIncomplete(), equalTo(false));
 
         // Verify qualifier not allowed to be empty
         IllegalArgumentException e = Assert.assertThrows(IllegalArgumentException.class,
                 () -> searchBuilder.q("", "not valid"));
         assertThat(e.getMessage(), equalTo("qualifier cannot be null or empty"));
+    }
+
+    /**
+     * Search content where the API item URL contains special characters in path segments.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    public void searchContentSpecialCharactersInUrl() throws Exception {
+        GHContent content = gitHub.searchContent()
+                .q("filename:Package.swift repo:chrisgrieser/.config")
+                .list()
+                .iterator()
+                .next();
+
+        assertThat(content.getPath(),
+                equalTo("Alfred.alfredpreferences/workflows/menubar-search [3rd-Party]/menu/Package.swift"));
+
+        byte[] data;
+        try (java.io.InputStream inputStream = content.read()) {
+            data = inputStream.readAllBytes();
+        }
+
+        assertThat(new String(data, StandardCharsets.UTF_8), equalTo("// content with special path chars\n"));
     }
 
     /**

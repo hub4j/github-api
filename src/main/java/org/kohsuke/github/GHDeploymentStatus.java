@@ -1,7 +1,8 @@
 package org.kohsuke.github;
 
+import org.kohsuke.github.internal.EnumUtils;
+
 import java.net.URL;
-import java.util.Locale;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -83,7 +84,7 @@ public class GHDeploymentStatus extends GHObject {
      * @return the state
      */
     public GHDeploymentState getState() {
-        return GHDeploymentState.valueOf(state.toUpperCase(Locale.ENGLISH));
+        return EnumUtils.parseEnum(GHDeploymentState.class, state);
     }
 
     /**

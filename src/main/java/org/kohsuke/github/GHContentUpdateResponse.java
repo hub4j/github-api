@@ -22,7 +22,6 @@ public class GHContentUpdateResponse {
      *
      * @return the commit
      */
-    @SuppressFBWarnings(value = { "EI_EXPOSE_REP" }, justification = "Expected behavior")
     public GitCommit getCommit() {
         return commit;
     }

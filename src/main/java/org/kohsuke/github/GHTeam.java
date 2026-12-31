@@ -21,6 +21,24 @@ import static org.kohsuke.github.GitHubRequest.transformEnum;
 public class GHTeam extends GHObject implements Refreshable {
 
     /**
+     * Notification setting across a team
+     */
+    public enum NotificationSetting {
+        /**
+         * No one receives notifications.
+         */
+        NOTIFICATIONS_DISABLED,
+        /**
+         * Team members receive notifications when the team is @mentioned.
+         */
+        NOTIFICATIONS_ENABLED,
+        /**
+         * Unknown notification setting.
+         */
+        UNKNOWN
+    }
+
+    /**
      * The Enum Privacy.
      */
     public enum Privacy {
@@ -45,7 +63,9 @@ public class GHTeam extends GHObject implements Refreshable {
          */
         MAINTAINER,
         /** A normal member of the team. */
-        MEMBER
+        MEMBER,
+        /** Unknown role. */
+        UNKNOWN
     }
 
     /**
@@ -363,6 +383,16 @@ public class GHTeam extends GHObject implements Refreshable {
     }
 
     /**
+     * Hash code.
+     *
+     * @return the int
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, getUrl(), permission, slug, description, privacy);
+    }
+
+    /**
      * Checks if this team has the specified user as a member.
      *
      * @param user
@@ -376,16 +406,6 @@ public class GHTeam extends GHObject implements Refreshable {
         } catch (@SuppressWarnings("unused") IOException ignore) {
             return false;
         }
-    }
-
-    /**
-     * Hash code.
-     *
-     * @return the int
-     */
-    @Override
-    public int hashCode() {
-        return Objects.hash(name, getUrl(), permission, slug, description, privacy);
     }
 
     /**
@@ -509,6 +529,15 @@ public class GHTeam extends GHObject implements Refreshable {
      */
     public void setPrivacy(Privacy privacy) throws IOException {
         root().createRequest().method("PATCH").with("privacy", privacy).withUrlPath(api("")).send();
+    }
+
+    /**
+     * Start constructing an update request for multiple properties of this team.
+     *
+     * @return a builder to update this team
+     */
+    public GHTeamUpdateBuilder updateTeam() {
+        return new GHTeamUpdateBuilder(root(), api(""));
     }
 
     private String api(String tail) {

@@ -17,7 +17,6 @@ import java.util.List;
  * @see GHContentUpdateResponse#getCommit() GHContentUpdateResponse#getCommit()
  */
 
-@SuppressFBWarnings(value = { "NP_UNWRITTEN_FIELD", "UWF_UNWRITTEN_FIELD" }, justification = "JSON API")
 public class GitCommit extends GitHubBridgeAdapterObject {
     /**
      * The Class Tree.
@@ -189,20 +188,20 @@ public class GitCommit extends GitHubBridgeAdapterObject {
     }
 
     /**
-     * Gets SHA1.
-     *
-     * @return The SHA1 of this commit
-     */
-    public String getSHA1() {
-        return sha;
-    }
-
-    /**
      * Gets SHA.
      *
      * @return The SHA of this commit
      */
     public String getSha() {
+        return sha;
+    }
+
+    /**
+     * Gets SHA1.
+     *
+     * @return The SHA1 of this commit
+     */
+    public String getSHA1() {
         return sha;
     }
 
@@ -247,7 +246,6 @@ public class GitCommit extends GitHubBridgeAdapterObject {
      *
      * @return the parents
      */
-    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "acceptable")
     List<GHCommit.Parent> getParents() {
         return parents;
     }

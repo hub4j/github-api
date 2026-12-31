@@ -660,6 +660,9 @@
     "name": "org.kohsuke.github.GHIssueStateReason"
   },
   {
+    "name": "org.kohsuke.github.GHIssueType"
+  },
+  {
     "name": "org.kohsuke.github.GHKey"
   },
   {
@@ -990,7 +993,19 @@
     "name": "org.kohsuke.github.GHRepository$GHRepoPermission"
   },
   {
+    "name": "org.kohsuke.github.GHRepository$MergeCommitMessage"
+  },
+  {
+    "name": "org.kohsuke.github.GHRepository$MergeCommitTitle"
+  },
+  {
     "name": "org.kohsuke.github.GHRepository$Setter"
+  },
+  {
+    "name": "org.kohsuke.github.GHRepository$SquashMergeCommitMessage"
+  },
+  {
+    "name": "org.kohsuke.github.GHRepository$SquashMergeCommitTitle"
   },
   {
     "name": "org.kohsuke.github.GHRepository$Topics"
@@ -1402,5 +1417,32 @@
   },
   {
     "name": "org.kohsuke.github.GitHubBridgeAdapterObject"
+  },
+  {
+    "name": "org.kohsuke.github.GHExternalGroupIterable$1$1"
+  },
+  {
+    "name": "org.kohsuke.github.GitHubPage"
+  },
+  {
+    "name": "org.kohsuke.github.PaginatedEndpoint"
+  },
+  {
+    "name": "org.kohsuke.github.GitHubPageArrayAdapter"
+  },
+  {
+    "name": "org.kohsuke.github.PaginatedEndpointItems"
+  },
+  {
+    "name": "org.kohsuke.github.PaginatedEndpointPages"
+  },
+  {
+    "name": "org.kohsuke.github.PaginatedEndpoint$SinglePageEndpoint"
+  },
+  {
+    "name": "org.kohsuke.github.PaginatedArrayEndpoint"
+  },
+  {
+    "name": "org.kohsuke.github.PaginatedArrayEndpoint$ArrayPagest"
   }
 ]

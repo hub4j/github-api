@@ -1,7 +1,5 @@
 package org.kohsuke.github;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-
 import java.net.URL;
 import java.util.Collection;
 import java.util.Collections;
@@ -17,8 +15,6 @@ import java.util.List;
  */
 public class GHAuthorization extends GHObject {
 
-    @SuppressFBWarnings(value = { "UWF_UNWRITTEN_PUBLIC_OR_PROTECTED_FIELD", "UWF_UNWRITTEN_FIELD" },
-            justification = "JSON API")
     private static class App {
         private String name;
         // private String client_id; not yet used

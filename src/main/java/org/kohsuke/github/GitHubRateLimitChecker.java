@@ -30,7 +30,7 @@ import javax.annotation.Nonnull;
  *
  * @author Liam Newman
  */
-class GitHubRateLimitChecker {
+final class GitHubRateLimitChecker {
 
     private static final Logger LOGGER = Logger.getLogger(GitHubRateLimitChecker.class.getName());
 

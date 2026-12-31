@@ -5,17 +5,19 @@
 An app signs in with a JWT, finds an installation, and creates a token for it. The token needs a connection of its own:
 
 ```java
-GHInstallation installation = github.organization("o").installation().read();      // or user("x"), or repository("o/r")
+GitHub app = new GitHubBuilder().withAuthorizationProvider(new JWTTokenProvider("12345", Path.of("key.pem"))).build();
+GHInstallation installation = app.organization("o").installation().read();         // or user("x"), or repository("o/r")
 GHInstallationToken token = installation.tokens().create(t -> t.permission("contents", "read").repositories("r"));
 
-GitHub asInstallation = GitHub.of(new org.kohsuke.github.GitHubBuilder().withAppInstallationToken(token.getToken()).build());
+GitHub asInstallation = new GitHubBuilder().withAppInstallationToken(token.getToken()).build();
 for (GHRepositorySummary accessible : asInstallation.installation().repositories().items()) {
     System.out.println(accessible.getFullName());
 }
 ```
 
-- A token works for one hour. For a program that runs longer, the `AppInstallationAuthorizationProvider` of 1.x creates a new one in time. Pass
-  it to the `GitHubBuilder`.
+- `JWTTokenProvider` is in `org.kohsuke.github.v2.authorization`. It reads a key in the PKCS#8 format, and its exception says how to convert one.
+- A token works for one hour. For a program that runs longer, `AppInstallationAuthorizationProvider` creates a new one in time:
+  `new GitHubBuilder().withAuthorizationProvider(new AppInstallationAuthorizationProvider(() -> installation.tokens().create()))`.
 - `tokens().create()` without options gives the token everything that the installation can do.
 - A webhook has the id of the installation, so `payload.getInstallation().tokens().create()` needs no read.
 - `github.app()` is the app of the credentials. Only it has `installations()`, `installation(id)` and `installationRequests()`.
@@ -83,7 +85,7 @@ int left = github.rateLimit().read().getCore().getRemaining();
 
 - `github.rateLimit().readOptional()` is empty on a server without limits. 1.x returned invented numbers.
 - `getResetAt()` is by the clock of GitHub. 1.x corrected it for a wrong clock on your side.
-- To wait when few requests are left, set a `RateLimitChecker` on the `GitHubBuilder`, as before.
+- To wait when few requests are left, set a `RateLimitChecker` on the `GitHubBuilder`. Its record has the time by the clock of your computer.
 
 ## From 1.x
 

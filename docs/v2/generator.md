@@ -12,6 +12,8 @@ Records go to `org.kohsuke.github.v2.internal.records`, one component per line. 
 | `src/generator/unmapped.txt` | Fields and parameters that nobody has decided on. It should be empty. Do not edit. |
 | `src/generator/old-api.csv` | The operations that 1.x reaches, and the mapping file that has or will have each. |
 | `src/generator/uncovered.txt` | Those that no file maps yet. Do not edit. |
+| `src/main/resources/META-INF/native-image/org.kohsuke/github-api-v2/reflect-config.json` | The classes that Jackson creates, for native images. The generator writes the entries of its classes. |
+| `src/test/resources/v2-no-reflection-list` | The other classes. Add each class that you write by hand to one of the two. |
 | `src/generator/generate.sh` | Runs the generator and the formatter. |
 | `src/test/java/org/kohsuke/github/generator` | The generator and its tests. It is not in the published jar. |
 

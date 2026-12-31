@@ -82,5 +82,5 @@ The invitations in the list have the verbs of the sender, `update` and `delete`.
 
 - `org.getTeam(id)` has no counterpart, because GitHub closes down the requests with an id. Look for the id in `org.teams().items()`, and store
   the slug from then on.
-- `user.getSuspendedAt()` has no counterpart, because GitHub does not describe that field for a single user. Use the 1.x API for it. The two
-  can share one connection: `connection.getUser("octocat").getSuspendedAt()`, with the `connection` that you gave to `GitHub.of`.
+- `user.getSuspendedAt()` has no counterpart, because GitHub does not describe that field for a single user. Use the 1.x API for it.
+  The [user guide](../user-guide.md#beside-1x) shows how the two share credentials.

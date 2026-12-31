@@ -250,7 +250,7 @@ long total = repo.branches().readTotalCount();                                 /
 The page size is part of the query. A query without one gets the default of the `GitHub`, which never changes:
 
 ```java
-GitHub.of(connection);                                       // 100, the most that GitHub allows
+GitHub github = new GitHubBuilder().build();                 // 100, the most that GitHub allows
 GitHub small = github.withDefaultPageSize(50);               // a copy
 GitHub plain = github.withoutDefaultPageSize();              // the library sends no size, and GitHub uses 30
 ```
@@ -605,25 +605,51 @@ A name that is empty, `.` or `..`, or has such a part, throws before any request
 
 ## Beside the old API
 
-The new API is in `org.kohsuke.github.v2`, and no class of the old API changed for it. `GitHub.of(connection)` is the way in. It takes the old
-`GitHub`, so both APIs share the credentials, the rate limit checks and the HTTP client. A Jenkins plugin that gets a `GitHub` from another plugin can
-move to the new API by itself.
+The new API is in `org.kohsuke.github.v2` and gets a jar of its own. One application can load that jar beside the 1.x jar: both have different
+packages, module names, loggers and system properties, and neither needs the other. The old API stays as it is.
 
+- **The two share no types.** A 1.x `GitHub` does not fit into the new API. We gave up an earlier promise for that: a Jenkins plugin that gets a 1.x
+  `GitHub` from another plugin cannot move by itself. The plugin that builds the `GitHub` has to offer its connector and its credentials as well, or a 2.x
+  `GitHub`. The [user guide](user-guide.md#beside-1x) shows the code.
+- **`org.kohsuke.github.v2.compat` is optional.** `V1Adapters` turns a connector and a credentials provider of 1.x into those of 2.x. It is the only class that
+  names 1.x types, so 2.x works without the 1.x jar. It converts no objects: pass their names and numbers.
 - **Both packages have a `GitHub`, a `GHIssue` and so on.** Import the 2.x types by their full names. If a file needs both types of one name, import
   one and write the full name of the other in the code, such as `org.kohsuke.github.GitHub`.
-- **Two packages.** `org.kohsuke.github.v2` has what callers use. `org.kohsuke.github.v2.internal.records` has the data.
-- **The engine is shared.** `GHEndpoint` calls `org.kohsuke.github.internal`, and no other class of the new API sends requests.
 - **Helpers have no `public`.** They stay in the package of the API, because a move to an internal package would make them public.
-- **Tests guard this.** One fails if a public method shows a type from another package of this library. `GitHub.of` and `InputStreamFunction` are the
-  exceptions. Another fails if a class becomes public and neither the mapping nor the list in the test names it.
-  A third compares `v2-engine-contract.txt` with the compiled classes. The file lists each member of a 1.x class that 2.x uses, and each
-  public or protected member of the engine.
+
+| Package below `org.kohsuke.github.v2` | Contents |
+|---|---|
+| (itself) | What callers use, and `GitHubBuilder` with the handlers and checkers for limits |
+| `connector`, `authorization` | What callers can implement: the HTTP client and the credentials |
+| `extras`, `extras.okhttp3` | Connectors for the HTTP client of Java and for OkHttp |
+| `compat` | The adapters for 1.x |
+| `internal`, `internal.records` | The engine and the data. They can change in any release. |
+
+`V2ArchTest` guards this: 2.x depends on no 1.x type outside `compat`, 1.x depends on nothing in 2.x, and no public method shows an internal type.
+`GeneratedCodeTest` fails if a class becomes public and neither the mapping nor the list in the test names it. `V2NativeImageTest` checks the configuration for
+native images.
+
+### The engine is a copy
+
+The engine started as a copy of the 1.x one, without what 2.x does not use. **Port a fix of one engine to the other by hand**, and check whether the
+other has the bug before you do. The tests of the two are apart as well.
+
+| 1.x | 2.x |
+|---|---|
+| `GitHubClient`, `GitHubRequest`, `GitHubResponse`, `Requester` | the same names in `v2.internal`. `Requester` also builds the request. |
+| `PaginatedEndpoint` and its parts | `PaginatedEndpointPages`, `PageSource` |
+| `GHRateLimit`, `GitHubRateLimitChecker` | `RateLimits`, `GitHubRateLimitChecker` |
+| `GitHubRateLimitHandler`, `GitHubAbuseLimitHandler` | the same names, and `LimitErrors` |
+| `JWTTokenProvider` with jjwt | `JWTTokenProvider` with the JDK |
 
 ## How the code fits together
 
 | Class | Job |
 |---|---|
-| `GHEndpoint` | One address. Sends requests, converts exceptions, compares addresses. |
+| `GitHubBuilder`, `GitHub` | Make and hold the connection. |
+| `GitHubClient` | The engine: credentials, limits, redirects, retries, and exceptions for the caller. |
+| `Requester` | Builds one request. |
+| `GHEndpoint` | One address. Sends requests, compares addresses. |
 | `GHReference` | Base of references and objects: equality and `toString`. |
 | `GHSnapshot` | Interface of objects that have data. `equals` compares their records. |
 | `GHCollection` | Base of collections: `items` and `pages`. |
@@ -683,7 +709,7 @@ These came up and are not solved:
 
 - **The client drops the body of most answers with status 202.** `forks().create` reads it. The others say nothing that a caller misses, except
   the 202 of a new deployment, whose text says that GitHub merged the default branch.
-- **An upload loads the whole file into memory.** This also comes from shared code.
+- **An upload loads the whole file into memory.** The engine keeps the body, so that it can send it again.
 - **`GHWorkflowRun` and `GHWorkflowRunAttempt` have no common type.** `GHIssueOrPullRequest` is the example if callers need one.
 - **The writes of branch protection ran only against a fake server.**
 - **An installation of an enterprise app** has an enterprise as its account. The library shows only its id and its web address.
@@ -724,7 +750,8 @@ Removing a field from the description must not remove a getter within 2.x. The b
 2. **Migration recipe.** It must flag `catch (IOException e)` and `catch (FileNotFoundException e)` blocks that still compile but
    never run. Five of the ten projects have them.
 
-This follows rc.9, which has the package move, Java 17 and unchecked exceptions.
+3. **An artifact of its own.** The module name is `org.kohsuke.github.api.v2`, in the manifest as `Automatic-Module-Name`. 1.x has
+   `org.kohsuke.github.api`. `coexistence/` checks the two jars together, and its script makes the 2.x jar until the build does.
 
 ## Open questions
 

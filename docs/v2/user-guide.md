@@ -1,12 +1,46 @@
 # github-api 2.x user guide
 
-The classes are in the package `org.kohsuke.github.v2`. It has its own `GitHub`, which uses a connection from the 1.x `GitHubBuilder`.
-One program can use both APIs, and they share the credentials and the rate limit checks:
+The classes are in the package `org.kohsuke.github.v2`. A `GitHubBuilder` makes the connection:
 
 ```java
-org.kohsuke.github.GitHub connection = new org.kohsuke.github.GitHubBuilder().withOAuthToken("token").build();
-GitHub both = GitHub.of(connection);
+GitHub github = new GitHubBuilder().withOAuthToken("token").build();
 ```
+
+| On `GitHubBuilder` | For |
+|---|---|
+| `withOAuthToken`, `withJwtToken`, `withAppInstallationToken`, `withAuthorizationProvider` | the credentials. Without any, GitHub allows few requests. |
+| `withEndpoint` | a GitHub Enterprise server: `https://github.example.com/api/v3` |
+| `withConnector` | another HTTP client, a proxy or a cache. The default is the HTTP client of Java. |
+| `withRateLimitChecker` | a check before each request, such as `new RateLimitChecker.LiteralValue(100)` |
+| `withRateLimitHandler`, `withAbuseLimitHandler` | what happens when GitHub refuses. The default waits and tries again, and `FAIL` throws. |
+
+`GitHubBuilder.fromEnvironment()` reads `GITHUB_OAUTH`, `GITHUB_JWT` and `GITHUB_ENDPOINT`. `fromPropertyFile()` reads `oauth`, `jwt` and
+`endpoint` from the file `.github` in the home directory. For the logs of the requests, set the logger `org.kohsuke.github.v2.GitHubClient` to `FINE`.
+
+### Beside 1.x
+
+One application can use both APIs. They share no classes, so an object of one does not fit into the other. `V1Adapters` lets both use one HTTP client and
+the same credentials. Give both the same endpoint:
+
+```java
+org.kohsuke.github.connector.GitHubConnector connector = org.kohsuke.github.connector.GitHubConnector.DEFAULT;
+org.kohsuke.github.authorization.AuthorizationProvider credentials =
+        org.kohsuke.github.authorization.ImmutableAuthorizationProvider.fromOauthToken("token");
+org.kohsuke.github.GitHub old = new org.kohsuke.github.GitHubBuilder().withConnector(connector)
+        .withAuthorizationProvider(credentials)
+        .build();
+
+GitHub both = new GitHubBuilder().withEndpoint(old.getApiUrl())
+        .withConnector(org.kohsuke.github.v2.compat.V1Adapters.connector(connector))
+        .withAuthorizationProvider(org.kohsuke.github.v2.compat.V1Adapters.authorization(credentials))
+        .build();
+```
+
+- **A 1.x `GitHub` does not give away its connector or its credentials.** If you only have the `GitHub`, ask the code that built it for them.
+- **To go from an object of one API to the other, use its name or number:** `both.repository(oldRepository.getFullName())`,
+  `both.repository("o/r").issue(oldIssue.getNumber())`.
+- **Each API counts the rate limit by itself**, from the answers it gets.
+- **Both use Jackson**, which has to be 2.19.1 or later.
 
 Many types have the same name in both packages. Import the 2.x types by their full names, such as `import org.kohsuke.github.v2.GHIssue;`. If a
 file needs both types of one name, import one and write the full name of the other in the code, as above.
@@ -14,7 +48,7 @@ file needs both types of one name, import one and write the full name of the oth
 ## The pattern
 
 ```java
-GitHub github = GitHub.of(org.kohsuke.github.GitHub.connect());
+GitHub github = GitHubBuilder.fromEnvironment().build();
 GHRepositoryReference repo = github.repository("hub4j/github-api");           // no request
 
 for (GHLabel label : repo.labels().items()) {                                 // plural: items, query, create
@@ -499,6 +533,8 @@ still compiles and never runs. The same is true for `catch (FileNotFoundExceptio
 
 | 1.x | 2.x |
 |---|---|
+| `GitHub.connect()` | `GitHubBuilder.fromEnvironment().build()`, or `fromPropertyFile()` |
+| `org.kohsuke.github.GitHubBuilder` | `org.kohsuke.github.v2.GitHubBuilder`. `build()` declares no exception. |
 | `github.getRepository("o/r")` | `github.repository("o/r")`, and `.read()` if you need its data |
 | `github.getUser("x")` | `github.user("x").read()` |
 | `repo.getPullRequest(5)` | `repo.pullRequest(5).read()` |

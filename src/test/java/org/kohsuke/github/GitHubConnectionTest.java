@@ -383,8 +383,9 @@ public class GitHubConnectionTest extends AbstractGitHubWireMockTest {
     public void testRedirectChain() throws Exception {
         List<String> sent = new ArrayList<>();
         GitHub hub = new GitHubBuilder().withEndpoint("https://api.github.com")
+                .withOAuthToken("secret", "user")
                 .withConnector((GitHubConnectorRequest request) -> {
-                    sent.add(request.method() + " " + request.url());
+                    sent.add(request.method() + " " + request.url() + " " + request.header("Authorization"));
                     // 303 changes the method to GET, 307 keeps the method of the request that it answers
                     int statusCode = sent.size() == 1 ? 303 : sent.size() == 2 ? 307 : 200;
                     String location = sent.size() == 1 ? "https://example.com/files/first" : "second";
@@ -402,9 +403,9 @@ public class GitHubConnectionTest extends AbstractGitHubWireMockTest {
         hub.createRequest().method("POST").with("name", "value").withUrlPath("/start").send();
 
         assertThat(sent,
-                contains("POST https://api.github.com/start",
-                        "GET https://example.com/files/first",
-                        "GET https://example.com/files/second"));
+                contains("POST https://api.github.com/start token secret",
+                        "GET https://example.com/files/first null",
+                        "GET https://example.com/files/second null"));
     }
 
     /**

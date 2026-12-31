@@ -958,9 +958,9 @@ public class V2ApiTest extends V2TestBase {
         answers.put("GET /repositories", "[{" + REPO + "}]");
         answers.put("next of GET /repositories", "/repositories?since=1");
         answers.put("GET /repositories?since=1", "[]");
-        assertThat(gitHub.repositories().items().toList(), contains(isAddressEqualTo(repository)));
-        assertThat(gitHub.repositories().pages().toList(), hasSize(2));
-        assertThat(gitHub.repositories().query(q -> q.since(1)).pages().toList().get(0).getItems(), empty());
+        assertThat(gitHub.publicRepositories().items().toList(), contains(isAddressEqualTo(repository)));
+        assertThat(gitHub.publicRepositories().pages().toList(), hasSize(2));
+        assertThat(gitHub.publicRepositories().query(q -> q.since(1)).pages().toList().get(0).getItems(), empty());
         assertThat(urls.subList(1, 6),
                 contains("GET /repositories",
                         "GET /repositories?since=1",

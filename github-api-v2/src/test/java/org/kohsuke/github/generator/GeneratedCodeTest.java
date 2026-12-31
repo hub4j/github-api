@@ -760,7 +760,7 @@ public class GeneratedCodeTest {
                 gitHub.myself(),
                 gitHub.organization("o"),
                 gitHub.organizations(),
-                gitHub.repositories(),
+                gitHub.publicRepositories(),
                 gitHub.repository("o/r"),
                 gitHub.events(),
                 gitHub.gist("text"),

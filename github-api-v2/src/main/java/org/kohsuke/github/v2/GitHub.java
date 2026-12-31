@@ -345,6 +345,17 @@ public final class GitHub {
     }
 
     /**
+     * Gets all public repositories. For those of one account, use {@link GHMyselfReference#repositories()},
+     * {@link GHOrganizationReference#repositories()} or {@link GHUserReference#repositories()}. Sends no request.
+     *
+     * @return the repositories
+     */
+    @Nonnull
+    public GHPublicRepositories publicRepositories() {
+        return new GHPublicRepositories(new GHEndpoint(this, "/repositories"));
+    }
+
+    /**
      * Gets how many requests remain. Sends no request.
      *
      * @return the reference
@@ -352,17 +363,6 @@ public final class GitHub {
     @Nonnull
     public GHRateLimitReference rateLimit() {
         return new GHRateLimitReference(this, new GHEndpoint(this, "/rate_limit"));
-    }
-
-    /**
-     * Gets all public repositories. For those of one account, use {@link GHMyselfReference#repositories()},
-     * {@link GHOrganizationReference#repositories()} or {@link GHUserReference#repositories()}. Sends no request.
-     *
-     * @return the repositories
-     */
-    @Nonnull
-    public GHPublicRepositories repositories() {
-        return new GHPublicRepositories(new GHEndpoint(this, "/repositories"));
     }
 
     /**

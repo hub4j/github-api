@@ -284,10 +284,10 @@ such a list means nothing: `GET /users?page=3` answers with the first page. So t
 - **The generator picks the type** from the parameters in GitHub's description: see [its guide](generator.md#add-verbs). There is no list by hand.
 - **A `GHPage` has no number.** It could be wrong for the lists without numbers, and the caller who asked for a page knows its number.
 - **A caller goes on later with `since`**: `github.users().query(q -> q.since(lastId))`. It is an option like the others, because GitHub describes it as one.
-- **`github.repositories()` has no page size.** GitHub always sends 100 and ignores `per_page` there, so the library does not send it and the
+- **`github.publicRepositories()` has no page size.** GitHub always sends 100 and ignores `per_page` there, so the library does not send it and the
   query has no `pageSize`.
 
-The lists without page numbers are `github.users()`, `github.organizations()`, `github.repositories()` and `organization.externalGroups()`. GitHub's description calls
+The lists without page numbers are `github.users()`, `github.organizations()`, `github.publicRepositories()` and `organization.externalGroups()`. GitHub's description calls
 the `page` of the last one a token.
 
 The issues of a repository are between the two. GitHub documents `page` and accepts it, and its links have a cursor too. In a repository with

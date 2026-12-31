@@ -77,7 +77,7 @@ The invitations in the list have the verbs of the sender, `update` and `delete`.
 | `user.getKeys()`, `myself.getPublicKeys()` | `user.keys()`, `github.myself().keys()` |
 | `myself.getEmails2()` | `github.myself().emails()` |
 | `github.listUsers()`, `listOrganizations()` | `github.users().items()`, `github.organizations().items()` |
-| `github.listAllPublicRepositories(since)` | `github.repositories().query(q -> q.since(id))`, or `items()` from the first one |
+| `github.listAllPublicRepositories(since)` | `github.publicRepositories().query(q -> q.since(id))`, or `items()` from the first one |
 | `user.getLdapDn()` | `user.getLdapDn()` on a `GHUser` from `read()`. It is null on github.com, not an empty `Optional` |
 
 - `org.getTeam(id)` has no counterpart, because GitHub closes down the requests with an id. Look for the id in `org.teams().items()`, and store

@@ -1,15 +1,18 @@
 package org.kohsuke.github.extras.authorization;
 
+import io.jsonwebtoken.JwtException;
 import org.junit.Test;
 import org.kohsuke.github.*;
 
 import java.io.File;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
+import java.security.KeyPairGenerator;
 import java.time.Duration;
 import java.time.Instant;
 
 import static org.hamcrest.Matchers.*;
+import static org.junit.Assert.assertThrows;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -81,6 +84,23 @@ public class JWTTokenProviderTest extends AbstractGHAppInstallationTest {
         // Request the application, the wiremock matcher will ensure that the header
         // for the authorization is present and has a the format of a valid JWT token
         gh.getApp();
+    }
+
+    /**
+     * Test that a failed signing does not count as a refresh.
+     *
+     * @throws GeneralSecurityException
+     *             the general security exception
+     */
+    @Test
+    public void testFailedSigningIsNotCached() throws GeneralSecurityException {
+        // GitHub needs an RSA key, so signing with this one fails
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");
+        JWTTokenProvider provider = new JWTTokenProvider(TEST_APP_ID_2, generator.generateKeyPair().getPrivate());
+
+        assertThrows(JwtException.class, provider::getEncodedAuthorization);
+        assertThat(provider.isNotValid(), is(true));
+        assertThrows(JwtException.class, provider::getEncodedAuthorization);
     }
 
     /**

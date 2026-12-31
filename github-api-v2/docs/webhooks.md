@@ -57,7 +57,7 @@ payload.bind(github).getPullRequest().comments().create("Thanks");
 - An app that already has its client calls `github.parse(json, type)` and needs no `bind`.
 
 Tested: an object from the bound payload has the same address as `github.repository("o/r").pullRequest(1)`. The same object
-without a connection has no address, so it is neither equal nor `correspondsTo` to it, although its data is the same.
+without a connection has no address, so it is not equal to it, although its data is the same.
 
 `parse` and `bind` are verbs that send nothing. They are the two exceptions to "verbs send requests".
 

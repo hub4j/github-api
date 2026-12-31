@@ -11,8 +11,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 
 /**
- * Equality: {@code equals} needs the same address and the same data, {@code isAddressEqual} compares addresses, and
- * {@code correspondsTo} compares the fields that both objects have.
+ * Equality: {@code equals} needs the same address and the same data, and {@code isAddressEqual} compares addresses.
  */
 public class V2EqualityTest extends V2TestBase {
 
@@ -42,46 +41,19 @@ public class V2EqualityTest extends V2TestBase {
         GHLabel after = before.update(u -> u.color("00ff00"));
 
         assertThat(after, not(equalTo(before)));
-        assertThat(after.correspondsTo(before), is(false));
         assertThat(after.getColor(), is("00ff00"));
     }
 
-    /** A changed title is a difference, because both objects have a title. */
+    /** Two objects at different addresses are not equal, even if every other field matches. */
     @Test
-    public void changedTitleDoesNotCorrespond() {
-        answers.put("GET /repos/o/r/issues/5", issue(5, 50, "Broken", ""));
-        GHIssue before = repository.issue(5).read();
-        answers.put("GET /repos/o/r/issues/5", issue(5, 50, "Fixed", ""));
-        GHIssue after = repository.issue(5).read();
-
-        assertThat(after.correspondsTo(before), is(false));
-        assertThat(after, not(equalTo(before)));
-    }
-
-    /** Two objects at different addresses do not correspond, even if every other field matches. */
-    @Test
-    public void differentAddressDoesNotCorrespond() {
+    public void differentAddressIsNotEqual() {
         answers.put("GET /repos/o/r/issues/5", issue(5, 50, "Broken", ""));
         answers.put("GET /repos/o/r/issues/6", issue(6, 50, "Broken", ""));
         GHIssue five = repository.issue(5).read();
         GHIssue six = repository.issue(6).read();
 
         assertThat(five.isAddressEqual(six), is(false));
-        assertThat(five.correspondsTo(six), is(false));
         assertThat(five, not(equalTo(six)));
-    }
-
-    /** Two issues at one address with different ids do not correspond, because both have an id. */
-    @Test
-    public void differentIdsDoNotCorrespond() {
-        answers.put("GET /repos/o/r/issues/5", issue(5, 50, "Broken", ""));
-        GHIssue first = repository.issue(5).read();
-        answers.put("GET /repos/o/r/issues/5", issue(5, 51, "Broken", ""));
-        GHIssue second = repository.issue(5).read();
-
-        assertThat(first.isAddressEqual(second), is(true));
-        assertThat(first.correspondsTo(second), is(false));
-        assertThat(first, not(equalTo(second)));
     }
 
     /** Two reads of the same record are equal and have the same hash code. */
@@ -96,9 +68,9 @@ public class V2EqualityTest extends V2TestBase {
         assertThat(first, equalTo(first));
     }
 
-    /** What Git stores and what GitHub shows of one commit have an address and people of different kinds. */
+    /** What Git stores and what GitHub shows of one commit are at two addresses of GitHub, and count as one. */
     @Test
-    public void gitCommitCorrespondsToTheCommitReadFromIt() {
+    public void gitCommitHasTheAddressOfTheCommitReadFromIt() {
         answers.put("POST /repos/o/r/git/commits",
                 "{'sha':'abc','url':'" + API + "/repos/o/r/git/commits/abc','message':'Fix it','tree':{'sha':'t'},"
                         + "'author':{'name':'A','email':'a@example.com','date':'2026-01-02T03:04:05Z'},"
@@ -110,8 +82,6 @@ public class V2EqualityTest extends V2TestBase {
         GHCommit shown = stored.read();
 
         assertThat(stored.isAddressEqual(shown), is(true));
-        assertThat(stored.correspondsTo(shown), is(true));
-        assertThat(shown.correspondsTo(stored), is(true));
     }
 
     /** Hash codes of equal objects are equal, for references and for snapshots. */
@@ -152,53 +122,15 @@ public class V2EqualityTest extends V2TestBase {
         assertThat(repository.label("A"), not(isAddressEqualTo(repository.label("a"))));
     }
 
-    /** A field that is null on one side is missing there, and empty lists count as missing in correspondsTo only. */
+    /** An object without an address equals only itself, even with the same data. */
     @Test
-    public void missingFieldsDoNotCountAsDifferent() {
-        answers.put("GET /repos/o/r/issues/5", issue(5, 50, "Broken", ",'labels':[" + LABEL + "]"));
-        GHIssue full = repository.issue(5).read();
-        answers.put("GET /repos/o/r/issues", "[" + issue(5, 50, null, ",'labels':[]") + "]");
-        GHIssue summary = repository.issues().items().toList().get(0);
-
-        assertThat(summary.getTitle(), nullValue());
-        assertThat(summary.correspondsTo(full), is(true));
-        assertThat(full.correspondsTo(summary), is(true));
-        assertThat(summary, not(equalTo(full)));
-    }
-
-    /** A field that only one side has does not count, also inside objects and lists. */
-    @Test
-    public void missingNestedFieldsDoNotCountAsDifferent() {
-        String plain = LABEL.replace("'description':null", "'description':'A bug'");
-        answers.put("GET /repos/o/r/issues/5",
-                issue(5, 50, "Broken", ",'user':{'id':1,'login':'a'},'labels':[" + LABEL + "]"));
-        GHIssue some = repository.issue(5).read();
-        answers.put("GET /repos/o/r/issues/5",
-                issue(5, 50, "Broken", ",'user':{'id':1,'login':'a','type':'User'},'labels':[" + plain + "]"));
-        GHIssue more = repository.issue(5).read();
-        answers.put("GET /repos/o/r/issues/5",
-                issue(5, 50, "Broken", ",'user':{'id':2,'login':'a'},'labels':[" + LABEL + "]"));
-        GHIssue otherUser = repository.issue(5).read();
-        answers.put("GET /repos/o/r/issues/5",
-                issue(5, 50, "Broken", ",'user':{'id':1,'login':'a'},'labels':[" + LABEL + "," + LABEL + "]"));
-        GHIssue moreLabels = repository.issue(5).read();
-
-        assertThat(some.correspondsTo(more), is(true));
-        assertThat(more.correspondsTo(some), is(true));
-        assertThat(some.correspondsTo(otherUser), is(false));
-        assertThat(some.correspondsTo(moreLabels), is(false));
-        assertThat(moreLabels.correspondsTo(some), is(false));
-    }
-
-    /** An object without an address is still itself. */
-    @Test
-    public void objectWithoutAddressCorrespondsToItself() {
+    public void objectWithoutAddressEqualsOnlyItself() {
         answers.put("GET /user/emails", "[{'email':'a@example.com','primary':true,'verified':true}]");
         List<GHEmail> first = gitHub.myself().emails().items().toList();
         List<GHEmail> second = gitHub.myself().emails().items().toList();
 
-        assertThat(first.get(0).correspondsTo(first.get(0)), is(true));
-        assertThat(first.get(0).correspondsTo(second.get(0)), is(false));
+        assertThat(first.get(0), equalTo(first.get(0)));
+        assertThat(first.get(0), not(equalTo(second.get(0))));
     }
 
     /** A reference is not equal to the object read from it, but both have the same address. */
@@ -212,26 +144,6 @@ public class V2EqualityTest extends V2TestBase {
         assertThat(label, not(equalTo(reference)));
         assertThat(reference.isAddressEqual(label), is(true));
         assertThat(label.isAddressEqual(reference), is(true));
-    }
-
-    /** A reference, an item of a list and a full item of one issue correspond, but no two of them are equal. */
-    @Test
-    public void referenceListedAndFullItemCorrespondButAreNotEqual() {
-        answers.put("GET /repos/o/r/issues", "[" + issue(5, 50, "Broken", ",'labels':[]") + "]");
-        answers.put("GET /repos/o/r/issues/5", issue(5, 50, "Broken", ",'body':'text','labels':[" + LABEL + "]"));
-        GHIssueReference reference = repository.issue(5);
-        GHIssue summary = repository.issues().items().toList().get(0);
-        GHIssue full = reference.read();
-
-        assertThat(reference.correspondsTo(summary), is(true));
-        assertThat(summary.correspondsTo(reference), is(true));
-        assertThat(summary.correspondsTo(full), is(true));
-        assertThat(full.correspondsTo(summary), is(true));
-        assertThat(reference.correspondsTo(full), is(true));
-        assertThat(full.correspondsTo(reference), is(true));
-        assertThat(reference, not(equalTo(summary)));
-        assertThat(summary, not(equalTo(full)));
-        assertThat(reference, not(equalTo(full)));
     }
 
     /** A set of references uses equals, so references to one address are one element. */
@@ -264,22 +176,9 @@ public class V2EqualityTest extends V2TestBase {
         assertThat(labels, hasSize(2));
     }
 
-    /** A summary and a full object do not correspond when a field that both have is different. */
+    /** A summary and a full object are never equal, because their records have different types. */
     @Test
-    public void summaryAndChangedFullObjectDoNotCorrespond() {
-        answers.put("GET /repos/o/r/commits", "[{" + COMMIT + "}]");
-        answers.put("GET /repos/o/r/commits/abc", "{" + COMMIT.replace("Fix it", "Fix that") + "}");
-        GHCommitSummary summary = repository.commits().items().toList().get(0);
-        GHCommit full = repository.commit("abc").read();
-
-        assertThat(full.isAddressEqual(summary), is(true));
-        assertThat(full.correspondsTo(summary), is(false));
-        assertThat(summary.correspondsTo(full), is(false));
-    }
-
-    /** A summary and a full object are never equal, because their records have different types. They can correspond. */
-    @Test
-    public void summaryAndFullObjectCorrespondButAreNotEqual() {
+    public void summaryAndFullObjectAreNotEqual() {
         answers.put("GET /repos/o/r/commits", "[{" + COMMIT + "}]");
         answers.put("GET /repos/o/r/commits/abc", "{" + COMMIT + "}");
         GHCommitSummary summary = repository.commits().items().toList().get(0);
@@ -288,8 +187,6 @@ public class V2EqualityTest extends V2TestBase {
         assertThat(full, not(equalTo(summary)));
         assertThat(summary, not(equalTo(full)));
         assertThat(full.isAddressEqual(summary), is(true));
-        assertThat(full.correspondsTo(summary), is(true));
-        assertThat(summary.correspondsTo(full), is(true));
     }
 
     /** Two references to one address are equal, because each one has the same address and no data. */
@@ -301,7 +198,5 @@ public class V2EqualityTest extends V2TestBase {
         assertThat(first, equalTo(second));
         assertThat(first.hashCode(), is(second.hashCode()));
         assertThat(first.isAddressEqual(second), is(true));
-        assertThat(first.correspondsTo(second), is(true));
-        assertThat(first.correspondsTo(null), is(false));
     }
 }

@@ -560,15 +560,14 @@ public class V2PayloadsTest extends V2TestBase {
      *             if a recorded payload is missing
      */
     @Test
-    public void repositoryOfPushCorrespondsToTheOneThatWasRead() throws IOException {
+    public void repositoryOfPushHasTheAddressOfTheOneThatWasRead() throws IOException {
         GHRepositorySummary pushed = recorded("push", GHPushPayload.class).bind(gitHub).getRepository();
         answers.put("GET /repos/baxterthehacker/public-repo",
                 "{'id':" + pushed.getId() + ",'name':'public-repo','full_name':'baxterthehacker/public-repo','url':'"
                         + API + "/repos/baxterthehacker/public-repo'}");
         GHRepository read = pushed.read();
 
-        assertThat(pushed.correspondsTo(read), is(true));
-        assertThat(read.correspondsTo(pushed), is(true));
+        assertThat(pushed.isAddressEqual(read), is(true));
     }
 
     /**

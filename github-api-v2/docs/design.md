@@ -489,11 +489,6 @@ GitHub has several sets of permissions with overlapping names. An organization c
 the same address, and never an object that has data. A summary never equals a full object. An object without an address equals only itself.
 `equals` and `hashCode` decide whether an object is already in a set, so use `equals` for sets and maps.
 
-`correspondsTo(other)` is the soft comparison, for code. The addresses must be the same, and for each field that both objects have a value
-for, the values must be equal. A null field counts as missing, and so does an empty list, also inside nested objects. The field `url` does
-not count, because the addresses are the same already and GitHub writes one address in several ways. A reference, a summary and a full item of one
-issue correspond. `correspondsTo` is not transitive and does not change `hashCode`, so do not use it for sets or maps.
-
 `isAddressEqual(other)` is true when both have the same address: the server, the path and the key. It compares no data. GitHub ignores
 case in logins and repository names, and so does the comparison.
 
@@ -508,8 +503,9 @@ case in logins and repository names, and so does the comparison.
 For one entry per GitHub object in a set or a map, use references as the keys, because references at one address are equal. A set of the
 objects that `read()` returns keeps one entry per content: two reads around a change make two entries.
 
-- An object read before a rename is not equal to one read afterwards, because their data differs. It does not correspond either, when both have the name.
-- JSON parsed without a connection belongs to no server. It has no address, so it equals only itself and does not correspond to the object from GitHub.
+- An object read before a rename is not equal to one read afterwards, because their data differs.
+- There is no comparison that ignores missing fields. The library cannot tell a value that someone removed from one that GitHub did not send.
+- JSON parsed without a connection belongs to no server. It has no address, so it equals only itself.
 
 ### Which answers are snapshots
 
@@ -769,7 +765,7 @@ Removing a field from the description must not remove a getter within 2.x. The b
 | 1. Names need validation | Fixed, with a test |
 | 2, 4. Address needs `url`, nothing works without a read | References |
 | 3. Webhooks | [Separate design](webhooks.md) |
-| 5. Equality | `equals`: same address and data; `correspondsTo`: the fields both have; `isAddressEqual`: the address |
+| 5. Equality | `equals`: same address and data; `isAddressEqual`: the address |
 | 6. Missing values | Nullable types, `UNKNOWN` |
 | 7. No shared type for issues and pull requests | `GHIssueOrPullRequest` |
 | 8. Actions return too little | They return GitHub's answer: the comment, the labels, a merge result |

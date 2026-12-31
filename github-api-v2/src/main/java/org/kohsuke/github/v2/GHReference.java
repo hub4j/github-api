@@ -2,20 +2,16 @@ package org.kohsuke.github.v2;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.kohsuke.github.v2.internal.GitHubClient;
 
 import java.net.URI;
 import java.util.Base64;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
-import java.util.stream.IntStream;
 
 import javax.annotation.CheckForNull;
 
@@ -27,37 +23,6 @@ import javax.annotation.CheckForNull;
  * {@code comments()} do not either.
  */
 public abstract class GHReference {
-
-    /** The fields of a record, with the names that GitHub uses. Two records of different types have the same names. */
-    private static ObjectNode fields(Record record) {
-        return GitHub.offline().parse(toJson(record), ObjectNode.class);
-    }
-
-    private static boolean missing(JsonNode value) {
-        return value.isNull() || value.isMissingNode() || value.isArray() && value.isEmpty();
-    }
-
-    /** Compares the values that both sides have, also inside objects and lists. */
-    private static boolean sameWhereBothHave(JsonNode left, JsonNode right) {
-        if (missing(left) || missing(right)) {
-            return true;
-        }
-        if (left.isObject() && right.isObject()) {
-            Iterator<String> names = left.fieldNames();
-            while (names.hasNext()) {
-                String name = names.next();
-                if (!sameWhereBothHave(left.path(name), right.path(name))) {
-                    return false;
-                }
-            }
-            return true;
-        }
-        if (left.isArray() && right.isArray()) {
-            return left.size() == right.size()
-                    && IntStream.range(0, left.size()).allMatch(i -> sameWhereBothHave(left.get(i), right.get(i)));
-        }
-        return left.equals(right);
-    }
 
     /**
      * Decodes the content of a file.
@@ -117,42 +82,10 @@ public abstract class GHReference {
     }
 
     /**
-     * Compares the fields that both objects have, like {@code ==} in JavaScript. The addresses must be the same. For
-     * each field that both objects have a value for, the values must be equal. A field that is null on one side is
-     * missing there, and so is an empty list. The same applies to the fields of nested objects. Lists with items on
-     * both sides must have the same number of them. A reference has no fields, so it corresponds to any object at its
-     * address. An object without an address corresponds only to itself.
-     * <p>
-     * This is a comparison for code, not for sets or maps. It is not transitive. It does not use {@link #hashCode()},
-     * and it does not change what {@link #hashCode()} returns, which is based only on the address and the record, as
-     * for {@link #equals(Object)}.
-     *
-     * @param other
-     *            the reference to compare with, or null
-     * @return true if the addresses are the same and no field that both have is different
-     */
-    public final boolean correspondsTo(@CheckForNull GHReference other) {
-        if (this == other) {
-            return true;
-        }
-        if (!isAddressEqual(other)) {
-            return false;
-        }
-        Record mine = record();
-        Record theirs = other.record();
-        if (mine == null || theirs == null) {
-            return true;
-        }
-        // The addresses are the same already, and GitHub writes one address in several ways: a push has the web address
-        // of its repository in this field, and a commit from Git has the address of the Git data
-        return sameWhereBothHave(fields(mine).without("url"), fields(theirs).without("url"));
-    }
-
-    /**
      * Compares the address and the data. Two objects are equal when they have the same address and the same record. A
      * reference has no record, so it equals another reference at the same address, and it never equals an object that
-     * has data. A summary never equals a full object, because their records have different types. Use this for sets and
-     * maps. Use {@link #correspondsTo(GHReference)} to compare only the fields that both objects have.
+     * has data. A summary never equals a full object, because their records have different types. To compare only the
+     * addresses, use {@link #isAddressEqual(GHReference)}.
      */
     @Override
     public final boolean equals(Object o) {
@@ -168,8 +101,7 @@ public abstract class GHReference {
     }
 
     /**
-     * Gets the hash code of the address and the record, which agrees with {@link #equals(Object)}. It does not use
-     * {@link #correspondsTo(GHReference)}.
+     * Gets the hash code of the address and the record, which agrees with {@link #equals(Object)}.
      */
     @Override
     public final int hashCode() {

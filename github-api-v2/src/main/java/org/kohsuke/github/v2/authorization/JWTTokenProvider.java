@@ -1,6 +1,8 @@
 package org.kohsuke.github.v2.authorization;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.jackson.io.JacksonSerializer;
 
 import java.io.File;
 import java.io.IOException;
@@ -10,13 +12,12 @@ import java.nio.file.Path;
 import java.security.GeneralSecurityException;
 import java.security.KeyFactory;
 import java.security.PrivateKey;
-import java.security.Signature;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
-import java.util.Map;
+import java.util.Date;
 
 import javax.annotation.Nonnull;
 
@@ -24,12 +25,11 @@ import javax.annotation.Nonnull;
  * Signs in as a GitHub App, with a JWT that this class signs with the private key of the app. A JWT works for some
  * minutes, so this provider makes a new one before that. An app can do little more than find its installations and
  * create tokens for them: see {@link AppInstallationAuthorizationProvider}.
+ * <p>
+ * It needs {@code jjwt-api}, {@code jjwt-impl} and {@code jjwt-jackson} of {@code io.jsonwebtoken}, version 0.12 or
+ * later. The library does not bring them, because only apps need them.
  */
 public final class JWTTokenProvider implements AuthorizationProvider {
-
-    private static String base64(byte[] bytes) {
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
 
     /**
      * Convert a PKCS#8 formatted private key in string format into a java PrivateKey
@@ -155,23 +155,18 @@ public final class JWTTokenProvider implements AuthorizationProvider {
         // Setting the issued at to a time in the past to allow for clock skew
         Instant issuedAt = now.minus(Duration.ofMinutes(2));
 
-        ObjectMapper mapper = new ObjectMapper();
-        String content = base64(mapper.writeValueAsBytes(Map.of("alg", "RS256", "typ", "JWT"))) + "."
-                + base64(mapper.writeValueAsBytes(Map.of("iat",
-                        issuedAt.getEpochSecond(),
-                        "exp",
-                        expiration.getEpochSecond(),
-                        "iss",
-                        applicationId)));
         try {
-            Signature signature = Signature.getInstance("SHA256withRSA");
-            signature.initSign(privateKey);
-            signature.update(content.getBytes(StandardCharsets.US_ASCII));
-            String token = content + "." + base64(signature.sign());
+            String token = Jwts.builder()
+                    .issuedAt(Date.from(issuedAt))
+                    .expiration(Date.from(expiration))
+                    .issuer(applicationId)
+                    .signWith(privateKey, Jwts.SIG.RS256)
+                    .json(new JacksonSerializer<>())
+                    .compact();
             // Token will refresh 2 minutes before it expires
             validUntil = expiration.minus(Duration.ofMinutes(2));
             return token;
-        } catch (GeneralSecurityException e) {
+        } catch (JwtException e) {
             throw new IOException("Failed to sign the JWT", e);
         }
     }

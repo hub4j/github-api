@@ -2,6 +2,7 @@ package org.kohsuke.github.v2.authorization;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.jsonwebtoken.JwtException;
 import org.junit.Test;
 import org.kohsuke.github.v2.GitHub;
 import org.kohsuke.github.v2.GitHubBuilder;
@@ -121,7 +122,7 @@ public class AuthorizationProvidersTest {
         JWTTokenProvider provider = new JWTTokenProvider("42", generator.generateKeyPair().getPrivate());
         for (int i = 0; i < 2; i++) {
             IOException e = assertThrows(IOException.class, provider::getEncodedAuthorization);
-            assertThat(e.getCause(), instanceOf(GeneralSecurityException.class));
+            assertThat(e.getCause(), instanceOf(JwtException.class));
         }
         assertThat(
                 assertThrows(InvalidKeySpecException.class,

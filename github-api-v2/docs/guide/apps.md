@@ -15,7 +15,8 @@ for (GHRepositorySummary accessible : asInstallation.installation().repositories
 }
 ```
 
-- `JWTTokenProvider` is in `org.kohsuke.github.v2.authorization`. It reads a key in the PKCS#8 format, and its exception says how to convert one.
+- `JWTTokenProvider` is in `org.kohsuke.github.v2.authorization`. It reads a key in the PKCS#8 format, and its exception says how to convert one. Add
+  `jjwt-api`, `jjwt-impl` and `jjwt-jackson` of `io.jsonwebtoken`, version 0.12 or later, to your build: the library does not bring them.
 - A token works for one hour. For a program that runs longer, `AppInstallationAuthorizationProvider` creates a new one in time:
   `new GitHubBuilder().withAuthorizationProvider(new AppInstallationAuthorizationProvider(() -> installation.tokens().create()))`.
 - `tokens().create()` without options gives the token everything that the installation can do.

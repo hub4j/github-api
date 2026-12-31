@@ -644,7 +644,7 @@ other has the bug before you do. The tests of the two are apart as well.
 | `PaginatedEndpoint` and its parts | `PaginatedEndpointPages`, `PageSource` |
 | `GHRateLimit`, `GitHubRateLimitChecker` | `RateLimits`, `GitHubRateLimitChecker` |
 | `GitHubRateLimitHandler`, `GitHubAbuseLimitHandler` | the same names, and `LimitErrors` |
-| `JWTTokenProvider` with jjwt | `JWTTokenProvider` with the JDK |
+| `JWTTokenProvider` with jjwt 0.11 or later | `JWTTokenProvider` with jjwt 0.12 or later, without reflection |
 
 ## How the code fits together
 

@@ -458,6 +458,8 @@ A user and an organization with the same login have different addresses, so they
   would answer `false`.
 - Ids, sizes, disk usage and download counts are `Long`, because they can exceed an `Integer` and GitHub gives no range. The generator knows them by
   name. Line numbers and the other counts are `Integer`.
+- Ids stay `Long` and do not become `String`, as in 1.x, so code that moves keeps its types. GitHub sends the numeric id of a notification or an
+  event as a text, and it is a `Long` too. An id that is not a number is a `String`, such as the one of a gist and every node id.
 - A missing list is null. An empty list is empty.
 - Records store enums as `String`. The getter returns null for a missing value and `UNKNOWN` for one that this version does not
   know. Options refuse to send `UNKNOWN`.
@@ -778,10 +780,6 @@ Removing a field from the description must not remove a getter within 2.x. The b
    never run. Five of the ten projects have them.
 3. **A release of the artifact.** The build makes the jar, and nothing publishes it yet. After the first release, add japicmp with that release
    as the baseline.
-
-## Open questions
-
-1. **Should ids be `String`?** They are `Long` now. No caller calculates with them. This must be final before the first release.
 
 ## What changed after the critique
 

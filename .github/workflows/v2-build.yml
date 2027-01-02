@@ -29,8 +29,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu, windows ]
-        java: [ 17, 21 ]
+        # The lowest version on both systems, and each later one with long-term support on one of them
+        include:
+        - { os: ubuntu, java: 17 }
+        - { os: windows, java: 17 }
+        - { os: windows, java: 21 }
+        - { os: ubuntu, java: 25 }
     steps:
     - uses: actions/checkout@v7
     - name: Cache Maven repository

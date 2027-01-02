@@ -197,11 +197,11 @@ types:
 
   # The payloads, by the name of the event
 
-  GHCheckRunPayload:
+  GHCheckRunEventPayload:
     doc: "Something happened to a check run."
     schemas: [webhook-check-run-completed, webhook-check-run-created, webhook-check-run-requested-action, webhook-check-run-rerequested]
     record: CheckRunPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: check_run
       actions:
@@ -216,11 +216,11 @@ types:
         recordDoc: "The button that someone clicked."
         fields:
           identifier: { name: getRequestedActionIdentifier, doc: "Gets the identifier that the app gave to the button.", returns: "the identifier", nullWhen: "nobody clicked one" }
-  GHCheckSuitePayload:
+  GHCheckSuiteEventPayload:
     doc: "Something happened to the check runs of an app for a commit."
     schemas: [webhook-check-suite-completed, webhook-check-suite-requested, webhook-check-suite-rerequested]
     record: CheckSuitePayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: check_suite
       actions:
@@ -229,42 +229,42 @@ types:
         REREQUESTED: "Someone asked for all checks again."
     fields:
       check_suite: { doc: "Gets the check suite.", returns: "the check suite", type: GHCheckSuite }
-  GHCommitCommentPayload:
+  GHCommitCommentEventPayload:
     doc: "Someone commented on a commit."
     schemas: [webhook-commit-comment-created]
     record: CommitCommentPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: commit_comment
       actions:
         CREATED: "Someone wrote it."
     fields:
       comment: { doc: "Gets the comment.", returns: "the comment", type: GHCommitComment }
-  GHCreatePayload:
+  GHCreateEventPayload:
     doc: "Someone created a branch or a tag. GitHub sends no event if one push creates more than three tags."
     schemas: [webhook-create]
     record: CreatePayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event: { name: create }
     fields:
       ref: { doc: "Gets the branch or the tag, without {@code refs/heads/} or {@code refs/tags/}.", returns: "the name" }
       ref_type: { doc: "Gets what it is.", returns: "the type", enum: GHRefType }
       pusher_type: { doc: "Gets who pushed: {@code user} or a deploy key.", returns: "the type" }
-  GHDeletePayload:
+  GHDeleteEventPayload:
     doc: "Someone deleted a branch or a tag. GitHub sends no event if one push deletes more than three tags."
     schemas: [webhook-delete]
     record: DeletePayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event: { name: delete }
     fields:
       ref: { doc: "Gets the branch or the tag, without {@code refs/heads/} or {@code refs/tags/}.", returns: "the name" }
       ref_type: { doc: "Gets what it was.", returns: "the type", enum: GHRefType }
       pusher_type: { doc: "Gets who pushed: {@code user} or a deploy key.", returns: "the type" }
-  GHDeploymentPayload:
+  GHDeploymentEventPayload:
     doc: "Someone asked for a deployment."
     schemas: [webhook-deployment-created]
     record: DeploymentPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: deployment
       actions:
@@ -273,11 +273,11 @@ types:
       deployment: { doc: "Gets the deployment.", returns: "the deployment", type: GHDeployment }
       workflow: { doc: "Gets the workflow that asked for it.", returns: "the workflow", nullWhen: "no workflow did", type: GHWorkflow }
       workflow_run: { doc: "Gets the run of the workflow that asked for it.", returns: "the run", nullWhen: "no workflow did", type: GHWorkflowRun }
-  GHDeploymentStatusPayload:
+  GHDeploymentStatusEventPayload:
     doc: "A service reported how far a deployment got. GitHub sends no event for the state {@code INACTIVE}."
     schemas: [webhook-deployment-status-created]
     record: DeploymentStatusPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: deployment_status
       actions:
@@ -288,11 +288,11 @@ types:
       check_run: { doc: "Gets the check run that reported it.", returns: "the check run", nullWhen: "no check run did", type: GHCheckRun }
       workflow: { doc: "Gets the workflow that reported it.", returns: "the workflow", nullWhen: "no workflow did", type: GHWorkflow }
       workflow_run: { doc: "Gets the run of the workflow that reported it.", returns: "the run", nullWhen: "no workflow did", type: GHWorkflowRun }
-  GHDiscussionPayload:
+  GHDiscussionEventPayload:
     doc: "Something happened to a discussion of a repository."
     schemas: [webhook-discussion-answered, webhook-discussion-category-changed, webhook-discussion-closed, webhook-discussion-created, webhook-discussion-deleted, webhook-discussion-edited, webhook-discussion-labeled, webhook-discussion-locked, webhook-discussion-pinned, webhook-discussion-reopened, webhook-discussion-transferred, webhook-discussion-unanswered, webhook-discussion-unlabeled, webhook-discussion-unlocked, webhook-discussion-unpinned]
     record: DiscussionPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: discussion
       actions:
@@ -325,11 +325,11 @@ types:
           category: { record: OldCategory, recordDoc: "The category before the change.", fields: { from: { name: getOldCategory, doc: "Gets the category before the change.", returns: "the category", nullWhen: "nobody changed it", type: GHRepositoryDiscussionCategory } } }
           new_discussion: { doc: "Gets the discussion in the other repository.", returns: "the discussion", nullWhen: "nobody moved it", type: GHRepositoryDiscussion }
           new_repository: { doc: "Gets the other repository.", returns: "the repository", nullWhen: "nobody moved the discussion", type: GHRepositorySummary }
-  GHDiscussionCommentPayload:
+  GHDiscussionCommentEventPayload:
     doc: "Something happened to a comment on a discussion."
     schemas: [webhook-discussion-comment-created, webhook-discussion-comment-deleted, webhook-discussion-comment-edited]
     record: DiscussionCommentPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: discussion_comment
       actions:
@@ -340,19 +340,19 @@ types:
       comment: { doc: "Gets the comment.", returns: "the comment", type: GHRepositoryDiscussionComment }
       discussion: { doc: "Gets the discussion.", returns: "the discussion" }
       changes: &changedBody { record: Changes, recordDoc: "What someone changed.", fields: { body: *oldBody } }
-  GHForkPayload:
+  GHForkEventPayload:
     doc: "Someone forked the repository."
     schemas: [webhook-fork]
     record: ForkPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event: { name: fork }
     fields:
       forkee: { doc: "Gets the new repository. {@link #getRepository()} is the one that it comes from.", returns: "the fork", type: GHRepositorySummary }
-  GHInstallationRepositoriesPayload:
+  GHInstallationRepositoriesEventPayload:
     doc: "The repositories that an app can access changed."
     schemas: [webhook-installation-repositories-added, webhook-installation-repositories-removed]
     record: InstallationRepositoriesPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: installation_repositories
       actions:
@@ -363,11 +363,11 @@ types:
       repositories_removed: { doc: "Gets the repositories that the app can no longer access. GitHub sends only their id, their name and whether they are private.", returns: "the repositories", type: GHRepositorySummary }
       repository_selection: { doc: "Gets whether the app can access all repositories.", returns: "the selection", enum: GHRepositorySelection }
       requester: { doc: "Gets who asked for the change.", returns: "the user", nullWhen: "nobody had to ask", type: GHUserSummary }
-  GHIssuePayload:
-    doc: "Something happened to an issue. For a pull request, GitHub sends {@link GHPullRequestPayload}."
+  GHIssueEventPayload:
+    doc: "Something happened to an issue. For a pull request, GitHub sends {@link GHPullRequestEventPayload}."
     schemas: [webhook-issues-assigned, webhook-issues-closed, webhook-issues-deleted, webhook-issues-demilestoned, webhook-issues-edited, webhook-issues-field-added, webhook-issues-field-removed, webhook-issues-labeled, webhook-issues-locked, webhook-issues-milestoned, webhook-issues-opened, webhook-issues-pinned, webhook-issues-reopened, webhook-issues-status-changed, webhook-issues-transferred, webhook-issues-typed, webhook-issues-unassigned, webhook-issues-unlabeled, webhook-issues-unlocked, webhook-issues-unpinned, webhook-issues-untyped]
     record: IssuePayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: issues
       actions:
@@ -410,11 +410,11 @@ types:
           old_repository: { doc: "Gets the repository that the issue comes from.", returns: "the repository", nullWhen: "nobody moved it here", type: GHRepositorySummary }
           new_issue: { doc: "Gets the issue in the other repository.", returns: "the issue", nullWhen: "nobody moved it away", type: GHIssue }
           new_repository: { doc: "Gets the repository that has the issue now.", returns: "the repository", nullWhen: "nobody moved it away", type: GHRepositorySummary }
-  GHIssueCommentPayload:
+  GHIssueCommentEventPayload:
     doc: "Something happened to a comment on an issue or on a pull request."
     schemas: [webhook-issue-comment-created, webhook-issue-comment-deleted, webhook-issue-comment-edited, webhook-issue-comment-pinned, webhook-issue-comment-unpinned]
     record: IssueCommentPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: issue_comment
       actions:
@@ -427,11 +427,11 @@ types:
       comment: { doc: "Gets the comment.", returns: "the comment", type: GHIssueComment }
       issue: { doc: "Gets the issue. If the comment is on a pull request, {@link GHIssue#isPullRequest()} is true.", returns: "the issue or the pull request", type: GHIssue }
       changes: *changedBody
-  GHLabelPayload:
-    doc: "Something happened to a label of the repository. If someone adds a label to an issue, GitHub sends {@link GHIssuePayload}."
+  GHLabelEventPayload:
+    doc: "Something happened to a label of the repository. If someone adds a label to an issue, GitHub sends {@link GHIssueEventPayload}."
     schemas: [webhook-label-archived, webhook-label-created, webhook-label-deleted, webhook-label-edited, webhook-label-unarchived]
     record: LabelPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: label
       actions:
@@ -449,11 +449,11 @@ types:
           name: &oldName { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldName, doc: "Gets the name before the change.", returns: "the name", nullWhen: "nobody changed it" } } }
           color: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldColor, doc: "Gets the color before the change, as six hexadecimal digits.", returns: "the color", nullWhen: "nobody changed it" } } }
           description: &oldDescription { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldDescription, doc: "Gets the description before the change.", returns: "the text", nullWhen: "nobody changed it" } } }
-  GHMemberPayload:
+  GHMemberEventPayload:
     doc: "The collaborators of the repository changed."
     schemas: [webhook-member-added, webhook-member-edited, webhook-member-removed]
     record: MemberPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: member
       actions:
@@ -477,11 +477,11 @@ types:
             recordDoc: "The role after the change."
             fields:
               to: { name: getNewRoleName, doc: "Gets the role of a new user.", returns: "the name of the role", nullWhen: "this is another action than {@code ADDED}" }
-  GHMembershipPayload:
+  GHMembershipEventPayload:
     doc: "The members of a team changed. Only organizations have this event."
     schemas: [webhook-membership-added, webhook-membership-removed]
     record: MembershipPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: membership
       actions:
@@ -491,11 +491,11 @@ types:
       member: { doc: "Gets the user.", returns: "the user", type: GHUserSummary }
       team: &team { doc: "Gets the team. After someone deleted it, GitHub sends only the id and the name.", returns: "the team", type: GHTeamSummary }
       scope: { doc: "Gets what the user joined or left: {@code team}, or {@code organization} if the user left all of it.", returns: "the scope", type: String }
-  GHMilestonePayload:
-    doc: "Something happened to a milestone. If someone adds an issue to one, GitHub sends {@link GHIssuePayload}."
+  GHMilestoneEventPayload:
+    doc: "Something happened to a milestone. If someone adds an issue to one, GitHub sends {@link GHIssueEventPayload}."
     schemas: [webhook-milestone-closed, webhook-milestone-created, webhook-milestone-deleted, webhook-milestone-edited, webhook-milestone-opened]
     record: MilestonePayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: milestone
       actions:
@@ -513,21 +513,21 @@ types:
           title: *oldTitle
           description: *oldDescription
           due_on: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldDueOn, doc: "Gets the due date before the change, as GitHub writes it. It is a text, because GitHub does not document the form.", returns: "the date", nullWhen: "there was none or nobody changed it" } } }
-  GHPingPayload:
+  GHPingEventPayload:
     doc: "GitHub checks a new webhook. {@link #getRepository()} or {@link #getOrganization()} says where it is."
     schemas: [webhook-ping]
     record: PingPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event: { name: ping }
     fields:
       hook: { doc: "Gets the webhook.", returns: "the webhook", type: GHHook }
       hook_id: { doc: "Gets the id of the webhook.", returns: "the id" }
       zen: { doc: "Gets a random text about the design of GitHub.", returns: "the text" }
-  GHProjectsV2ItemPayload:
+  GHProjectsV2ItemEventPayload:
     doc: "Something happened to an item of a project of an organization."
     schemas: [webhook-projects-v2-item-archived, webhook-projects-v2-item-converted, webhook-projects-v2-item-created, webhook-projects-v2-item-deleted, webhook-projects-v2-item-edited, webhook-projects-v2-item-reordered, webhook-projects-v2-item-restored]
     record: ProjectsV2ItemPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: projects_v2_item
       actions:
@@ -578,17 +578,17 @@ types:
               project_number: { doc: "Gets the number of the project.", returns: "the number", nullWhen: "nobody changed a field" }
               from: { name: getOldFieldValueJson, doc: "Gets the value of the field before the change, as JSON. A text or a number is there as it is, and an option or an iteration is an object with an id and a name or a title.", returns: "the JSON", nullWhen: "there was none", type: JSON }
               to: { name: getNewFieldValueJson, doc: "Gets the value of the field after the change, as JSON. See {@link #getOldFieldValueJson()} for the forms.", returns: "the JSON", nullWhen: "there is none", type: JSON }
-  GHPublicPayload:
+  GHPublicEventPayload:
     doc: "Someone made the repository public."
     schemas: [webhook-public]
     record: PublicPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event: { name: public }
-  GHPullRequestPayload:
+  GHPullRequestEventPayload:
     doc: "Something happened to a pull request."
     schemas: [webhook-pull-request-assigned, webhook-pull-request-auto-merge-disabled, webhook-pull-request-auto-merge-enabled, webhook-pull-request-closed, webhook-pull-request-converted-to-draft, webhook-pull-request-demilestoned, webhook-pull-request-dequeued, webhook-pull-request-edited, webhook-pull-request-enqueued, webhook-pull-request-labeled, webhook-pull-request-locked, webhook-pull-request-milestoned, webhook-pull-request-opened, webhook-pull-request-ready-for-review, webhook-pull-request-reopened, webhook-pull-request-review-request-removed, webhook-pull-request-review-requested, webhook-pull-request-stacked, webhook-pull-request-synchronize, webhook-pull-request-unassigned, webhook-pull-request-unlabeled, webhook-pull-request-unlocked]
     record: PullRequestPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: pull_request
       actions:
@@ -637,11 +637,11 @@ types:
             fields:
               ref: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldBaseRef, doc: "Gets the name of the base branch before the change.", returns: "the name", nullWhen: "nobody changed it" } } }
               sha: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldBaseSha, doc: "Gets the commit of the base branch before the change.", returns: "the SHA", nullWhen: "nobody changed it" } } }
-  GHPullRequestReviewPayload:
+  GHPullRequestReviewEventPayload:
     doc: "Something happened to a review of a pull request."
     schemas: [webhook-pull-request-review-dismissed, webhook-pull-request-review-edited, webhook-pull-request-review-submitted]
     record: PullRequestReviewPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: pull_request_review
       actions:
@@ -652,14 +652,14 @@ types:
       review: { doc: "Gets the review.", returns: "the review", type: GHPullRequestReview }
       pull_request: { doc: "Gets the pull request. GitHub leaves out what it needs time to work out. For the rest, call {@code read()}.", returns: "the pull request", type: GHPullRequestSummary }
       changes: *changedBody
-  GHPullRequestReviewCommentPayload:
+  GHPullRequestReviewCommentEventPayload:
     fields:
       changes: *changedBody
-  GHPushPayload:
+  GHPushEventPayload:
     doc: "Someone pushed commits or a tag, or created or deleted a branch or a tag. GitHub sends no event if one push creates more than three tags."
     schemas: [webhook-push]
     record: PushPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event: { name: push }
     fields:
       ref: { doc: "Gets the branch or the tag, for example {@code refs/heads/main}.", returns: "the full name" }
@@ -678,11 +678,11 @@ types:
         fields:
           name: { name: getPusherName, doc: "Gets the login of the user who pushed. For the user, call {@link #getSender()}.", returns: "the login" }
           email: { name: getPusherEmail, doc: "Gets the email address of the user who pushed.", returns: "the address", nullWhen: "GitHub does not know it" }
-  GHReleasePayload:
+  GHReleaseEventPayload:
     doc: "Something happened to a release."
     schemas: [webhook-release-created, webhook-release-deleted, webhook-release-edited, webhook-release-prereleased, webhook-release-published, webhook-release-released, webhook-release-unpublished]
     record: ReleasePayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: release
       actions:
@@ -703,11 +703,11 @@ types:
           body: *oldBody
           tag_name: { record: OldText, recordDoc: "A text before the change.", fields: { from: { name: getOldTagName, doc: "Gets the tag before the change.", returns: "the name of the tag", nullWhen: "nobody changed it" } } }
           make_latest: { record: NewFlag, recordDoc: "Whether something is so after the change.", fields: { to: { name: isMadeLatest, doc: "Tells whether the change made this the latest release.", returns: "true if it did", nullWhen: "nobody chose it" } } }
-  GHRepositoryPayload:
+  GHRepositoryEventPayload:
     doc: "Something happened to a repository. {@link #getRepository()} has it as it is after the change."
     schemas: [webhook-repository-archived, webhook-repository-created, webhook-repository-deleted, webhook-repository-edited, webhook-repository-privatized, webhook-repository-publicized, webhook-repository-renamed, webhook-repository-transferred, webhook-repository-unarchived]
     record: RepositoryPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: repository
       actions:
@@ -744,11 +744,11 @@ types:
                 fields:
                   organization: { name: getOldOwnerOrganization, doc: "Gets the organization that had the repository before.", returns: "the organization", nullWhen: "a user had it or it has the same owner", type: GHOrganizationSummary }
                   user: { name: getOldOwnerUser, doc: "Gets the user who had the repository before.", returns: "the user", nullWhen: "an organization had it or it has the same owner", type: GHUserSummary }
-  GHStarPayload:
+  GHStarEventPayload:
     doc: "Someone starred the repository, or took the star back. {@link #getSender()} is the user."
     schemas: [webhook-star-created, webhook-star-deleted]
     record: StarPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: star
       actions:
@@ -756,11 +756,11 @@ types:
         DELETED: "The user took the star back."
     fields:
       starred_at: { doc: "Gets when the user starred it.", returns: "the time", nullWhen: "the user took the star back", type: Instant }
-  GHStatusPayload:
+  GHStatusEventPayload:
     doc: "A service reported a status for a commit."
     schemas: [webhook-status]
     record: StatusPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event: { name: status }
     fields:
       id: { name: getStatusId, doc: "Gets the id of the status.", returns: "the id" }
@@ -773,11 +773,11 @@ types:
       branches: { doc: "Gets branches that have the commit. It need not be their last one. GitHub sends at most 10.", returns: "the branches", type: GHBranch }
       created_at: { doc: "Gets when the service reported it.", returns: "the time", type: Instant }
       updated_at: { doc: "Gets when it last changed.", returns: "the time", type: Instant }
-  GHTeamPayload:
-    doc: "Something happened to a team. If someone joins or leaves, GitHub sends {@link GHMembershipPayload}."
+  GHTeamEventPayload:
+    doc: "Something happened to a team. If someone joins or leaves, GitHub sends {@link GHMembershipEventPayload}."
     schemas: [webhook-team-added-to-repository, webhook-team-created, webhook-team-deleted, webhook-team-edited, webhook-team-removed-from-repository]
     record: TeamPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: team
       actions:
@@ -801,29 +801,29 @@ types:
             recordDoc: "What the team could do in a repository."
             fields:
               permissions: { record: OldPermissions, recordDoc: "The permissions before the change.", fields: { from: { name: getOldPermissions, doc: "Gets what the team could do before in {@link #getRepository()}. GitHub sends only admin, push and pull.", returns: "the permissions", nullWhen: "nobody changed them", type: GHRepositoryPermissions } } }
-  GHTeamAddPayload:
-    doc: "A team can access another repository. {@link #getRepository()} has it. GitHub prefers the event {@code team}: see {@link GHTeamPayload.Action#ADDED_TO_REPOSITORY}."
+  GHTeamAddEventPayload:
+    doc: "A team can access another repository. {@link #getRepository()} has it. GitHub prefers the event {@code team}: see {@link GHTeamEventPayload.Action#ADDED_TO_REPOSITORY}."
     schemas: [webhook-team-add]
     record: TeamAddPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event: { name: team_add }
     fields:
       team: { doc: "Gets the team.", returns: "the team", type: GHTeamSummary }
-  GHWorkflowDispatchPayload:
+  GHWorkflowDispatchEventPayload:
     doc: "Someone started a workflow with {@link GHWorkflowReference#dispatch}, or on the web page."
     schemas: [webhook-workflow-dispatch]
     record: WorkflowDispatchPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event: { name: workflow_dispatch }
     fields:
       ref: { doc: "Gets the branch or the tag, for example {@code refs/heads/main}.", returns: "the full name" }
       workflow: { name: getWorkflowPath, doc: "Gets the path of the workflow file.", returns: "the path" }
       inputs: { doc: "Gets the inputs. The workflow file decides which ones there are. A number or a boolean is there as text.", returns: "the values by name", nullWhen: "the workflow has none", type: map }
-  GHWorkflowJobPayload:
+  GHWorkflowJobEventPayload:
     doc: "Something happened to a job of a workflow run."
     schemas: [webhook-workflow-job-completed, webhook-workflow-job-in-progress, webhook-workflow-job-queued, webhook-workflow-job-waiting]
     record: WorkflowJobPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: workflow_job
       actions:
@@ -834,11 +834,11 @@ types:
     fields:
       workflow_job: { doc: "Gets the job.", returns: "the job", type: GHWorkflowJob }
       deployment: { doc: "Gets the deployment of the job.", returns: "the deployment", nullWhen: "the job has no environment", type: GHDeployment }
-  GHWorkflowRunPayload:
+  GHWorkflowRunEventPayload:
     doc: "Something happened to a workflow run."
     schemas: [webhook-workflow-run-completed, webhook-workflow-run-in-progress, webhook-workflow-run-requested]
     record: WorkflowRunPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: workflow_run
       actions:
@@ -855,11 +855,11 @@ options:
       exclude_pull_requests: { name: withoutPullRequests, doc: "Leaves out the pull requests of each run, so that the answer is smaller. {@link GHWorkflowRun#getPullRequests()} then returns an empty list.", param: leaveOut, value: "true to leave them out" }
 
 omitted:
-  GHCreatePayload.description: "The same as the description of the repository."
-  "GHIssuePayload.*issue_field*": "Later: needs the issue field entity."
-  GHMemberPayload.changes.old_permission: "An older form of permission.from."
+  GHCreateEventPayload.description: "The same as the description of the repository."
+  "GHIssueEventPayload.*issue_field*": "Later: needs the issue field entity."
+  GHMemberEventPayload.changes.old_permission: "An older form of permission.from."
   GHPushCommit.author.date: "The commit has a time."
   GHPushCommit.committer.date: "The same."
-  GHPushPayload.pusher.date: "Undocumented."
-  GHPushPayload.pusher.username: "Undocumented. The name is the login."
-  GHStatusPayload.name: "The full name of the repository."
+  GHPushEventPayload.pusher.date: "Undocumented."
+  GHPushEventPayload.pusher.username: "Undocumented. The name is the login."
+  GHStatusEventPayload.name: "The full name of the repository."

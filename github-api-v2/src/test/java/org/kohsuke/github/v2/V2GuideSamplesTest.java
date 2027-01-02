@@ -79,7 +79,7 @@ public class V2GuideSamplesTest {
             static GHPullRequest pull;
             static GHPullRequestSummary summary;
             static GHReleaseReference release;
-            static GHPayload payload;
+            static GHEventPayload payload;
             static boolean onlyMine;
             static Path target;
             static byte[] body, content;

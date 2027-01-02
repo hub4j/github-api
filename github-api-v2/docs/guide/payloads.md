@@ -3,24 +3,24 @@
 ## Read a payload
 
 ```java
-if (!GHPayload.isSignatureValid(secret, signatureHeader, body)) {
+if (!GHEventPayload.isSignatureValid(secret, signatureHeader, body)) {
     throw new SecurityException("Not from GitHub");
 }
-GHPayload received = GHPayload.parse(eventName, new String(body, StandardCharsets.UTF_8));
-if (received instanceof GHIssuePayload opened && opened.getAction() == GHIssuePayload.Action.OPENED) {
+GHEventPayload received = GHEventPayload.parse(eventName, new String(body, StandardCharsets.UTF_8));
+if (received instanceof GHIssueEventPayload opened && opened.getAction() == GHIssueEventPayload.Action.OPENED) {
     opened.bind(github).getIssue().comments().create("Thanks");
 }
 ```
 
 - `eventName` is the `X-GitHub-Event` header. `parse` picks the type for it.
 - Before `bind(github)`, getters work and verbs throw a `GHException`. `bind` returns a new payload and sends nothing.
-- If you know the event and have a client, call `github.parse(json, GHIssuePayload.class)`.
+- If you know the event and have a client, call `github.parse(json, GHIssueEventPayload.class)`.
 
 | 1.x | 2.x |
 |---|---|
-| `github.parseEventPayload(reader, GHEventPayload.PullRequest.class)` | `GHPayload.parse(eventName, json)` or `github.parse(json, GHPullRequestPayload.class)` |
-| `GHEventPayload.X` | `GHXPayload`, for each X |
-| `payload.getAction().equals("opened")` | `payload.getAction() == GHIssuePayload.Action.OPENED`, or `getActionName()` for the text |
+| `github.parseEventPayload(reader, GHEventPayload.PullRequest.class)` | `GHEventPayload.parse(eventName, json)` or `github.parse(json, GHPullRequestEventPayload.class)` |
+| `GHEventPayload.X` | `GHXEventPayload`, for each X |
+| `payload.getAction().equals("opened")` | `payload.getAction() == GHIssueEventPayload.Action.OPENED`, or `getActionName()` for the text |
 | `payload.getChanges().getTitle().getFrom()` | `payload.getOldTitle()` |
 | `push.getHead()` | `push.getAfter()` |
 | `push.getPusher().getName()` | `push.getPusherName()` |
@@ -37,7 +37,7 @@ if (received instanceof GHIssuePayload opened && opened.getAction() == GHIssuePa
 
 GitHub adds events and actions without notice. They do not break an app:
 
-- For an event without a type, such as `gollum` or `page_build`, `parse` returns a plain `GHPayload`. It has the action, the repository, the
+- For an event without a type, such as `gollum` or `page_build`, `parse` returns a plain `GHEventPayload`. It has the action, the repository, the
   organization, the sender and the installation, and `getJson()` has everything.
 - For a new action, `getAction()` returns `UNKNOWN` and `getActionName()` has the text.
 - JSON that is not valid throws a `GHException`.
@@ -58,7 +58,7 @@ if (payload.getEventName().equals("page_build")) {
 A payload has the fields of all its actions. A getter returns null if the action does not send its value.
 
 ```java
-if (payload instanceof GHPullRequestPayload edited && edited.getAction() == GHPullRequestPayload.Action.EDITED) {
+if (payload instanceof GHPullRequestEventPayload edited && edited.getAction() == GHPullRequestEventPayload.Action.EDITED) {
     if (edited.getOldBaseRef() != null) {
         System.out.println("The base branch was " + edited.getOldBaseRef());
     }
@@ -79,7 +79,7 @@ text, a number or an object, so `getOldFieldValueJson()` returns JSON.
 GitHub shortens some objects. Their other getters return null, and `read()` on a bound payload gets the rest:
 
 ```java
-if (payload instanceof GHWorkflowRunPayload ended && ended.getAction() == GHWorkflowRunPayload.Action.COMPLETED) {
+if (payload instanceof GHWorkflowRunEventPayload ended && ended.getAction() == GHWorkflowRunEventPayload.Action.COMPLETED) {
     for (GHPullRequestSummary found : ended.bind(github).getWorkflowRun().getPullRequests()) {
         System.out.println(found.read().getTitle());
     }
@@ -93,7 +93,7 @@ if (payload instanceof GHWorkflowRunPayload ended && ended.getAction() == GHWork
 A push has commits of their own type. For the changes in the files, read the commit:
 
 ```java
-if (payload instanceof GHPushPayload push) {
+if (payload instanceof GHPushEventPayload push) {
     GHRepositorySummary pushed = push.bind(github).getRepository();
     for (GHPushCommit added : push.getCommits()) {
         System.out.println(added.getMessage() + " " + pushed.commit(added.getSha()).read().getFiles().size());
@@ -106,6 +106,6 @@ their `getNodeId()`.
 
 ## Payloads from the list of events
 
-`event.parsePayload(GHPushPayload.class)` reads the payload of a [`GHEventInfo`](activity.md) into the same types. That list has other
+`event.parsePayload(GHPushEventPayload.class)` reads the payload of a [`GHEventInfo`](activity.md) into the same types. That list has other
 fields for some events: a push there has `head` in place of `after`, so `getAfter()` returns null. Use `event.getPayloadJson()` for such
 a field.

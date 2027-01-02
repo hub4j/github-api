@@ -16,7 +16,7 @@ GitHub writes the type as text and does not list the values, so the library retu
 ```java
 for (GHEventInfo event : repo.events().items()) {
     if ("PullRequestReviewCommentEvent".equals(event.getType())) {
-        var payload = event.parsePayload(GHPullRequestReviewCommentPayload.class);
+        var payload = event.parsePayload(GHPullRequestReviewCommentEventPayload.class);
         System.out.println(event.getActor().getLogin() + " " + payload.getComment().getBody());
     }
 }

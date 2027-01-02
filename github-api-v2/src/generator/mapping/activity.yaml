@@ -22,7 +22,7 @@ types:
       public: { doc: "Tells whether everyone can see the event.", returns: "true if everyone can" }
       created_at: { doc: "Gets when it happened.", returns: "the time" }
     actions:
-      parsePayload: { doc: "Reads the details into a type of your choice. A type for the payload of a webhook, such as {@link GHPullRequestReviewCommentPayload}, fits the event of the same kind. But GitHub leaves out some fields here: the repository, the organization and the sender are only in the event itself.", expression: "get(getPayloadJson(), json -> root().parse(json, type))", type: "<T> T", returns: "the details, or null if GitHub did not send them", params: { "Class<T> type": "a type of this library, or your own with types of this library inside" } }
+      parsePayload: { doc: "Reads the details into a type of your choice. A type for the payload of a webhook, such as {@link GHPullRequestReviewCommentEventPayload}, fits the event of the same kind. But GitHub leaves out some fields here: the repository, the organization and the sender are only in the event itself.", expression: "get(getPayloadJson(), json -> root().parse(json, type))", type: "<T> T", returns: "the details, or null if GitHub did not send them", params: { "Class<T> type": "a type of this library, or your own with types of this library inside" } }
       repository: { doc: "Gets the repository.", expression: "get(getRepositoryFullName(), name -> root().repository(name))", type: GHRepositoryReference, returns: "the reference, or null if GitHub did not send the name" }
   GHNotification:
     doc: "A notification, which GitHub also calls a thread. It has one for each issue, pull request or other subject, and updates it when something new happens there."

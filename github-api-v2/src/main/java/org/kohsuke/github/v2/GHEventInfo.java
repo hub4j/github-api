@@ -118,8 +118,8 @@ public class GHEventInfo extends GHReference implements GHSnapshot {
 
     /**
      * Reads the details into a type of your choice. A type for the payload of a webhook, such as
-     * {@link GHPullRequestReviewCommentPayload}, fits the event of the same kind. But GitHub leaves out some fields
-     * here: the repository, the organization and the sender are only in the event itself. Sends no request.
+     * {@link GHPullRequestReviewCommentEventPayload}, fits the event of the same kind. But GitHub leaves out some
+     * fields here: the repository, the organization and the sender are only in the event itself. Sends no request.
      *
      * @param <T>
      *            the type of the result

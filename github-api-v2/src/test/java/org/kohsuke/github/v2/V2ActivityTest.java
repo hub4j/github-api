@@ -81,8 +81,9 @@ public class V2ActivityTest extends V2TestBase {
         assertThat(details.ref(), is("refs/heads/main"));
         assertThat("the event has the repository, and the payload has not", details.repository(), nullValue());
 
-        GHPullRequestReviewCommentPayload created = events.get(1).parsePayload(GHPullRequestReviewCommentPayload.class);
-        assertThat(created.getAction(), is(GHPullRequestReviewCommentPayload.Action.CREATED));
+        GHPullRequestReviewCommentEventPayload created = events.get(1)
+                .parsePayload(GHPullRequestReviewCommentEventPayload.class);
+        assertThat(created.getAction(), is(GHPullRequestReviewCommentEventPayload.Action.CREATED));
         assertThat(created.getComment().getId(), is(3000000000L));
         assertThat(created.getJson(), is(comment.replace('\'', '"')));
 

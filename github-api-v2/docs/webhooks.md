@@ -1,7 +1,7 @@
 # github-api 2.x: webhook design
 
 Status: 2026-12-27. `payload.bind(github)` and the signature check are approved. The POC has a type for each of the 34 events that 1.x has.
-The old values have getters on the payload, in place of `getChanges()`: see [What changed](#what-changed). The package `webhook` is not built.
+The old values have getters on the payload, in place of `getChanges()`: see [What changed](#what-changed).
 The other 44 events are plain payloads. The [guide](guide/payloads.md) is for callers.
 The [API design](design.md) has the rules for everything else.
 
@@ -29,7 +29,7 @@ Counts are from the `x-webhooks` part of GitHub's OpenAPI description, read 2026
 ### Payloads hold the same types as the rest of the API
 
 ```java
-GHPullRequestPayload payload = GitHub.offline().parse(json, GHPullRequestPayload.class);
+GHPullRequestEventPayload payload = GitHub.offline().parse(json, GHPullRequestEventPayload.class);
 GHPullRequest pull = payload.getPullRequest();
 ```
 
@@ -46,7 +46,7 @@ payloads as these types. None failed, and neither did any of the 2,533 getter ca
 An app must read the installation id before it can create a client. So a payload starts without a connection:
 
 ```java
-GHPullRequestPayload payload = GitHub.offline().parse(json, GHPullRequestPayload.class);
+GHPullRequestEventPayload payload = GitHub.offline().parse(json, GHPullRequestEventPayload.class);
 GitHub github = clientFor(payload.getInstallation().getId());
 payload.bind(github).getPullRequest().comments().create("Thanks");
 ```
@@ -63,10 +63,10 @@ without a connection has no address, so it is not equal to it, although its data
 
 ### One type for each event
 
-`GHPullRequestPayload` covers all 22 actions. A type for each action would mean 278 types, and handlers often treat several
+`GHPullRequestEventPayload` covers all 22 actions. A type for each action would mean 278 types, and handlers often treat several
 actions alike. A field that only some actions have is null for the others.
 
-- `getAction()` returns an enum for that event, `GHPullRequestPayload.Action`, with `UNKNOWN`. `getActionName()` returns the text.
+- `getAction()` returns an enum for that event, `GHPullRequestEventPayload.Action`, with `UNKNOWN`. `getActionName()` returns the text.
 - The old values that some actions send in `changes` have getters on the payload too, such as `getOldTitle()`.
 
 ### What changed
@@ -92,13 +92,13 @@ if (payload.getOldTitle() != null) {
 The JSON does not name its event. The name is in the `X-GitHub-Event` header:
 
 ```java
-GHPayload payload = GHPayload.parse(eventName, json);
-if (payload instanceof GHPullRequestPayload pull && pull.getAction() == GHPullRequestPayload.Action.OPENED) {
+GHEventPayload payload = GHEventPayload.parse(eventName, json);
+if (payload instanceof GHPullRequestEventPayload pull && pull.getAction() == GHPullRequestEventPayload.Action.OPENED) {
     ...
 }
 ```
 
-For an event that this version does not know, `parse` returns a plain `GHPayload`. It has `getEventName()`, `getActionName()`,
+For an event that this version does not know, `parse` returns a plain `GHEventPayload`. It has `getEventName()`, `getActionName()`,
 `getRepository()`, `getOrganization()`, `getSender()`, `getInstallation()` and `getJson()`. A new event does not break an app.
 
 ### Unknown events and own types
@@ -115,10 +115,16 @@ Tested with a record in another package. Its repository has the same address as 
 
 `parse` also reads JSON that a caller stored earlier, such as a cached `GHPullRequestSummary`.
 
-## Package
+## Package and names
 
-The design puts payloads in `org.kohsuke.github.v2.webhook`. The POC has them in `org.kohsuke.github.v2` with everything else, because the
-objects inside have constructors that only their own package can call.
+Payloads stay in `org.kohsuke.github.v2`, one file for each, and their names end in `EventPayload`: `GHPushEventPayload`.
+
+- A package of their own would make the main one 6% smaller, and a name that ends in `EventPayload` finds them as well. Payloads make API
+  objects with package-private constructors, which another package could not call.
+- `Payload` alone is not clear. A deployment has a payload of its own, which is not the event `deployment`.
+- `Event` alone is taken: `GHIssueEvent` is an entry in the event list of an issue, and `GHPullRequestReviewEvent` is an enum.
+- The common type is `GHEventPayload`, the same name as in 1.x. There, the types are nested, as in `GHEventPayload.Push`, so code that
+  names an event does not compile with the wrong import.
 
 ## Generation
 
@@ -140,8 +146,8 @@ and `created_at` can be a number.
 
 | 1.x | 2.x |
 |---|---|
-| `github.parseEventPayload(reader, GHEventPayload.PullRequest.class)` | `github.parse(json, GHPullRequestPayload.class)` |
-| `GHEventPayload.IssueComment` | `GHIssueCommentPayload`, and the same for each other class |
+| `github.parseEventPayload(reader, GHEventPayload.PullRequest.class)` | `github.parse(json, GHPullRequestEventPayload.class)` |
+| `GHEventPayload.IssueComment` | `GHIssueCommentEventPayload`, and the same for each other class |
 | `payload.getChanges().getTitle().getFrom()` | `payload.getOldTitle()` |
 | `payload.getInstallation().getId()` | the same |
 | `payload.getAction()` returns a `String` | `getActionName()`, or the enum from `getAction()` |
@@ -156,7 +162,7 @@ GitHub signs each delivery with the webhook secret and sends the result in `X-Hu
 writes its own. 2.x has one:
 
 ```java
-if (!GHPayload.isSignatureValid(secret, signatureHeader, body)) {
+if (!GHEventPayload.isSignatureValid(secret, signatureHeader, body)) {
     return 401;
 }
 ```
@@ -167,8 +173,6 @@ if (!GHPayload.isSignatureValid(secret, signatureHeader, body)) {
 - Its test uses the example from GitHub's documentation.
 
 ## Open questions
-
-**Package.** Do payloads move to `webhook`? The generated classes would then need another way to make the objects inside.
 
 **Events that 1.x lacks.** 44 events have no type. A type needs only an entry in the mapping.
 

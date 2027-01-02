@@ -129,7 +129,7 @@ public class V2AppsTest extends V2TestBase {
 
         answers.put("POST /app/installations/7/access_tokens", "{'token':'ghs_1','permissions':{}}");
         answers.put("DELETE /app/installations/7", "");
-        GHPayload payload = gitHub.parse("{\"installation\":{\"id\":7}}", GHPayload.class);
+        GHEventPayload payload = gitHub.parse("{\"installation\":{\"id\":7}}", GHEventPayload.class);
         assertThat(payload.getInstallation().getPermissions(), nullValue());
         assertThat("all repositories", payload.getInstallation().tokens().create().getRepositories(), nullValue());
         payload.getInstallation().delete();

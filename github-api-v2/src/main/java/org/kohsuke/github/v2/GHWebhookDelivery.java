@@ -56,12 +56,12 @@ public abstract class GHWebhookDelivery extends GHReference {
      *            the {@code X-GitHub-Event} header
      * @param json
      *            the body
-     * @return the payload, in the type for the event, or a plain {@link GHPayload} if the library does not know the
-     *         event
+     * @return the payload, in the type for the event, or a plain {@link GHEventPayload} if the library does not know
+     *         the event
      */
     @Nonnull
-    public static GHPayload parse(@Nonnull String eventName, @Nonnull String json) {
-        GHPayload payload = GitHub.offline().parse(json, GHPayload.typeOf(eventName));
+    public static GHEventPayload parse(@Nonnull String eventName, @Nonnull String json) {
+        GHEventPayload payload = GitHub.offline().parse(json, GHEventPayload.typeOf(eventName));
         ((GHWebhookDelivery) payload).eventName = eventName;
         return payload;
     }
@@ -87,7 +87,7 @@ public abstract class GHWebhookDelivery extends GHReference {
     /**
      * Gets the name of the event.
      *
-     * @return the name, or null if you parsed a plain {@link GHPayload} without one
+     * @return the name, or null if you parsed a plain {@link GHEventPayload} without one
      */
     @CheckForNull
     public String getEventName() {

@@ -1342,21 +1342,22 @@ public class VerbGeneratorTest {
     public void payloads() throws IOException {
         String yaml = """
                 types:
-                  GHPayload:
+                  GHEventPayload:
                     { doc: "x", schemas: [webhook-box-closed], record: PayloadRecord, reference: GHWebhookDelivery,
                       address: "null", fields: { action: { name: getActionName, doc: "x", returns: "x", type: String } } }
-                  GHBoxPayload:
+                  GHBoxEventPayload:
                     { doc: "x", schemas: [webhook-box-closed, webhook-box-opened], record: BoxPayloadRecord,
-                      summary: GHPayload, event: { name: box, actions: { CLOSED: "x", OPENED: "x" } },
+                      summary: GHEventPayload, event: { name: box, actions: { CLOSED: "x", OPENED: "x" } },
                       fields: { key: { doc: "x", returns: "x" } } }
                 """;
         Map<String, String> files = types(yaml);
-        assertThat(files.get("GHPayload"), containsString("case \"box\" -> GHBoxPayload.class;\ndefault -> GHPayload"));
-        String box = files.get("GHBoxPayload");
+        assertThat(files.get("GHEventPayload"),
+                containsString("case \"box\" -> GHBoxEventPayload.class;\ndefault -> GHEventPayload"));
+        String box = files.get("GHBoxEventPayload");
         assertThat(box, containsString("public enum Action {"));
         assertThat(box, containsString("UNKNOWN"));
         assertThat(box, containsString("public String getKey()"));
-        assertThat(box, containsString("return bind(github, GHBoxPayload.class);"));
+        assertThat(box, containsString("return bind(github, GHBoxEventPayload.class);"));
         assertThat(
                 assertThrows(IllegalStateException.class, () -> types(yaml.replace(", OPENED: \"x\"", "")))
                         .getMessage(),
@@ -1397,14 +1398,14 @@ public class VerbGeneratorTest {
                 enums:
                   GHState: { doc: "x", values: { OPEN: "x" } }
                 types:
-                  GHPayload:
+                  GHEventPayload:
                     { doc: "x", schemas: [webhook-box-edited], record: PayloadRecord, reference: GHWebhookDelivery,
                       address: "null", fields: { action: { name: getActionName, doc: "x", returns: "x", type: String } } }
-                  GHBoxPayload:
+                  GHBoxEventPayload:
                     doc: "x"
                     schemas: [webhook-box-edited, webhook-box-moved]
                     record: BoxPayloadRecord
-                    summary: GHPayload
+                    summary: GHEventPayload
                     event: { name: box, actions: { EDITED: "x", MOVED: "x" } }
                     fields:
                       owner: { doc: "x", returns: "x" }
@@ -1415,8 +1416,8 @@ public class VerbGeneratorTest {
                         fields:
                           name: { record: Name, recordDoc: "x", fields: { from: { name: getOldName, doc: "x", returns: "x" } } }
                           place: { record: Place, recordDoc: "x", fields: { from: { name: getOldPlace, doc: "x", returns: "x" } } }
-                  GHPingPayload:
-                    { doc: "x", schemas: [webhook-ping], record: PingPayloadRecord, summary: GHPayload,
+                  GHPingEventPayload:
+                    { doc: "x", schemas: [webhook-ping], record: PingPayloadRecord, summary: GHEventPayload,
                       event: { name: ping }, fields: { zen: { doc: "x", returns: "x" } } }
                   GHPart:
                     { doc: "x", schemas: [webhook-ping/parts], record: PartRecord,
@@ -1425,17 +1426,17 @@ public class VerbGeneratorTest {
         Mapping mapping = Mapping.parse(yaml);
         JsonNode extract = OpenApi.extract(new ObjectMapper().readTree(description), mapping);
         CodeGenerator generator = new CodeGenerator(new OpenApi(extract), mapping);
-        String box = generator.generate().get("GHBoxPayload");
+        String box = generator.generate().get("GHBoxEventPayload");
         assertThat(box, containsString("public String getOldName()"));
         assertThat(box, containsString("public Integer getOldPlace()"));
         assertThat("one variant says nothing about the owner", box, containsString("public String getOwner()"));
-        assertThat(generator.unmapped(), containsString("GHBoxPayload: changes.old_box\n"));
+        assertThat(generator.unmapped(), containsString("GHBoxEventPayload: changes.old_box\n"));
         String place = "/schemas/webhook-box-moved/changes/properties/old_box";
         assertThat("only what the mapping reaches into", extract.at(place).toString(), is("{\"type\":\"object\"}"));
         assertThat(extract.at("/schemas/webhook-ping/all").toString(), is("{\"type\":\"object\"}"));
 
         assertThat(generator.generate().get("GHPart"), containsString("public Long getSize()"));
-        String ping = generator.generate().get("GHPingPayload");
+        String ping = generator.generate().get("GHPingEventPayload");
         assertThat(ping, containsString("return \"ping\";"));
         assertThat(ping, not(containsString("Action")));
         assertThat(

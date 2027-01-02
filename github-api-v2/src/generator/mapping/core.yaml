@@ -1201,7 +1201,7 @@ types:
       expired: { doc: "Tells whether it is too late to accept it.", returns: "true if it is" }
       html_url: { doc: "Gets the address of the web page where the user can accept it.", returns: "the address", type: URI }
 
-  GHPayload:
+  GHEventPayload:
     doc: "What GitHub sends to a webhook. It has only what most events have in common, and each event that the library knows has a type of its own. Test for them with {@code instanceof}. An event that the library does not know has this type, and {@link #getJson()} has the rest."
     schemas: [webhook-installation-created, webhook-pull-request-review-comment-created]
     record: PayloadRecord
@@ -1213,11 +1213,11 @@ types:
       organization: { doc: "Gets the organization.", returns: "the organization", nullWhen: "it happened in none", type: GHOrganizationSummary }
       repository: { doc: "Gets the repository.", returns: "the repository", nullWhen: "it happened in none", type: GHRepositorySummary }
       sender: { doc: "Gets who caused the event.", returns: "the user", type: GHUserSummary }
-  GHInstallationPayload:
+  GHInstallationEventPayload:
     doc: "Someone installed an app, or changed or removed an installation."
     schemas: [webhook-installation-created, webhook-installation-deleted, webhook-installation-new-permissions-accepted, webhook-installation-suspend, webhook-installation-unsuspend]
     record: InstallationPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: installation
       actions:
@@ -1229,11 +1229,11 @@ types:
     fields:
       repositories: { doc: "Gets the repositories that the app can access. GitHub sends only their id, their name and whether they are private.", returns: "the repositories", type: GHRepositorySummary }
       requester: { doc: "Gets who asked for the installation.", returns: "the user", nullWhen: "nobody had to ask", type: GHUserSummary }
-  GHPullRequestReviewCommentPayload:
+  GHPullRequestReviewCommentEventPayload:
     doc: "Someone changed a comment on the diff of a pull request."
     schemas: [webhook-pull-request-review-comment-created, webhook-pull-request-review-comment-deleted, webhook-pull-request-review-comment-edited]
     record: PullRequestReviewCommentPayloadRecord
-    summary: GHPayload
+    summary: GHEventPayload
     event:
       name: pull_request_review_comment
       actions:
@@ -2240,7 +2240,7 @@ omitted:
   "GHCodeSearchResult.*": "Only with a media type that the library does not request, or the same for every result."
   GHIssueSearchQuery.advanced_search: "GitHub made it the default."
   GHIssueSearchQuery.search_type: "In preview."
-  "GH*Payload.enterprise": "Later: needs the enterprise entity."
+  "GH*EventPayload.enterprise": "Later: needs the enterprise entity."
   "GHInstallation.*single_file*": "Later."
   GHInstallation.client_id: "The app knows it."
   GHInstallation.contact_email: "Undocumented."

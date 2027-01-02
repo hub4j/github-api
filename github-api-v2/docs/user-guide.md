@@ -470,12 +470,12 @@ for (GHSearchPage<GHIssue> page : github.search().issues().query("is:open label:
 `eventName` is the `X-GitHub-Event` header, and `body` has the bytes that arrived:
 
 ```java
-if (!GHPayload.isSignatureValid(secret, signatureHeader, body)) {
+if (!GHEventPayload.isSignatureValid(secret, signatureHeader, body)) {
     throw new SecurityException("Not from GitHub");
 }
-GHPayload payload = GHPayload.parse(eventName, new String(body, StandardCharsets.UTF_8));
-if (payload instanceof GHPullRequestReviewCommentPayload review
-        && review.getAction() == GHPullRequestReviewCommentPayload.Action.CREATED) {
+GHEventPayload payload = GHEventPayload.parse(eventName, new String(body, StandardCharsets.UTF_8));
+if (payload instanceof GHPullRequestReviewCommentEventPayload review
+        && review.getAction() == GHPullRequestReviewCommentEventPayload.Action.CREATED) {
     System.out.println(review.getComment().getBody());
 }
 ```
@@ -487,7 +487,7 @@ long installation = payload.getInstallation().getId();
 payload.bind(github).getRepository().issue(42).comments().create("Thanks");
 ```
 
-- An event that the library does not know is a plain `GHPayload`. `getJson()` has everything.
+- An event that the library does not know is a plain `GHEventPayload`. `getJson()` has everything.
 - The [guide to webhooks](guide/payloads.md) has old values, short objects and the changes since 1.x.
 - `github.parse(json, type)` reads a payload with a client that you have already. It also reads your own types.
 

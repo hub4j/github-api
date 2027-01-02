@@ -123,9 +123,9 @@ More forms, each with an example in the mapping:
 | Parts of an object that the caller has to give, and options for the rest | `options` beside `parts`, with or without `append` | `comment` of `GHPullRequestReviewCreateOptions`, `output` of `GHCheckRunCreateOptions` |
 | An enum value that GitHub lists by mistake | `mistakes` on the value | `start_side` |
 | A search | `params` in `list`, and `schema` if GitHub has another one for the items | `GHIssueSearch` |
-| A webhook payload | `event` with the name and the actions, and one schema for each action | `GHInstallationPayload` |
-| A webhook payload of an event without actions | leave out `actions` | `GHPushPayload` |
-| The old values that some actions of an event send | `changes` with a `record` and `fields`: the getters go on the payload | `GHIssuePayload` |
+| A webhook payload | `event` with the name and the actions, and one schema for each action | `GHInstallationEventPayload` |
+| A webhook payload of an event without actions | leave out `actions` | `GHPushEventPayload` |
+| The old values that some actions of an event send | `changes` with a `record` and `fields`: the getters go on the payload | `GHIssueEventPayload` |
 | An option that is an object | `parts` and `optional`, and `map: true` if the caller chooses the keys | `inputs` |
 | A list without pages whose items have no address | `items` in `actions`, with `operation` and an `expression` | `GHTrafficPaths` |
 | A list that GitHub sends as an object with names as keys and numbers as values | `items` in `actions`, with `operation` and an `expression`. Write the type of the items by hand | `GHLanguages` |

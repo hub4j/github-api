@@ -1066,16 +1066,16 @@ public class V2ApiTest extends V2TestBase {
     @Test
     public void payloads() throws IOException {
         String json = payload("pull_request_review_comment");
-        GHPayload payload = GHPayload.parse("pull_request_review_comment", json);
-        assertThat(payload, instanceOf(GHPullRequestReviewCommentPayload.class));
-        GHPullRequestReviewCommentPayload offline = (GHPullRequestReviewCommentPayload) payload;
-        assertThat(offline.getAction(), is(GHPullRequestReviewCommentPayload.Action.CREATED));
+        GHEventPayload payload = GHEventPayload.parse("pull_request_review_comment", json);
+        assertThat(payload, instanceOf(GHPullRequestReviewCommentEventPayload.class));
+        GHPullRequestReviewCommentEventPayload offline = (GHPullRequestReviewCommentEventPayload) payload;
+        assertThat(offline.getAction(), is(GHPullRequestReviewCommentEventPayload.Action.CREATED));
         assertThat(offline.getEventName(), is("pull_request_review_comment"));
         assertThat(offline.getJson(), is(json));
         assertThat(assertThrows(GHException.class, () -> offline.getComment().read()).getMessage(),
                 containsString("bind(github)"));
 
-        GHPullRequestReviewCommentPayload online = offline.bind(gitHub);
+        GHPullRequestReviewCommentEventPayload online = offline.bind(gitHub);
         String name = online.getRepository().getFullName();
         long id = online.getComment().getId();
         assertThat(online.getComment(), isAddressEqualTo(gitHub.repository(name).pullRequestReviewComment(id)));
@@ -1099,11 +1099,11 @@ public class V2ApiTest extends V2TestBase {
         String secret = "It's a Secret to Everybody";
         String signature = "sha256=757107ea0eb2509fc211221cce984b8a37570b6d7586c22c46f4379c8b043e17";
         byte[] body = "Hello, World!".getBytes(StandardCharsets.UTF_8);
-        assertThat(GHPayload.isSignatureValid(secret, signature, body), is(true));
-        assertThat(GHPayload.isSignatureValid("other", signature, body), is(false));
-        assertThat(GHPayload.isSignatureValid(secret, signature.replace("sha256", "sha1"), body), is(false));
-        assertThat(GHPayload.isSignatureValid(secret, null, body), is(false));
-        assertThrows(IllegalArgumentException.class, () -> GHPayload.isSignatureValid("", signature, body));
+        assertThat(GHEventPayload.isSignatureValid(secret, signature, body), is(true));
+        assertThat(GHEventPayload.isSignatureValid("other", signature, body), is(false));
+        assertThat(GHEventPayload.isSignatureValid(secret, signature.replace("sha256", "sha1"), body), is(false));
+        assertThat(GHEventPayload.isSignatureValid(secret, null, body), is(false));
+        assertThrows(IllegalArgumentException.class, () -> GHEventPayload.isSignatureValid("", signature, body));
     }
 
     /**
@@ -1114,8 +1114,9 @@ public class V2ApiTest extends V2TestBase {
      */
     @Test
     public void payloadsOfInstallations() throws IOException {
-        GHInstallationPayload created = gitHub.parse(payload("installation_created"), GHInstallationPayload.class);
-        assertThat(created.getAction(), is(GHInstallationPayload.Action.CREATED));
+        GHInstallationEventPayload created = gitHub.parse(payload("installation_created"),
+                GHInstallationEventPayload.class);
+        assertThat(created.getAction(), is(GHInstallationEventPayload.Action.CREATED));
         assertThat(created.getInstallation().getId(), notNullValue());
         assertThat(created.getInstallation().getAccount().getLogin(), notNullValue());
         assertThat(created.getRepository(), nullValue());
@@ -1123,32 +1124,34 @@ public class V2ApiTest extends V2TestBase {
         GHRepositorySummary listed = created.getRepositories().get(0);
         assertThat(listed, isAddressEqualTo(gitHub.repository(listed.getFullName())));
         assertThat(listed.getStargazersCount(), nullValue());
-        GHInstallationPayload offline = GitHub.offline().parse(created.getJson(), GHInstallationPayload.class);
+        GHInstallationEventPayload offline = GitHub.offline()
+                .parse(created.getJson(), GHInstallationEventPayload.class);
         assertThat(offline.getEventName(), is("installation"));
         assertThat("no address", offline.getRepositories().get(0).isAddressEqual(listed), is(false));
         assertThat(offline.bind(gitHub).getRepositories().get(0), isAddressEqualTo(listed));
-        GHInstallationPayload deleted = gitHub.parse(payload("installation_deleted"), GHInstallationPayload.class);
-        assertThat(deleted.getAction(), is(GHInstallationPayload.Action.DELETED));
+        GHInstallationEventPayload deleted = gitHub.parse(payload("installation_deleted"),
+                GHInstallationEventPayload.class);
+        assertThat(deleted.getAction(), is(GHInstallationEventPayload.Action.DELETED));
     }
 
     /** A new event or action does not break an app, and an app can bring a type of its own. */
     @Test
     public void payloadsOfUnknownEvents() {
         String json = "{\"action\":\"exploded\",\"repository\":{\"full_name\":\"o/r\"},\"since\":\"now\"}";
-        GHPayload payload = GHPayload.parse("explosion", json).bind(gitHub);
-        assertThat(payload.getClass(), is((Object) GHPayload.class));
+        GHEventPayload payload = GHEventPayload.parse("explosion", json).bind(gitHub);
+        assertThat(payload.getClass(), is((Object) GHEventPayload.class));
         assertThat(payload.getEventName(), is("explosion"));
         assertThat(payload.getActionName(), is("exploded"));
         assertThat(payload.getRepository(), isAddressEqualTo(repository));
-        assertThat(((GHInstallationPayload) GHPayload.parse("installation", json)).getAction(),
-                is(GHInstallationPayload.Action.UNKNOWN));
+        assertThat(((GHInstallationEventPayload) GHEventPayload.parse("installation", json)).getAction(),
+                is(GHInstallationEventPayload.Action.UNKNOWN));
 
         StarEvent own = gitHub.parse(json, StarEvent.class);
         assertThat(own.since(), is("now"));
         assertThat(own.repository(), isAddressEqualTo(repository));
 
-        assertThrows(GHException.class, () -> gitHub.parse("{", GHPayload.class));
-        assertThrows(GHException.class, () -> gitHub.parse("null", GHPayload.class));
+        assertThrows(GHException.class, () -> gitHub.parse("{", GHEventPayload.class));
+        assertThrows(GHException.class, () -> gitHub.parse("null", GHEventPayload.class));
     }
 
     /** One setting can change without losing the others, although GitHub sends and accepts different forms. */

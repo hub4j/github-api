@@ -79,6 +79,10 @@ jobs:
     - name: Autobuild
       uses: github/codeql-action/autobuild@v4
 
+    # Autobuild builds only the root, which does not include github-api-v2/. CodeQL sees what a build compiles.
+    - name: Compile github-api-v2
+      run: mvn -B clean test-compile -f github-api-v2/pom.xml
+
     # ℹ️ Command-line programs to run using the OS shell.
     # 📚 https://git.io/JvXDl
 

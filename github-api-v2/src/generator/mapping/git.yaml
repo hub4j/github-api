@@ -1,0 +1,768 @@
+# Git data, tags, comparisons, merges, branch rules, the README, archives, commit statuses, deployments and dispatch events.
+
+enums:
+  GHGitObjectType:
+    doc: "The type of an object in Git."
+    values:
+      BLOB: "The content of a file."
+      COMMIT: "A commit."
+      TAG: "An annotated tag."
+      TREE: "A directory."
+      UNKNOWN: "A type that this version of the library does not know. You cannot send it."
+  GHComparisonStatus:
+    doc: "Where the head of a comparison is, seen from its base."
+    values:
+      AHEAD: "The head has commits that the base lacks."
+      BEHIND: "The base has commits that the head lacks."
+      DIVERGED: "Both have commits that the other lacks."
+      IDENTICAL: "Both are the same commit."
+      UNKNOWN: "A status that this version of the library does not know."
+  GHBranchSyncType:
+    doc: "How GitHub brought the commits of the upstream repository into a fork."
+    values:
+      FAST_FORWARD: "The branch now points to the upstream commit."
+      MERGE: "With a merge commit."
+      NONE: "It changed nothing, because the branch had every commit."
+      UNKNOWN: "A way that this version of the library does not know."
+  GHCommitState:
+    doc: "The result that a commit status reports."
+    values:
+      ERROR: "The check itself broke."
+      FAILURE: "The check failed."
+      PENDING: "The check has not ended."
+      SUCCESS: "The check passed."
+      UNKNOWN: "A state that this version of the library does not know. You cannot send it."
+  GHDeploymentState:
+    doc: "The state that a deployment status reports."
+    values:
+      ERROR: "The deployment itself broke."
+      FAILURE: "The deployment failed."
+      INACTIVE: "Another deployment took its place, or someone shut the environment down."
+      IN_PROGRESS: "It runs."
+      PENDING: "It waits."
+      QUEUED: "It is in a queue."
+      SUCCESS: "It worked."
+      UNKNOWN: "A state that this version of the library does not know. You cannot send it."
+  GHRulesetSourceType:
+    doc: "The place that defines a ruleset."
+    values:
+      ORGANIZATION: "In the organization."
+      REPOSITORY: "In the repository."
+      UNKNOWN: "A place that this version of the library does not know."
+  GHMergeQueueGrouping:
+    doc: "Which commits of a group in a merge queue have to pass the checks."
+    values:
+      ALLGREEN: "The merge commit of each pull request."
+      HEADGREEN: "Only the last commit, which has the changes of all of them."
+      UNKNOWN: "A value that this version of the library does not know."
+  GHPatternOperator:
+    doc: "How a rule compares a text with its pattern."
+    values:
+      CONTAINS: "The text contains the pattern."
+      ENDS_WITH: "The text ends with the pattern."
+      REGEX: "The pattern is a regular expression."
+      STARTS_WITH: "The text starts with the pattern."
+      UNKNOWN: "A way that this version of the library does not know."
+  GHAlertsThreshold:
+    doc: "Which code scanning alerts block a change."
+    values:
+      ALL: "All of them."
+      ERRORS: "Errors."
+      ERRORS_AND_WARNINGS: "Errors and warnings."
+      NONE: "None."
+      UNKNOWN: "A value that this version of the library does not know."
+  GHSecurityAlertsThreshold:
+    doc: "Which code scanning alerts about security block a change."
+    values:
+      ALL: "All of them."
+      CRITICAL: "Critical ones."
+      HIGH_OR_HIGHER: "Critical and high ones."
+      MEDIUM_OR_HIGHER: "Critical, high and medium ones."
+      NONE: "None."
+      UNKNOWN: "A value that this version of the library does not know."
+
+  GHRuleActorType:
+    doc: "What the id of an actor in a rule is for."
+    values:
+      INTEGRATION_INSTALLATION: "The installation of an app."
+      REPOSITORY_ROLE: "Everyone with a role in the repository."
+      TEAM: "A team."
+      UNKNOWN: "A type that this version of the library does not know."
+      USER: "A user."
+
+types:
+  GHRef:
+    doc: "A Git reference: a name for a commit or another object, such as a branch or a tag."
+    schemas: [git-ref]
+    record: RefRecord
+    reference: GHRefReference
+    address: "GHEndpoint.ofRepositoryPath(root, {url})"
+    fields:
+      ref: { doc: "Gets the full name, for example {@code refs/heads/main}.", returns: "the name" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      url: {}
+      object:
+        record: Target
+        recordDoc: "What the reference points to."
+        fields:
+          sha: { doc: "Gets the object that the reference points to. For an annotated tag that is the tag object, not the commit.", returns: "the SHA", name: getObjectSha }
+          type: { doc: "Gets the type of the object that the reference points to.", returns: "the type", name: getObjectType, enum: GHGitObjectType }
+  GHGitCommit:
+    doc: "A commit as Git stores it, which GitHub returns when you create one. Call {@link #read()} for the accounts, the line counts and the files."
+    schemas: [git-commit]
+    record: GitCommitRecord
+    reference: GHCommitReference
+    address: "GHEndpoint.inRepository(root, {url}, \"commits\", {sha})"
+    fields:
+      sha: { doc: "Gets the SHA.", returns: "the SHA" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      url: {}
+      html_url: { doc: "Gets the address of the web page.", returns: "the address" }
+      message: { doc: "Gets the message.", returns: "the message" }
+      author:
+        record: Signature
+        recordDoc: "Who did something, and when."
+        fields:
+          name: { name: getAuthorName, doc: "Gets the author's name.", returns: "the name" }
+          email: { name: getAuthorEmail, doc: "Gets the author's email address.", returns: "the address" }
+          date: { name: getAuthoredAt, doc: "Gets when the author wrote the commit.", returns: "the time" }
+      committer:
+        record: Signature
+        recordDoc: "Who did something, and when."
+        fields:
+          name: { name: getCommitterName, doc: "Gets the committer's name.", returns: "the name" }
+          email: { name: getCommitterEmail, doc: "Gets the committer's email address.", returns: "the address" }
+          date: { name: getCommittedAt, doc: "Gets when the committer last applied the commit, for example with a rebase.", returns: "the time" }
+      tree: { record: Tree, recordDoc: "The files at the commit.", fields: { sha: { name: getTreeSha, doc: "Gets the tree, which holds the files at the commit.", returns: "the SHA" } } }
+      parents: { record: Parent, recordDoc: "A parent commit.", fields: { sha: { name: getParentShas, doc: "Gets the SHAs of the parents. Most commits have one, and a merge has several.", returns: "the SHAs" } } }
+      verification: { doc: "Gets what GitHub found when it checked the signature.", returns: "the result", type: GHCommitVerification }
+  GHTree:
+    doc: "A directory as Git stores it."
+    schemas: [git-tree]
+    record: TreeRecord
+    reference: GHTreeReference
+    address: "GHEndpoint.ofRepositoryPath(root, {url})"
+    fields:
+      sha: { doc: "Gets the SHA. If you read the tree by the name of a branch, GitHub sends the SHA of the commit here.", returns: "the SHA" }
+      url: {}
+      truncated: { doc: "Tells whether GitHub left entries out, because there are more than 100,000 or they take more than 7 MB. Then read the directories one by one.", returns: "true if entries are missing" }
+      tree: { name: getEntries, doc: "Gets the files and directories.", returns: "the entries", type: GHTreeEntry }
+  GHTreeEntry:
+    doc: "A file, a directory, a link or a submodule in a tree."
+    schemas: [git-tree/tree]
+    record: TreeEntryRecord
+    fields:
+      path: { doc: "Gets the path below the tree.", returns: "the path" }
+      mode: { doc: "Gets the mode in Git: {@code 100644} for a file, {@code 100755} for an executable file, {@code 120000} for a symbolic link, {@code 040000} for a directory and {@code 160000} for a submodule.", returns: "the mode" }
+      type: { doc: "Gets the type: a blob for a file or a link, a tree for a directory, and a commit for a submodule.", returns: "the type", enum: GHGitObjectType }
+      sha: { doc: "Gets the blob, the tree or the commit. Pass it to {@link GHRepositoryReference#blob(String)} or {@link GHRepositoryReference#tree(String)}.", returns: "the SHA" }
+      size: { doc: "Gets the size in bytes.", returns: "the size", nullWhen: "it is no blob" }
+  GHBlobSummary:
+    doc: "A blob without its content, which GitHub returns when you create one."
+    schemas: [short-blob, blob]
+    record: BlobSummaryRecord
+    reference: GHBlobReference
+    address: "GHEndpoint.ofRepositoryPath(root, {url})"
+    fields:
+      sha: { doc: "Gets the SHA.", returns: "the SHA" }
+      url: {}
+  GHBlob:
+    doc: "The content of a file as Git stores it. A blob has no name: trees have the names."
+    schemas: [blob]
+    record: BlobRecord
+    summary: GHBlobSummary
+    fields:
+      content: { doc: "Gets the content. Every call returns a new array.", returns: "the bytes", type: bytes }
+      encoding: {}
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      size: { doc: "Gets the size in bytes.", returns: "the size" }
+  GHTag:
+    doc: "A tag and its commit. For the message and the author of an annotated tag, see {@link GHTagObject}."
+    schemas: [tag]
+    record: TagRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      name: { doc: "Gets the name.", returns: "the name" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      commit:
+        record: Commit
+        recordDoc: "The commit of the tag."
+        fields:
+          sha: { name: getCommitSha, doc: "Gets the commit, for annotated tags too.", returns: "the SHA" }
+      tarball_url: { doc: "Gets the address of the source code as a tar file.", returns: "the address" }
+      zipball_url: { doc: "Gets the address of the source code as a zip file.", returns: "the address" }
+  GHTagObject:
+    doc: "An annotated tag as Git stores it: a message and an author for another object. The tag exists under its name only if a reference points to it."
+    schemas: [git-tag]
+    record: TagObjectRecord
+    reference: GHTagObjectReference
+    address: "GHEndpoint.ofRepositoryPath(root, {url})"
+    fields:
+      sha: { doc: "Gets the SHA of the tag object. It is not the SHA of the commit.", returns: "the SHA" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      url: {}
+      tag: { doc: "Gets the name.", returns: "the name" }
+      message: { doc: "Gets the message.", returns: "the message" }
+      object:
+        record: Target
+        recordDoc: "What the tag is for."
+        fields:
+          sha: { name: getObjectSha, doc: "Gets the object that the tag is for.", returns: "the SHA" }
+          type: { name: getObjectType, doc: "Gets the type of the object that the tag is for.", returns: "the type", enum: GHGitObjectType }
+      tagger:
+        record: Tagger
+        recordDoc: "Who created the tag, and when."
+        fields:
+          name: { name: getTaggerName, doc: "Gets the name of who created the tag.", returns: "the name" }
+          email: { name: getTaggerEmail, doc: "Gets the email address of who created the tag.", returns: "the address" }
+          date: { name: getTaggedAt, doc: "Gets when someone created the tag.", returns: "the time", type: Instant }
+      verification: { doc: "Gets what GitHub found when it checked the signature.", returns: "the result" }
+  GHComparison:
+    doc: "What one branch, tag or commit has that another lacks. GitHub starts at the merge base, like {@code git diff base...head}."
+    schemas: [commit-comparison]
+    record: ComparisonRecord
+    reference: GHComparisonReference
+    address: "GHEndpoint.ofRepositoryPath(root, {url})"
+    fields:
+      url: {}
+      html_url: { doc: "Gets the address of the web page.", returns: "the address" }
+      permalink_url: { doc: "Gets an address of the web page that names the commits, so that it shows the same after a push.", returns: "the address" }
+      diff_url: { doc: "Gets the address of the changes as a diff.", returns: "the address" }
+      patch_url: { doc: "Gets the address of the commits as patches.", returns: "the address" }
+      status: { doc: "Gets where the head is, seen from the base.", returns: "the status", enum: GHComparisonStatus }
+      ahead_by: { name: getAheadCount, doc: "Gets the number of commits that the base lacks.", returns: "the count" }
+      behind_by: { name: getBehindCount, doc: "Gets the number of commits that the head lacks.", returns: "the count" }
+      total_commits: { name: getCommitsCount, doc: "Gets the number of commits in the comparison, also those that {@link #getCommits()} lacks.", returns: "the count" }
+      base_commit: { doc: "Gets the commit of the base.", returns: "the commit", type: GHCommitSummary }
+      merge_base_commit: { doc: "Gets the latest commit that both have.", returns: "the commit", type: GHCommitSummary }
+      commits: { doc: "Gets the commits that the base lacks, the oldest first. GitHub includes only the latest 250. For all of them, use {@link #commits()}.", returns: "the commits", type: GHCommitSummary }
+      files: { doc: "Gets the changed files. GitHub includes at most 300.", returns: "the files" }
+  GHBranchSync:
+    doc: "What GitHub did to bring a fork up to date."
+    schemas: [merged-upstream]
+    record: BranchSyncRecord
+    fields:
+      base_branch: { doc: "Gets the branch that the commits came from, with the owner of the upstream repository.", returns: "the branch" }
+      merge_type: { doc: "Gets how GitHub did it.", returns: "the way", enum: GHBranchSyncType }
+      message: { doc: "Gets the message.", returns: "the message" }
+  GHCommitStatus:
+    doc: "What a service outside of GitHub reported about a commit. The checks of GitHub Actions and of apps are not statuses."
+    schemas: [status]
+    record: CommitStatusRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      state: { doc: "Gets the result.", returns: "the state", enum: GHCommitState }
+      context: { doc: "Gets the name that tells it from the statuses of other services.", returns: "the name" }
+      description: { doc: "Gets the description.", returns: "the text", nullWhen: "there is none" }
+      target_url: { doc: "Gets the address of the details, for example of a build.", returns: "the address", type: URI, nullWhen: "there is none" }
+      creator: { doc: "Gets who reported it.", returns: "the user" }
+      created_at: { doc: "Gets when the service reported it.", returns: "the time", type: Instant }
+      updated_at: { doc: "Gets when it last changed.", returns: "the time", type: Instant }
+  GHDeploymentSummary:
+    doc: "The part of a deployment that GitHub includes in a check run."
+    schemas: [deployment-simple, deployment]
+    record: DeploymentSummaryRecord
+    reference: GHDeploymentReference
+    address: "GHEndpoint.ofRepositoryPath(root, {url})"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      url: {}
+      task: { doc: "Gets the task, which is {@code deploy} unless someone chose another.", returns: "the task" }
+      environment: { doc: "Gets the environment, for example {@code production}.", returns: "the name" }
+      original_environment: { doc: "Gets the environment of the request. A status can change the environment later.", returns: "the name" }
+      description: { doc: "Gets the description.", returns: "the text", nullWhen: "there is none" }
+      transient_environment: { doc: "Tells whether the environment goes away at some point.", returns: "true if it does" }
+      production_environment: { doc: "Tells whether end users work with the environment.", returns: "true if they do" }
+      created_at: { doc: "Gets when someone requested it.", returns: "the time" }
+      updated_at: { doc: "Gets when it last changed.", returns: "the time" }
+      performed_via_github_app: { name: getApp, doc: "Gets the app that requested it for the user.", returns: "the app", nullWhen: "the user did it without an app", type: GHApp }
+  GHDeployment:
+    doc: "A request to deploy a branch, a tag or a commit. GitHub deploys nothing itself: a workflow or a service reacts to the event and reports with {@link #statuses()}."
+    schemas: [deployment]
+    record: DeploymentRecord
+    summary: GHDeploymentSummary
+    fields:
+      ref: { doc: "Gets what someone asked to deploy.", returns: "the branch, the tag or the SHA" }
+      sha: { doc: "Gets the commit at the time of the request.", returns: "the SHA" }
+      payload: { name: getPayloadJson, doc: "Gets the extra values of the request as JSON: an object, or a text in quotes.", returns: "the JSON", type: JSON }
+      creator: { doc: "Gets who requested it.", returns: "the user" }
+  GHDeploymentStatus:
+    doc: "What a workflow or a service reported about a deployment."
+    schemas: [deployment-status]
+    record: DeploymentStatusRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      state: { doc: "Gets the state.", returns: "the state", enum: GHDeploymentState }
+      description: { doc: "Gets the description.", returns: "the text" }
+      environment: { doc: "Gets the environment.", returns: "the name" }
+      environment_url: { doc: "Gets the address where the deployed software runs. It is empty if there is none.", returns: "the address" }
+      log_url: { doc: "Gets the address of the log. It is empty if there is none.", returns: "the address" }
+      creator: { doc: "Gets who reported it.", returns: "the user" }
+      created_at: { doc: "Gets when the service reported it.", returns: "the time" }
+      updated_at: { doc: "Gets when it last changed.", returns: "the time" }
+      performed_via_github_app: { name: getApp, doc: "Gets the app that reported it for the user.", returns: "the app", nullWhen: "the user did it without an app", type: GHApp }
+  GHCodeownersError:
+    doc: "A line of a CODEOWNERS file that GitHub cannot use."
+    schemas: [codeowners-errors/errors]
+    record: CodeownersErrorRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      path: { doc: "Gets the path of the file.", returns: "the path" }
+      line: { doc: "Gets the line. Lines start at 1.", returns: "the number" }
+      column: { doc: "Gets the column. Columns start at 1.", returns: "the number" }
+      source: { doc: "Gets the text of the line.", returns: "the text" }
+      kind: { doc: "Gets the kind of error, for example {@code Invalid pattern}.", returns: "the kind" }
+      message: { doc: "Gets the description, on several lines for a font with a fixed width.", returns: "the text" }
+      suggestion: { doc: "Gets what GitHub suggests to do.", returns: "the text", nullWhen: "it has no suggestion" }
+
+  GHRepositoryRule:
+    doc: "A rule of a ruleset that is active for a branch. Use {@code instanceof} to get the settings of a rule: see the subclasses. A rule without settings, such as {@code deletion}, and a rule that this version of the library does not know have this type, so later versions can return a subclass."
+    schemas: [repository-rule-detailed]
+    record: RepositoryRuleRecord
+    recordDoc: "What every rule has."
+    reference: GHReference
+    address: "null"
+    subtypes:
+      property: type
+      other: GHRepositoryRule
+      types:
+        GHCodeScanningRule: [code_scanning]
+        GHDeploymentRule: [required_deployments]
+        GHMergeQueueRule: [merge_queue]
+        GHPatternRule: [branch_name_pattern, commit_author_email_pattern, commit_message_pattern, committer_email_pattern, tag_name_pattern]
+        GHPullRequestRule: [pull_request]
+        GHStatusCheckRule: [required_status_checks]
+        GHUpdateRule: [update]
+        GHWorkflowRule: [workflows]
+    fields:
+      type: { doc: "Gets the kind, in GitHub's spelling, for example {@code non_fast_forward}. It is no enum, because GitHub adds kinds.", returns: "the kind" }
+      ruleset_id: { doc: "Gets the ruleset that has the rule.", returns: "the id" }
+      ruleset_source: { doc: "Gets which repository or organization defines the ruleset.", returns: "the name of the repository with its owner, or the login of the organization" }
+      ruleset_source_type: { doc: "Gets whether a repository or an organization has the ruleset.", returns: "the type", enum: GHRulesetSourceType }
+  GHCodeScanningRule:
+    doc: "Tools have to scan the code before a change."
+    schemas: [repository-rule-code-scanning+repository-rule-ruleset-info]
+    record: CodeScanningRuleRecord
+    summary: GHRepositoryRule
+    fields:
+      parameters: { record: Parameters, recordDoc: "The settings of the rule.", fields: { code_scanning_tools: { name: getTools, doc: "Gets the tools.", returns: "the tools" } } }
+  GHCodeScanningRuleTool:
+    doc: "A tool that has to scan the code."
+    schemas: [repository-rule-params-code-scanning-tool]
+    record: CodeScanningRuleToolRecord
+    fields:
+      tool: { name: getName, doc: "Gets the name.", returns: "the name" }
+      alerts_threshold: { doc: "Gets which alerts block the change.", returns: "the threshold", enum: GHAlertsThreshold }
+      security_alerts_threshold: { doc: "Gets which alerts about security block the change.", returns: "the threshold", enum: GHSecurityAlertsThreshold }
+  GHDeploymentRule:
+    doc: "Deployments have to work before a merge."
+    schemas: [repository-rule-required-deployments+repository-rule-ruleset-info]
+    record: DeploymentRuleRecord
+    summary: GHRepositoryRule
+    fields:
+      parameters: { record: Parameters, recordDoc: "The settings of the rule.", fields: { required_deployment_environments: { name: getEnvironments, doc: "Gets the environments.", returns: "their names" } } }
+  GHMergeQueueRule:
+    doc: "A merge has to go through a merge queue."
+    schemas: [repository-rule-merge-queue+repository-rule-ruleset-info]
+    record: MergeQueueRuleRecord
+    summary: GHRepositoryRule
+    fields:
+      parameters:
+        record: Parameters
+        recordDoc: "The settings of the rule."
+        fields:
+          check_response_timeout_minutes: { doc: "Gets how long the queue waits for a check, in minutes. After that the check counts as failed.", returns: "the time in minutes" }
+          grouping_strategy: { doc: "Gets which commits of a group have to pass the checks.", returns: "the strategy", enum: GHMergeQueueGrouping }
+          max_entries_to_build: { doc: "Gets how many pull requests can run checks at the same time.", returns: "the count" }
+          max_entries_to_merge: { doc: "Gets how many pull requests a group can have.", returns: "the count" }
+          merge_method: { doc: "Gets how the queue merges.", returns: "the method", enum: GHMergeMethod }
+          min_entries_to_merge: { doc: "Gets how many pull requests a group should have.", returns: "the count" }
+          min_entries_to_merge_wait_minutes: { doc: "Gets how long the queue waits for a group to get that many, in minutes. After that it merges a smaller group.", returns: "the time in minutes" }
+  GHPatternRule:
+    doc: "A name, a message or an email address has to match a pattern. {@link #getType()} tells which one."
+    schemas:
+      - repository-rule-commit-message-pattern+repository-rule-ruleset-info
+      - repository-rule-commit-author-email-pattern+repository-rule-ruleset-info
+      - repository-rule-committer-email-pattern+repository-rule-ruleset-info
+      - repository-rule-branch-name-pattern+repository-rule-ruleset-info
+      - repository-rule-tag-name-pattern+repository-rule-ruleset-info
+    record: PatternRuleRecord
+    recordDoc: "The five kinds of rule that have a pattern."
+    summary: GHRepositoryRule
+    fields:
+      parameters:
+        record: Parameters
+        recordDoc: "The settings of the rule."
+        fields:
+          name: { doc: "Gets the name that the web page shows for the rule.", returns: "the name" }
+          negate: { name: isNegated, doc: "Tells whether the rule fails if the pattern matches.", returns: "true if a match is a failure" }
+          operator: { doc: "Gets how the rule compares.", returns: "the operator", enum: GHPatternOperator }
+          pattern: { doc: "Gets the pattern.", returns: "the text" }
+  GHPullRequestRule:
+    doc: "A change needs a pull request."
+    schemas: [repository-rule-pull-request+repository-rule-ruleset-info]
+    record: PullRequestRuleRecord
+    summary: GHRepositoryRule
+    fields:
+      parameters:
+        record: Parameters
+        recordDoc: "The settings of the rule."
+        fields:
+          allowed_merge_methods: { doc: "Gets how someone can merge.", returns: "the methods", enum: GHMergeMethod }
+          dismiss_stale_reviews_on_push: { name: isStaleReviewDismissed, doc: "Tells whether a push dismisses the approvals before it.", returns: "true if it does" }
+          require_code_owner_review: { name: isCodeOwnerReviewRequired, doc: "Tells whether a code owner has to approve.", returns: "true if one has to" }
+          require_extra_approval_for_unattributed_changes: { name: isExtraApprovalRequired, doc: "Tells whether a pull request by Copilot needs one more approval if no human worked on it.", returns: "true if it does" }
+          require_last_push_approval: { name: isLastPushApprovalRequired, doc: "Tells whether someone other than the last pusher has to approve.", returns: "true if someone has to" }
+          required_approving_review_count: { doc: "Gets how many approvals a merge needs.", returns: "the count" }
+          dismissal_restriction:
+            record: DismissalRestriction
+            recordDoc: "Who can dismiss a review."
+            fields:
+              allowed_actors: { name: getDismissalActors, doc: "Gets who can dismiss a review if {@link #isDismissalRestricted()}.", returns: "the users, teams, apps and roles", type: GHPullRequestRuleActor }
+              enabled: { name: isDismissalRestricted, doc: "Tells whether only some can dismiss a review.", returns: "true if only {@link #getDismissalActors()} can" }
+          required_reviewers: { doc: "Gets the teams that have to review some files.", returns: "the teams", type: GHPullRequestRuleReviewer }
+          required_review_thread_resolution: { name: isConversationResolutionRequired, doc: "Tells whether someone has to resolve all conversations before a merge.", returns: "true if someone has to" }
+  GHPullRequestRuleActor:
+    doc: "Who can dismiss a review. GitHub sends only an id."
+    schemas: [repository-rule-params-actor]
+    record: PullRequestRuleActorRecord
+    fields:
+      id: { doc: "Gets the id. {@link #getType()} tells what it is for.", returns: "the id" }
+      type: { doc: "Gets what the id is for.", returns: "the type", enum: GHRuleActorType }
+  GHPullRequestRuleReviewer:
+    doc: "A team that has to review a change of some files."
+    schemas: [repository-rule-params-required-reviewer-configuration]
+    record: PullRequestRuleReviewerRecord
+    fields:
+      file_patterns: { doc: "Gets the patterns for the files, in the syntax of {@code fnmatch}.", returns: "the patterns" }
+      minimum_approvals: { doc: "Gets how many members of the team have to approve. If it is 0, GitHub asks the team for a review, and a merge needs none.", returns: "the count" }
+      reviewer:
+        record: Reviewer
+        recordDoc: "The team."
+        fields:
+          id: { name: getTeamId, doc: "Gets the team.", returns: "the id" }
+          type: {}
+  GHStatusCheckRule:
+    doc: "Checks have to pass before a merge."
+    schemas: [repository-rule-required-status-checks+repository-rule-ruleset-info]
+    record: StatusCheckRuleRecord
+    summary: GHRepositoryRule
+    fields:
+      parameters:
+        record: Parameters
+        recordDoc: "The settings of the rule."
+        fields:
+          do_not_enforce_on_create: { name: isCreationAllowed, doc: "Tells whether someone can create a branch without the checks.", returns: "true if someone can" }
+          required_status_checks: { name: getChecks, doc: "Gets the checks.", returns: "the checks" }
+          strict_required_status_checks_policy: { name: isStrict, doc: "Tells whether the branch has to be up to date before a merge.", returns: "true if it has to" }
+  GHStatusCheckRuleCheck:
+    doc: "A check that has to pass."
+    schemas: [repository-rule-params-status-check-configuration]
+    record: StatusCheckRuleCheckRecord
+    fields:
+      context: { doc: "Gets the name.", returns: "the name" }
+      integration_id: { name: getAppId, doc: "Gets the app that has to report it.", returns: "the id", nullWhen: "any app can" }
+  GHUpdateRule:
+    doc: "Only those who can bypass the rule can push to the branch."
+    schemas: [repository-rule-update+repository-rule-ruleset-info]
+    record: UpdateRuleRecord
+    summary: GHRepositoryRule
+    fields:
+      parameters: { record: Parameters, recordDoc: "The settings of the rule.", fields: { update_allows_fetch_and_merge: { name: canSyncForks, doc: "Tells whether users can still pull changes from the upstream repository.", returns: "true if they can" } } }
+  GHWorkflowRule:
+    doc: "Workflows have to pass before a merge."
+    schemas: [repository-rule-workflows+repository-rule-ruleset-info]
+    record: WorkflowRuleRecord
+    summary: GHRepositoryRule
+    fields:
+      parameters:
+        record: Parameters
+        recordDoc: "The settings of the rule."
+        fields:
+          do_not_enforce_on_create: { name: isCreationAllowed, doc: "Tells whether someone can create a branch without the workflows.", returns: "true if someone can" }
+          workflows: { doc: "Gets the workflows.", returns: "the workflows" }
+  GHWorkflowRuleFile:
+    doc: "A workflow that has to pass. It can be in another repository."
+    schemas: [repository-rule-params-workflow-file-reference]
+    record: WorkflowRuleFileRecord
+    fields:
+      path: { doc: "Gets the path of the file.", returns: "the path" }
+      ref: { doc: "Gets the branch or the tag of the file.", returns: "the name" }
+      repository_id: { doc: "Gets the repository that has the file.", returns: "the id" }
+      sha: { doc: "Gets the commit of the file.", returns: "the SHA" }
+
+options:
+  GHRefUpdateOptions:
+    doc: "Optional values when you move a reference."
+    operations: [git/update-ref]
+    required: [sha]
+    values:
+      force: { doc: "Sets whether the reference can move to a commit that does not have the current one as an ancestor. Commits can get lost.", value: "true to allow it" }
+  GHCommitCreateOptions:
+    doc: "Optional values for a new commit."
+    operations: [git/create-commit]
+    required: [message, tree]
+    values:
+      parents: { doc: "Sets the parents. Without them, the commit starts a new history.", param: shas, value: "the full SHAs: one for most commits, and several for a merge" }
+      author: { doc: "Sets who wrote the change. Without it, GitHub uses the authenticated user.", optional: date, parts: { name: "the name", email: "the email address", "Instant date": "when. Without it, GitHub uses the current time" } }
+      committer: { doc: "Sets who made the commit. Without it, GitHub uses the author.", optional: date, parts: { name: "the name", email: "the email address", "Instant date": "when. Without it, GitHub uses the current time" } }
+      signature: { doc: "Signs the commit.", value: "a detached PGP signature in ASCII armor, over the commit as Git writes it" }
+  GHTreeCreateOptions:
+    doc: "The entries of a new tree. Each call adds one. A path can have directories in it, and GitHub creates those."
+    operations: [git/create-tree]
+    values:
+      base_tree: { doc: "Starts with the entries of another tree, and changes only the ones that you name. Without it, the tree has only your entries.", param: sha, value: "the SHA of the tree" }
+      tree:
+        name: file
+        append: true
+        doc: "Adds a file with a text. For other bytes, create a blob and use {@link #blob}."
+        parts: { path: "the path", content: "the text" }
+        sends: { mode: '"100644"', type: '"blob"' }
+        more:
+          executable: { append: true, doc: "Adds an executable file with a text.", parts: { path: "the path", content: "the text" }, sends: { mode: '"100755"', type: '"blob"' } }
+          blob: { append: true, doc: "Adds a file whose content is in GitHub already.", parts: { path: "the path", sha: "the SHA of the blob" }, sends: { mode: '"100644"', type: '"blob"' } }
+          executableBlob: { append: true, doc: "Adds an executable file whose content is in GitHub already.", parts: { path: "the path", sha: "the SHA of the blob" }, sends: { mode: '"100755"', type: '"blob"' } }
+          directory: { append: true, doc: "Adds a directory with everything in it.", parts: { path: "the path", sha: "the SHA of the tree" }, sends: { mode: '"040000"', type: '"tree"' } }
+          symbolicLink: { append: true, doc: "Adds a symbolic link.", parts: { path: "the path of the link", content: "the path that it points to" }, sends: { mode: '"120000"', type: '"blob"' } }
+          submodule: { append: true, doc: "Adds a submodule. The file {@code .gitmodules} needs an entry for it too.", parts: { path: "the path", sha: "the SHA of the commit in the other repository" }, sends: { mode: '"160000"', type: '"commit"' } }
+          delete: { append: true, doc: "Leaves out a file of the base tree. GitHub refuses the request if the file is not there.", parts: { path: "the path" }, sends: { mode: '"100644"', type: '"blob"' }, nulls: [sha] }
+  GHTagObjectCreateOptions:
+    doc: "Optional values for a new tag object."
+    operations: [git/create-tag]
+    required: [tag, message, object, type]
+    values:
+      tagger: { doc: "Sets who created the tag. Without it, GitHub uses the authenticated user.", optional: date, parts: { name: "the name", email: "the email address", "Instant date": "when. Without it, GitHub uses the current time" } }
+  GHMergeOptions:
+    doc: "Optional values when you merge branches."
+    operations: [repos/merge]
+    required: [base, head]
+    values:
+      commit_message: { name: message, doc: "Sets the message of the merge commit. Without it, GitHub writes one.", param: message, value: "the message" }
+  GHCommitStatusCreateOptions:
+    doc: "Optional values for a new commit status."
+    operations: [repos/create-commit-status]
+    required: [state]
+    values:
+      context: { doc: "Sets the name that tells it from the statuses of other services. Without it, the name is {@code default}. GitHub ignores case.", param: name, value: "the name" }
+      description: { doc: "Sets the description.", value: "the text" }
+      target_url: { doc: "Sets the address of the details, for example of a build.", param: url, value: "the address" }
+  GHDeploymentQuery:
+    doc: "Filters for deployments."
+    operations: [repos/list-deployments]
+    values:
+      environment: { doc: "Selects by environment.", value: "the name" }
+      ref: { doc: "Selects by what someone asked to deploy.", value: "a branch, a tag or a SHA" }
+      sha: { doc: "Selects by commit.", value: "the SHA at the time of the request" }
+      task: { doc: "Selects by task.", value: "the task, for example {@code deploy}" }
+  GHDeploymentCreateOptions:
+    doc: "Optional values for a new deployment."
+    operations: [repos/create-deployment]
+    required: [ref]
+    values:
+      auto_merge: { doc: "Sets whether GitHub first merges the default branch if the ref lacks commits of it. GitHub does so unless you turn it off.", value: "false to deploy the ref as it is" }
+      description: { doc: "Sets the description.", value: "the text" }
+      environment: { doc: "Sets the environment. Without it, GitHub uses {@code production}.", value: "the name" }
+      payload: { doc: "Sets extra values for the service that deploys.", value: "a text, or a map or another object that Jackson writes as a JSON object", type: Object }
+      production_environment: { doc: "Sets whether end users work with the environment. Without it, that is true only for {@code production}.", value: "true if they do", param: isProduction }
+      required_contexts: { doc: "Sets the commit statuses that have to pass first. Without it, all of them have to. A call without names requires none.", param: contexts, value: "the names of the statuses" }
+      task: { doc: "Sets the task. Without it, the task is {@code deploy}.", value: "the task" }
+      transient_environment: { doc: "Sets whether the environment goes away at some point.", value: "true if it does", param: isTransient }
+  GHDeploymentStatusCreateOptions:
+    doc: "Optional values for a new deployment status."
+    operations: [repos/create-deployment-status]
+    required: [state]
+    values:
+      auto_inactive: { doc: "Sets whether earlier successful deployments to the same environment become inactive. GitHub does so unless you turn it off, but not for transient and production environments.", value: "false to leave them as they are" }
+      description: { doc: "Sets the description.", value: "the text, up to 140 characters" }
+      environment: { doc: "Changes the environment of the deployment.", value: "the name" }
+      environment_url: { doc: "Sets the address where the deployed software runs.", param: url, value: "the address" }
+      log_url: { doc: "Sets the address of the log.", param: url, value: "the address" }
+  GHRepositoryDispatchOptions:
+    doc: "Optional values for a {@code repository_dispatch} event."
+    operations: [repos/create-dispatch-event]
+    required: [event_type]
+    values:
+      client_payload: { doc: "Sets the values that the event carries. GitHub takes at most 10 of them on the top level, and 64 KB in total.", param: payload, value: "a map, or another object that Jackson writes as a JSON object", type: Object }
+
+references:
+  GHRepositoryReference:
+    nouns:
+      blob: { to: GHBlobReference, doc: "Gets the content of a file by its SHA.", key: "String sha", value: "the SHA of the blob, for example from a {@link GHTreeEntry}" }
+      blobs: { to: GHBlobs, doc: "Gets the blobs, to create one. GitHub cannot list them." }
+      codeownersErrors: { to: GHCodeownersErrors, doc: "Gets the errors in the CODEOWNERS file of the default branch." }
+      comparison: { to: GHComparisonReference, doc: "Gets the comparison of two branches, tags or commits. For a fork, write {@code owner:branch}.", params: { base: "where to start: a branch, a tag or a SHA", head: "what to compare with it: a branch, a tag or a SHA" }, endpoint: "endpoint().child(\"compare\", base + \"...\" + head)" }
+      deployment: { to: GHDeploymentReference, doc: "Gets one deployment.", key: "long id", value: "the id" }
+      deployments: { to: GHDeployments, doc: "Gets the deployments." }
+      matchingRefs: { to: GHRefs, doc: "Gets the Git references whose names start in the same way.", key: "String prefix", value: "the start of the name without {@code refs/}: {@code heads} for all branches, {@code tags/v1} for the tags that start with v1" }
+      readme: { to: GHReadmeReference, doc: "Gets the README that GitHub shows for the default branch." }
+      ref: { to: GHRefReference, doc: "Gets one Git reference.", key: "String name", value: "the name without {@code refs/}, for example {@code heads/main}" }
+      refs: { to: GHRefs, doc: "Gets all Git references.", endpoint: "endpoint().child(\"git\", \"matching-refs\").withEmptyKey()" }
+      tagObject: { to: GHTagObjectReference, doc: "Gets the message and the author of an annotated tag.", key: "String sha", value: "the SHA of the tag object, which {@link GHRef#getObjectSha()} has for an annotated tag" }
+      tagObjects: { to: GHTagObjects, doc: "Gets the tag objects, to create one. GitHub cannot list them." }
+      tags: { to: GHTags, doc: "Gets the tags." }
+      tarball: { to: GHTarball, doc: "Gets the files of a branch, a tag or a commit as a tar file.", key: "String ref", value: "a branch, a tag or a SHA" }
+      tarballOfDefaultBranch: { name: tarball, to: GHTarball, doc: "Gets the files of the default branch as a tar file.", endpoint: "endpoint().child(\"tarball\")" }
+      tree: { to: GHTreeReference, doc: "Gets a directory as Git stores it.", key: "String sha", value: "the SHA of the tree. A branch, a tag or a commit gives its root directory" }
+      trees: { to: GHTrees, doc: "Gets the trees, to create one. GitHub cannot list them." }
+      zipball: { to: GHZipball, doc: "Gets the files of a branch, a tag or a commit as a zip file.", key: "String ref", value: "a branch, a tag or a SHA" }
+      zipballOfDefaultBranch: { name: zipball, to: GHZipball, doc: "Gets the files of the default branch as a zip file.", endpoint: "endpoint().child(\"zipball\")" }
+    actions:
+      dispatch: { doc: "Triggers a {@code repository_dispatch} event. It starts the workflows of the default branch that listen for it, and reaches the webhooks of GitHub Apps.", operation: repos/create-dispatch-event, options: GHRepositoryDispatchOptions, params: { event_type: "the name of the event, up to 100 characters" } }
+      merge: { doc: "Merges a branch or a commit into a branch, without a pull request. If they conflict, GitHub answers with status 409.", operation: repos/merge, options: GHMergeOptions, type: GHCommitSummary, returns: "the merge commit", emptyWhen: "the base has every commit of the head already", params: { base: "the branch that receives the commits", head: "a branch or a SHA" } }
+      syncFork: { doc: "Brings a branch of a fork up to date with the same branch of the upstream repository. If they conflict, GitHub answers with status 409.", operation: repos/merge-upstream, type: GHBranchSync, returns: "what GitHub did", params: { branch: "the branch of the fork" } }
+  GHBranchReference:
+    nouns:
+      rules: { to: GHBranchRules, doc: "Gets the rules of rulesets that are active for a branch with this name. The branch does not have to exist.", endpoint: "endpoint().moved(\"branches/{}\", \"rules/branches/{}\")" }
+  GHCommitReference:
+    nouns:
+      files: { to: GHCommitFiles, doc: "Gets the files that the commit changed, up to 3,000. {@link GHCommit#getFiles()} has the first 300.", endpoint: "endpoint()" }
+      branchesWhereHead: { to: GHBranchesWhereHead, doc: "Gets the branches that point to this commit." }
+      pullRequests: { to: GHCommitPullRequests, doc: "Gets the pull requests that belong to this commit." }
+      statuses: { to: GHCommitStatuses, doc: "Gets the statuses that services outside of GitHub reported." }
+  GHRefReference:
+    doc: "The address of a Git reference."
+    noun: reference
+    type: GHRef
+    address: git/update-ref
+    read: git/get-ref
+    delete: git/delete-ref
+    actions:
+      update: { doc: "Moves the reference to another commit. Without {@link GHRefUpdateOptions#force}, GitHub refuses if the current commit is not an ancestor of the new one.", operation: git/update-ref, options: GHRefUpdateOptions, type: GHRef, returns: "the reference after the change. This instance stays as it is.", params: { sha: "the SHA of the commit" } }
+  GHTreeReference:
+    doc: "The address of a tree."
+    noun: tree
+    type: GHTree
+    read: git/get-tree
+    actions:
+      readRecursive: { doc: "Reads the tree with everything in its directories.", operation: git/get-tree, type: GHTree, returns: "the tree, whose entries have the paths from this tree. {@link GHTree#isTruncated()} tells if some are missing.", sends: { recursive: '"1"' } }
+  GHBlobReference:
+    doc: "The address of a blob."
+    noun: blob
+    type: GHBlob
+    read: git/get-blob
+    raw: { operation: git/get-blob, accept: application/vnd.github.raw+json, doc: "Reads the content without the other fields, up to 100 MB." }
+  GHTagObjectReference:
+    doc: "The address of a tag object."
+    noun: tag object
+    type: GHTagObject
+    read: git/get-tag
+  GHComparisonReference:
+    doc: "The address of a comparison."
+    noun: comparison
+    type: GHComparison
+    read: repos/compare-commits
+    nouns:
+      commits: { to: GHComparisonCommits, doc: "Gets the commits that the base lacks.", endpoint: "endpoint()" }
+  GHReadmeReference:
+    doc: "The address of a README. GitHub looks for it in several directories. The file that you read has its own address, so it does not equal this reference."
+    noun: README
+    type: GHFile
+    read: repos/get-readme
+    raw: { operation: repos/get-readme, accept: application/vnd.github.raw+json, doc: "Reads the content without the other fields." }
+    nouns:
+      at: { to: GHReadmeReference, doc: "Gets the README elsewhere.", key: "String ref", value: "a branch, a tag or the SHA of a commit", endpoint: "endpoint().at(ref)" }
+  GHTarball:
+    doc: "The address of the files of a repository as a tar file with gzip."
+    noun: tar file
+    raw: { operation: repos/download-tarball-archive, doc: "Reads the tar file. It has one directory, which contains the files." }
+  GHZipball:
+    doc: "The address of the files of a repository as a zip file."
+    noun: zip file
+    raw: { operation: repos/download-zipball-archive, doc: "Reads the zip file. It has one directory, which contains the files." }
+  GHDeploymentReference:
+    doc: "The address of a deployment."
+    noun: deployment
+    type: GHDeployment
+    read: repos/get-deployment
+    nouns:
+      statuses: { to: GHDeploymentStatuses, doc: "Gets the statuses that a workflow or a service reported." }
+
+collections:
+  GHRefs:
+    doc: "Git references of one repository."
+    noun: references
+    item: GHRef
+    list: { operation: git/list-matching-refs, doc: "Gets the references. Pull requests have some too, which start with {@code refs/pull/}." }
+    create: { operation: git/create-ref, elsewhere: true, noun: a reference, type: GHRef, params: { ref: "the full name, for example {@code refs/heads/fix}", sha: "the SHA of the commit or of the tag object" } }
+  GHCommits:
+    create: { operation: git/create-commit, elsewhere: true, noun: a commit, type: GHGitCommit, options: GHCommitCreateOptions, doc: "Creates a commit. No branch has it until you move one: see {@link GHRefReference#update(String)}.", params: { message: "the message", tree: "the SHA of the tree with the files, see {@link GHRepositoryReference#trees()}" } }
+  GHTrees:
+    doc: "The trees of one repository. GitHub cannot list them."
+    noun: trees
+    create: { operation: git/create-tree, noun: a tree, type: GHTree, options: GHTreeCreateOptions, doc: "Creates a tree. To put it on a branch, create a commit with it and move the branch." }
+  GHBlobs:
+    doc: "The blobs of one repository. GitHub cannot list them."
+    noun: blobs
+    create: { operation: git/create-blob, noun: a blob, type: GHBlobSummary, params: { "byte[] content": "the content" }, sends: { encoding: '"base64"' } }
+  GHTags:
+    doc: "The tags of one repository. To create one, use {@link GHRefs#create(String, String)}."
+    noun: tags
+    item: GHTag
+    list: { operation: repos/list-tags, total: true }
+  GHTagObjects:
+    doc: "The tag objects of one repository. GitHub cannot list them."
+    noun: tag objects
+    create: { operation: git/create-tag, noun: a tag object, type: GHTagObject, options: GHTagObjectCreateOptions, doc: "Creates the object of an annotated tag. The tag exists only after you create a reference to it: {@code refs().create(\"refs/tags/v1\", object.getSha())}.", params: { tag: "the name, for example {@code v1}", message: "the message", object: "the SHA of the object that the tag is for", "GHGitObjectType type": "the type of that object, which is a commit for most tags" } }
+  GHCommitFiles:
+    doc: "The files that one commit changed."
+    noun: files
+    item: GHCommitFile
+    list: { operation: repos/get-commit, within: { items: files }, total: false }
+  GHComparisonCommits:
+    doc: "The commits of one comparison."
+    noun: commits
+    item: GHCommitSummary
+    list: { operation: repos/compare-commits, within: { items: commits, total: total_commits }, doc: "Gets all commits that the base lacks, the oldest first." }
+  GHCommitPullRequests:
+    doc: "The pull requests that belong to one commit."
+    noun: pull requests
+    item: GHPullRequestSummary
+    list: { operation: repos/list-pull-requests-associated-with-commit, total: true, doc: "Gets the merged pull request that brought the commit to the default branch. For a commit that is not there, gets the open and the merged pull requests with it." }
+  GHBranchesWhereHead:
+    doc: "The branches that point to one commit."
+    noun: branches
+    item: GHBranch
+    list: { operation: repos/list-branches-for-head-commit, schema: branch-short, doc: "Gets the branches that have the commit as their latest one." }
+  GHCommitStatuses:
+    doc: "The statuses of one commit."
+    noun: statuses
+    item: GHCommitStatus
+    list: { operation: repos/list-commit-statuses-for-ref, total: true, doc: "Gets the statuses, the latest first. A service that reports twice has two." }
+    create: { operation: repos/create-commit-status, elsewhere: true, noun: a status, type: GHCommitStatus, options: GHCommitStatusCreateOptions, doc: "Reports a status. GitHub needs the SHA of the commit for this, not a branch or a tag, and takes at most 1,000 for each commit and context.", params: { "GHCommitState state": "the result" } }
+  GHBranchRules:
+    doc: "The rules that are active for one branch."
+    noun: rules
+    item: GHRepositoryRule
+    list: { operation: repos/get-branch-rules, total: true, doc: "Gets the rules of the rulesets of the repository and of its organization. The rules have different types. The protection of the branch is not part of them." }
+  GHCodeownersErrors:
+    doc: "The errors in the CODEOWNERS file of one branch."
+    noun: errors
+    item: GHCodeownersError
+    list: { operation: repos/codeowners-errors, within: { items: errors }, doc: "Gets the errors. Without a CODEOWNERS file, GitHub answers with status 404." }
+    nouns:
+      at: { to: GHCodeownersErrors, doc: "Gets the errors on another branch.", key: "String ref", value: "a branch, a tag or the SHA of a commit", endpoint: "endpoint.at(ref)" }
+  GHDeployments:
+    doc: "The deployments of one repository."
+    noun: deployments
+    item: GHDeployment
+    list: { operation: repos/list-deployments, total: true, options: GHDeploymentQuery }
+    create: { operation: repos/create-deployment, noun: a deployment, type: GHDeployment, options: GHDeploymentCreateOptions, doc: "Requests a deployment. If a commit status has not passed or the default branch conflicts, GitHub answers with status 409.", emptyWhen: "GitHub merged the default branch into the ref first. Then call this method again", params: { ref: "a branch, a tag or a SHA" } }
+  GHDeploymentStatuses:
+    doc: "The statuses of one deployment."
+    noun: statuses
+    item: GHDeploymentStatus
+    list: { operation: repos/list-deployment-statuses, total: true, doc: "Gets the statuses, the latest first." }
+    create: { operation: repos/create-deployment-status, noun: a status, type: GHDeploymentStatus, options: GHDeploymentStatusCreateOptions, params: { "GHDeploymentState state": "the state" } }
+
+omitted:
+  "*.highlighted_content": "Undocumented."
+  "GHRepositoryRule.parameters": "Each subclass has its own."

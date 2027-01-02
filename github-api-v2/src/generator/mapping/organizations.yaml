@@ -1,0 +1,541 @@
+# Organizations with their members and teams, and what the authenticated user has: emails, keys and invitations.
+# See docs/generator.md.
+
+enums:
+  GHMembershipRole:
+    doc: "What a member can do in an organization."
+    values:
+      ADMIN: "An owner, who can do everything."
+      BILLING_MANAGER: "Someone who can only manage the bills."
+      MEMBER: "A member without more rights."
+      UNKNOWN: "A role that this version of the library does not know."
+  GHMembershipState:
+    doc: "Whether someone accepted the invitation to an organization or a team."
+    values:
+      ACTIVE: "The user is a member."
+      PENDING: "The user did not accept the invitation yet."
+      UNKNOWN: "A state that this version of the library does not know. You cannot send it."
+  GHTeamNotificationSetting:
+    doc: "Who gets a notification when someone mentions a team."
+    values:
+      NOTIFICATIONS_DISABLED: "Nobody."
+      NOTIFICATIONS_ENABLED: "The members of the team."
+      UNKNOWN: "A setting that this version of the library does not know. You cannot send it."
+  GHTeamPrivacy:
+    doc: "Who can see a team."
+    values:
+      CLOSED: "Every member of the organization. A team with a parent or a child has to be closed."
+      SECRET: "Only the owners of the organization and the members of the team."
+      UNKNOWN: "A setting that this version of the library does not know. You cannot send it."
+  GHTeamRole:
+    doc: "What a member can do in a team."
+    values:
+      MAINTAINER: "Manage the team. GitHub gives this role to the owners of the organization too."
+      MEMBER: "A member without more rights."
+      UNKNOWN: "A role that this version of the library does not know. You cannot send it."
+  GHTeamType:
+    doc: "Who owns a team."
+    values:
+      ENTERPRISE: "An enterprise."
+      ORGANIZATION: "An organization."
+      UNKNOWN: "A type that this version of the library does not know."
+
+types:
+  GHTeamSummary:
+    doc: "The part of a team that GitHub includes in lists and in other objects."
+    schemas: [team, team-simple]
+    record: TeamSummaryRecord
+    reference: GHTeamReference
+    address: "GHEndpoint.ofTeam(root, {html_url}, {slug})"
+    fields:
+      id: { doc: "Gets the id, which stays the same when someone renames the team.", returns: "the id" }
+      node_id: { doc: "Gets the id that GraphQL uses.", returns: "the id" }
+      name: { doc: "Gets the name that people see.", returns: "the name" }
+      slug: { doc: "Gets the name in addresses, which GitHub makes from the name. It changes when someone renames the team.", returns: "the name" }
+      description: { doc: "Gets the description.", returns: "the description", nullWhen: "there is none" }
+      privacy: { doc: "Gets who can see the team.", returns: "the setting", enum: GHTeamPrivacy }
+      notification_setting: { doc: "Gets who gets a notification when someone mentions the team.", returns: "the setting", enum: GHTeamNotificationSetting }
+      permission: { doc: "Gets what the team can do, for example {@code push}. In a list of the teams of a repository, this is for that repository. Elsewhere it is the default for repositories that someone adds to the team.", returns: "the permission" }
+      html_url: { doc: "Gets the address of the web page.", returns: "the address" }
+      type: { doc: "Gets who owns the team.", returns: "the type", enum: GHTeamType }
+      organization_id: { doc: "Gets the id of the organization that owns the team.", returns: "the id", nullWhen: "an enterprise owns it" }
+      enterprise_id: { doc: "Gets the id of the enterprise that owns the team.", returns: "the id", nullWhen: "an organization owns it" }
+  GHTeam:
+    doc: "A team of an organization, with all its fields."
+    schemas: [team-full]
+    record: TeamRecord
+    summary: GHTeamSummary
+    fields:
+      parent: { doc: "Gets the team that this one is part of.", returns: "the parent", nullWhen: "there is none", type: GHTeamSummary }
+      members_count: { doc: "Gets the number of members.", returns: "the count" }
+      repos_count: { doc: "Gets the number of repositories.", returns: "the count" }
+      created_at: { doc: "Gets when someone created the team.", returns: "the time" }
+      updated_at: { doc: "Gets when the team last changed.", returns: "the time" }
+      organization: { doc: "Gets the organization. For the rest of its fields, call {@code read()} on it.", returns: "the organization", type: GHOrganizationSummary }
+      ldap_dn: { doc: "Gets the distinguished name of the LDAP group that the team mirrors, on GitHub Enterprise Server.", returns: "the name", nullWhen: "it mirrors none" }
+  GHTeamMember:
+    doc: "A member of a team, with the role there. GitHub does not say in which team. For the verbs, use {@link GHTeamReference#members()}."
+    schemas: [team-member]
+    record: TeamMemberRecord
+    reference: GHReference
+    address: "null"
+    wraps:
+      user: { type: GHUserSummary, doc: "Gets the user.", returns: "the user" }
+    fields:
+      role: { doc: "Gets what the user can do in the team.", returns: "the role", nullWhen: "GitHub does not send it for this organization", enum: GHTeamRole }
+      inherited: { doc: "Tells whether the user is there only as a member of a child team.", returns: "true if a child team has the user, false if this team has", nullWhen: "GitHub does not send it for this organization" }
+  GHTeamMembership:
+    doc: "What GitHub knows about a user in a team. It does not say which user or which team. For the verbs, use {@link GHTeamReference#members()}."
+    schemas: [team-membership]
+    record: TeamMembershipRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      role: { doc: "Gets what the user can do in the team.", returns: "the role", enum: GHTeamRole }
+      state: { doc: "Gets whether the user accepted the invitation to the organization.", returns: "the state", enum: GHMembershipState }
+  GHMembership:
+    doc: "The membership of a user in an organization. An invitation that waits for an answer is a membership with the state {@code PENDING}."
+    schemas: [org-membership]
+    record: MembershipRecord
+    reference: GHMembershipReference
+    address: "GHEndpoint.inOrganization(root, get({organization}, OrganizationSummaryRecord::login), \"memberships\", get({user}, UserSummaryRecord::login))"
+    fields:
+      state: { doc: "Gets whether the user accepted the invitation.", returns: "the state", enum: GHMembershipState }
+      role: { doc: "Gets what the user can do in the organization.", returns: "the role", enum: GHMembershipRole }
+      organization: { doc: "Gets the organization.", returns: "the organization" }
+      user: { doc: "Gets the user.", returns: "the user" }
+      direct_membership: { name: isDirect, doc: "Tells whether the user belongs to the organization itself, and not only to a team of the enterprise that has access to it.", returns: "true if the user belongs to the organization itself" }
+      enterprise_teams_providing_indirect_membership: { name: getEnterpriseTeamSlugs, doc: "Gets the teams of the enterprise that make the user a member. GitHub sends at most 100.", returns: "their names in addresses" }
+      permissions:
+        record: Permissions
+        recordDoc: "What the user can do in the organization."
+        fields:
+          can_create_repository: { name: canCreateRepository, doc: "Tells whether the user can create repositories in the organization.", returns: "true if the user can" }
+  GHEmail:
+    doc: "An email address of the authenticated user."
+    schemas: [email]
+    record: EmailRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      email: { doc: "Gets the address.", returns: "the address" }
+      primary: { doc: "Tells whether this is the primary address.", returns: "true for the primary address" }
+      verified: { doc: "Tells whether the user confirmed the address.", returns: "true if the user did" }
+      visibility: { doc: "Gets who can see the address: {@code public} or {@code private}.", returns: "the visibility", nullWhen: "GitHub keeps it for the primary address only" }
+  GHKey:
+    doc: "A public SSH key of the authenticated user."
+    schemas: [key]
+    record: KeyRecord
+    reference: GHKeyReference
+    address: "get({id}, id -> new GHEndpoint(root, \"/user/keys\").child(id))"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      key: { doc: "Gets the key, in the form of a line in {@code authorized_keys}.", returns: "the key" }
+      title: { doc: "Gets the title.", returns: "the title" }
+      verified: { doc: "Tells whether GitHub verified the key.", returns: "true if GitHub verified it" }
+      read_only: { doc: "Tells whether the key can only read.", returns: "true if it can only read" }
+      created_at: { doc: "Gets when the user added the key.", returns: "the time" }
+      last_used: { name: getLastUsedAt, doc: "Gets when someone last used the key.", returns: "the time", nullWhen: "nobody did" }
+  GHUserKey:
+    doc: "A public SSH key of any user. GitHub has no address for one key of another user. To change your own keys, use {@link GHMyselfReference#keys()}."
+    schemas: [key-simple]
+    record: UserKeyRecord
+    reference: GHReference
+    address: "null"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      key: { doc: "Gets the key, in the form of a line in {@code authorized_keys}.", returns: "the key" }
+      created_at: { doc: "Gets when the user added the key.", returns: "the time" }
+      last_used: { name: getLastUsedAt, doc: "Gets when someone last used the key.", returns: "the time" }
+
+  # An organization lists its types, so one can stand alone.
+  GHIssueType:
+    reference: GHReference
+    address: "null"
+  GHPullRequestSummary:
+    fields:
+      requested_teams: { doc: "Gets the teams that should review.", returns: "the teams", type: GHTeamSummary }
+
+options:
+  GHOrganizationQuery:
+    doc: "Where to start the list of all organizations."
+    operations: [orgs/list]
+    values:
+      since: { doc: "Leaves out the organizations up to an id. To go on later, give the id of the last one that you have.", value: "the id of an organization", param: id, type: long }
+  GHUserQuery:
+    doc: "Where to start the list of all users."
+    operations: [users/list]
+    values:
+      since: { doc: "Leaves out the users up to an id. To go on later, give the id of the last one that you have.", value: "the id of a user", param: id, type: long }
+  GHOrganizationUpdateOptions:
+    doc: "Values to change on an organization. Only an owner can change them."
+    operations: [orgs/update]
+    values:
+      billing_email: { doc: "Sets the email address for bills.", value: "the address, which GitHub does not publish", param: address }
+      blog: { doc: "Sets the address of the blog.", value: "the address", param: address }
+      company: { doc: "Sets the company.", value: "the name", param: name }
+      default_repository_permission: { doc: "Sets what members can do in every repository. A team or a repository can give them more.", value: "the permission", param: permission, enum: GHPermissionType }
+      deploy_keys_enabled_for_repositories: { name: deployKeysEnabled, doc: "Sets whether repositories can have deploy keys.", value: "true to allow them", param: enabled }
+      description: { doc: "Sets the description.", value: "the description, up to 160 characters" }
+      email: { doc: "Sets the public email address.", value: "the address", param: address }
+      has_organization_projects: { doc: "Sets whether the organization can have projects.", value: "true to allow them", param: enabled }
+      has_repository_projects: { doc: "Sets whether repositories can have projects.", value: "true to allow them", param: enabled }
+      location: { doc: "Sets the location.", value: "the location" }
+      members_can_create_internal_repositories: { doc: "Sets whether members can create internal repositories. Only organizations of an enterprise have them.", value: "true to allow it", param: allowed }
+      members_can_create_pages: { doc: "Sets whether members can publish GitHub Pages sites. The sites that exist stay.", value: "true to allow it", param: allowed }
+      members_can_create_private_pages: { doc: "Sets whether members can publish private GitHub Pages sites. The sites that exist stay.", value: "true to allow it", param: allowed }
+      members_can_create_private_repositories: { doc: "Sets whether members can create private repositories.", value: "true to allow it", param: allowed }
+      members_can_create_public_pages: { doc: "Sets whether members can publish public GitHub Pages sites. The sites that exist stay.", value: "true to allow it", param: allowed }
+      members_can_create_public_repositories: { doc: "Sets whether members can create public repositories.", value: "true to allow it", param: allowed }
+      members_can_create_repositories: { doc: "Sets whether members can create repositories.", value: "true to allow it", param: allowed }
+      members_can_fork_private_repositories: { doc: "Sets whether members can fork private repositories.", value: "true to allow it", param: allowed }
+      name: { doc: "Sets the display name. This does not change the login.", value: "the name" }
+      secret_scanning_push_protection_custom_link: { doc: "Sets the address that GitHub shows when it blocks a push with a secret. Use it with {@link #secretScanningPushProtectionCustomLinkEnabled(boolean)}.", value: "the address", param: address }
+      secret_scanning_push_protection_custom_link_enabled: { doc: "Sets whether GitHub shows an address when it blocks a push with a secret.", value: "true to show it", param: enabled }
+      twitter_username: { doc: "Sets the name on X, formerly Twitter.", value: "the name", param: name }
+      web_commit_signoff_required: { doc: "Sets whether members must sign off commits that they make on the website.", value: "true to require it", param: required }
+  GHMemberQuery:
+    doc: "Filters for the members of an organization."
+    operations: [orgs/list-members]
+    enums:
+      Filter:
+        doc: "Users to select by how they sign in. Only an owner can use the values other than {@code ALL}."
+        values:
+          ALL: "Every user."
+          TWO_FACTOR_DISABLED: "Users without two-factor authentication."
+          TWO_FACTOR_INSECURE: "Users whose two-factor authentication is not secure, such as text messages."
+      Role:
+        doc: "Roles to select."
+        values:
+          ADMIN: "Only owners."
+          ALL: "Every role."
+          MEMBER: "Only members who are not owners."
+    values:
+      filter: { doc: "Selects by how users sign in.", value: "the users", param: users, enum: Filter }
+      role: { doc: "Selects by role.", value: "the role", enum: Role }
+  GHMemberAddOptions:
+    doc: "Optional values for a member of an organization."
+    operations: [orgs/set-membership-for-user]
+    enums:
+      Role:
+        doc: "Roles that you can give."
+        values:
+          ADMIN: "An owner, who can do everything."
+          MEMBER: "A member without more rights."
+    values:
+      role: { doc: "Sets the role. Without it, the user becomes a {@code MEMBER}, also if the user was an owner.", value: "the role", enum: Role }
+  GHOutsideCollaboratorQuery:
+    doc: "Filters for the outside collaborators of an organization."
+    operations: [orgs/list-outside-collaborators]
+    enums:
+      Filter:
+        doc: "Users to select by how they sign in."
+        values:
+          ALL: "Every user."
+          TWO_FACTOR_DISABLED: "Users without two-factor authentication."
+          TWO_FACTOR_INSECURE: "Users whose two-factor authentication is not secure, such as text messages."
+    values:
+      filter: { doc: "Selects by how users sign in.", value: "the users", param: users, enum: Filter }
+  GHTeamQuery:
+    doc: "Filters for the teams of an organization."
+    operations: [teams/list]
+    enums:
+      Type:
+        doc: "Owners to select."
+        values:
+          ALL: "Teams of the organization and of its enterprise."
+          ENTERPRISE: "Only teams of the enterprise."
+          ORGANIZATION: "Only teams of the organization."
+    values:
+      team_type: { name: type, doc: "Selects by who owns the team.", value: "the owner", enum: Type }
+  GHTeamCreateOptions:
+    doc: "Optional values for a new team."
+    operations: [teams/create]
+    required: [name]
+    enums:
+      Permission:
+        doc: "What a team can do in a repository unless someone says otherwise."
+        values:
+          PULL: "Read."
+          PUSH: "Read and write."
+    values:
+      description: { doc: "Sets the description.", value: "the description" }
+      maintainers: { doc: "Sets the members of the organization who manage the team. You are one of them, also if you leave yourself out.", value: "the logins", param: logins }
+      notification_setting: { doc: "Sets who gets a notification when someone mentions the team.", value: "the setting", param: setting, enum: GHTeamNotificationSetting }
+      parent_team_id: { doc: "Makes the new team part of another one.", value: "the id of the parent", param: id }
+      parent_team_slug: { doc: "Makes the new team part of another one. GitHub ignores it if you also set the id.", value: "the slug of the parent", param: slug }
+      permission: { doc: "Sets what the team can do in repositories that someone adds without a permission. GitHub is closing this down: use {@link GHTeamRepositoryAddOptions#permission(String)}.", value: "the permission", enum: Permission }
+      privacy: { doc: "Sets who can see the team. Without it, a team is {@code SECRET}, and a team with a parent is {@code CLOSED}.", value: "the setting", enum: GHTeamPrivacy }
+      repo_names: { name: repositories, doc: "Adds repositories of the organization.", value: "the names with the owner, for example {@code hub4j/github-api}", param: fullNames }
+  GHTeamUpdateOptions:
+    doc: "Values to change on a team."
+    operations: [teams/update-in-org]
+    enums:
+      Permission:
+        doc: "What a team can do in a repository unless someone says otherwise."
+        values:
+          ADMIN: "Everything."
+          PULL: "Read."
+          PUSH: "Read and write."
+    values:
+      description: { doc: "Sets the description.", value: "the description" }
+      name: { doc: "Renames the team. This also changes its slug, so use the team that {@code update} returns.", value: "the new name" }
+      notification_setting: { doc: "Sets who gets a notification when someone mentions the team.", value: "the setting", param: setting, enum: GHTeamNotificationSetting }
+      parent_team_id: { name: parentTeamId, doc: "Makes the team part of another one.", value: "the id of the parent", param: id, clear: "Makes the team part of no other one." }
+      parent_team_slug: { doc: "Makes the team part of another one. GitHub ignores it if you also set the id.", value: "the slug of the parent", param: slug }
+      permission: { doc: "Sets what the team can do in repositories that someone adds without a permission. GitHub is closing this down: use {@link GHTeamRepositoryAddOptions#permission(String)}.", value: "the permission", enum: Permission }
+      privacy: { doc: "Sets who can see the team.", value: "the setting", enum: GHTeamPrivacy }
+  GHTeamMemberQuery:
+    doc: "Filters for the members of a team."
+    operations: [teams/list-members-in-org]
+    enums:
+      Role:
+        doc: "Roles to select."
+        values:
+          ALL: "Every role."
+          MAINTAINER: "Only maintainers."
+          MEMBER: "Only members who are not maintainers."
+    values:
+      role: { doc: "Selects by role.", value: "the role", enum: Role }
+  GHTeamMemberAddOptions:
+    doc: "Optional values for a member of a team."
+    operations: [teams/add-or-update-membership-for-user-in-org]
+    values:
+      role: { doc: "Sets the role. Without it, the user becomes a {@code MEMBER}, also if the user was a maintainer.", value: "the role", enum: GHTeamRole }
+  GHTeamRepositoryAddOptions:
+    doc: "Optional values for a repository of a team."
+    operations: [teams/add-or-update-repo-permissions-in-org]
+    values:
+      permission: { doc: "Sets what the team can do in the repository. Without it, GitHub uses {@link GHTeamSummary#getPermission()}.", value: "{@code pull}, {@code triage}, {@code moderate}, {@code push}, {@code maintain}, {@code admin}, or a role that the organization made" }
+  GHMyMembershipQuery:
+    doc: "Filters for the memberships of the authenticated user."
+    operations: [orgs/list-memberships-for-authenticated-user]
+    values:
+      state: { doc: "Selects by state. Without this, GitHub returns both.", value: "the state", enum: GHMembershipState }
+  GHKeyCreateOptions:
+    doc: "Optional values for a new SSH key."
+    operations: [users/create-public-ssh-key-for-authenticated-user]
+    required: [key]
+    values:
+      title: { doc: "Sets the title, which helps to tell keys apart.", value: "the title" }
+
+references:
+  GHOrganizationReference:
+    update: orgs/update
+    updateOptions: GHOrganizationUpdateOptions
+    nouns:
+      issueTypes: { to: GHIssueTypes, doc: "Gets the types that an issue can have." }
+      member: { to: GHMemberReference, doc: "Gets one user as a member, to ask whether the user is one.", key: "String login", value: "the login" }
+      members: { to: GHMembers, doc: "Gets the members." }
+      membership: { to: GHMembershipReference, doc: "Gets the membership of one user, which has the role.", key: "String login", value: "the login" }
+      outsideCollaborators: { to: GHOutsideCollaborators, doc: "Gets the users who have access to a repository and are no members." }
+      publicMember: { to: GHPublicMemberReference, doc: "Gets one user as a member whom everyone can see.", key: "String login", value: "the login" }
+      publicMembers: { to: GHPublicMembers, doc: "Gets the members whom everyone can see." }
+      team: { to: GHTeamReference, doc: "Gets one team.", key: "String slug", value: "the name in addresses: see {@link GHTeamSummary#getSlug()}" }
+      teams: { to: GHTeams, doc: "Gets the teams." }
+  GHMemberReference:
+    doc: "The address of a user as a member of an organization. The user can be no member. If the credentials belong to no member either, GitHub tells only about public members."
+    noun: a member
+    check: orgs/check-membership-for-user
+  GHPublicMemberReference:
+    doc: "The address of a user as a public member of an organization. The user can be a member whom only other members see."
+    noun: a public member
+    check: orgs/check-public-membership-for-user
+    actions:
+      publicize: { doc: "Shows the membership to everyone. Users can do this only for themselves.", operation: orgs/set-public-membership-for-authenticated-user }
+      conceal: { doc: "Shows the membership only to other members. Users can do this only for themselves.", operation: orgs/remove-public-membership-for-authenticated-user }
+  GHMembershipReference:
+    doc: "The address of the membership of a user in an organization. Only a member can read it. To change it, use {@link GHOrganizationReference#members()}."
+    noun: membership
+    type: GHMembership
+    read: orgs/get-membership-for-user
+  GHTeamReference:
+    doc: "The address of a team. It has the slug and not the id, so it does not lead to the team after someone renames it."
+    noun: team
+    type: GHTeam
+    read: teams/get-by-name
+    update: teams/update-in-org
+    updateOptions: GHTeamUpdateOptions
+    delete: teams/delete-in-org
+    nouns:
+      childTeams: { to: GHChildTeams, doc: "Gets the teams that are part of this one." }
+      members: { to: GHTeamMembers, doc: "Gets the members." }
+      membership: { to: GHTeamMembershipReference, doc: "Gets the membership of one user, which has the role.", key: "String login", value: "the login" }
+      repositories: { to: GHTeamRepositories, doc: "Gets the repositories that the team can access." }
+  GHTeamMembershipReference:
+    doc: "The address of the membership of a user in a team. The members of child teams count too. To change it, use {@link GHTeamReference#members()}."
+    noun: membership
+    type: GHTeamMembership
+    read: teams/get-membership-for-user-in-org
+  GHRepositoryReference:
+    nouns:
+      teams: { to: GHRepositoryTeams, doc: "Gets the teams that have access." }
+  GHUserReference:
+    nouns:
+      followers: { to: GHFollowers, doc: "Gets the users who follow this user." }
+      following: { to: GHFollowing, doc: "Gets the users whom this user follows." }
+      keys: { to: GHUserKeys, doc: "Gets the public SSH keys. Everyone can see them." }
+      organizations: { to: GHUserOrganizations, doc: "Gets the organizations of the user that everyone can see." }
+  GHMyselfReference:
+    nouns:
+      emails: { to: GHEmails, doc: "Gets the email addresses." }
+      key: { to: GHKeyReference, doc: "Gets one public SSH key.", key: "long id", value: "the id" }
+      keys: { to: GHMyKeys, doc: "Gets the public SSH keys." }
+      membership: { to: GHMyMembershipReference, doc: "Gets the membership in one organization, which has the role.", key: "String organization", value: "the login of the organization" }
+      memberships: { to: GHMyMemberships, doc: "Gets the memberships in organizations, with the roles." }
+      organizations: { to: GHMyOrganizations, doc: "Gets the organizations of the user, also those that others cannot see." }
+      repositoryInvitation: { to: GHMyRepositoryInvitationReference, doc: "Gets one invitation to a repository, to accept or decline it.", key: "long id", value: "the id: see {@link GHRepositoryInvitation#getId()}" }
+      repositoryInvitations: { to: GHMyRepositoryInvitations, doc: "Gets the invitations to repositories that wait for an answer." }
+      teams: { to: GHMyTeams, doc: "Gets the teams of all organizations of the user." }
+      following: { to: GHMyFollowing, doc: "Gets the users whom you follow." }
+  GHKeyReference:
+    doc: "The address of a public SSH key of the authenticated user."
+    noun: key
+    type: GHKey
+    read: users/get-public-ssh-key-for-authenticated-user
+    delete: users/delete-public-ssh-key-for-authenticated-user
+  GHMyMembershipReference:
+    doc: "The address of the membership of the authenticated user in an organization. It does not equal what {@code read()} returns, because GitHub sends the address with the login of the user."
+    noun: membership
+    type: GHMembership
+    read: orgs/get-membership-for-authenticated-user
+    actions:
+      accept: { doc: "Accepts the invitation to the organization.", operation: orgs/update-membership-for-authenticated-user, type: GHMembership, returns: "the membership, which is active now", sends: { state: "\"active\"" } }
+  GHMyRepositoryInvitationReference:
+    doc: "The address of an invitation that the authenticated user got. GitHub cannot read one invitation, so look for it in the list. {@link GHRepositoryInvitation} has the verbs of those who sent it."
+    noun: invitation
+    path: "/user/repository_invitations/{invitation_id}"
+    actions:
+      accept: { doc: "Accepts the invitation.", operation: repos/accept-invitation-for-authenticated-user }
+      decline: { doc: "Declines the invitation.", operation: repos/decline-invitation-for-authenticated-user }
+
+collections:
+  GHIssueTypes:
+    doc: "The types that an issue of one organization can have."
+    noun: types
+    item: GHIssueType
+    list: { operation: orgs/list-issue-types }
+  GHMembers:
+    doc: "The members of one organization. {@code add} and {@code remove} change who belongs to it."
+    noun: members
+    item: GHUserSummary
+    list: { operation: orgs/list-members, total: true, options: GHMemberQuery, doc: "Gets the members. If the credentials belong to no member, GitHub lists only the public ones." }
+    create: { verb: add, operation: orgs/set-membership-for-user, noun: a member, type: GHMembership, options: GHMemberAddOptions, key: login, keyDoc: "the login of the user", doc: "Invites a user, or changes the role of a member. Only an owner can do this, and GitHub limits how many invitations an organization sends in a day.", returns: "the membership, which is {@code PENDING} until the user accepts the invitation" }
+    remove: { operation: orgs/remove-member, param: login, value: "the login of the user", doc: "Removes a member from the organization and from all its teams." }
+  GHPublicMembers:
+    doc: "The members of one organization whom everyone can see."
+    noun: members
+    item: GHUserSummary
+    list: { operation: orgs/list-public-members, total: true }
+  GHOutsideCollaborators:
+    doc: "The users who have access to a repository of one organization and are no members."
+    noun: collaborators
+    item: GHUserSummary
+    list: { operation: orgs/list-outside-collaborators, total: true, options: GHOutsideCollaboratorQuery }
+  GHTeams:
+    doc: "The teams of one organization."
+    noun: teams
+    item: GHTeamSummary
+    list: { operation: teams/list, total: true, options: GHTeamQuery, doc: "Gets the teams that the credentials can see." }
+    create: { operation: teams/create, noun: a team, type: GHTeam, options: GHTeamCreateOptions, params: { name: "the name that people see. GitHub makes the slug from it." } }
+  GHChildTeams:
+    doc: "The teams that are part of one team."
+    noun: teams
+    item: GHTeamSummary
+    list: { operation: teams/list-child-in-org, total: false }
+  GHTeamMembers:
+    doc: "The members of one team. {@code add} and {@code remove} change who belongs to it."
+    noun: members
+    item: GHTeamMember
+    list: { operation: teams/list-members-in-org, total: true, options: GHTeamMemberQuery, doc: "Gets the members, with those of child teams: see {@link GHTeamMember#isInherited()}." }
+    create: { verb: add, operation: teams/add-or-update-membership-for-user-in-org, noun: a member, type: GHTeamMembership, options: GHTeamMemberAddOptions, key: login, keyDoc: "the login of the user", doc: "Adds a user, or changes the role of a member. If the user is no member of the organization, GitHub sends an invitation to it.", returns: "the membership" }
+    remove: { operation: teams/remove-membership-for-user-in-org, param: login, value: "the login of the user", doc: "Removes a member from the team. The user stays in the organization." }
+  GHTeamRepositories:
+    doc: "The repositories that one team can access. {@code add} and {@code remove} change which ones."
+    noun: repositories
+    item: GHRepositorySummary
+    list: { operation: teams/list-repos-in-org, total: true }
+    create: { verb: add, operation: teams/add-or-update-repo-permissions-in-org, noun: a repository, options: GHTeamRepositoryAddOptions, key: fullName, keyDoc: "the owner and the name, for example {@code hub4j/github-api}", doc: "Gives the team access to a repository, or changes what it can do there. The organization has to own the repository, or the one that it is a fork of." }
+    remove: { operation: teams/remove-repo-in-org, param: fullName, value: "the owner and the name, for example {@code hub4j/github-api}", doc: "Takes the access away. The repository stays." }
+  GHRepositoryTeams:
+    doc: "The teams that have access to one repository."
+    noun: teams
+    item: GHTeamSummary
+    list: { operation: repos/list-teams, total: true, doc: "Gets the teams that the credentials can see. {@link GHTeamSummary#getPermission()} is what each can do in this repository." }
+  GHOrganizations:
+    doc: "All organizations on GitHub, not only yours. {@link PagedIterable#toList()} throws, because there are millions."
+    noun: organizations
+    item: GHOrganizationSummary
+    list: { operation: orgs/list, options: GHOrganizationQuery, tooLong: true, doc: "Gets the organizations, the oldest first. There are millions, so stop the loop when you have enough." }
+  GHUsers:
+    doc: "All users and organizations on GitHub. {@link PagedIterable#toList()} throws, because there are millions."
+    noun: users
+    item: GHUserSummary
+    list: { operation: users/list, options: GHUserQuery, tooLong: true, doc: "Gets the users, the oldest first, with organizations. There are millions, so stop the loop when you have enough." }
+  GHUserOrganizations:
+    doc: "The organizations of one user that everyone can see."
+    noun: organizations
+    item: GHOrganizationSummary
+    list: { operation: orgs/list-for-user, total: true, doc: "Gets the organizations in which the membership is public. For all of your own, use {@link GHMyselfReference#organizations()}." }
+  GHMyOrganizations:
+    doc: "The organizations of the authenticated user."
+    noun: organizations
+    item: GHOrganizationSummary
+    list: { operation: orgs/list-for-authenticated-user, total: true, doc: "Gets the organizations that the credentials can act on." }
+  GHMyMemberships:
+    doc: "The memberships of the authenticated user in organizations."
+    noun: memberships
+    item: GHMembership
+    list: { operation: orgs/list-memberships-for-authenticated-user, total: true, options: GHMyMembershipQuery, doc: "Gets the memberships, with the invitations that wait for an answer." }
+  GHMyTeams:
+    doc: "The teams of the authenticated user, in all organizations."
+    noun: teams
+    item: GHTeam
+    list: { operation: teams/list-for-authenticated-user, total: true }
+  GHFollowers:
+    doc: "The users who follow one user."
+    noun: followers
+    item: GHUserSummary
+    list: { operation: users/list-followers-for-user, total: true }
+  GHFollowing:
+    doc: "The users whom one user follows."
+    noun: users
+    item: GHUserSummary
+    list: { operation: users/list-following-for-user, total: true }
+  GHMyFollowing:
+    doc: "The users whom the authenticated user follows."
+    noun: users
+    item: GHUserSummary
+    list: { operation: users/list-followed-by-authenticated-user, total: true }
+    create: { verb: add, operation: users/follow, noun: a user, key: login, keyDoc: "the login of the user", doc: "Follows a user." }
+    remove: { operation: users/unfollow, param: login, value: "the login of the user", doc: "Stops following a user." }
+    actions:
+      check: { doc: "Asks whether you follow a user.", operation: users/check-person-is-followed-by-authenticated, type: boolean, params: { "String username as login": "the login of the user" }, returns: "true if you do, false if you do not or the credentials do not allow access", endpoint: "endpoint.child(login)" }
+  GHUserKeys:
+    doc: "The public SSH keys of one user."
+    noun: keys
+    item: GHUserKey
+    list: { operation: users/list-public-keys-for-user, total: true }
+  GHMyKeys:
+    doc: "The public SSH keys of the authenticated user."
+    noun: keys
+    item: GHKey
+    list: { operation: users/list-public-ssh-keys-for-authenticated-user, total: false }
+    create: { operation: users/create-public-ssh-key-for-authenticated-user, noun: a key, type: GHKey, options: GHKeyCreateOptions, params: { key: "the public key, in the form of a line in {@code authorized_keys}" } }
+  GHEmails:
+    doc: "The email addresses of the authenticated user."
+    noun: addresses
+    item: GHEmail
+    list: { operation: users/list-emails-for-authenticated-user, total: true }
+  GHMyRepositoryInvitations:
+    doc: "The invitations to repositories that the authenticated user got."
+    noun: invitations
+    item: GHRepositoryInvitation
+    list: { operation: repos/list-invitations-for-authenticated-user, total: true }
+
+omitted:
+  GHOrganizationUpdateOptions.members_allowed_repository_creation_type: "GitHub is closing it down in favor of members_can_create_private_repositories and the like."
+
+# Operations that 1.x reaches and that need no mapping.
+settled:
+  orgs/list-security-manager-teams: "GitHub closes it down in favor of organization roles, and announced its end for January 2026."

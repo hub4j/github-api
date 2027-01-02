@@ -1,0 +1,374 @@
+# Forks, templates, topics, languages, contributors, statistics, traffic, autolinks, deploy keys and webhooks.
+
+types:
+  GHAutolink:
+    doc: "A rule that turns a text such as {@code TICKET-123} into a link."
+    schemas: [autolink]
+    record: AutolinkRecord
+    reference: GHAutolinkReference
+    address: "GHEndpoint.besideRequest(request, \"autolinks\", {id})"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      key_prefix: { doc: "Gets the text that starts a reference.", returns: "the text, for example {@code TICKET-}" }
+      url_template: { doc: "Gets the address that the link leads to, with {@code <num>} in the place of the reference.", returns: "the template" }
+      is_alphanumeric: { doc: "Tells whether a reference can have letters and dashes.", returns: "true if it can, false if it has only digits" }
+      updated_at: { doc: "Gets when someone last changed it.", returns: "the time" }
+  GHCodeFrequency:
+    doc: "The lines that all commits of one week changed."
+    schemas: [code-frequency-stat]
+    record: CodeFrequencyRecord
+    row: true
+    fields:
+      week: { doc: "Gets when the week starts, on a Sunday in UTC.", returns: "the time", type: Instant }
+      additions: { doc: "Gets the number of new lines.", returns: "the count" }
+      deletions: { doc: "Gets the number of deleted lines, which GitHub sends as a negative number.", returns: "the count, which is zero or less" }
+  GHCommitActivity:
+    doc: "The commits of one week."
+    schemas: [commit-activity]
+    record: CommitActivityRecord
+    fields:
+      week: { doc: "Gets when the week starts, on a Sunday in UTC.", returns: "the time", type: Instant }
+      total: { name: getCommitsCount, doc: "Gets the number of commits in the week.", returns: "the count" }
+      days: { doc: "Gets the number of commits on each day.", returns: "seven counts from Sunday to Saturday" }
+  GHContributor:
+    doc: "Someone who has commits in a repository. GitHub finds the user by the email address of the commits, for the first 500 addresses of a repository. The others are anonymous: they have a name and an email address and no user."
+    schemas: [contributor]
+    record: ContributorRecord
+    reference: GHReference
+    address: "null"
+    wraps:
+      user: { type: GHUserSummary, doc: "Gets the user.", returns: "the user", nullWhen: "the contributor is anonymous", nullWithout: login }
+    fields:
+      contributions: { name: getContributionsCount, doc: "Gets the number of commits.", returns: "the count" }
+      email: { doc: "Gets the email address of an anonymous contributor.", returns: "the address", nullWhen: "the contributor has a user" }
+      name: { doc: "Gets the name of an anonymous contributor.", returns: "the name", nullWhen: "the contributor has a user" }
+  GHContributorStats:
+    doc: "The commits of one user in a repository, by week."
+    schemas: [contributor-activity]
+    record: ContributorStatsRecord
+    fields:
+      author: { doc: "Gets the user.", returns: "the user" }
+      total: { name: getCommitsCount, doc: "Gets the number of commits in all weeks.", returns: "the count" }
+      weeks: { doc: "Gets every week since the first commit in the repository, also the ones without commits of this user.", returns: "the weeks", type: GHContributorWeek }
+  GHContributorWeek:
+    doc: "What one user did in one week. In a repository with 10,000 or more commits, GitHub sends zero for the lines."
+    schemas: [contributor-activity/weeks]
+    record: ContributorWeekRecord
+    fields:
+      w: { component: week, doc: "Gets when the week starts, on a Sunday in UTC.", returns: "the time", type: Instant }
+      a: { component: additions, doc: "Gets the number of new lines.", returns: "the count" }
+      d: { component: deletions, doc: "Gets the number of deleted lines.", returns: "the count, which is zero or more" }
+      c: { component: commits, name: getCommitsCount, doc: "Gets the number of commits.", returns: "the count" }
+  GHDeployKey:
+    doc: "An SSH key that gives access to one repository. Nobody can change a key: delete it and create another one."
+    schemas: [deploy-key]
+    record: DeployKeyRecord
+    reference: GHDeployKeyReference
+    address: "GHEndpoint.inRepository(root, {url}, \"keys\", {id})"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      key: { doc: "Gets the public key.", returns: "the key, for example {@code ssh-ed25519 AAAA...}" }
+      url: {}
+      title: { doc: "Gets the title.", returns: "the title" }
+      verified: { doc: "Tells whether GitHub verified the key.", returns: "true if it did" }
+      created_at: { doc: "Gets when someone added the key.", returns: "the time", type: Instant }
+      read_only: { doc: "Tells whether the key can only read.", returns: "true if it can only read, false if it can also push" }
+      added_by: { doc: "Gets who added the key.", returns: "the login" }
+      last_used: { name: getLastUsedAt, doc: "Gets when someone last used the key.", returns: "the time", nullWhen: "nobody used it" }
+      enabled: { doc: "Tells whether GitHub accepts the key.", returns: "true if it does" }
+  GHHook:
+    doc: "A webhook: GitHub sends an event to its address when something happens in a repository or in an organization."
+    schemas: [org-hook, hook]
+    record: HookRecord
+    reference: GHHookReference
+    address: "GHEndpoint.inRepositoryOrOrganization(root, {url}, \"hooks\", {id})"
+    fields:
+      id: { doc: "Gets the id.", returns: "the id" }
+      url: {}
+      name: { doc: "Gets the name of the service that receives the events.", returns: "{@code web}, or another name for an old service hook" }
+      type: { doc: "Gets what the webhook belongs to.", returns: "the kind, for example {@code Repository} or {@code Organization}" }
+      active: { doc: "Tells whether GitHub sends events.", returns: "true if it does" }
+      events: { doc: "Gets the names of the events that GitHub sends. The name {@code *} stands for every event.", returns: "the names" }
+      config:
+        record: Config
+        recordDoc: "Where and how GitHub sends the events."
+        fields:
+          url: { name: getPayloadUrl, doc: "Gets the address that receives the events, as someone typed it.", returns: "the address", type: String }
+          content_type: { doc: "Gets the format of the body.", returns: "{@code json} or {@code form}" }
+          insecure_ssl: { doc: "Tells whether GitHub sends events without a check of the certificate of the server.", returns: "true if it does not check", type: Boolean }
+      created_at: { doc: "Gets when someone created the webhook.", returns: "the time" }
+      updated_at: { doc: "Gets when someone last changed the webhook.", returns: "the time" }
+      last_response: { doc: "Gets how the last delivery went. GitHub sends this for the webhooks of a repository.", returns: "the answer of the server", nullWhen: "the webhook belongs to an organization", onlyIn: [hook], type: GHHookResponse }
+  GHHookResponse:
+    doc: "How the server of a webhook answered the last event."
+    schemas: [hook-response]
+    record: HookResponseRecord
+    fields:
+      code: { doc: "Gets the HTTP status.", returns: "the status", nullWhen: "GitHub has sent no event yet" }
+      message: { doc: "Gets what GitHub says about the answer, for example {@code Invalid HTTP Response: 413}.", returns: "the text", nullWhen: "there is none" }
+      status: { doc: "Gets the state in one word: {@code unused} before the first event.", returns: "the word" }
+  GHParticipation:
+    doc: "The number of commits in each of the last 52 weeks. The last week ends today."
+    schemas: [participation-stats]
+    record: ParticipationRecord
+    fields:
+      all: { name: getAllCommitCounts, doc: "Gets the number of commits of everyone, with the owner.", returns: "52 counts with the oldest week first" }
+      owner: { name: getOwnerCommitCounts, doc: "Gets the number of commits of the owner of the repository.", returns: "52 counts with the oldest week first" }
+  GHPunchCardItem:
+    doc: "The commits in one hour of the week, over all weeks. The hour is in the time zone of each commit."
+    schemas: [code-frequency-stat]
+    record: PunchCardItemRecord
+    row: true
+    fields:
+      day: { name: getDayOfWeek, doc: "Gets the day.", returns: "a number from 0 for Sunday to 6 for Saturday" }
+      hour: { name: getHourOfDay, doc: "Gets the hour.", returns: "a number from 0 to 23" }
+      commits: { name: getCommitsCount, doc: "Gets the number of commits.", returns: "the count" }
+  GHRepositoryCloneTraffic:
+    doc: "How often someone cloned a repository in the last 14 days."
+    schemas: [clone-traffic]
+    record: CloneTrafficRecord
+    fields:
+      count: { doc: "Gets the number of clones.", returns: "the count" }
+      uniques: { name: getUniquesCount, doc: "Gets the number of people who cloned the repository. This is less than the sum of the parts if someone comes back.", returns: "the count" }
+      clones: { doc: "Gets the numbers for each day or week.", returns: "the days or weeks" }
+  GHRepositoryViewTraffic:
+    doc: "How often someone looked at the pages of a repository in the last 14 days."
+    schemas: [view-traffic]
+    record: ViewTrafficRecord
+    fields:
+      count: { doc: "Gets the number of views.", returns: "the count" }
+      uniques: { name: getUniquesCount, doc: "Gets the number of visitors. This is less than the sum of the parts if someone comes back.", returns: "the count" }
+      views: { doc: "Gets the numbers for each day or week.", returns: "the days or weeks" }
+  GHTopics:
+    doc: "The topics of a repository after a change."
+    schemas: [topic]
+    record: TopicsRecord
+    fields:
+      names: { doc: "Gets the names.", returns: "the names" }
+  GHTrafficCount:
+    doc: "The views or the clones of one day or week."
+    schemas: [traffic]
+    record: TrafficCountRecord
+    fields:
+      timestamp: { doc: "Gets when the day or the week starts, in UTC. A week starts on a Monday.", returns: "the time" }
+      count: { doc: "Gets the number of views or clones.", returns: "the count" }
+      uniques: { name: getUniquesCount, doc: "Gets the number of people.", returns: "the count" }
+  GHTrafficPath:
+    doc: "A page of a repository that many people looked at in the last 14 days."
+    schemas: [content-traffic]
+    record: TrafficPathRecord
+    fields:
+      path: { doc: "Gets the path of the page on the website.", returns: "the path, for example {@code /hub4j/github-api/issues}" }
+      title: { doc: "Gets the title of the page.", returns: "the title" }
+      count: { doc: "Gets the number of views.", returns: "the count" }
+      uniques: { name: getUniquesCount, doc: "Gets the number of visitors.", returns: "the count" }
+  GHTrafficReferrer:
+    doc: "A site that sent people to a repository in the last 14 days."
+    schemas: [referrer-traffic]
+    record: TrafficReferrerRecord
+    fields:
+      referrer: { doc: "Gets the site.", returns: "the name, for example {@code Google} or {@code stackoverflow.com}" }
+      count: { doc: "Gets the number of views.", returns: "the count" }
+      uniques: { name: getUniquesCount, doc: "Gets the number of visitors.", returns: "the count" }
+
+options:
+  GHPublicRepositoryQuery:
+    doc: "Where to start the list of all public repositories. It has no page size, because GitHub does not take one here."
+    operations: [repos/list-public]
+    values:
+      since: { doc: "Leaves out the repositories up to an id. To go on later, give the id of the last one that you have.", value: "the id of a repository", param: id, type: long }
+  GHAutolinkCreateOptions:
+    doc: "Optional values for a new autolink."
+    operations: [repos/create-autolink]
+    required: [key_prefix, url_template]
+    values:
+      is_alphanumeric: { name: alphanumeric, doc: "Sets whether a reference can have letters and dashes. Without it, a reference can.", value: "true to allow them, false for only digits" }
+  GHContributorQuery:
+    doc: "Filters for contributors."
+    operations: [repos/list-contributors]
+    values:
+      anon: { name: anonymous, doc: "Sets whether the list has the contributors without a user too.", type: boolean, value: "true to include them" }
+  GHDeployKeyCreateOptions:
+    doc: "Optional values for a new deploy key."
+    operations: [repos/create-deploy-key]
+    required: [key]
+    values:
+      read_only: { doc: "Sets whether the key can only read. Without it, the key can also push.", value: "true if it can only read" }
+      title: { doc: "Sets the title.", value: "the title" }
+  GHForkCreateOptions:
+    doc: "Optional values for a new fork."
+    operations: [repos/create-fork]
+    values:
+      default_branch_only: { doc: "Sets whether the fork has only the default branch.", value: "true to leave out the other branches" }
+      name: { doc: "Sets the name. Without it, the fork has the name of this repository.", value: "the name, without the owner" }
+      organization: { doc: "Creates the fork in an organization. Without it, the fork belongs to the user of the credentials.", value: "the login of the organization" }
+  GHForkQuery:
+    doc: "Sorts forks."
+    operations: [repos/list-forks]
+    enums:
+      Sort:
+        doc: "Sort orders."
+        values:
+          NEWEST: "The newest first."
+          OLDEST: "The oldest first."
+          STARGAZERS: "The one with the most stars first."
+          WATCHERS: "The one with the most watchers first."
+    values:
+      sort: { doc: "Sets the sort order. Without it, the newest fork comes first.", value: "the order", enum: Sort }
+  GHHookCreateOptions:
+    doc: "Optional values for a new webhook."
+    operations: [repos/create-webhook, orgs/create-webhook]
+    required: [name, config.url]
+    values:
+      active: { doc: "Sets whether GitHub sends events. Without it, GitHub does.", value: "false to send none for now" }
+      events: { doc: "Sets the events that GitHub sends. Without it, GitHub sends only {@code push}.", value: "the names, for example {@code pull_request}, or {@code *} for every event" }
+      config.content_type: { doc: "Sets the format of the body. Without it, GitHub sends {@code form}.", value: "{@code json} or {@code form}" }
+      config.insecure_ssl: { doc: "Sets whether GitHub sends events without a check of the certificate of the server. Someone between GitHub and the server can then read and change them.", type: boolean, value: "true to skip the check", expression: "insecureSsl ? \"1\" : \"0\"" }
+      config.secret: { doc: "Sets the secret that GitHub signs each event with. {@code toString} does not show it, and GitHub never sends it back.", value: "the secret", expression: "new Secret(secret)" }
+  GHTemplateOptions:
+    doc: "Optional values for a repository from a template."
+    operations: [repos/create-using-template]
+    required: [name]
+    values:
+      description: { doc: "Sets the description.", value: "the description" }
+      include_all_branches: { doc: "Sets whether the new repository gets every branch of the template. Without it, it gets only the default branch.", value: "true to get them all" }
+      private: { name: privateRepository, doc: "Sets whether the repository is private.", value: "true for private" }
+  GHTrafficOptions:
+    doc: "How to split the traffic of the last 14 days."
+    operations: [repos/get-views, repos/get-clones]
+    enums:
+      Per:
+        doc: "Parts of the time."
+        values:
+          DAY: "One number for each day."
+          WEEK: "One number for each week."
+    values:
+      per: { doc: "Sets the length of the parts. Without it, GitHub sends each day.", value: "the length", enum: Per }
+
+references:
+  GHRepositoryReference:
+    nouns:
+      autolink: { to: GHAutolinkReference, doc: "Gets one autolink.", key: "long id", value: "the id" }
+      autolinks: { to: GHAutolinks, doc: "Gets the autolinks. Only administrators can use them." }
+      contributors: { to: GHContributors, doc: "Gets the people who have commits in the repository. If the history is too large, GitHub refuses the list with status 403." }
+      deployKey: { to: GHDeployKeyReference, doc: "Gets one deploy key.", key: "long id", value: "the id" }
+      deployKeys: { to: GHDeployKeys, doc: "Gets the SSH keys that give access to this repository alone." }
+      forks: { to: GHForks, doc: "Gets the forks." }
+      hook: { to: GHHookReference, doc: "Gets one webhook.", key: "long id", value: "the id" }
+      hooks: { to: GHHooks, doc: "Gets the webhooks." }
+      languages: { to: GHLanguages, doc: "Gets the languages of the code." }
+      statistics: { to: GHRepositoryStatistics, doc: "Gets the numbers of commits and changed lines." }
+      topics: { to: GHRepositoryTopics, doc: "Gets the topics, to list or replace them." }
+      traffic: { to: GHRepositoryTraffic, doc: "Gets the numbers of views and clones. Only users who can push can read them." }
+      vulnerabilityAlerts: { to: GHVulnerabilityAlertsReference, doc: "Gets the setting for alerts about dependencies with a vulnerability." }
+  GHOrganizationReference:
+    nouns:
+      hook: { to: GHHookReference, doc: "Gets one webhook.", key: "long id", value: "the id", operation: orgs/get-webhook }
+      hooks: { to: GHHooks, doc: "Gets the webhooks. Only owners of the organization can use them.", operation: orgs/list-webhooks }
+  GHAutolinkReference:
+    doc: "The address of an autolink."
+    noun: autolink
+    type: GHAutolink
+    read: repos/get-autolink
+    delete: repos/delete-autolink
+  GHDeployKeyReference:
+    doc: "The address of a deploy key."
+    noun: deploy key
+    type: GHDeployKey
+    read: repos/get-deploy-key
+    delete: repos/delete-deploy-key
+  GHHookReference:
+    doc: "The address of a webhook of a repository or of an organization."
+    noun: webhook
+    type: GHHook
+    read: repos/get-webhook
+    delete: repos/delete-webhook
+    also: [orgs/get-webhook, orgs/delete-webhook, orgs/ping-webhook]
+    actions:
+      ping: { doc: "Tells GitHub to send a {@code ping} event to the webhook.", operation: repos/ping-webhook }
+  GHRepositoryStatistics:
+    doc: "The statistics of a repository. GitHub computes them when someone asks and keeps them until the next push to the default branch. While it computes them, each method returns an empty {@code Optional} at once and does not wait: ask again after some seconds. A repository without commits gives an empty list."
+    noun: statistics
+    path: "/repos/{owner}/{repo}/stats"
+    actions:
+      readCodeFrequency: { doc: "Reads how many lines changed in each week. GitHub refuses this for a repository with 10,000 or more commits, and the method throws an {@link HttpException} with status 422.", operation: repos/get-code-frequency-stats, type: GHCodeFrequency, returns: "the weeks, with the oldest first", pending: true }
+      readCommitActivity: { doc: "Reads the commits of the last year.", operation: repos/get-commit-activity-stats, type: GHCommitActivity, returns: "the weeks, with the oldest first", pending: true }
+      readContributors: { doc: "Reads what each contributor did in each week. For the total numbers alone, use {@link GHRepositoryReference#contributors()}.", operation: repos/get-contributors-stats, type: GHContributorStats, returns: "the contributors, at most 100 of them", pending: true }
+      readParticipation: { doc: "Reads the commits of the last 52 weeks, of the owner and of everyone.", operation: repos/get-participation-stats, type: GHParticipation, returns: "the counts", pending: true }
+      readPunchCard: { doc: "Reads the commits by hour and day of the week.", operation: repos/get-punch-card-stats, type: GHPunchCardItem, returns: "the hours", pending: true }
+  GHRepositoryTraffic:
+    doc: "The traffic of a repository in the last 14 days."
+    noun: traffic
+    path: "/repos/{owner}/{repo}/traffic"
+    nouns:
+      topPaths: { to: GHTrafficPaths, doc: "Gets the pages with the most views." }
+      topReferrers: { to: GHTrafficReferrers, doc: "Gets the sites that sent the most people." }
+    actions:
+      readClones: { doc: "Reads how often someone cloned the repository.", operation: repos/get-clones, type: GHRepositoryCloneTraffic, options: GHTrafficOptions, returns: "the numbers" }
+      readViews: { doc: "Reads how often someone looked at the repository.", operation: repos/get-views, type: GHRepositoryViewTraffic, options: GHTrafficOptions, returns: "the numbers" }
+  GHVulnerabilityAlertsReference:
+    doc: "The address of the setting for alerts about dependencies with a vulnerability."
+    noun: a repository with these alerts
+    check: repos/check-vulnerability-alerts
+
+collections:
+  GHPublicRepositories:
+    doc: "All public repositories on GitHub, not only yours. {@link PagedIterable#toList()} throws, because there are millions. GitHub Enterprise Server lists the ones that every user can see."
+    noun: repositories
+    item: GHRepositorySummary
+    list: { operation: repos/list-public, options: GHPublicRepositoryQuery, tooLong: true, doc: "Gets the repositories, the oldest first. There are millions, so stop the loop when you have enough." }
+  GHTrafficPaths:
+    doc: "The pages of one repository with the most views in the last 14 days."
+    noun: pages
+    actions:
+      items: { doc: "Gets the ten pages with the most views.", expression: "endpoint.listValues(TrafficPathRecord[].class, GHTrafficPath::new)", operation: repos/get-top-paths, type: "PagedIterable<GHTrafficPath>", returns: "the pages" }
+  GHTrafficReferrers:
+    doc: "The sites that sent the most people to one repository in the last 14 days."
+    noun: sites
+    actions:
+      items: { doc: "Gets the ten sites that sent the most people.", expression: "endpoint.listValues(TrafficReferrerRecord[].class, GHTrafficReferrer::new)", operation: repos/get-top-referrers, type: "PagedIterable<GHTrafficReferrer>", returns: "the sites" }
+  GHRepositoryTopics:
+    doc: "The topics of one repository. An object that has the repository has them too: see {@link GHRepositorySummary#getTopics()}."
+    noun: topics
+    actions:
+      items: { doc: "Gets the names of all topics.", expression: "endpoint.listInside(TopicsRecord.class, TopicsRecord::names)", operation: repos/get-all-topics, type: "PagedIterable<String>", returns: "the names" }
+      replace: { doc: "Sets the topics. This removes every topic that you leave out, and without arguments it removes them all.", operation: repos/replace-all-topics, type: GHTopics, params: { "String... names": "the topics, in lower case and with dashes in place of spaces" }, returns: "the new topics" }
+  GHLanguages:
+    doc: "The languages of the code in one repository."
+    noun: languages
+    actions:
+      items: { doc: "Gets all languages, in the order that GitHub sends. Its documentation does not describe the order.", expression: "endpoint.listNumbers(GHLanguage::new)", operation: repos/list-languages, type: "PagedIterable<GHLanguage>", returns: "the languages" }
+  GHAutolinks:
+    doc: "The autolinks of one repository."
+    noun: autolinks
+    item: GHAutolink
+    list: { operation: repos/list-autolinks }
+    create: { operation: repos/create-autolink, noun: an autolink, type: GHAutolink, options: GHAutolinkCreateOptions, params: { key_prefix: "the text that starts a reference, for example {@code TICKET-}", url_template: "the address that the link leads to, with {@code <num>} in the place of the reference" } }
+  GHContributors:
+    doc: "The people who have commits in one repository. GitHub updates the list every few hours."
+    noun: contributors
+    item: GHContributor
+    list: { operation: repos/list-contributors, total: true, options: GHContributorQuery, doc: "Gets the contributors with a user, with the most commits first. For the anonymous ones too, use {@code query(q -> q.anonymous(true))}. If the history is too large, GitHub refuses the list with status 403." }
+  GHDeployKeys:
+    doc: "The deploy keys of one repository."
+    noun: deploy keys
+    item: GHDeployKey
+    list: { operation: repos/list-deploy-keys, total: false }
+    create: { operation: repos/create-deploy-key, noun: a deploy key, type: GHDeployKey, options: GHDeployKeyCreateOptions, params: { key: "the public key" } }
+  GHForks:
+    doc: "The forks of one repository."
+    noun: forks
+    item: GHRepositorySummary
+    list: { operation: repos/list-forks, total: true, options: GHForkQuery }
+    create: { operation: repos/create-fork, noun: a fork, type: GHRepository, pending: GHPendingFork, options: GHForkCreateOptions, returns: "the address of the fork, and the fork once its commits are there", doc: "Asks GitHub to create a fork, which it does in the background. If the fork exists already, GitHub creates none." }
+  GHHooks:
+    doc: "The webhooks of one repository or of one organization."
+    noun: webhooks
+    item: GHHook
+    list: { operation: repos/list-webhooks, total: false }
+    create: { operation: repos/create-webhook, noun: a webhook, type: GHHook, options: GHHookCreateOptions, params: { config.url: "the address that receives the events" }, sends: { name: "\"web\"" } }
+    also: [orgs/list-webhooks, orgs/create-webhook]
+
+omitted:
+  GHTemplateOptions.owner: "The collection knows it: the library sends the login of the organization, and the default is the user."
+  GHHook.config.secret: "GitHub sends asterisks."

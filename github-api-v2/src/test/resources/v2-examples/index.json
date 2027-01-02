@@ -1,0 +1,812 @@
+[
+ {
+  "name": "actions/get-job-for-workflow-run",
+  "type": "GHWorkflowJob",
+  "shape": "object"
+ },
+ {
+  "name": "actions/get-workflow",
+  "type": "GHWorkflow",
+  "shape": "object"
+ },
+ {
+  "name": "actions/get-workflow-run",
+  "type": "GHWorkflowRun",
+  "shape": "object"
+ },
+ {
+  "name": "actions/get-workflow-run-attempt",
+  "type": "GHWorkflowRunAttempt",
+  "shape": "object"
+ },
+ {
+  "name": "actions/list-jobs-for-workflow-run",
+  "type": "GHWorkflowJobPage",
+  "shape": "page"
+ },
+ {
+  "name": "actions/list-jobs-for-workflow-run-attempt",
+  "type": "GHWorkflowJobPage",
+  "shape": "page"
+ },
+ {
+  "name": "actions/list-repo-workflows",
+  "type": "GHWorkflowPage",
+  "shape": "page"
+ },
+ {
+  "name": "actions/list-workflow-runs-for-repo",
+  "type": "GHWorkflowRunPage",
+  "shape": "page"
+ },
+ {
+  "name": "activity/get-repo-subscription",
+  "type": "GHRepositorySubscription",
+  "shape": "object"
+ },
+ {
+  "name": "activity/get-thread",
+  "type": "GHNotification",
+  "shape": "object"
+ },
+ {
+  "name": "activity/get-thread-subscription-for-authenticated-user",
+  "type": "GHNotificationSubscription",
+  "shape": "object"
+ },
+ {
+  "name": "activity/list-notifications-for-authenticated-user",
+  "type": "GHNotification",
+  "shape": "array"
+ },
+ {
+  "name": "activity/list-public-events",
+  "type": "GHEventInfo",
+  "shape": "array"
+ },
+ {
+  "name": "activity/list-repos-starred-by-user",
+  "type": "GHRepositorySummary",
+  "shape": "array"
+ },
+ {
+  "name": "activity/list-repos-watched-by-user",
+  "type": "GHRepositorySummary",
+  "shape": "array"
+ },
+ {
+  "name": "activity/list-stargazers-for-repo.alternative-response-with-star-creation-timestamps",
+  "type": "GHStargazer",
+  "shape": "array"
+ },
+ {
+  "name": "activity/list-watchers-for-repo",
+  "type": "GHUserSummary",
+  "shape": "array"
+ },
+ {
+  "name": "apps/get-authenticated",
+  "type": "GHApp",
+  "shape": "object"
+ },
+ {
+  "name": "apps/get-by-slug",
+  "type": "GHApp",
+  "shape": "object"
+ },
+ {
+  "name": "apps/get-installation",
+  "type": "GHInstallation",
+  "shape": "object"
+ },
+ {
+  "name": "apps/get-org-installation",
+  "type": "GHInstallation",
+  "shape": "object"
+ },
+ {
+  "name": "apps/get-repo-installation",
+  "type": "GHInstallation",
+  "shape": "object"
+ },
+ {
+  "name": "apps/get-subscription-plan-for-account",
+  "type": "GHMarketplaceAccount",
+  "shape": "object"
+ },
+ {
+  "name": "apps/list-accounts-for-plan",
+  "type": "GHMarketplaceAccount",
+  "shape": "array"
+ },
+ {
+  "name": "apps/list-installation-requests-for-authenticated-app",
+  "type": "GHInstallationRequest",
+  "shape": "array"
+ },
+ {
+  "name": "apps/list-installations",
+  "type": "GHInstallation",
+  "shape": "array"
+ },
+ {
+  "name": "apps/list-installations-for-authenticated-user",
+  "type": "GHInstallationPage",
+  "shape": "page"
+ },
+ {
+  "name": "apps/list-plans",
+  "type": "GHMarketplacePlan",
+  "shape": "array"
+ },
+ {
+  "name": "apps/list-repos-accessible-to-installation",
+  "type": "GHRepositorySummaryPage",
+  "shape": "page"
+ },
+ {
+  "name": "apps/list-subscriptions-for-authenticated-user",
+  "type": "GHMyMarketplacePurchase",
+  "shape": "array"
+ },
+ {
+  "name": "dependency-graph/generate-sbom-report",
+  "type": "GHSbomReport",
+  "shape": "object"
+ },
+ {
+  "name": "gists/get",
+  "type": "GHGist",
+  "shape": "object"
+ },
+ {
+  "name": "gists/list",
+  "type": "GHGistSummary",
+  "shape": "array"
+ },
+ {
+  "name": "gists/list-for-user",
+  "type": "GHGistSummary",
+  "shape": "array"
+ },
+ {
+  "name": "gists/list-forks",
+  "type": "GHGistSummary",
+  "shape": "array"
+ },
+ {
+  "name": "git/get-blob",
+  "type": "GHBlob",
+  "shape": "object"
+ },
+ {
+  "name": "git/get-ref",
+  "type": "GHRef",
+  "shape": "object"
+ },
+ {
+  "name": "git/get-tag",
+  "type": "GHTagObject",
+  "shape": "object"
+ },
+ {
+  "name": "git/get-tree.default-response",
+  "type": "GHTree",
+  "shape": "object"
+ },
+ {
+  "name": "git/get-tree.response-recursively-retrieving-a-tree",
+  "type": "GHTree",
+  "shape": "object"
+ },
+ {
+  "name": "git/list-matching-refs",
+  "type": "GHRef",
+  "shape": "array"
+ },
+ {
+  "name": "issues/get.default",
+  "type": "GHIssue",
+  "shape": "object"
+ },
+ {
+  "name": "issues/get.pinned_comment",
+  "type": "GHIssue",
+  "shape": "object"
+ },
+ {
+  "name": "issues/get-comment",
+  "type": "GHIssueComment",
+  "shape": "object"
+ },
+ {
+  "name": "issues/get-event",
+  "type": "GHIssueEvent",
+  "shape": "object"
+ },
+ {
+  "name": "issues/get-label",
+  "type": "GHLabel",
+  "shape": "object"
+ },
+ {
+  "name": "issues/get-milestone",
+  "type": "GHMilestone",
+  "shape": "object"
+ },
+ {
+  "name": "issues/list-assignees",
+  "type": "GHUserSummary",
+  "shape": "array"
+ },
+ {
+  "name": "issues/list-comments",
+  "type": "GHIssueComment",
+  "shape": "array"
+ },
+ {
+  "name": "issues/list-events",
+  "type": "GHIssueEvent",
+  "shape": "array"
+ },
+ {
+  "name": "issues/list-events-for-repo",
+  "type": "GHIssueEvent",
+  "shape": "array"
+ },
+ {
+  "name": "issues/list-events-for-timeline",
+  "type": "GHTimelineItem",
+  "shape": "array"
+ },
+ {
+  "name": "issues/list-for-repo",
+  "type": "GHIssue",
+  "shape": "array"
+ },
+ {
+  "name": "issues/list-labels-for-repo",
+  "type": "GHLabel",
+  "shape": "array"
+ },
+ {
+  "name": "issues/list-labels-on-issue",
+  "type": "GHLabel",
+  "shape": "array"
+ },
+ {
+  "name": "issues/list-milestones",
+  "type": "GHMilestone",
+  "shape": "array"
+ },
+ {
+  "name": "licenses/get",
+  "type": "GHLicense",
+  "shape": "object"
+ },
+ {
+  "name": "licenses/get-all-commonly-used",
+  "type": "GHLicenseSummary",
+  "shape": "array"
+ },
+ {
+  "name": "licenses/get-for-repo",
+  "type": "GHLicenseFile",
+  "shape": "object"
+ },
+ {
+  "name": "meta/get",
+  "type": "GHMeta",
+  "shape": "object"
+ },
+ {
+  "name": "orgs/get",
+  "type": "GHOrganization",
+  "shape": "object"
+ },
+ {
+  "name": "orgs/get-membership-for-authenticated-user",
+  "type": "GHMembership",
+  "shape": "object"
+ },
+ {
+  "name": "orgs/get-membership-for-user",
+  "type": "GHMembership",
+  "shape": "object"
+ },
+ {
+  "name": "orgs/list-for-authenticated-user",
+  "type": "GHOrganizationSummary",
+  "shape": "array"
+ },
+ {
+  "name": "orgs/list-for-user",
+  "type": "GHOrganizationSummary",
+  "shape": "array"
+ },
+ {
+  "name": "orgs/list-issue-types",
+  "type": "GHIssueType",
+  "shape": "array"
+ },
+ {
+  "name": "orgs/list-members",
+  "type": "GHUserSummary",
+  "shape": "array"
+ },
+ {
+  "name": "orgs/list-memberships-for-authenticated-user",
+  "type": "GHMembership",
+  "shape": "array"
+ },
+ {
+  "name": "orgs/list-outside-collaborators",
+  "type": "GHUserSummary",
+  "shape": "array"
+ },
+ {
+  "name": "orgs/list-public-members",
+  "type": "GHUserSummary",
+  "shape": "array"
+ },
+ {
+  "name": "pulls/get",
+  "type": "GHPullRequest",
+  "shape": "object"
+ },
+ {
+  "name": "pulls/get-review",
+  "type": "GHPullRequestReview",
+  "shape": "object"
+ },
+ {
+  "name": "pulls/get-review-comment",
+  "type": "GHPullRequestReviewComment",
+  "shape": "object"
+ },
+ {
+  "name": "pulls/list",
+  "type": "GHPullRequestSummary",
+  "shape": "array"
+ },
+ {
+  "name": "pulls/list-comments-for-review",
+  "type": "GHPullRequestReviewCommentSummary",
+  "shape": "array"
+ },
+ {
+  "name": "pulls/list-commits",
+  "type": "GHCommitSummary",
+  "shape": "array"
+ },
+ {
+  "name": "pulls/list-files",
+  "type": "GHCommitFile",
+  "shape": "array"
+ },
+ {
+  "name": "pulls/list-review-comments",
+  "type": "GHPullRequestReviewComment",
+  "shape": "array"
+ },
+ {
+  "name": "pulls/list-reviews",
+  "type": "GHPullRequestReview",
+  "shape": "array"
+ },
+ {
+  "name": "rate-limit/get",
+  "type": "GHRateLimit",
+  "shape": "object"
+ },
+ {
+  "name": "reactions/list-for-issue",
+  "type": "GHReaction",
+  "shape": "array"
+ },
+ {
+  "name": "repos/codeowners-errors",
+  "type": "GHCodeownersErrorsPage",
+  "shape": "page"
+ },
+ {
+  "name": "repos/compare-commits",
+  "type": "GHComparison",
+  "shape": "object"
+ },
+ {
+  "name": "repos/compare-commits",
+  "type": "GHComparisonCommitsPage",
+  "shape": "page"
+ },
+ {
+  "name": "repos/get",
+  "type": "GHRepository",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-autolink",
+  "type": "GHAutolink",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-branch",
+  "type": "GHBranch",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-branch-protection",
+  "type": "GHBranchProtection",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-branch-rules",
+  "type": "GHRepositoryRule",
+  "shape": "array"
+ },
+ {
+  "name": "repos/get-clones",
+  "type": "GHRepositoryCloneTraffic",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-code-frequency-stats",
+  "type": "GHCodeFrequency",
+  "shape": "array"
+ },
+ {
+  "name": "repos/get-collaborator-permission-level",
+  "type": "GHCollaboratorPermission",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-commit",
+  "type": "GHCommit",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-commit",
+  "type": "GHCommitFilesPage",
+  "shape": "page"
+ },
+ {
+  "name": "repos/get-commit-activity-stats",
+  "type": "GHCommitActivity",
+  "shape": "array"
+ },
+ {
+  "name": "repos/get-commit-comment",
+  "type": "GHCommitComment",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-commit-signature-protection",
+  "type": "GHSignatureProtection",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-content.response-if-content-is-a-file",
+  "type": "GHFile",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-content.response-if-content-is-a-directory",
+  "type": "GHFileSummary",
+  "shape": "array"
+ },
+ {
+  "name": "repos/get-content.response-if-content-is-a-symlink",
+  "type": "GHFile",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-content.response-if-content-is-a-submodule",
+  "type": "GHFile",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-contributors-stats",
+  "type": "GHContributorStats",
+  "shape": "array"
+ },
+ {
+  "name": "repos/get-deploy-key",
+  "type": "GHDeployKey",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-deployment",
+  "type": "GHDeployment",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-participation-stats",
+  "type": "GHParticipation",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-pull-request-review-protection",
+  "type": "GHReviewProtection",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-punch-card-stats",
+  "type": "GHPunchCardItem",
+  "shape": "array"
+ },
+ {
+  "name": "repos/get-readme",
+  "type": "GHFile",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-release",
+  "type": "GHRelease",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-release-asset",
+  "type": "GHReleaseAsset",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-release-by-tag",
+  "type": "GHRelease",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-status-checks-protection",
+  "type": "GHStatusCheckProtection",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-top-paths",
+  "type": "GHTrafficPath",
+  "shape": "array"
+ },
+ {
+  "name": "repos/get-top-referrers",
+  "type": "GHTrafficReferrer",
+  "shape": "array"
+ },
+ {
+  "name": "repos/get-views",
+  "type": "GHRepositoryViewTraffic",
+  "shape": "object"
+ },
+ {
+  "name": "repos/get-webhook",
+  "type": "GHHook",
+  "shape": "object"
+ },
+ {
+  "name": "repos/list-autolinks",
+  "type": "GHAutolink",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-branches",
+  "type": "GHBranch",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-branches-for-head-commit",
+  "type": "GHBranch",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-collaborators",
+  "type": "GHCollaborator",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-comments-for-commit",
+  "type": "GHCommitComment",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-commit-comments-for-repo",
+  "type": "GHCommitComment",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-commit-statuses-for-ref",
+  "type": "GHCommitStatus",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-commits",
+  "type": "GHCommitSummary",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-contributors",
+  "type": "GHContributor",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-deploy-keys",
+  "type": "GHDeployKey",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-deployment-statuses",
+  "type": "GHDeploymentStatus",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-deployments",
+  "type": "GHDeployment",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-for-authenticated-user",
+  "type": "GHRepositorySummary",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-for-org",
+  "type": "GHRepositorySummary",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-for-user",
+  "type": "GHRepositorySummary",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-forks",
+  "type": "GHRepositorySummary",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-invitations",
+  "type": "GHRepositoryInvitation",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-invitations-for-authenticated-user",
+  "type": "GHRepositoryInvitation",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-pull-requests-associated-with-commit",
+  "type": "GHPullRequestSummary",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-release-assets",
+  "type": "GHReleaseAsset",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-releases",
+  "type": "GHRelease",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-tags",
+  "type": "GHTag",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-teams",
+  "type": "GHTeamSummary",
+  "shape": "array"
+ },
+ {
+  "name": "repos/list-webhooks",
+  "type": "GHHook",
+  "shape": "array"
+ },
+ {
+  "name": "search/code",
+  "type": "GHCodeSearchPage",
+  "shape": "page"
+ },
+ {
+  "name": "search/commits",
+  "type": "GHCommitSearchPage",
+  "shape": "page"
+ },
+ {
+  "name": "search/issues-and-pull-requests.default",
+  "type": "GHIssueSearchPage",
+  "shape": "page"
+ },
+ {
+  "name": "search/repos",
+  "type": "GHRepositorySearchPage",
+  "shape": "page"
+ },
+ {
+  "name": "search/users",
+  "type": "GHUserSearchPage",
+  "shape": "page"
+ },
+ {
+  "name": "teams/get-by-name",
+  "type": "GHTeam",
+  "shape": "object"
+ },
+ {
+  "name": "teams/get-membership-for-user-in-org",
+  "type": "GHTeamMembership",
+  "shape": "object"
+ },
+ {
+  "name": "teams/list",
+  "type": "GHTeamSummary",
+  "shape": "array"
+ },
+ {
+  "name": "teams/list-child-in-org",
+  "type": "GHTeamSummary",
+  "shape": "array"
+ },
+ {
+  "name": "teams/list-for-authenticated-user",
+  "type": "GHTeam",
+  "shape": "array"
+ },
+ {
+  "name": "teams/list-members-in-org",
+  "type": "GHTeamMember",
+  "shape": "array"
+ },
+ {
+  "name": "teams/list-repos-in-org",
+  "type": "GHRepositorySummary",
+  "shape": "array"
+ },
+ {
+  "name": "users/get-authenticated.response-with-public-and-private-profile-information",
+  "type": "GHUser",
+  "shape": "object"
+ },
+ {
+  "name": "users/get-authenticated.response-with-public-profile-information",
+  "type": "GHUser",
+  "shape": "object"
+ },
+ {
+  "name": "users/get-by-username.default-response",
+  "type": "GHUser",
+  "shape": "object"
+ },
+ {
+  "name": "users/get-by-username.response-with-git-hub-plan-information",
+  "type": "GHUser",
+  "shape": "object"
+ },
+ {
+  "name": "users/get-public-ssh-key-for-authenticated-user",
+  "type": "GHKey",
+  "shape": "object"
+ },
+ {
+  "name": "users/list-emails-for-authenticated-user",
+  "type": "GHEmail",
+  "shape": "array"
+ },
+ {
+  "name": "users/list-followers-for-user",
+  "type": "GHUserSummary",
+  "shape": "array"
+ },
+ {
+  "name": "users/list-following-for-user",
+  "type": "GHUserSummary",
+  "shape": "array"
+ },
+ {
+  "name": "users/list-public-keys-for-user",
+  "type": "GHUserKey",
+  "shape": "array"
+ },
+ {
+  "name": "users/list-public-ssh-keys-for-authenticated-user",
+  "type": "GHKey",
+  "shape": "array"
+ }
+]

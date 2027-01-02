@@ -1,3 +1,8 @@
+codecov:
+  notify:
+    # maven-build.yml and v2-build.yml each upload once. Wait for both before reporting.
+    after_n_builds: 2
+
 ignore:
   - "**/extras/okhttp3/ObsoleteUrlFactory**"
   - "**/extras/OkHttpConnector"
